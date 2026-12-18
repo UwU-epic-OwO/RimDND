@@ -17,6 +17,7 @@ public sealed class SpellState : IExposable
     internal IntVec3 origin;
     internal Pawn target;
     internal Corpse body;
+    internal int remedy=-1;
     internal bool automatic, hostile, charisma, weaving;
 
     public void ExposeData()
@@ -36,6 +37,7 @@ public sealed class SpellState : IExposable
         Scribe_Values.Look(ref origin,"origin");
         Scribe_References.Look(ref target,"target");
         Scribe_References.Look(ref body,"body");
+        Scribe_Values.Look(ref remedy,"rdRemedy",-1);
         Scribe_Values.Look(ref weaving,"weaving");
         Scribe_Values.Look(ref automatic,"automatic");
         Scribe_Values.Look(ref hostile,"hostile");

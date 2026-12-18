@@ -91,6 +91,14 @@ internal static class Registry
         var tab = InspectTabManager.GetSharedInstance(typeof(AttributeTab));
         foreach (ThingDef race in DefDatabase<ThingDef>.AllDefsListForReading)
         {
+            if(race.thingClass!=null && typeof(Corpse).IsAssignableFrom(race.thingClass) && race.comps!=null){
+                int rot=race.comps.FindIndex(c=>c.compClass==typeof(CompRottable));
+                if(rot>=0){
+                    race.comps=new(race.comps);
+                    race.comps.Insert(rot,new CompProperties(typeof(ReposeComp)));
+                    race.comps.Insert(rot+2,new CompProperties(typeof(ReposeEndComp)));
+                }
+            }
             if (race.race == null || race.thingClass == null || !typeof(Pawn).IsAssignableFrom(race.thingClass)) continue;
             // Copy lists so inherited or shared race definitions cannot mutate each other.
             race.comps = race.comps == null ? new() : new(race.comps);
@@ -98,6 +106,9 @@ internal static class Registry
             race.inspectorTabsResolved = race.inspectorTabsResolved == null ? new() : new(race.inspectorTabsResolved);
             race.inspectorTabsResolved.Add(tab);
         }
+        var toxic=StatDefOf.ToxicResistance;
+        toxic.parts=toxic.parts==null?new():new(toxic.parts);
+        toxic.parts.Add(new PoisonWardPart());
         foreach (var pair in Effects.All)
         {
             var stat = DefDatabase<StatDef>.GetNamedSilentFail(pair.Key);

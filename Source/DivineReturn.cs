@@ -8,8 +8,9 @@ namespace RimDND;
 
 public sealed partial class OriginComp
 {
-    static bool ReturnSpell(string id)=>id is "revivify" or "raise" or "resurrect" or "trueReturn";
+    static bool ReturnSpell(string id)=>id is "repose" or "revivify" or "raise" or "resurrect" or "trueReturn";
     static string ReturnDescription(string id)=> (id switch {
+        "repose"=>"Keep a fresh or rotting body from decaying for 10 colony days. Touch.",
         "revivify"=>"Fresh body within 60s. Requires viable organs. Range 6 cells.",
         "raise"=>"Fresh body up to 10 days old. Requires viable organs. Touch.",
         "resurrect"=>"Fresh or rotting body up to 60 days old. Restore missing natural parts. Touch.",
@@ -28,7 +29,10 @@ public sealed partial class OriginComp
             body.Position.Fogged(body.Map) || body.InnerPawn is not Pawn p || p.Discarded || !p.Dead ||
             p.Corpse!=body || !p.RaceProps.IsFlesh || !RimDndMod.Included(p) ||
             p.Faction!=Caster.Faction || p.HostileTo(Caster))return false;
-        if(!WithinReturnWindow(id,PowerTick-body.timeOfDeath,body.GetRotStage()))return false;
+        var repose=body.GetComp<ReposeComp>();
+        if(id=="repose"){
+            if(repose==null || body.GetRotStage()==RotStage.Dessicated)return false;
+        }else if(!WithinReturnWindow(id,PowerTick-body.timeOfDeath-(repose?.Elapsed(PowerTick)??0),body.GetRotStage()))return false;
         return body.Position==Caster.Position ||
             Caster.Position.InHorDistOf(body.Position,id=="revivify"?6f:1.5f) &&
             GenSight.LineOfSight(Caster.Position,body.Position,Caster.Map,true);
@@ -77,7 +81,7 @@ public sealed partial class OriginComp
     bool BeginReturn(string id,int rank,Corpse body)
     {
         if(!ReturnSpell(id) || CastProblem(id,rank)!=null || !ReturnTarget(id,body))return false;
-        if(!ReturnPlan(body.InnerPawn,rank>=7,out _)){
+        if(id!="repose" && !ReturnPlan(body.InnerPawn,rank>=7,out _)){
             MoteMaker.ThrowText(body.DrawPos,body.Map,"Cannot safely revive this body");
             return false;
         }
@@ -92,8 +96,19 @@ public sealed partial class OriginComp
     bool ReleaseReturn(string id,int rank)
     {
         var body=spells.body;
-        if(CastProblem(id,rank,true)!=null || !ReturnTarget(id,body) ||
-            !ReturnPlan(body.InnerPawn,rank>=7,out var restore)){
+        if(CastProblem(id,rank,true)!=null || !ReturnTarget(id,body)){
+            CancelCast();return false;
+        }
+        if(id=="repose"){
+            CancelCast(true);
+            body.GetComp<ReposeComp>().Preserve(PowerTick);
+            PaySlot(rank);
+            (divineReady??=new())[id]=PowerTick+360;
+            CombatFeedback.Play(BattleCue.Grace,body.DrawPos,body.Map,true);
+            MoteMaker.ThrowText(body.DrawPos,body.Map,"Gentle Repose · 10 days");
+            return true;
+        }
+        if(!ReturnPlan(body.InnerPawn,rank>=7,out var restore)){
             CancelCast();return false;
         }
         Pawn p=body.InnerPawn;

@@ -74,6 +74,7 @@ public sealed partial class OriginComp
     internal bool CanMend(string id, Pawn target)
     {
         if (target == null || target.Dead || !target.Spawned) return false;
+        if (id is "heal" or "massHeal" && target.health.hediffSet.hediffs.Any(h=>Remedy(id,h)))return true;
         if (id == "spare") return target.health.hediffSet.hediffs.Any(CanStabilize);
         if (id == "regenerate") return target.GetComp<OriginComp>()?.regenerationTicks == 0 &&
             (WorstWound(target) != null || RegrowthPart(target) != null);
@@ -105,6 +106,7 @@ public sealed partial class OriginComp
 
     internal string MendDescription(string id)
     {
+        if(id is "heal" or "massHeal")return $"Heal up to {MendAmount(id)} damage{(id=="massHeal"?" each":"")}. Clear blood loss, common diseases, poisons and sensory conditions.";
         if (id == "spare") return "Tend all eligible bleeding wounds without removing the injuries.";
         string effect = $"Heal up to {MendAmount(id)} injury damage";
         return effect + (id == "regenerate" ? " now and 1 per second for 30 seconds. Regrow one missing natural limb or digit without disturbing implants." :
@@ -120,6 +122,7 @@ public sealed partial class OriginComp
                 wound.Tended(1f, 1f);
             return;
         }
+        if(id is "heal" or "massHeal")ClearRemedies(id,target);
         bool healed = HealWounds(target, MendAmount(id));
         if (id != "regenerate") return;
         if (RegrowthPart(target) is BodyPartRecord part &&

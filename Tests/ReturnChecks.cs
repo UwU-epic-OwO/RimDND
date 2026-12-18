@@ -45,9 +45,40 @@ public sealed partial class OriginComp
                 rot.RotProgress=rot.PropsRot.daysToDessicated*60000+60;
                 check(body.GetRotStage()==RotStage.Dessicated && !ReturnTarget("resurrect",body),"Skeleton requires True Resurrection");
             }
+            if(rank==5){
+                var clock=body.GetComp<ReposeComp>();
+                var rot=body.GetComp<CompRottable>();
+                check(clock!=null && BeginReturn("repose",2,body) && ReleaseSpell() && p.Dead && SlotsLeft(2)==2,
+                    "Gentle Repose preserves instead of reviving");
+                float before=rot.RotProgress;
+                foreach(var comp in body.AllComps)comp.CompTickRare();
+                check(rot.RotProgress==before && !rot.disabled && clock.ActiveAt(PowerTick),"Corpse rot paused only for its rot tick");
+                rot.disabled=true;
+                foreach(var comp in body.AllComps)comp.CompTickRare();
+                check(rot.disabled,"Existing rot lock preserved");
+                rot.disabled=false;
+                int now=PowerTick;
+                check(clock.Elapsed(now+600001)==600000 && !clock.ActiveAt(now+600000),"Repose expires after ten days");
+                // Five days of preservation should leave the original few seconds
+                // available to Revivify, without rewriting the vanilla death date.
+                body.timeOfDeath=now-300030;
+                var simulated=new ReposeComp();
+                simulated.Preserve(now-300000);
+                check(WithinReturnWindow("revivify",now-body.timeOfDeath-simulated.Elapsed(now),body.GetRotStage()),
+                    "A preserved body retains the remaining Revivify window");
+                body.timeOfDeath=now;
+                clock=new ReposeComp();clock.Preserve(now);
+                clock.Preserve(now+300000);
+                check(clock.Elapsed(now+900001)==900000,"Recasting counts overlap only once");
+                clock.Preserve(now+960000);
+                check(clock.Elapsed(now+970000)==910000,"Gap between preservation spells ages normally");
+            }
             int left=SlotsLeft(rank);
             check(ReturnTarget(id,body) && BeginReturn(id,rank,body),"Begin "+id);
-            if(rank==9)GameDataSaveLoader.SaveGame("ReturnCheck");
+            if(rank==9){
+                body.GetComp<ReposeComp>().Preserve(PowerTick);
+                GameDataSaveLoader.SaveGame("ReturnCheck");
+            }
             CancelCast();
             check(p.Dead && SlotsLeft(rank)==left,"Cancel "+id);
             if(id=="revivify"){
@@ -66,6 +97,7 @@ public sealed partial class OriginComp
     internal void ProbeReloadReturn(Action<bool,string> check)
     {
         var pawn=spells?.body?.InnerPawn;
+        check(spells.body.GetComp<ReposeComp>().ActiveAt(PowerTick),"Preservation saved on corpse");
         check(CastingSpell && spells.cast=="trueReturn" && pawn?.Dead==true && SlotsLeft(9)==0,
             "Saved body and rank nine reservation");
         check(ReleaseSpell() && !pawn.Dead && pawn.Spawned && SlotsLeft(9)==0 && spells.used[9]==1,

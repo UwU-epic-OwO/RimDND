@@ -33,7 +33,7 @@ Most charge-based actions have separate six-second cooldowns. Reactions share a 
 
 ## Spellcasting
 
-Clerics start with three cantrips and five rank 1 spells. Learn higher prayers every odd Cleric level through 17, including a domain prayer at 3 and four tiers of resurrection starting at 5. See [Cleric magic](README.md#cleric-magic) for the full progression, ranges and healing rules.
+Clerics start with three cantrips and five rank 1 spells. Learn higher prayers every odd Cleric level through 17, including a domain prayer, Gentle Repose and poison protection at 3, Greater Restoration at 9 and four tiers of resurrection starting at 5. See [Cleric magic](README.md#cleric-magic) for the full progression, ranges and healing rules.
 
 Wizard and Sorcerer unlock the first group at rank 1, Scorching Ray at 3 and Haste at 5. Eldritch Knight and Arcane Trickster unlock them at 3, 7 and 13. Other classes can contribute slots without granting spells. Select a source for Fire Bolt when both INT and CHA are available. Open Spellbook from Attributes or Spells to learn newly unlocked Scorching Ray and Haste. Existing casters keep their previously unlocked spells.
 

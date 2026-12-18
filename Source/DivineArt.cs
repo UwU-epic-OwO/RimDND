@@ -5,7 +5,7 @@ namespace RimDND;
 // Coordinates are in a 64-unit square with the origin at the top left.
 internal sealed class DivineArt
 {
-    internal const int Count=30;
+    internal const int Count=33;
     static readonly Texture2D[] cache=new Texture2D[Count];
     const int N=128;
     const int Ink=0x191632,Gold=0xffbd46,Light=0xfff8cc,Bronze=0xbd5925,Mint=0x68ffcd,
@@ -318,6 +318,34 @@ internal sealed class DivineArt
                 Shape(Light,14,30,20,29,15,40,11,40);
                 Shape(Light,26,28,32,29,27,39,23,39);
                 Star(26,14,9);
+                break;
+            case 30: // Sand held between two stars
+                Ring(32,32,26,2,Violet);
+                Shape(Sky,15,11,49,11,47,21,36,32,47,43,49,53,15,53,17,43,28,32,17,21);
+                Shape(Ink,19,15,45,15,43,21,32,31,21,21);
+                Shape(Ink,19,49,45,49,43,43,32,33,21,43);
+                Shape(Gold,21,20,43,20,32,30);
+                Shape(Gold,19,49,45,49,32,40);
+                Shape(Light,11,8,53,8,53,13,11,13);
+                Shape(Light,11,51,53,51,53,56,11,56);
+                Star(32,33,5);
+                Star(10,29,7);
+                Star(53,36,6);
+                break;
+            case 31: // Greater restoration
+                Wings();
+                Ring(32,26,17,3,Gold);
+                Shape(Mint,32,7,45,27,32,50,19,27);
+                Shape(Teal,32,7,45,27,32,50);
+                Star(32,27,15);
+                Star(32,54,6);
+                break;
+            case 32: // Ward and venom
+                Shape(Gold,6,11,32,4,58,11,54,38,45,51,32,61,19,51,10,38);
+                Shape(Ink,11,15,32,9,53,15,49,37,41,48,32,55,23,48,15,37);
+                Shape(Mint,32,13,45,34,43,42,32,48,21,42,19,34);
+                Shape(Teal,32,13,45,34,43,42,32,48);
+                Cross(32,34,9,Light);
                 break;
             case 27: // Spiritual weapon
                 Ring(39,24,20,3,Sky);

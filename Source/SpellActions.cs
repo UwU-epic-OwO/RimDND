@@ -143,11 +143,17 @@ public sealed partial class OriginComp
     internal bool TryCast(bool ray,Pawn target) => BeginSpell(ray?"ray":"bolt",ray?2:0,target);
     internal bool TryArmor() => BeginSpell("armor",1);
 
-    bool BeginSpell(string id,int rank,Pawn target=null,bool automatic=false)
+    bool BeginSpell(string id,int rank,Pawn target=null,bool automatic=false,int remedy=-1)
     {
         if (CastProblem(id,rank,automatic:automatic)!=null || id is "ray" or "bolt" && !ValidSpellTarget(target)) return false;
         if(DivineIndex(id)>=0 && !DivineTarget(id,target,automatic))return false;
+        if(id is "restore" or "greater"){
+            var options=Remedies(id,target);
+            if(remedy==-1)remedy=options[0].loadID;
+            else if(!Array.Exists(options,h=>h.loadID==remedy))return false;
+        }
         var s = Ledger;
+        s.remedy=remedy;
         s.cast = id;
         s.rank = rank;
         s.release = PowerTick+Warmup(id);
@@ -172,6 +178,7 @@ public sealed partial class OriginComp
         spells.cast = null;
         spells.target = null;
         spells.body = null;
+        spells.remedy=-1;
         spells.rank = spells.release = 0;
         spells.automatic = spells.hostile = spells.weaving = false;
         if (Caster.stances?.curStance is SpellWarmup) Caster.stances.SetStance(new Stance_Mobile());

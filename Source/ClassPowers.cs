@@ -44,6 +44,7 @@ public sealed partial class OriginComp
                 if (Wizard >= 2) parts.Add(recovered ? "Recovery used" : "Recovery ready");
             }
             if(guidanceUntil>PowerTick)parts.Add("Guidance "+Remaining(guidanceUntil));
+            if(PoisonWard)parts.Add("Protection from Poison "+Remaining(poisonWardEnd));
             if(Silenced)parts.Add("Silence "+Remaining(silenceEnd));
             if(imagesEnd>PowerTick)parts.Add($"Mirror Image ×{images} "+Remaining(imagesEnd));
             if(spiritsLeft>0)parts.Add("Spirit Guardians "+Remaining(PowerTick+spiritsLeft));

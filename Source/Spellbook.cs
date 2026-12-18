@@ -22,7 +22,7 @@ public sealed partial class OriginComp
         ("word", "Healing Word", 1, 102, "Abjuration", "A quick rescue from behind the firing line."),
         ("cure", "Cure Wounds", 1, 103, "Abjuration", "Close the distance for stronger healing."),
         ("bless", "Bless", 1, 104, "Enchantment", "Cast on a firing line before battle. Repeated blessings do not stack."),
-        ("restore", "Lesser Restoration", 2, 105, "Abjuration", "Treat the poison itself. Existing injuries still need care."),
+        ("restore", "Lesser Restoration", 2, 105, "Abjuration", "Hover over a patient to see the condition. Press Tab to cycle through eligible treatments."),
         ("massWord", "Mass Healing Word", 3, 106, "Abjuration", "Center the prayer on a wounded ally. The most urgent cases come first."),
         ("deathWard", "Death Ward", 4, 107, "Abjuration", "Protect a frontline pawn before a dangerous charge. Smaller hits still hurt."),
         ("massCure", "Mass Cure Wounds", 5, 108, "Abjuration", "Restore a wounded squad without moving into melee."),
@@ -46,7 +46,10 @@ public sealed partial class OriginComp
         ("mirror", "Mirror Image", 2, 126, "Trickery domain", "Three illusory doubles intercept incoming attacks."),
         ("weapon", "Spiritual Weapon", 2, 127, "War domain", "A spectral weapon fights alongside you."),
         ("guidance", "Guidance", 0, 128, "Divination", "Help an ally finish an urgent job. Does not stack with itself."),
-        ("food", "Create Food and Water", 3, 129, "Conjuration", "Creates ordinary perishable food. Core RimWorld has no separate thirst need.")
+        ("food", "Create Food and Water", 3, 129, "Conjuration", "Creates ordinary perishable food. Core RimWorld has no separate thirst need."),
+        ("repose", "Gentle Repose", 2, 130, "Necromancy", "Preserves time left on revival spells. Renew for another 10 days. Cannot reverse decay or reopen an expired window."),
+        ("greater", "Greater Restoration", 5, 131, "Abjuration", "Press Tab while aiming to choose a condition. Restoring a bad back leaves the pawn’s biological age unchanged."),
+        ("antidote", "Protection from Poison", 2, 132, "Abjuration", "Toxic fallout continues. Shelter and protective clothing still help.")
     };
     internal int DivineRank=>Math.Min(9,((build?.Rank(PathClass.Cleric)??0)+1)/2);
     internal bool HasBook=>Active && (ArcaneRank>0 || DivineRank>0);
@@ -107,7 +110,7 @@ internal sealed class Spellbook
     int category;
     static readonly string[] Filters={"All","Support","Combat","Revive"};
     static int Section(string id)=>id switch{
-        "revivify" or "raise" or "resurrect" or "trueReturn"=>3,
+        "repose" or "revivify" or "raise" or "resurrect" or "trueReturn"=>3,
         "sacred" or "inflict" or "guiding" or "silence" or "spirits" or "strike" or "blade" or "sun" or "flare" or "weapon" or "bolt" or "ray"=>2,
         _=>1
     };

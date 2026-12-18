@@ -20,7 +20,7 @@ public sealed partial class OriginComp
             // Model the missing descendants that a replacement hides from the health card.
             var hand=arms[0].parts.First(x=>x.def.defName=="Hand");
             check(set.PartIsMissing(hand) && !SafeInjury(Cut(hand)),"Hidden bionic hand is not a wound");
-            var status = p.health.AddHediff(DefDatabase<HediffDef>.GetNamed("FoodPoisoning"));
+            var status = p.health.AddHediff(DefDatabase<HediffDef>.GetNamed("Malnutrition"));
             Hediff_Injury Cut(BodyPartRecord part)
             {
                 var cut = (Hediff_Injury)HediffMaker.MakeHediff(DefDatabase<HediffDef>.GetNamed("Cut"),p,part);

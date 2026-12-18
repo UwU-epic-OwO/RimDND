@@ -19,6 +19,7 @@ public sealed partial class OriginComp
     void ExposeDivine()
     {
         ExposeMending();
+        Scribe_Values.Look(ref poisonWardEnd,"rdPoisonWard");
         ExposePrayers();
         Scribe_Values.Look(ref blessEnd,"rdBless");
         Scribe_Values.Look(ref holyEnd,"rdHoly");
@@ -29,6 +30,10 @@ public sealed partial class OriginComp
     void TickDivine(int delta)
     {
         TickMending(delta);
+        if(poisonWardEnd!=0 && poisonWardEnd<=PowerTick){
+            poisonWardEnd=0;
+            StatDefOf.ToxicResistance.Worker.ClearCacheForThing(Caster);
+        }
         TickPrayers(delta);
         if((blessEnd|holyEnd|deathEnd)==0)return;
         if(blessEnd!=0 && blessEnd<=PowerTick){blessEnd=0;Invalidate();}
@@ -48,7 +53,7 @@ public sealed partial class OriginComp
         +Effects.Mod(Read()?.Scores[4]??10));
     static int Radius(string id)=>id switch{"bless"=>5,"massWord" or "massCure"=>6,"holyAura"=>9,"massHeal"=>16,_=>0};
     static int Limit(string id)=>id switch{"bless"=>3,"massWord" or "massCure"=>6,_=>int.MaxValue};
-    static float Reach(string id)=>id switch{"cure" or "regenerate" or "deathWard"=>1.5f,"spare"=>6,"sacred"=>24,_=>18};
+    static float Reach(string id)=>id switch{"cure" or "regenerate" or "deathWard" or "antidote" or "restore" or "greater"=>1.5f,"spare"=>6,"sacred"=>24,_=>18};
     static bool AutomaticPrayer(string id)=>id is "word" or "cure" or "spare" or "heal" or "sacred";
     internal string DivineDescription(string id)
     {
@@ -57,7 +62,9 @@ public sealed partial class OriginComp
         string effect=id switch{
             "sacred"=>$"Strike a hostile or ordered wild animal for {SacredPower} burn damage.",
             "bless"=>"+3 melee and shooting ratings for 30s on up to three allies.",
-            "restore"=>"Remove food poisoning or up to 50% toxic buildup.",
+            "restore"=>"Cure one common infection, disease, poisoning, blindness or hearing loss.",
+            "greater"=>"Remove one natural scar, chronic ailment, hypothermia or heatstroke.",
+            "antidote"=>"Clear food poisoning and toxic buildup. Halve further toxin exposure for 1 colony hour.",
             "deathWard"=>"Negate the next external hit of 20 or more damage within 6 colony hours.",
             "holyAura"=>"Allies take half damage from external attacks for 30s.",
             _=>MendDescription(id)
@@ -77,7 +84,6 @@ public sealed partial class OriginComp
         if(rank>0 && Capacity(rank)<=(spells?.used[rank]??0))return $"Requires a rank {rank} slot";
         return (id is "sacred" or "guiding" or "inflict" or "strike" or "sun" or "flare" or "blade" or "weapon" or "spirits") && Caster.WorkTagIsDisabled(WorkTags.Violent)?"Incapable of violence":null;
     }
-    static Hediff Poison(Pawn p)=>p.health.hediffSet.hediffs.FirstOrDefault(h=>h.def.defName is "FoodPoisoning" or "ToxicBuildup");
     bool Friendly(Pawn p)=>p!=null && p.Spawned && !p.Dead && p.Map==Caster.Map && p.Faction==Caster.Faction &&
         !p.HostileTo(Caster) && p.RaceProps.IsFlesh && RimDndMod.Included(p) && !p.Position.Fogged(p.Map);
     static bool InSight(Pawn from,Pawn to,float range)=>from.Position==to.Position ||
@@ -86,7 +92,8 @@ public sealed partial class OriginComp
     {
         var c=p.GetComp<OriginComp>();
         return id switch{
-            "restore"=>Poison(p)!=null,
+            "restore" or "greater"=>p.health.hediffSet.hediffs.Any(h=>Remedy(id,h)),
+            "antidote"=>c!=null && (!c.PoisonWard || p.health.hediffSet.hediffs.Any(h=>Remedy(id,h))),
             "bless"=>c!=null && c.blessEnd<=PowerTick && !p.Downed,
             "deathWard"=>c!=null && c.deathEnd<=PowerTick,
             "holyAura"=>c!=null && c.holyEnd<=PowerTick,
@@ -116,6 +123,7 @@ public sealed partial class OriginComp
                 Policy=id=="sacred"?SpellPolicy:"Downed or critical / also bleeding or below 70% / any eligible injury. Drafted allies and civilians are eligible.",
                 Use=()=>{
                     if(ReturnSpell(id)){AimReturn(id,rank);return;}
+                    if(id is "restore" or "greater"){AimRemedy(id,rank);return;}
                     if(self){BeginSpell(id,rank,Caster);return;}
                     Find.Targeter.BeginTargeting(new TargetingParameters{
                     canTargetSelf=true,canTargetPawns=true,canTargetBuildings=false,validator=t=>DivineTarget(id,t.Thing as Pawn,false)
@@ -153,6 +161,11 @@ public sealed partial class OriginComp
         if(ReturnSpell(id))return ReleaseReturn(id,rank);
         bool valid=CastProblem(id,rank,true)==null && DivineTarget(id,target,spells.automatic) &&
             (!spells.automatic || Auto(id,1,rank>0 && SlotsLeft(rank)==0));
+        Hediff treatment=null;
+        if(valid && id is ("restore" or "greater")){
+            treatment=target.health.hediffSet.hediffs.FirstOrDefault(h=>h.loadID==spells.remedy && Remedy(id,h));
+            valid=treatment!=null;
+        }
         CancelCast(valid);
         if(!valid)return false;
         bool combat=CombatPrayerDescription(id)!=null;
@@ -175,15 +188,21 @@ public sealed partial class OriginComp
                 case "bless":c.blessEnd=PowerTick+1800;c.Invalidate();break;
                 case "holyAura":c.holyEnd=PowerTick+1800;break;
                 case "deathWard":c.deathEnd=PowerTick+15000;break;
+                case "antidote":
+                    ClearRemedies(id,p);
+                    c.poisonWardEnd=PowerTick+2500;
+                    StatDefOf.ToxicResistance.Worker.ClearCacheForThing(p);
+                    break;
+                case "greater":
                 case "restore":
-                    var h=Poison(p);
-                    if(h.def.defName=="FoodPoisoning")p.health.RemoveHediff(h);
-                    else h.Severity=Math.Max(0,h.Severity-.5f);
+                    string label=treatment.Label;
+                    p.health.RemoveHediff(treatment);
+                    MoteMaker.ThrowText(p.DrawPos,p.Map,"Treated "+label);
                     break;
                 default:Mend(id,p);break;
             }
             CombatFeedback.Play(id is "holyAura" or "bless" or "deathWard"?BattleCue.Grace:BattleCue.Heal,p.DrawPos,p.Map,p==target);
-            if(id is "holyAura" or "bless" or "deathWard" or "spare" or "restore")
+            if(id is "holyAura" or "bless" or "deathWard" or "spare" or "antidote")
                 MoteMaker.ThrowText(p.DrawPos,p.Map,Pages[DivineIndex(id)].name);
         }
         return true;

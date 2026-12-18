@@ -18,7 +18,7 @@ Clerics and arcane casters have a **Spellbook** in Attributes and at the top of 
 
 At Cleric 1, draft a pawn and open **Spells**. Use **Spare the Dying** to tend a bleeding wound without erasing the injury. **Healing Word** takes a quarter second from up to 18 cells away. **Cure Wounds** takes 1.5 seconds at touch range and heals four more damage. All three can target the caster, other colonists and same-faction animals. The caster needs line of sight. Moving out of range or finishing treatment before release returns the reserved slot.
 
-Healing uses natural injuries, starting with the worst. Add the Wisdom modifier and another 3 for Life Clerics to each listed healing amount, once per patient. Ordinary healing, automatic triage, stabilization and martial self-healing only consider naturally recoverable injury records on present, natural parts. They leave implants, missing parts, scars, diseases and other status effects alone. Lesser Restoration specifically targets food poisoning and toxic buildup. Regenerate can also regrow one unoccupied limb or digit. The spell skips replacements and hidden missing parts under them. Remove an unwanted prosthesis through surgery before regrowing the limb.
+Healing uses natural injuries, starting with the worst. Add the Wisdom modifier and another 3 for Life Clerics to each listed healing amount, once per patient. Ordinary healing, automatic triage, stabilization and martial self-healing only consider naturally recoverable injury records on present, natural parts. They leave implants, missing parts, scars, diseases and other status effects alone. Heal and Mass Heal also have explicit curative effects, described below. Regenerate can also regrow one unoccupied limb or digit. The spell skips replacements and hidden missing parts under them. Remove an unwanted prosthesis through surgery before regrowing the limb.
 
 | Cleric level | Spell | Effect |
 |---|---|---|
@@ -26,20 +26,36 @@ Healing uses natural injuries, starting with the worst. Add the Wisdom modifier 
 | 1 | Sacred Flame | Free. Focused burn damage within 24 cells, scaling at character levels 5, 11 and 17. |
 | 1 | Healing Word / Cure Wounds | Heal 5 / 9 injury damage. |
 | 1 | Bless | Three allies gain +3 shooting and melee ratings for 30 seconds. |
-| 3 | Lesser Restoration | Clear food poisoning or reduce toxic buildup by 50 percentage points. |
+| 3 | Lesser Restoration | Touch to cure one eligible acute condition. |
+| 3 | Protection from Poison | Clear food poisoning and toxic buildup, then halve remaining toxin exposure for one colony hour. |
+| 3 | Gentle Repose | Pause natural decay and revival deadlines for ten colony days. |
 | 5 | Mass Healing Word | Heal 7 damage each on up to six allies within 6 cells of the target. |
 | 7 | Death Ward | Negate one external hit of at least 20 damage over six colony hours. |
 | 9 | Mass Cure Wounds | Heal 16 each on up to six allies within 6 cells of the target. |
-| 11 | Heal | Heal 40 damage on one ally. |
+| 9 | Greater Restoration | Touch to remove one natural scar, chronic ailment, hypothermia or heatstroke. |
+| 11 | Heal | Heal 40 damage on one ally and clear blood loss and eligible acute conditions. |
 | 13 | Regenerate | Regrow one eligible limb or digit, heal 18 damage and heal one per second for 30 seconds. |
 | 15 | Holy Aura | Allies within 9 cells of the target at release take half external damage for 30 seconds. |
-| 17 | Mass Heal | Heal 55 each on all eligible allies within 16 cells of the target. |
+| 17 | Mass Heal | Heal 55 per eligible ally within 16 cells of the target and clear blood loss and eligible acute conditions. |
 
 All cantrips and rank 1 spells arrive prepared. Learn later prayers in the spellbook. Each uses its own rank in the shared slot pool and has a six-second cooldown. Right-click Spare the Dying, Healing Word, Cure Wounds or Heal to enable triage. Cautious covers downed patients and those below 35% health. Balanced adds bleeding and health below 70%. Eager includes any eligible injury. Sacred Flame also supports Auto against engaged enemies and ordered wildlife. Group spells, wards, restoration and regeneration are manual.
+
+### Treating conditions
+
+Use **Spells** and choose a restoration spell. Hover over the patient to preview the treatment. Press **Tab** to cycle if several conditions qualify, then click to cast. Each cast treats the chosen condition only. If the condition resolves during the warmup, the spell releases its reservation.
+
+* **Lesser Restoration** covers Core wound infection, flu, plague, malaria, sleeping sickness, gut worms, muscle parasites, lung rot, food poisoning, toxic buildup, blindness and hearing loss. It includes animal flu and plague. It cannot replace a missing sense organ.
+* **Heal** and **Mass Heal** clear those conditions and restore lost blood. Auto triage still requires an injury, so use manual casting for an otherwise unwounded patient. Treat a serious bleed first to prevent more blood loss.
+* **Greater Restoration** covers one permanent natural injury, bad back, frailty, cataract, dementia, Alzheimer’s, asthma, heart artery blockage, carcinoma, hypothermia or heatstroke. Biological age stays the same. A condition can develop again, especially in continued heat or cold.
+* **Protection from Poison** applies to vanilla toxic resistance. It stacks with equipment by halving remaining exposure and leaves fallout on the map. The spell does not remove unrelated mod effects.
+
+These are RimWorld adaptations. Disease treatment follows the [2014 Basic Rules](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/spells). The poison, sensory and preservation effects draw on the [2024 spell descriptions](https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions). The blood-loss, temperature, scar and chronic-condition rules are specific to this mod. Only recognized Core conditions receive these cures.
 
 ### Bringing allies back
 
 Select **Spellbook → Revive** to compare the four tiers. Cast manually from **Spells** on an exposed same-faction corpse in sight. Bodies in graves or being carried must be placed on the map first. These prayers spend a shared spell slot. They require no serum. A failed eligibility check at release refunds the reservation.
+
+**Gentle Repose** is a rank 2 touch spell in **Revive**. A fresh or rotting corpse stays at its current decay level for ten colony days. Time spent preserved does not count toward any revival deadline. Recasting refreshes the duration. Refrigeration alone still counts against the deadline. Preservation never reverses existing decay or resets an expired window. Check the corpse inspector for remaining time and effective age. This Core implementation does not block other mods or DLC from reanimating a body.
 
 | Spell | Cleric level | Cast | Eligible body |
 |---|---|---|---|
@@ -52,7 +68,7 @@ The first two require viable organs and preserve amputations. The last two can r
 
 ### Battle and colony prayers
 
-The book groups spells under **All**, **Support**, **Combat** and **Revive**. Each domain gets one exclusive spell alongside the 26 common Cleric spells. Additional prayers are manual.
+The book groups spells under **All**, **Support**, **Combat** and **Revive**. Each domain gets one exclusive spell alongside the 29 common Cleric spells. Additional prayers are manual.
 
 | Cleric level | Spell | Effect |
 |---|---|---|

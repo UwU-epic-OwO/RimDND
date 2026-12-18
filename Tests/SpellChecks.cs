@@ -17,10 +17,10 @@ public sealed partial class OriginComp
             var path=PathClass.Cleric;
             check(Advance(path,build.NeedsTraining(path)?build.AvailableTrainings(path)[0]:"","",n==3?"Life":"",null),"Life cleric "+n);
         }
-        check(NewPages==19 && DivineRank==9 && Actions().Count(a=>a.Kind==TrayKind.Spells)==8 &&
+        check(NewPages==22 && DivineRank==9 && Actions().Count(a=>a.Kind==TrayKind.Spells)==8 &&
             !TryArmor() && !AvailablePage(0),"Cleric access and preparation");
         for(int i=5;i<Pages.Length;i++)if(AvailablePage(i) && !Learned(i))check(ChangePage(i),"Learn "+Pages[i].name);
-        check(Actions().Count(a=>a.Kind==TrayKind.Spells)==27,"All cleric spells prepared");
+        check(Actions().Count(a=>a.Kind==TrayKind.Spells)==30,"All cleric spells prepared");
         var wound=HediffMaker.MakeHediff(DefDatabase<HediffDef>.GetNamed("Cut"),Caster,Caster.RaceProps.body.corePart);
         wound.Severity=4;
         Caster.health.AddHediff(wound);
@@ -52,7 +52,7 @@ public sealed partial class OriginComp
         check(regenerationTicks==0,"Regeneration expires");
         var food=HediffMaker.MakeHediff(DefDatabase<HediffDef>.GetNamed("FoodPoisoning"),Caster);
         Caster.health.AddHediff(food);
-        check(BeginSpell("restore",2,Caster) && ReleaseSpell() && Poison(Caster)==null,"Remove food poisoning");
+        check(BeginSpell("restore",2,Caster) && ReleaseSpell() && !Caster.health.hediffSet.hediffs.Contains(food),"Remove food poisoning");
         check(BeginSpell("holyAura",8,Caster) && ReleaseSpell(),"Cast holy aura");
         var bullet=new DamageInfo(DamageDefOf.Bullet,12);
         bool protectedHit=false;
