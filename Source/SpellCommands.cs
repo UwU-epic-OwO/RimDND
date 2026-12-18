@@ -179,8 +179,8 @@ public sealed partial class OriginComp
         if (Wizard>=2)
             yield return new CombatAction {
                 Id="recovery", Name="Arcane Recovery", Kind=TrayKind.Spells, Icon=FeatureArt.Recovery,
-                Count=recovered?"0/1":"1/1", Disabled=!SpellReady?"Caster unavailable":recovered?"Already used":Recoverable==0?"No eligible spent slot":null,
-                Description=$"Restore one spent slot, highest eligible first, up to rank {Math.Min(5,(Wizard+1)/2)}. Once per long rest.",
+                Count=recovered?"0/1":"1/1", Disabled=!SpellReady?"Caster unavailable":recovered?ArcaneWait:Recoverable==0?"No eligible spent slot":null,
+                Description=$"Restore one spent slot, highest eligible first, up to rank {Math.Min(5,(Wizard+1)/2)}. Once every 24 colony hours.",
                 Policy="Recover at zero / half / any missing slots. Reserve last keeps this manual.",
                 CanReserve=true, Use=Recover
             };

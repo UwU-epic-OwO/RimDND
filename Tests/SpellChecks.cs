@@ -19,7 +19,12 @@ public sealed partial class OriginComp
         }
         check(NewPages==23 && DivineRank==9 && Actions().Count(a=>a.Kind==TrayKind.Spells)==8 &&
             !TryArmor() && !AvailablePage(0),"Cleric access and preparation");
+        check(Caster.Drafted && !ChangePage(2) && !ChangePage(DivineIndex("massWord")) &&
+            NewPages==23 && !Learned(DivineIndex("massWord")),"Drafted Cleric cannot learn a spell");
+        Caster.drafter.Drafted=false;
         for(int i=5;i<Pages.Length;i++)if(AvailablePage(i) && !Learned(i))check(ChangePage(i),"Learn "+Pages[i].name);
+        Caster.drafter.Drafted=true;
+        check(!ChangePage(DivineIndex("cure")) && Prepared("cure"),"Drafted Cleric cannot store a spell");
         check(Actions().Count(a=>a.Kind==TrayKind.Spells)==31,"All cleric spells prepared");
         var wound=HediffMaker.MakeHediff(DefDatabase<HediffDef>.GetNamed("Cut"),Caster,Caster.RaceProps.body.corePart);
         wound.Severity=4;
@@ -79,9 +84,41 @@ public sealed partial class OriginComp
     // Fast-forward a completed warmup only in the isolated probe.
     internal bool ProbeArmor() => TryArmor() && ReleaseSpell();
 
+    internal void CheckLoadedSlot(Action<bool,string> check){
+        check(spells.Used(1)==1 && spells.returns[1][0]>PowerTick && spells.returns[1][0]<=PowerTick+SlotDay,
+            "Loaded slot retains its deadline");
+    }
+    void ProbeSlotTimers(Action<bool,string> check){
+        check(RecoveryRequirement(true,.5f,null)==null && RecoveryRequirement(true,1,RestCategory.Rested)==null,
+            "Sleepless and rested casters both qualify");
+        check(RecoveryRequirement(true,.49f,null)!=null && RecoveryRequirement(false,1,RestCategory.Rested)!=null &&
+            RecoveryRequirement(true,1,RestCategory.Tired)!=null,"Consciousness, sleep and fatigue hold due slots");
+        int now=PowerTick;
+        spells=new SpellState();
+        PaySlot(1);
+        spells.Spend(1,now+SlotDay+7500);
+        PaySlot(2);
+        check(!HasDueSlot(now+SlotDay-1) && HasDueSlot(now+SlotDay) && SlotForecast.Contains("24h"),"Separate 24-hour timers");
+        ReturnSlots(now+SlotDay,false);
+        check(spells.Used(1)==2 && spells.Used(2)==1,"Tired caster keeps debt");
+        ReturnSlots(now+SlotDay+250,true);
+        check(spells.Used(1)==1 && spells.Used(2)==0 && !HasDueSlot(now+SlotDay+7499),"Only mature slots return");
+        ReturnSlots(now+SlotDay+7500,true);
+        check(spells.Used(1)==0,"Later slot returns on its own schedule");
+        spells.Spend(1,now+500);
+        PaySlot(1);
+        Recover();
+        check(spells.Used(1)==1 && spells.returns[1][0]==now+500 && spells.arcaneDue==now+SlotDay,"Arcane Recovery cancels the longest wait");
+        ReturnSlots(now+500,true);
+        check(spells.Used(1)==0 && recovered,"Arcane Recovery independent of natural returns");
+        ReturnSlots(now+SlotDay,true);
+        check(!recovered,"Arcane Recovery resets after one day");
+        spells=new SpellState();
+    }
+
     internal void ProbeSpells(Action<bool,string> check)
     {
-        var old = (build,spells,origin,recovered,barrier,armorUntil,spellReady,spent,refillAt,sleepTicks,reactionUntil);
+        var old = (build,spells,origin,barrier,armorUntil,spellReady,spent,reactionUntil);
         var automation = (policies,reserves,pausedAutomation);
         var stance = Caster.stances.curStance;
         bool drafted = Caster.Drafted;
@@ -93,13 +130,14 @@ public sealed partial class OriginComp
             reserves = null;
             Caster.drafter.Drafted = true;
             Caster.stances.SetStance(new Stance_Mobile());
-            pausedAutomation = recovered = false;
-            barrier = armorUntil = reactionUntil = refillAt = sleepTicks = 0;
+            pausedAutomation = false;
+            barrier = armorUntil = reactionUntil = 0;
             for (int i=1;i<=3;i++)
                 if (!build.Take(PathClass.Wizard,i==1?"Scholarship":"","",i==3?"Evocation":""))
                     throw new Exception("Spell probe wizard allocation");
             check(SpellDamage(true)==20 && SpellDamage(false)>=13,"Evocation ray damage and Fire Bolt scaling");
             check(MaxSlots==6 && SlotsLeft(1)==4 && SlotsLeft(2)==2,"Wizard shared ranks 1 and 2");
+            ProbeSlotTimers(check);
             spent=5;
             spellReady=PowerTick+60;
             MigrateCharges();
@@ -142,7 +180,7 @@ public sealed partial class OriginComp
             check(stopped && spells.shield==32 && SlotsLeft(1)==3,"Auto Shield absorbs triggering hit");
             spells.shield=0;
             spells.shieldReady=reactionUntil=0;
-            spells.used[1]=3;
+            while(spells.Used(1)<3)PaySlot(1);
             incoming = new DamageInfo(DamageDefOf.Bullet,30);
             stopped=false;
             ShieldHit(ref incoming,ref stopped,true);
@@ -154,11 +192,11 @@ public sealed partial class OriginComp
             check(!blocked && shot.Amount==6 && !Shielded,"Shield exhausts exactly 48 damage");
             Recover();
             Recover();
-            check(recovered && spells.used[3]==0 && SlotsLeft(1)==0,"Arcane Recovery restores highest eligible rank once");
+            check(recovered && spells.Used(3)==0 && SlotsLeft(1)==0,"Arcane Recovery restores highest eligible rank once");
         }
         finally
         {
-            (build,spells,origin,recovered,barrier,armorUntil,spellReady,spent,refillAt,sleepTicks,reactionUntil)=old;
+            (build,spells,origin,barrier,armorUntil,spellReady,spent,reactionUntil)=old;
             (policies,reserves,pausedAutomation)=automation;
             Caster.drafter.Drafted=drafted;
             if(Caster.stances.curStance!=stance)Caster.stances.SetStance(stance);

@@ -73,7 +73,7 @@ public sealed partial class OriginComp
         ("earth","Summon Elemental",4,153,"Conjuration","You call an earth elemental to mine, build and defend your colony. You can draft it and give it equipment. You can have only one earth elemental at a time."),
         ("gate","Arcane Gate",6,154,"Conjuration","You link the ground at your feet to a visible point more than 3 cells away. Right-click a portal to walk through it with your load. Use Traverse Gate to move a downed ally."),
         ("teleport","Teleport",7,155,"Conjuration","Choose a point on this map or take a party across the world. Up to eight companions can travel with you. On a world journey, you may bring as much cargo as the party can carry."),
-        ("circle","Teleportation Circle",5,156,"Conjuration","You inscribe a circle linked to a permanent settlement on this world layer. Load travelers and supplies, then send them together. You may stay behind.")
+        ("circle","Teleportation Circle",5,156,"Conjuration","In a clear 3×3 area, you inscribe a circle linked to a permanent settlement on this layer. Load travelers and supplies, then send them together. You may stay behind.")
     };
     internal int DivineRank=>Math.Min(9,((build?.Rank(PathClass.Cleric)??0)+1)/2);
     internal bool HasBook=>Active && (ArcaneRank>0 || DivineRank>0);
@@ -114,9 +114,10 @@ public sealed partial class OriginComp
         for(int i=0;i<Pages.Length;i++)
             if(Pages[i].rank>Math.Max(PageRank(i,previous,divine,wizard),1) && AvailablePage(i))(toLearn??=new()).Add(Pages[i].id);
     }
+    internal string PreparationLock=>Caster.Drafted?"Undraft to change prepared spells":CastingSpell?"Finish casting first":null;
     internal bool ChangePage(int i)
     {
-        if(!CanAdvance || (uint)i>=Pages.Length || !AvailablePage(i) || CastingSpell)return false;
+        if(!CanAdvance || (uint)i>=Pages.Length || !AvailablePage(i) || PreparationLock!=null)return false;
         string id=Pages[i].id;
         if(!Learned(i))toLearn.Remove(id);
         else if(!(unprepared??=new()).Add(id))unprepared.Remove(id);
@@ -252,7 +253,7 @@ internal sealed partial class Spellbook
                 float size=Math.Min(49,r.height-7);
                 FeatureArt.Draw(entry.icon,r.x+6,r.center.y-size/2,size,open?1f:.48f);
                 TextLine(new(r.x+63,r.center.y-24,left-70,24),entry.name,i==selected?Gold:Light);
-                string status=!open?"Locked":!known?"Learn now":on?"Prepared":"Stored";
+                string status=!open?"Locked":!known?"New":on?"Prepared":"Stored";
                 TextLine(new(r.x+63,r.center.y,left-70,24),(entry.rank==0?"Cantrip":"Rank "+entry.rank)+"   ·   "+status,!open?Style.Muted:!known?Gold:on?Green:Style.Muted);
                 if(Widgets.ButtonInvisible(r)){selected=i;scroll=Vector2.zero;}
             }
@@ -262,9 +263,9 @@ internal sealed partial class Spellbook
             DrawEntry(x,rw,foot,unlocked);
             string label=!owner.Learned(selected)?"Learn & prepare":owner.Prepared(page.id)?"Unprepare":"Prepare";
             var control=new Rect(x+rw*.15f,foot-48,rw*.7f,37);
-            if(unlocked && !owner.CastingSpell){
+            if(unlocked && owner.PreparationLock==null){
                 if(Link(control,label,true))owner.ChangePage(selected);
-            }else TextLine(control,unlocked?"Finish casting first":"Requires a higher class rank",Style.Muted,Mid);
+            }else TextLine(control,unlocked?owner.PreparationLock:"Requires a higher class rank",Style.Muted,Mid);
         }finally{Widgets.EndGroup();}
     }
 }

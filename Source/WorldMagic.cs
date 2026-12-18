@@ -19,7 +19,9 @@ public sealed partial class OriginComp
                 canTargetLocations=true,canTargetBuildings=false,canTargetPawns=false,
                 validator=t=>t.Map==map && TransitCircle.CanPlace(Caster,t.Cell)
             },t=>StartJourney(circle,tile,t.Cell),t=>{
-                if(Caster.Map==map && Find.CurrentMap==map)GenDraw.DrawRadiusRing(Caster.Position,6);
+                if(Caster.Map!=map || Find.CurrentMap!=map)return;
+                GenDraw.DrawRadiusRing(Caster.Position,6);
+                TransitCircle.Preview(Caster,UI.MouseCell());
             });
         },PawnStyle);
     }

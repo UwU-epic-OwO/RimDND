@@ -42,7 +42,7 @@ public sealed partial class OriginComp
             Impact(5,5);Impact(16,0);Impact(16,0);Impact(16,0);Impact(2,2);
             check(SlotsLeft(1)==3,"Shield pays once and absorbs follow-up");
             spells=new SpellState();reactionUntil=0;
-            spells.used[1]=3;
+            while(spells.Used(1)<3)PaySlot(1);
             Impact(20,20);
             Actions().Single(a=>a.Id=="shield").Use();
             check(SlotsLeft(1)==0 && Shielded,"Auto holds last slot, manual Shield uses it");

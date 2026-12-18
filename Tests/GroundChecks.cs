@@ -18,7 +18,7 @@ public sealed partial class OriginComp
         check(BeginGround("misty",2,cell) && ReleaseSpell() && Caster.Position==cell,"Misty Step");
         check(BeginGround("door",4,from) && ReleaseSpell() && Caster.Position==from,"Door return");
         divineReady.Remove("door");
-        spells.used[4]=0;
+        spells.returns[4]?.Clear();
         var friend=PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist,Faction.OfPlayer,Caster.Map.Tile);
         GenSpawn.Spawn(friend,cell,Caster.Map);
         try{
@@ -73,7 +73,7 @@ public sealed partial class OriginComp
         check(focusField==null,"Field expiry");
         check(BeginGround("fog",1,far) && ReleaseSpell() && GasUtility.GasDensity(far,map,GasType.BlindSmoke)>0,"Fog creates Core smoke");
         check(ChangePage(DivineIndex("steel")),"Learn Steel Wind Strike");
-        spells.used[5]=0;
+        spells.returns[5]?.Clear();
         var enemy=PawnGenerator.GeneratePawn(PawnKindDefOf.Pirate,Faction.OfPirates,map.Tile);
         var spot=GenRadial.RadialCellsAround(from,10,false).First(c=>GroundTarget("misty",c) && !from.InHorDistOf(c,5) &&
             GenAdj.CardinalDirections.Any(d=>GroundTarget("misty",c+d)));

@@ -49,7 +49,7 @@ Wizard and Sorcerer unlock the first group at rank 1, Scorching Ray at 3 and Has
 
 Ordinary spells have independent six-second cooldowns. Canceling a warmup releases the reserved slot. Fire Bolt and Scorching Ray require sight within 24 cells. Shots can hit allies or ignite terrain. Automated attacks need a visible engaged hostile or explicitly targeted wild animal within 8 / 16 / 24 cells and a clear lane for shots. Shield and Mage Armor reserve the final rank 1 slot by default.
 
-Shared slots refill after four hours of sleep or a day from first expenditure, at most once per day. Add all Wizard, Sorcerer, Bard, Cleric and Druid ranks. Add half of each Ranger and Paladin rank total rounded up. For Eldritch Knight and Arcane Trickster add one third of each rank total rounded down, or rounded up when it is the only casting class. Warlock pact slots remain reserved.
+Each shared slot returns 24 colony hours after use. Due slots wait until the caster is awake, standing, at least 50% conscious and rested. Pawns without a Rest need skip the rest check. Add all Wizard, Sorcerer, Bard, Cleric and Druid ranks. Add half of each Ranger and Paladin rank total rounded up. For Eldritch Knight and Arcane Trickster add one third of each rank total rounded down, or rounded up when it is the only casting class. Warlock pact slots remain reserved.
 
 | Caster level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -834,7 +834,7 @@ When loading an older save, duplicate training changes to an available proficien
 | Rank | Features and effects |
 |---:|---|
 | 1 | [Chill Touch and False Life](README.md#wizard-necromancy)<br>[Mage Hand, Find Familiar, Unseen Servant, Fog Cloud and Grease](README.md#wizard-conjuration)<br>[Fire Bolt, Mage Armor and Shield](#spellcasting)<br>**Ritual Adept** (active). Unseen Servant hauls and cleans indefinitely. Cast rituals without a spell slot. |
-| 2 | **Arcane Recovery** (active). Once per long rest restore one spent slot, highest eligible first. Maximum slot rank is half Wizard rank rounded up, capped at 5.<br>**Scholar** · Extract more research from each session. Research Speed +15% |
+| 2 | **Arcane Recovery** (active). Once every 24 colony hours restore one spent slot, highest eligible first. Maximum slot rank is half Wizard rank rounded up, capped at 5.<br>**Scholar** · Extract more research from each session. Research Speed +15% |
 | 3 | **Choose a subclass** · Abjuration, Divination, Evocation, Illusion<br>[Hold Person](README.md#saving-throws)<br>[Ray of Enfeeblement and Gentle Repose](README.md#wizard-necromancy)<br>[Misty Step, Web and Cloud of Daggers](README.md#wizard-conjuration)<br>[Scorching Ray](#spellcasting) |
 | 4 | **Ability improvement** · +2 points |
 | 5 | [Animate Dead and Vampiric Touch](README.md#wizard-necromancy)<br>[Summon Fey](README.md#wizard-conjuration)<br>[Haste](#spellcasting)<br>Reserved · **Memorize Spell** · Change a prepared spell after study. |

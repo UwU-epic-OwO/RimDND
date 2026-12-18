@@ -16,16 +16,37 @@ internal sealed partial class CharacterSheet
 public sealed partial class OriginComp
 {
     TransitCircle demo;
+    IntVec3 preview;
+    internal void PreviewSeal(){
+        GenDraw.DrawRadiusRing(Caster.Position,6);
+        TransitCircle.Preview(Caster,preview);
+    }
     void ProbeCircle(Action<bool,string> check){
         var map=Caster.Map;
         var town=Find.WorldObjects.Settlements.First(s=>WorldDestinations.Problem(map.Tile,s.Tile,true)==null);
         var wild=WorldDestinations.Nearby(map.Tile);
-        var cell=GenRadial.RadialCellsAround(Caster.Position,6,false).Last(c=>TransitCircle.CanPlace(Caster,c));
+        // The earlier combat probes leave stockpiles and corpses near the caster.
+        // Move to a reachable clearing with room for two distinct destinations.
+        var clearing=GenRadial.RadialCellsAround(Caster.Position,45,false).First(c=>
+            TransitCircle.OpenSeal(map,c) && TransitCircle.OpenSeal(map,c+IntVec3.East*4) &&
+            (c+IntVec3.East*2).Standable(map) && (c+IntVec3.East*2).GetFirstPawn(map)==null &&
+            GenSight.LineOfSight(c,c+IntVec3.East*4,map,true) &&
+            Caster.CanReach(c,Verse.AI.PathEndMode.OnCell,Danger.Some));
+        Caster.Position=clearing+IntVec3.East*2;
+        Caster.Notify_Teleported();
+        var cell=clearing;
+        check(TransitCircle.CanPlace(Caster,cell) && !TransitCircle.CanPlace(Caster,IntVec3.Invalid),"Circle requires valid ground");
+        var blocker=ThingMaker.MakeThing(ThingDefOf.Steel);
+        GenSpawn.Spawn(blocker,cell+new IntVec3(1,0,1),map);
+        check(!TransitCircle.CanPlace(Caster,cell),"A blocked corner invalidates the entire seal");
+        blocker.Destroy();
         int left=SlotsLeft(5);
         check(!StartJourney(true,wild,cell) && SlotsLeft(5)==left,"No circle to wilderness");
         check(StartJourney(true,town.Tile,cell) && ReleaseSpell(),"Cast circle to settlement "+CastProblem("circle",5));
         demo=map.listerThings.ThingsOfDef(ThingDef.Named("RimRealms_Circle")).OfType<TransitCircle>().Single();
         check(demo.charged && !demo.bound && SlotsLeft(5)==left-1 && demo.Problem()!=null && demo.GetGizmos().Any(),"Circle needs a load");
+        check(!TransitCircle.CanPlace(Caster,cell+new IntVec3(2,0,2)) && demo.OccupiedRect().Area==1 &&
+            cell.Standable(map),"One walkable tile with no overlapping seal art");
         var cargo=ThingMaker.MakeThing(ThingDefOf.Steel);
         cargo.stackCount=25;
         check(demo.Hold.innerContainer.TryAdd(cargo,false),"Load supplies");
@@ -33,7 +54,9 @@ public sealed partial class OriginComp
         check(cargo.Spawned && cargo.stackCount==25,"Cancel returns cargo");
         cargo.Destroy();
         check(WorldObjectDefOf.Caravan.comps.Any(c=>c.compClass==typeof(CaravanMagic)),"Caravan spell controls registered");
-        var second=GenRadial.RadialCellsAround(Caster.Position,6,false).First(c=>TransitCircle.CanPlace(Caster,c));
+        var second=clearing+IntVec3.East*4;
+        check(TransitCircle.CanPlace(Caster,second),"Second seal fits the clearing "+second+" from "+Caster.Position+" clear "+TransitCircle.OpenSeal(map,second));
+        preview=second;
         var traveler=PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist,Faction.OfPlayer,map.Tile);
         var caster=traveler.GetComp<OriginComp>();
         caster.build=build;

@@ -100,6 +100,7 @@ internal sealed partial class Spellbook
     void DrawEntry(float x,float w,float foot,bool unlocked){
         var page=OriginComp.Pages[selected];
         TextLine(new(x,0,w,24),owner.SlotSummary,Style.Muted,Mid);
+        TooltipHandler.TipRegion(new Rect(x,0,w,24),owner.SlotForecast);
         FeatureArt.Draw(page.icon,x+2,28,58);
         TextLine(new(x+70,24,w-72,35),page.name,Gold,TextAnchor.MiddleLeft,true);
         string subtitle=(page.rank==0?"Cantrip":"Rank "+page.rank)+"   ·   "+page.school+"   ·   "+string.Join(", ",tags[selected][2]);

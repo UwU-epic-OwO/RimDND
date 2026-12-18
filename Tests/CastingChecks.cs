@@ -41,7 +41,7 @@ public sealed partial class OriginComp
             check(WorstWound(patient)==null,"Explicit enemy receives group heal "+WorstWound(patient)?.Severity);
             patient.Kill(null);
             var body=patient.Corpse;
-            spells.used[2]=Capacity(2);
+            while(spells.Used(2)<Capacity(2))PaySlot(2);
             check(!BeginReturn("repose",2,body) && BeginReturn("repose",0,body) &&
                 spells.release-PowerTick==Warmup("repose",0) && ReleaseSpell() && body.GetComp<ReposeComp>().ActiveAt(PowerTick),"Ritual without slots");
         }finally{

@@ -128,7 +128,7 @@ public sealed partial class ClassWindow : Window
         (FeatureArt.Champion,"Champion","Gain 10% melee damage. This multiplies with Strength and Dueling."),
         (FeatureArt.Bolt,"Fire Bolt","You hurl a mote of flame. Its damage increases with your casting ability and character level.\nCantrip   ·   24 cells   ·   6-second cooldown"),
         (FeatureArt.Armor,"Mage Armor",$"Spend 1 slot to block {OriginComp.WardCapacity} ranged damage for 6 hours. Ordinary armor is allowed. A shield belt suspends the barrier."),
-        (FeatureArt.Recovery,"Arcane Recovery","Restore one spent spell slot once per rest. Four hours of sleep refill spent slots."),
+        (FeatureArt.Recovery,"Arcane Recovery","Restore one spent spell slot every 24 colony hours. Each slot also returns naturally one day after use."),
         (FeatureArt.Evocation,"Evocation","Your Fire Bolt and each ray of Scorching Ray deal 2 extra damage."),
         (FeatureArt.Ray,"Scorching Ray","You loose three rays of fire at a creature. Each slot rank above 2 adds one ray.\nRank 2   ·   24 cells   ·   6-second cooldown"),
         (FeatureArt.Training,"Training","Choose a new proficiency at starting rank 1 or rank 3 in each later class. "+Scaling)

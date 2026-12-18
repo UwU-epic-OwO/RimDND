@@ -8,7 +8,9 @@ Free, unofficial development project. Original contributions are licensed under 
 
 Open **Attributes** for a pawn's abilities and theme. Classed colonists get a larger sheet with in-place pages for class features, proficiencies, spells and all effects. When points are available, use + and − beside the scores on **Abilities**. Preview the effects, then apply one or more points. Unspent points carry over. Origins sits beneath the theme selector. The button beside the level crest opens the separate planner. The **Classes** command on the map opens the planner even between levels. **Level up** replaces it when enough XP is banked.
 
-Clerics and arcane casters have a **Spellbook** in Attributes and at the top of Spells. For arcane casters, Fire Bolt, Mage Armor and Shield arrive prepared. New Scorching Ray and Haste unlocks appear with a plus sign. Click **Learn & prepare** once. Store or prepare any learned spell for free outside a cast. Storing a spell hides its ranks and disables automation while preserving the policies. Existing saves keep all previously available spells prepared.
+Clerics and arcane casters have a **Spellbook** in Attributes and at the top of Spells. For arcane casters, Fire Bolt, Mage Armor and Shield arrive prepared. New Scorching Ray and Haste unlocks appear with a plus sign. Click **Learn & prepare** once. Learn, prepare or store as many spells as you like while undrafted and between casts. Drafted pawns can still read the spellbook. Storing a spell hides its ranks and disables automation while preserving the policies. Existing saves keep all previously available spells prepared.
+
+Each spent spell slot returns **24 colony hours after that cast**. A slot spent at 9 AM comes back the next morning at 9 AM, even if another slot was spent at noon. A due slot waits for the caster to be awake, not downed, at least 50% conscious and in RimWorld’s Rested category. Pawns without a Rest need skip the fatigue check. Eligibility is checked about every six game minutes, including in caravans. Hover over the slot counts in the spellbook or tray for individual timers. Arcane Recovery restores the most recently spent slot of the highest eligible rank and has its own 24-hour timer. Old saves retain their existing refill deadline for previously spent slots.
 
 [Character controls](Screenshots/CharacterHub.png) · [Spellbook](Screenshots/LiveSpellbook.png) · [Mage Armor, Shield and Haste](Screenshots/Magic.png)
 
@@ -66,7 +68,7 @@ Choose ground within range directly. These spells never walk the caster into a h
 
 ### Travel between settlements
 
-**Teleportation Circle** costs a rank 5 slot and 50 silver. Choose a permanent settlement of any faction, then place the [circle](Screenshots/TeleportationCircle.png) within six cells. The route is always accurate. Wilderness, temporary camps and quest sites cannot receive a circle. You can change the destination before sending.
+**Teleportation Circle** costs a rank 5 slot and 50 silver. Choose a permanent settlement of any faction, then place the [circle](Screenshots/TeleportationCircle.png) within six cells. Its [placement preview](Screenshots/CirclePlacement.png) shows the full 3×3 area in green or red. All nine cells must be clear of structures, construction plans, loose items, corpses, trees and fire. The center remains a single walkable building tile. The route is always accurate. Wilderness, temporary camps and quest sites cannot receive a circle. You can change the destination before sending.
 
 Select **Load** to [assign passengers and supplies](Screenshots/LoadCircle.png) using the transport pod dialog. Wait for loading to finish and choose **Send**. The limit is 500 kg including passengers. Send at least one mobile colonist to lead a caravan. The Wizard may stay behind. Cargo alone goes into your receiving colony or can be given to a foreign base as a confirmed gift. Arriving with a party leaves you in control of whether to trade or attack.
 

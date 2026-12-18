@@ -220,7 +220,7 @@ internal sealed class CombatTray : Window
         {
             var line=new Rect(0,y,w,24);
             Label(line,slots,Style.Muted,TextAnchor.MiddleLeft,slots.Length>55);
-            TooltipHandler.TipRegion(line,"Shared spell slots\n"+slots);y+=25;
+            TooltipHandler.TipRegion(line,owner.SlotForecast);y+=25;
         }
         var sustained=actions.Where(a=>a.Id is "endHaste" or "cancelCast").ToArray();
         if(sustained.Length>0)

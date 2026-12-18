@@ -109,7 +109,7 @@ public sealed partial class OriginComp
         if(ModsConfig.AnomalyActive)check(pawn.health.hediffSet.hediffs.Any(h=>h is ReposeWard),"Reloaded ward");
         check(CastingSpell && spells.cast=="trueReturn" && pawn?.Dead==true && SlotsLeft(9)==0,
             "Saved body and rank nine reservation");
-        check(ReleaseSpell() && !pawn.Dead && pawn.Spawned && SlotsLeft(9)==0 && spells.used[9]==1,
+        check(ReleaseSpell() && !pawn.Dead && pawn.Spawned && SlotsLeft(9)==0 && spells.Used(9)==1,
             "Reloaded True Resurrection pays once");
         check(!pawn.health.hediffSet.hediffs.Any(h=>h is ReposeWard),"No ward after reloaded return");
     }

@@ -160,6 +160,7 @@ public sealed partial class GameProbe : GameComponent
                         Check(b.Scores[0]==b.Base[0]+Math.Min(3,b.Child[0]+b.Adult[0])+2,"reloaded ability allocation");
                         Report("Complete");UnityEngine.Application.Quit();return;
                     }
+                    comp.CheckLoadedSlot(Check);
                     Check(comp.themeOverride==1 && !comp.Prepared("shield") && comp.Prepared("ray") && comp.ChangePage(2),"Saved theme, learned and prepared spells");
                     Check(comp.Fighter==2 && comp.Wizard==3 && comp.Slots==5 && comp.Surging,"saved levels and powers");
                     Check(comp.AutoPaused && comp.Mode("shield")==AutoMode.Balanced && !comp.Reserve("shield"),"saved Auto pause, policy and reserve");
@@ -176,7 +177,7 @@ public sealed partial class GameProbe : GameComponent
                     var recovery=comp.SpellActions().First(a=>a.Id=="recovery");
                     recovery.Use();
                     recovery.Use();
-                    Check(comp.Slots==5,"recovery once per rest");
+                    Check(comp.Slots==5,"Arcane Recovery cannot be used twice");
                     comp.MarkCombat();
                     Find.CameraDriver.SetRootPosAndSize((subject.DrawPos+spellTarget.DrawPos)*.5f,11f);
                     Find.TickManager.CurTimeSpeed=TimeSpeed.Normal;
@@ -339,6 +340,9 @@ public sealed partial class GameProbe : GameComponent
                     Check(planner.Confirm(),"secondary training");
                     Check(new ClassWindow(c).Selected==PathClass.Wizard,"continue to rank 4");
                     Check(c.NewPages==7 && !c.Prepared("ray") && !c.Prepared("ray3"),"Ray awaits learning");
+                    subject.drafter.Drafted=true;
+                    Check(!c.ChangePage(3) && !c.ChangePage(2) && c.Prepared("shield") && c.NewPages==7,"Drafted spellbook is read only");
+                    subject.drafter.Drafted=false;
                     Check(c.ChangePage(3) && c.Learned(3) && c.Prepared("ray3"),"Learn all ray ranks");
                     Check(c.ChangePage(3) && !c.Actions().Any(a=>a.Id=="ray") && c.ChangePage(3),"Unprepare and restore Ray");
                     foreach(var id in new[]{"repose","enfeeble","hold","misty","web","daggers"})Check(c.ChangePage(Array.FindIndex(OriginComp.Pages,x=>x.id==id)),"Learn "+id);
@@ -446,8 +450,10 @@ public sealed partial class GameProbe : GameComponent
                     Check(sound!=null && !sound.sustain && !sound.isUndefined && sound.subSounds.Count>0,"Core sound "+cue);
                 }
                 if(frames==260){((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
-                    c.ProbeRestoration(Check);c.ProbeLimbs(Check);c.ProbeReturns(Check);c.ProbePrayers(Check);c.ProbeNecro(Check);c.ProbeServant(Check);c.ProbeFamiliar(Check);c.ProbeFey(Check);c.ProbeGround(Check);c.ProbeSaves(Check);c.ProbeApproach(Check);
+                    c.ProbeRestoration(Check);c.ProbeLimbs(Check);c.ProbeReturns(Check);c.ProbePrayers(Check);subject.drafter.Drafted=false;c.ProbeNecro(Check);c.ProbeServant(Check);c.ProbeFamiliar(Check);c.ProbeFey(Check);c.ProbeGround(Check);c.ProbeSaves(Check);c.ProbeApproach(Check);
                     c.ProbeTravel(Check);Messages.Clear();c.PreviewCircle();}
+                if(frames==260 || frames==261)c.PreviewSeal();
+                if(frames==261)Shot("CirclePlacement");
                 if(frames==262)Shot("TeleportationCircle");
                 if(frames==263)c.PreviewLoad();
                 if(frames==265)Shot("LoadCircle");

@@ -7,8 +7,8 @@ namespace RimDND;
 
 public sealed partial class OriginComp
 {
-    int surgeUntil, surgeReady, spellReady, armorUntil, spent, refillAt, sleepTicks, spellRestReady;
-    bool recovered;
+    int surgeUntil, surgeReady, spellReady, armorUntil, spent;
+    bool recovered=>spells?.arcaneDue>0;
     float barrier;
     Pawn Caster => (Pawn)parent;
     static int PowerTick => Find.TickManager?.TicksGame ?? 0;
@@ -71,28 +71,38 @@ public sealed partial class OriginComp
         Scribe_Values.Look(ref armorUntil, "rimDndArmorUntil");
         Scribe_Values.Look(ref barrier, "rimDndBarrier");
         Scribe_Values.Look(ref spent, "rimDndSpent");
-        Scribe_Values.Look(ref refillAt, "rimDndRefillAt");
-        Scribe_Values.Look(ref sleepTicks, "rimDndSleepTicks");
-        Scribe_Values.Look(ref spellRestReady, "rimDndSpellRestReady");
-        Scribe_Values.Look(ref recovered, "rimDndRecovered");
         Scribe_Deep.Look(ref spells, "rimDndSpells");
         if (Scribe.mode == LoadSaveMode.LoadingVars)
         {
             spells ??= new SpellState();
-            MigrateCharges();
+            int refillAt=0,restReady=0,sleep=0;
+            bool oldRecovery=false;
+            Scribe_Values.Look(ref refillAt,"rimDndRefillAt");
+            Scribe_Values.Look(ref restReady,"rimDndSpellRestReady");
+            Scribe_Values.Look(ref sleep,"rimDndSleepTicks");
+            Scribe_Values.Look(ref oldRecovery,"rimDndRecovered");
+            MigrateCharges(Math.Max(restReady,sleep>=10000?1:refillAt),oldRecovery);
         }
     }
 
     // Only old builds wrote rimDndSpent. Retain the debt, ward and legacy cooldown once.
-    void MigrateCharges()
+    void MigrateCharges(int legacyDue=0,bool oldRecovery=false)
     {
         for (int rank=1; rank<=2 && spent>0; rank++)
         {
-            int debit = Math.Min(spent, Math.Max(0, Capacity(rank) - spells.used[rank]));
-            spells.used[rank] += debit;
+            int debit = Math.Min(spent, Math.Max(0, Capacity(rank) - spells.Used(rank)));
+            for(int j=0;j<debit;j++)spells.Spend(rank,0);
             spent -= debit;
         }
         spent = 0;
+        // Older saves tracked a single deadline. Honor that deadline for existing debts only.
+        int due=Math.Max(1,legacyDue);
+        for(int rank=1;rank<=9;rank++){
+            var times=spells.returns[rank];
+            if(times==null)continue;
+            for(int j=0;j<times.Count;j++)if(times[j]==0)times[j]=due;
+        }
+        if(oldRecovery)spells.arcaneDue=due;
         if (spellReady > 0)
         {
             spells.boltReady = Math.Max(spells.boltReady,spellReady);
@@ -101,17 +111,10 @@ public sealed partial class OriginComp
         }
     }
 
-    // Called every 250 ticks. Sleep can be split across several naps.
     public void CheckRest()
     {
         if (surgeUntil > 0 && surgeUntil <= PowerTick) { surgeUntil = 0; Invalidate(); }
-        if (refillAt == 0) return;
-        if (Caster.jobs?.curDriver?.asleep == true && !Caster.Downed) sleepTicks += 250;
-        if (PowerTick < spellRestReady || sleepTicks < 10000 && PowerTick < refillAt) return;
-        spellRestReady = PowerTick+60000;
-        if (spells != null) Array.Clear(spells.used,0,spells.used.Length);
-        spent = sleepTicks = refillAt = 0;
-        recovered = false;
+        if(spells!=null && HasDueSlot(PowerTick))ReturnSlots(PowerTick,RecoveryBlock==null);
     }
 
     internal bool Surging => surgeUntil > PowerTick && Fighter >= 2 && Active;

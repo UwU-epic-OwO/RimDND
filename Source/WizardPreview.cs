@@ -134,7 +134,7 @@ public sealed partial class ClassWindow
             {
                 Rule(8,259,l-25);
                 Title(5,270,l,"Automatic gains");
-                Row(0,311,l-14,62,FeatureArt.Slot,"Tier 4 spell slots","1  →  2 slots per rest",false);
+                Row(0,311,l-14,62,FeatureArt.Slot,"Tier 4 spell slots","1  →  2 slots",false);
                 Row(0,377,l-14,65,FeatureArt.Book,"Spellbook expanded","Learn 2 spells in the spellbook.",false);
             }
             if(Button(new Rect(2,454,l-18,44),advanced?"Open spellbook":"Take Wizard 8",true))
@@ -244,7 +244,7 @@ public sealed partial class ClassWindow
             string[] labels={"War Caster","Scholarship","Arcane Recovery","Evocation","Sculpt Spells",reward==0?"Ability score improvement":feats[pickedFeat]};
             int[] icons={-2,8,5,6,-4,reward==0?9:marks[pickedFeat]};
             string[] sources={"Feat   ·   Level 4","Training   ·   Level 1","Wizard   ·   Level 2","School   ·   Level 3","School   ·   Level 6","Level 8"};
-            string[] details={"Keep concentration more easily when injured.","Research speed +4% and reading speed +4%.","Recover spent spell slots once per rest.","Add 2 damage to each hit from an evocation spell.","Allies near the edge of your blast take less damage. Fire on the ground can still spread.",reward==0?"Gain two points to spend on the Attributes page.":traits[pickedFeat]};
+            string[] details={"Keep concentration more easily when injured.","Research speed +4% and reading speed +4%.","Recover one spent spell slot every 24 colony hours.","Add 2 damage to each hit from an evocation spell.","Allies near the edge of your blast take less damage. Fire on the ground can still spread.",reward==0?"Gain two points to spend on the Attributes page.":traits[pickedFeat]};
             for(int i=0;i<(advanced?6:5);i++)
                 if(Row(x+(i%2)*v/2,86+(i/2)*88,v/2-5,81,icons[i],labels[i],sources[i],featView==i))featView=i;
             Rule(x,367,v);

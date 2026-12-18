@@ -24,13 +24,29 @@ public sealed class TransitCircle : Building,IRenameable
     public string InspectLabel=>RenamableLabel;
     public override string LabelNoCount=>RenamableLabel;
     sealed class Rename : Dialog_Rename<TransitCircle>{internal Rename(TransitCircle c):base(c){}}
+    // Only the middle cell owns the building. The other eight cells must fit its art.
+    internal static bool OpenSeal(Map map,IntVec3 center){
+        foreach(var cell in CellRect.CenteredOn(center,1)){
+            if(!cell.InBounds(map) || cell.Fogged(map) || !cell.Standable(map) ||
+                cell.GetEdifice(map)!=null || cell.ContainsStaticFire(map))return false;
+            foreach(var thing in cell.GetThingList(map))
+                if(thing is Building or Blueprint or Frame or Corpse || thing.def.category==ThingCategory.Item ||
+                    thing is Plant plant && plant.def.plant.IsTree)return false;
+        }
+        foreach(var other in map.listerThings.ThingsOfDef(Seal))
+            if(Math.Abs(other.Position.x-center.x)<3 && Math.Abs(other.Position.z-center.z)<3)return false;
+        return !GenSpawn.WouldWipeAnythingWith(center,Rot4.North,Seal,map,_=>true);
+    }
     internal static bool CanPlace(Pawn p,IntVec3 c){
         var map=p.Map;
-        return map!=null && c.InBounds(map) && c.InHorDistOf(p.Position,6) && !c.Fogged(map) &&
-            c.Standable(map) && !c.ContainsStaticFire(map) && c.GetEdifice(map)==null &&
-            !GenSpawn.WouldWipeAnythingWith(c,Rot4.North,Seal,map,_=>true) &&
-            GenSight.LineOfSight(p.Position,c,map,true) &&
-            !map.listerThings.ThingsOfDef(Seal).Any(t=>t.Position.InHorDistOf(c,2.9f));
+        return map!=null && c.InBounds(map) && c.InHorDistOf(p.Position,6) && OpenSeal(map,c) &&
+            (p.Position==c || GenSight.LineOfSight(p.Position,c,map,true));
+    }
+    internal static void Preview(Pawn pawn,IntVec3 center){
+        if(!center.InBounds(pawn.Map))return;
+        var color=CanPlace(pawn,center)?new Color(.35f,1f,.83f,.88f):new Color(1f,.29f,.19f,.84f);
+        GhostDrawer.DrawGhostThing(center,Rot4.North,Seal,null,color,AltitudeLayer.Blueprint);
+        GenDraw.DrawFieldEdges(CellRect.CenteredOn(center,1).ClipInsideMap(pawn.Map).Cells.ToList(),color);
     }
     internal static TransitCircle Place(Pawn p,IntVec3 c,PlanetTile tile,bool gather){
         var seal=(TransitCircle)ThingMaker.MakeThing(Seal);

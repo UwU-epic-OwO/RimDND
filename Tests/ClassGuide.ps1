@@ -111,7 +111,7 @@ Write-GuideLine '| Haste | Rank 3 | 1 s | Concentrate for up to 20 s. Double you
 Write-GuideLine
 Write-GuideLine 'Ordinary spells have independent six-second cooldowns. Canceling a warmup releases the reserved slot. Fire Bolt and Scorching Ray require sight within 24 cells. Shots can hit allies or ignite terrain. Automated attacks need a visible engaged hostile or explicitly targeted wild animal within 8 / 16 / 24 cells and a clear lane for shots. Shield and Mage Armor reserve the final rank 1 slot by default.'
 Write-GuideLine
-Write-GuideLine 'Shared slots refill after four hours of sleep or a day from first expenditure, at most once per day. Add all Wizard, Sorcerer, Bard, Cleric and Druid ranks. Add half of each Ranger and Paladin rank total rounded up. For Eldritch Knight and Arcane Trickster add one third of each rank total rounded down, or rounded up when it is the only casting class. Warlock pact slots remain reserved.'
+Write-GuideLine 'Each shared slot returns 24 colony hours after use. Due slots wait until the caster is awake, standing, at least 50% conscious and rested. Pawns without a Rest need skip the rest check. Add all Wizard, Sorcerer, Bard, Cleric and Druid ranks. Add half of each Ranger and Paladin rank total rounded up. For Eldritch Knight and Arcane Trickster add one third of each rank total rounded down, or rounded up when it is the only casting class. Warlock pact slots remain reserved.'
 Write-GuideLine
 Write-GuideLine '| Caster level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |'
 Write-GuideLine '|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|'
@@ -207,7 +207,7 @@ foreach ($path in $paths) {
                     if ($rank -eq 20) { $row.Add('**Extra Attack** · cooldowns ÷4') }
                 }
                 if ($path -eq 'Wizard' -and $rank -eq 2) {
-                    $row.Add('**Arcane Recovery** (active). Once per long rest restore one spent slot, highest eligible first. Maximum slot rank is half Wizard rank rounded up, capped at 5.')
+                    $row.Add('**Arcane Recovery** (active). Once every 24 colony hours restore one spent slot, highest eligible first. Maximum slot rank is half Wizard rank rounded up, capped at 5.')
                 }
             } else {
                 if ($path -eq 'Wizard' -and $sub -eq 'Evocation' -and $rank -eq 3) { $row.Add('Starter attacks deal +2 damage per hit.') }

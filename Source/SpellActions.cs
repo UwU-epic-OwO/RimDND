@@ -125,7 +125,7 @@ public sealed partial class OriginComp
         if (!releasing && Caster.stances.FullBodyBusy &&
             !(automatic && id is ("bolt" or "ray") && WeaponRecovery)) return "Busy with another action";
         if (Cooldown(id) > PowerTick) return "Ready in " + Remaining(Cooldown(id));
-        if (rank>0 && (rank>9 || Capacity(rank) <= (spells?.used[rank]??0))) return $"Requires a rank {rank} slot";
+        if (rank>0 && (rank>9 || Capacity(rank) <= (spells?.Used(rank)??0))) return $"Requires a rank {rank} slot";
         if (id is "bolt" or "ray" && Caster.WorkTagIsDisabled(WorkTags.Violent)) return "Incapable of violence";
         if (id=="armor" && HasShield) return "Remove the shield belt first";
         if (id=="armor" && Armored) return $"Ward {barrier:0.#} · {Remaining(armorUntil)}";

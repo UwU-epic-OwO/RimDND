@@ -9,7 +9,11 @@ namespace RimDND;
 // One pending cast on the pawn owns exactly one reservation. Persist it alongside the spend ledger.
 public sealed class SpellState : IExposable
 {
-    internal readonly int[] used = new int[10];
+    // Each entry is the absolute game tick at which one slot becomes eligible.
+    internal readonly List<int>[] returns=new List<int>[10];
+    internal int Used(int rank)=>returns[rank]?.Count??0;
+    internal void Spend(int rank,int due)=>(returns[rank]??=new()).Add(due);
+    internal int arcaneDue;
     internal int boltReady, rayReady, armorReady, hasteReady, shieldReady, hasteUntil, shieldUntil;
     internal float shield;
     internal string cast;
@@ -26,7 +30,15 @@ public sealed class SpellState : IExposable
 
     public void ExposeData()
     {
-        for (int i=1;i<used.Length;i++) Scribe_Values.Look(ref used[i],"used"+i);
+        Scribe_Values.Look(ref arcaneDue,"rrArcaneDue");
+        for(int i=1;i<returns.Length;i++){
+            if(Scribe.mode==LoadSaveMode.Saving && Used(i)==0)continue;
+            Scribe_Collections.Look(ref returns[i],"rrSlotReturns"+i,LookMode.Value);
+            if(Scribe.mode!=LoadSaveMode.LoadingVars || returns[i]!=null)continue;
+            int legacy=0;
+            Scribe_Values.Look(ref legacy,"used"+i);
+            for(int j=0;j<Math.Min(legacy,4);j++)Spend(i,0);
+        }
         Scribe_Values.Look(ref boltReady,"boltReady");
         Scribe_Values.Look(ref rayReady,"rayReady");
         Scribe_Values.Look(ref armorReady,"armorReady");
@@ -91,7 +103,7 @@ public sealed partial class OriginComp
         return rank < 1 || rank > row.Length ? 0 : row[rank-1]-'0';
     }
     internal int SlotsLeft(int rank) => rank is <1 or >9 ? 0 :
-        Math.Max(0, Capacity(rank) - (spells?.used[rank] ?? 0) - (spells?.rank == rank && !Ritual(spells.cast,rank) ? 1 : 0));
+        Math.Max(0, Capacity(rank) - (spells?.Used(rank) ?? 0) - (spells?.rank == rank && !Ritual(spells.cast,rank) ? 1 : 0));
 
     public int MaxSlots => CountSlots(true);
     public int Slots => CountSlots(false);
@@ -115,8 +127,7 @@ public sealed partial class OriginComp
     void PaySlot(int rank)
     {
         if (rank == 0) return;
-        Ledger.used[rank]++;
-        if (refillAt == 0) refillAt = PowerTick+60000;
+        Ledger.Spend(rank,PowerTick+SlotDay);
     }
 
     int Recoverable
@@ -125,7 +136,7 @@ public sealed partial class OriginComp
         {
             if (spells != null && Wizard >= 2 && !recovered)
                 for (int i=Math.Min(5,(Wizard+1)/2);i>=1;i--)
-                    if (spells.used[i]>0) return i;
+                    if (spells.Used(i)>0) return i;
             return 0;
         }
     }
@@ -133,8 +144,10 @@ public sealed partial class OriginComp
     {
         int rank = Recoverable;
         if (!Ready || rank == 0 || Raging) return;
-        spells.used[rank]--;
-        recovered = true;
+        // Keep the soonest natural return. Recover the slot that would wait longest.
+        var timers=spells.returns[rank];
+        timers.RemoveAt(timers.Count-1);
+        spells.arcaneDue=PowerTick+SlotDay;
         Cue(BattleCue.Grace);
         MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,$"+1 rank {rank} slot");
     }
