@@ -7,10 +7,10 @@ namespace RimDND;
 
 public sealed partial class OriginComp
 {
-    static bool Concentration(string id)=>id is "hold" or "haste" or "web" or "daggers" or "tentacles" or "cloudkill";
+    static bool Concentration(string id)=>id is "gate" or "hold" or "haste" or "web" or "daggers" or "tentacles" or "cloudkill";
     static string Duration(string id)=>id switch{
-        "hold"=>"24 seconds",
-        "armor" or "deathWard" or "fey"=>"6 colony hours",
+        "gate"=>"60 seconds", "hold"=>"24 seconds",
+        "armor" or "deathWard" or "earth" or "fey"=>"6 colony hours",
         "shield" or "chill"=>"6 seconds",
         "haste" or "mirror"=>"20 seconds",
         "bless" or "regenerate" or "holyAura" or "falseLife"=>"30 seconds",
@@ -22,8 +22,10 @@ public sealed partial class OriginComp
         "fog"=>"Until the smoke disperses", _=>"Instantaneous"
     };
     static string SpellRange(string id){
-        if(id is "shield" or "haste" or "armor" or "unseen" or "familiar" or "fey" or "falseLife" or
+        if(id is "shield" or "haste" or "armor" or "unseen" or "familiar" or "earth" or "fey" or "falseLife" or
             "mirror" or "food" or "spirits" or "blade" or "weapon")return "Self";
+        if(id=="teleport")return "Anywhere on this map";
+        if(id=="hand")return "12 cells";
         float reach=GroundSpell(id)?GroundRange(id):ManualRange(id);
         string range=reach<2?"Touch":$"{reach} cells";
         return FieldRadius(id)>0?range+$"   ·   {FieldRadius(id)}-cell radius":range;
@@ -48,7 +50,7 @@ public sealed partial class OriginComp
         string duration=Duration(id);
         string timing=duration=="Instantaneous"?"":"   ·   "+(Concentration(id)?"Concentration, up to ":"")+duration;
         string save=SaveAbility(id) is Ability a?$"\n{a} save   ·   DC {SpellDC(id)}   ·   {SaveRule(id)}":"";
-        return SpellRange(id)+timing+(Ritual(id,Pages[i].rank)?"   ·   No slot":"   ·   6s cooldown")+"\n"+SpellProse(i)+save;
+        return SpellRange(id)+timing+(Ritual(id,Pages[i].rank)?"   ·   No slot":id=="hand"?"   ·   2s cooldown":"   ·   6s cooldown")+"\n"+SpellProse(i)+save;
     }
     internal IEnumerable<(string label,string value)> SpellFacts(int i){
         var page=Pages[i];
@@ -62,23 +64,26 @@ public sealed partial class OriginComp
         yield return ("Components",Components(id)+"   ·   "+(!NeedsVoice(id)?"25% Manipulation":NeedsHands(id)?"25% Talking and Manipulation":"25% Talking"));
         yield return ("Duration",(Concentration(id)?"Concentration, up to ":"")+Duration(id));
         if(SaveAbility(id) is Ability save)yield return ("Saving throw",$"{save}   ·   DC {SpellDC(id)}   ·   {SaveRule(id)}");
-        if(!ritual)yield return ("Cooldown",id=="shield"?"12 seconds   ·   6 seconds between reactions":"6 seconds");
+        if(!ritual)yield return ("Cooldown",id=="shield"?"12 seconds   ·   6 seconds between reactions":id=="hand"?"2 seconds":"6 seconds");
     }
     internal IEnumerable<(string label,string value)> SpellNotes(int i){
         string id=Pages[i].id;
         if(CanRetry(id))yield return ("Repeat saves","On a failure, the target can try again after 6 seconds. Constitution and Wisdom can shorten this interval.");
-        if(Concentration(id))yield return ("Concentration","Casting another concentration spell ends this one. Damage can also break your concentration.");
+        if(Concentration(id))yield return ("Concentration","Damage can break the spell. Casting another concentration spell ends it.");
         if(id=="ray")yield return ("Higher ranks","Each rank above 2 adds one ray. All ranks share a cooldown.");
         if(id=="bolt")yield return ("Cantrip growth","Your damage increases at character levels 5, 11 and 17.");
         if(id is "restore" or "greater")yield return ("Treatment","Press Tab while aiming to cycle through ailments you can cure.");
         if(id=="shield")yield return ("Reactions","Use the Reactions tray to raise the barrier or set an automatic trigger.");
         if(id=="door")yield return ("Passenger","Choose an adjacent ally before selecting your destination. If either landing is blocked, you keep the spell slot.");
         if(id=="steel")yield return ("Destination","Choose an empty cell beside a foe. The spell favors enemies closest to that cell.");
+        if(id=="gate")yield return ("Passage","Cross for free from within 1.5 cells. The exit must be clear.");
+        if(id=="teleport")yield return ("Passengers","Choose your party before aiming. If anyone leaves your reach or the group cannot land together, you keep the slot.");
+        if(id=="earth")yield return ("Training","Mining 14, Construction 12 and Melee 12. When the elemental departs, it leaves its equipment behind.");
         if(id=="fey")yield return ("Training","Plants 12, Melee 10 and Shooting 6. The spirit leaves its equipment behind when it departs.");
         if(OptionalRitual(id))yield return ("Ritual","Right-click the spell in the tray to cast it without spending a slot.");
         if(Medical(id))yield return ("Targets","You may aid a creature of any faction. Automatic care and additional healing are limited to your faction.");
         if(ReturnSpell(id))yield return ("Remains",id is "animate" or "repose"?"Choose an exposed body.":"Choose an unburied ally. The time limit is checked when you finish casting.");
-        if(SilverCost(id)>0)yield return ("Materials",(id is "bless" or "holyAura"?"Keep a reusable focus worth ":"A successful cast consumes ")+SilverCost(id)+" silver from colony storage. One gold is worth 10 silver.");
+        if(SilverCost(id)>0)yield return ("Materials",(ReusableFocus(id)?"Keep ":"A successful cast consumes ")+SilverCost(id)+(ReusableFocus(id)?" silver in reachable storage. You keep the silver.":" silver from colony storage.")+" One gold counts as 10 silver.");
         if(id=="daggers"){
             yield return ("Move Daggers","Every 2 seconds, you can move the cloud up to 12 cells within range at no cost.");
             yield return ("Higher ranks","Each rank above 2 adds 7 damage to every strike. Right-click the spell in the tray to choose a slot.");

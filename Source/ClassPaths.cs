@@ -165,7 +165,7 @@ public sealed partial class ClassWindow
             }
             if(c==PathClass.Wizard && tier==2)Add(151,"Hold Person","You can learn to bind a humanlike foe with a Wisdom saving throw. See the Spellbook for details.");
             if(c==PathClass.Wizard && tier>0){
-                var conjurations=OriginComp.Pages.Where(p=>p.school=="Conjuration" && OriginComp.WizardOnly(p.id) && p.rank==tier).ToArray();
+                var conjurations=OriginComp.Pages.Where(p=>p.school=="Conjuration" && OriginComp.WizardOnly(p.id) && Math.Max(1,p.rank)==tier).ToArray();
                 if(conjurations.Length>0)Add(conjurations[0].icon,"Conjuration",string.Join(", ",conjurations.Select(p=>p.name))+(tier==1?". Prepared at level 1.":". Learn and prepare in Spellbook."));
             }
             if(c==PathClass.Cleric && tier>0){

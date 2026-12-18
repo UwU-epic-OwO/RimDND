@@ -101,7 +101,7 @@ public sealed partial class OriginComp
     }
 
     static int BaseWarmup(string id) => id switch {
-        "misty"=>15, "door" or "tentacles" or "cloudkill"=>90, "animate"=>180, "chill"=>30, "blight"=>90, "revivify"=>90, "raise"=>240, "resurrect"=>360, "trueReturn"=>480,
+        "hand"=>30, "earth" or "gate" or "teleport"=>120, "misty"=>15, "door" or "tentacles" or "cloudkill"=>90, "animate"=>180, "chill"=>30, "blight"=>90, "revivify"=>90, "raise"=>240, "resurrect"=>360, "trueReturn"=>480,
         "lifePrayer" or "food"=>180, "sun" or "strike"=>120,
         "word" or "massWord"=>15, "cure" or "regenerate"=>90,
         "bolt" or "spare" or "sacred"=>30, "armor"=>45, _=>60
@@ -184,6 +184,8 @@ public sealed partial class OriginComp
         spells.cast = null;
         spells.target = null;
         spells.body = null;
+        spells.handItem=null;
+        spells.party=null;
         spells.destination=spells.passengerLanding=IntVec3.Invalid;
         spells.remedy=-1;
         spells.rank = spells.release = 0;
@@ -196,6 +198,7 @@ public sealed partial class OriginComp
         string id = spells.cast;
         int rank = spells.rank;
         Pawn target = spells.target;
+        if(id=="hand")return ReleaseHand();
         if(GroundSpell(id))return ReleaseGround(id,rank);
         if(DivineIndex(id)>=0)return ReleaseDivine(id,rank,target);
         bool valid = CastProblem(id,rank,true)==null &&

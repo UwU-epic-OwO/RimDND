@@ -1,0 +1,34 @@
+<Defs>
+  <ThingDef ParentName="RRBoundBody">
+    <defName>RimRealms_Earth</defName>
+    <label>earth elemental</label>
+    <description>A spirit of stone called to mine, build and defend the colony for six hours.</description>
+    <statBases>
+      <ArmorRating_Sharp>0.60</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+    </statBases>
+  </ThingDef>
+  <PawnKindDef ParentName="BasePlayerPawnKind">
+    <defName>RimRealms_Earth</defName>
+    <label>earth elemental</label>
+    <race>RimRealms_Earth</race>
+    <isFighter>true</isFighter>
+    <initialResistanceRange>0~0</initialResistanceRange>
+    <humanPregnancyChance>0</humanPregnancyChance>
+    <modExtensions>
+      <li Class="RimDND.SummonWork">
+        <specialties>
+          <li>Mining</li>
+          <li>Construction</li>
+        </specialties>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+  <MutantDef ParentName="RRBoundMutant">
+    <defName>RimRealms_Earth</defName>
+    <label>earth elemental</label>
+    <description>Draft this spirit for combat or leave it to mine, build and help with basic colony work.</description>
+    <skinColorOverride>(0.63,0.48,0.33)</skinColorOverride>
+    <hairColorOverride>(0.32,0.25,0.21)</hairColorOverride>
+  </MutantDef>
+</Defs>

@@ -6,7 +6,7 @@ namespace RimDND;
 [Verse.StaticConstructorOnStartup]
 internal sealed class DivineArt
 {
-    internal const int Count=52;
+    internal const int Count=56;
     static readonly Texture2D[] cache=new Texture2D[Count];
     const int N=128;
     const int Ink=0x18151e,Gold=0xe8b96b,Light=0xfff5d6,Bronze=0xa46234,Mint=0xa2e1bf,
@@ -542,6 +542,46 @@ internal sealed class DivineArt
                     Shape(Ink,9,y+3,32,y,55,y+3,32,y+5);
                     Star(32,y+2,7,Sky);
                 }
+                break;
+            case 52: // Mage Hand
+                Shape(Sky,23,59,24,48,8,31,9,26,14,26,21,32,16,12,21,9,28,28,
+                    27,5,33,4,35,27,40,8,46,10,42,30,51,18,56,22,47,42,40,49,43,59);
+                Shape(Violet,23,59,24,48,16,39,32,47,46,39,40,49,43,59,33,54);
+                Star(33,36,11);
+                Star(10,15,6,Gold);
+                Star(54,45,7,Gold);
+                break;
+            case 53: // Summon Elemental
+                Shape(Bronze,15,27,32,21,49,27,45,45,32,57,19,45);
+                Shape(Gold,19,13,30,5,43,9,46,22,37,32,24,29);
+                Shape(Bronze,19,15,32,19,45,14,43,23,36,30,25,27);
+                Shape(Mint,23,18,30,21,29,25,24,23);
+                Shape(Mint,34,21,42,18,40,23,34,25);
+                foreach(int side in new[]{-1,1}){
+                    int x=32+side*22;
+                    Shape(Bronze,x-8,27,x+3,22,x+8,29,x+7,45,x,51,x-8,46);
+                    Shape(Gold,x-8,27,x+3,22,x+8,29,x-2,34);
+                    Shape(Gold,x-8,38,x,41,x+7,37,x,46);
+                }
+                Star(32,41,10,Mint);
+                break;
+            case 54: // Arcane Gate
+                Shape(Violet,4,54,4,21,15,8,26,21,26,54);
+                Shape(Sky,38,54,38,21,49,8,60,21,60,54);
+                foreach(int x in new[]{15,49}){
+                    Shape(Ink,x-6,54,x-6,23,x,16,x+6,23,x+6,54);
+                    Star(x,10,7,Gold);
+                }
+                Shape(Light,12,36,24,25,24,33,40,33,40,25,52,36,40,47,40,39,24,39,24,47);
+                break;
+            case 55: // Teleport
+                Ring(17,46,13,4,Violet);
+                Ring(47,18,13,4,Sky);
+                Shape(Gold,9,54,29,28,32,32,49,13,37,38,33,35);
+                Star(47,17,16);
+                Star(17,45,8);
+                Star(19,17,7,Sky);
+                Star(47,47,8,Violet);
                 break;
             case 27: // Spiritual weapon
                 Ring(39,24,20,3,Sky);

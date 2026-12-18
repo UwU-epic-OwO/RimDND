@@ -1,6 +1,6 @@
-# RimRealms
+# RimRealms – Dungeons & Drop Pods
 
-RimWorld 1.7.5041, Core only. Enable **RimRealms** in Mods, restart, then select a pawn on a map and open **Attributes**. The former RimDND package ID, internal assembly and save keys are unchanged. Replace any previous installation in place. Make a backup before testing on a long-running save.
+RimWorld 1.7.5041, Core only. Enable **RimRealms – Dungeons & Drop Pods** in Mods, restart, then select a pawn on a map and open **Attributes**. The former RimDND package ID, internal assembly and save keys are unchanged. Replace any previous installation in place. Make a backup before testing on a long-running save.
 
 Free, unofficial development project. Original contributions are licensed under [CC BY-NC-SA 4.0](LICENSE). See [rights and attribution](NOTICE.md) for the RimWorld and SRD terms.
 
@@ -54,11 +54,13 @@ Combine School, Rank, Class and Action to narrow the book. Each menu shows choic
 
 | Wizard level | What becomes available |
 | --- | --- |
-| 1 | **Find Familiar** consumes 10 silver in a slot-free ritual. One persistent spirit cat follows the Wizard and grants +10% Sight within five cells. It can coexist with **Unseen Servant**. **Grease** slows movement for 15 seconds. **Fog Cloud** creates a bank of ordinary blinding smoke that disperses naturally. |
+| 1 | **Mage Hand** brings up to 5 kg from a visible stack within 12 cells. It leaves forbidden, reserved and burning items alone. **Find Familiar** consumes 10 silver in a slot-free ritual. One persistent spirit cat follows the Wizard and grants +10% Sight within five cells. It can coexist with **Unseen Servant**. **Grease** slows movement for 15 seconds. **Fog Cloud** creates a bank of ordinary blinding smoke that disperses naturally. |
 | 3 | **Misty Step** jumps up to 12 cells in sight. **Web** slows movement by 90%. **Cloud of Daggers** deals 14 cutting damage on arrival and every second. Right-click to spend a higher slot for 7 more damage per rank. Use **Move Daggers** every two seconds to shift the cloud up to 12 cells without extending the spell or adding extra hits. |
 | 5 | **Summon Fey** calls a draftable woodland spirit for six colony hours. It performs basic chores and tends crops and cuts plants with Plants 12. Each Wizard may maintain one. |
-| 7 | **Dimension Door** travels up to 36 cells through walls to explored ground. You can bring an adjacent ally, even if downed. Both landing cells must remain clear until the spell resolves. **Black Tentacles** slows and crushes targets. |
+| 7 | **Dimension Door** travels up to 36 cells through walls to explored ground. You can bring an adjacent ally, even if downed. Both landing cells must remain clear until the spell resolves. **Black Tentacles** slows and crushes targets. [**Summon Elemental**](Screenshots/EarthElemental.png) calls one draftable earth elemental for six colony hours. It mines, builds, handles chores and leaves its gear behind. Keep 400 silver or its equivalent in reachable storage as a reusable focus. |
 | 9 | **Cloudkill** inflicts toxic buildup on flesh and drifts away from the caster until obstructed. Toxic resistance reduces exposure. **Steel Wind Strike** hits up to five visible enemies for 32 cutting damage each and moves you to the empty cell you chose beside a foe. |
+| 11 | [**Arcane Gate**](Screenshots/ArcaneGate.png) links your starting cell to a visible point up to 36 cells away for up to 60 seconds of concentration. Use **Traverse Gate** in the spell tray to send yourself or an ally within 1.5 cells of either portal through for free. |
+| 13 | **Teleport** takes you anywhere explored on the current map. Travel alone or bring up to eight visible, drafted or downed allies within four cells. The menu lists the passengers, prioritizing downed allies and then the nearest. If someone becomes ineligible or the party cannot land together, the spell fails without spending the slot. |
 
 Choose ground within range directly. These spells never walk the caster into a hazard. Teleports require an empty landing at release. Hazardous fields affect allies, animals and the caster. Walls block their pulses. You can concentrate on only one spell at a time. Starting another concentration effect ends the first. Use **End** in the tray to clear it early. Each caster can maintain one Grease slick independently.
 

@@ -1,4 +1,4 @@
-# RimRealms class guide
+# RimRealms – Dungeons & Drop Pods class guide
 
 [Barbarian](#barbarian) · [Bard](#bard) · [Cleric](#cleric) · [Druid](#druid) · [Fighter](#fighter) · [Monk](#monk) · [Paladin](#paladin) · [Ranger](#ranger) · [Rogue](#rogue) · [Sorcerer](#sorcerer) · [Warlock](#warlock) · [Wizard](#wizard)
 
@@ -833,19 +833,19 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 1 | [Chill Touch and False Life](README.md#wizard-necromancy)<br>[Find Familiar, Unseen Servant, Fog Cloud and Grease](README.md#wizard-conjuration)<br>[Fire Bolt, Mage Armor and Shield](#spellcasting)<br>**Ritual Adept** (active). Unseen Servant hauls and cleans indefinitely. Cast rituals without a spell slot. |
+| 1 | [Chill Touch and False Life](README.md#wizard-necromancy)<br>[Mage Hand, Find Familiar, Unseen Servant, Fog Cloud and Grease](README.md#wizard-conjuration)<br>[Fire Bolt, Mage Armor and Shield](#spellcasting)<br>**Ritual Adept** (active). Unseen Servant hauls and cleans indefinitely. Cast rituals without a spell slot. |
 | 2 | **Arcane Recovery** (active). Once per long rest restore one spent slot, highest eligible first. Maximum slot rank is half Wizard rank rounded up, capped at 5.<br>**Scholar** · Extract more research from each session. Research Speed +15% |
 | 3 | **Choose a subclass** · Abjuration, Divination, Evocation, Illusion<br>[Hold Person](README.md#saving-throws)<br>[Ray of Enfeeblement and Gentle Repose](README.md#wizard-necromancy)<br>[Misty Step, Web and Cloud of Daggers](README.md#wizard-conjuration)<br>[Scorching Ray](#spellcasting) |
 | 4 | **Ability improvement** · +2 points |
 | 5 | [Animate Dead and Vampiric Touch](README.md#wizard-necromancy)<br>[Summon Fey](README.md#wizard-conjuration)<br>[Haste](#spellcasting)<br>Reserved · **Memorize Spell** · Change a prepared spell after study. |
 | 6 | No new base feature. Check your subclass below. |
-| 7 | [Blight](README.md#wizard-necromancy)<br>[Dimension Door and Black Tentacles](README.md#wizard-conjuration) |
+| 7 | [Blight](README.md#wizard-necromancy)<br>[Dimension Door, Black Tentacles and Summon Elemental](README.md#wizard-conjuration) |
 | 8 | **Ability improvement** · +2 points |
 | 9 | [Cloudkill and Steel Wind Strike](README.md#wizard-conjuration) |
 | 10 | No new base feature. Check your subclass below. |
-| 11 | No new base feature. Check your subclass below. |
+| 11 | [Arcane Gate](README.md#wizard-conjuration) |
 | 12 | **Ability improvement** · +2 points |
-| 13 | No new base feature. Check your subclass below. |
+| 13 | [Teleport](README.md#wizard-conjuration) |
 | 14 | No new base feature. Check your subclass below. |
 | 15 | No new base feature. Check your subclass below. |
 | 16 | **Ability improvement** · +2 points |

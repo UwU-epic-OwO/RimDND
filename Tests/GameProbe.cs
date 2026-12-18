@@ -123,6 +123,10 @@ public sealed partial class GameProbe : GameComponent
                 if(reload)
                 {
                     Report(comp.Build.Pack()+" "+comp.PowerSummary);
+                    if(comp.Wizard==13){
+                        comp.ProbeTravelReload(Check);
+                        Report("Complete");UnityEngine.Application.Quit();return;
+                    }
                     if(comp.Wizard>=7 && comp.Approaching){
                         Check(!subject.Drafted,"Undrafted caster saved");
                         journey=true;
@@ -438,6 +442,11 @@ public sealed partial class GameProbe : GameComponent
                 }
                 if(frames==260){((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
                     c.ProbeRestoration(Check);c.ProbeLimbs(Check);c.ProbeReturns(Check);c.ProbePrayers(Check);c.ProbeNecro(Check);c.ProbeServant(Check);c.ProbeFamiliar(Check);c.ProbeFey(Check);c.ProbeGround(Check);c.ProbeSaves(Check);c.ProbeApproach(Check);
+                    c.ProbeTravel(Check);Messages.Clear();c.OpenBook();CharacterSheet.ShowGate(subject);}
+                if(frames==262)Shot("ArcaneGate");
+                if(frames==263)CharacterSheet.ShowEarth(subject);
+                if(frames==265)Shot("EarthElemental");
+                if(frames==266){((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
                     subject.drafter.Drafted=true;c.TrayBuild(Check);c.ProbeTrainedSave(Check);new Spellbook(c).ProbeFilters(Check);c.ShowTray(TrayKind.Martial);}
                 if(frames==269)Shot("MartialTray");
                 if(frames==271){Messages.Clear();c.ShowTray(TrayKind.Spells,true);}

@@ -11,13 +11,14 @@ internal sealed class SpellField : IExposable
     internal System.Collections.Generic.Dictionary<int,int> saves;
     internal int dc;
     internal string id;
-    internal IntVec3 center, drift;
+    internal IntVec3 center, drift, gateOrigin;
     internal int end,nextHit,nextMove,nextVisual,rank=2;
     public void ExposeData(){
         Scribe_Collections.Look(ref saves,"saves",LookMode.Value,LookMode.Value);
         Scribe_Values.Look(ref dc,"dc");
         Scribe_Values.Look(ref id,"spell");
         Scribe_Values.Look(ref center,"center");
+        if(id=="gate")Scribe_Values.Look(ref gateOrigin,"gateOrigin");
         Scribe_Values.Look(ref drift,"drift");
         Scribe_Values.Look(ref end,"end");
         Scribe_Values.Look(ref rank,"rank",2);
@@ -34,12 +35,12 @@ public sealed partial class OriginComp
         Scribe_Deep.Look(ref greaseField,"rrGrease");
         Scribe_Deep.Look(ref focusField,"rrConcentration");
     }
-    static bool GroundSpell(string id)=>id is "fog" or "steel" or "grease" or "web" or "daggers" or "misty" or "door" or "tentacles" or "cloudkill";
-    static bool Blink(string id)=>id is "steel" or "misty" or "door";
+    static bool GroundSpell(string id)=>id is "teleport" or "gate" or "fog" or "steel" or "grease" or "web" or "daggers" or "misty" or "door" or "tentacles" or "cloudkill";
+    static bool Blink(string id)=>id is "teleport" or "steel" or "misty" or "door";
     static float FieldRadius(string id)=>id switch{
         "fog"=>3.5f,"grease"=>2.5f,"web" or "tentacles"=>3.5f,"daggers"=>1.5f,"cloudkill"=>4.5f,_=>0
     };
-    static int GroundRange(string id)=>id switch{"door"=>36,"misty" or "steel"=>12,_=>24};
+    static int GroundRange(string id)=>id switch{"gate" or "door"=>36,"misty" or "steel"=>12,_=>24};
     static int DaggerDamage(int rank)=>14+7*(rank-2);
     void ChooseDaggers(){
         var options=new System.Collections.Generic.List<FloatMenuOption>();
@@ -75,9 +76,11 @@ public sealed partial class OriginComp
     bool GroundTarget(string id,IntVec3 cell){
         if(!Caster.Spawned)return false;
         var map=Caster.Map;
-        return cell.InBounds(map) && (id!="steel" || SteelTargets(cell).Any()) && !cell.Fogged(map) && Caster.Position.InHorDistOf(cell,GroundRange(id)) &&
-            (id=="door" || cell==Caster.Position || GenSight.LineOfSight(Caster.Position,cell,map,true)) &&
-            (Blink(id)?cell.Standable(map) && cell.GetFirstPawn(map)==null && !cell.ContainsStaticFire(map):cell.Walkable(map));
+        return cell.InBounds(map) && (id!="steel" || SteelTargets(cell).Any()) && !cell.Fogged(map) &&
+            (id=="teleport" || Caster.Position.InHorDistOf(cell,GroundRange(id))) &&
+            (id!="gate" || !Caster.Position.InHorDistOf(cell,3f)) &&
+            (id is "door" or "teleport" || cell==Caster.Position || GenSight.LineOfSight(Caster.Position,cell,map,true)) &&
+            (Blink(id) || id=="gate"?cell.Standable(map) && cell.GetFirstPawn(map)==null && !cell.ContainsStaticFire(map):cell.Walkable(map));
     }
     // The first strike anchors the landing. The remaining strikes favor nearby foes.
     System.Collections.Generic.IEnumerable<Pawn> SteelTargets(IntVec3 landing){
@@ -102,6 +105,7 @@ public sealed partial class OriginComp
         return IntVec3.Invalid;
     }
     void AimGround(string id,int rank){
+        if(id=="teleport" && ChooseParty(rank))return;
         if(id=="door" && Caster.Spawned){
             var choices=Caster.Map.mapPawns.AllPawnsSpawned.Where(DoorPassenger)
                 .Select(p=>new FloatMenuOption("Take "+p.LabelShortCap+(p.Downed?" (downed)":""),()=>AimLanding(id,rank,p))).ToList();
@@ -113,18 +117,18 @@ public sealed partial class OriginComp
         }
         AimLanding(id,rank,null);
     }
-    void AimLanding(string id,int rank,Pawn passenger){
+    void AimLanding(string id,int rank,Pawn passenger,Pawn[] party=null){
         Find.Targeter.BeginTargeting(new TargetingParameters{
             canTargetLocations=true,canTargetBuildings=false,canTargetPawns=false,
-            validator=t=>t.Map==Caster.Map && GroundTarget(id,t.Cell) && (passenger==null || PassengerLanding(t.Cell).IsValid)
-        },t=>BeginGround(id,rank,t.Cell,passenger),t=>{
+            validator=t=>t.Map==Caster.Map && GroundTarget(id,t.Cell) && (party==null || PartyLandings(party,t.Cell)!=null) && (passenger==null || PassengerLanding(t.Cell).IsValid)
+        },t=>BeginGround(id,rank,t.Cell,passenger,party),t=>{
             if(!Caster.Spawned || Find.CurrentMap!=Caster.Map)return;
-            GenDraw.DrawRadiusRing(Caster.Position,GroundRange(id));
-            if(!Blink(id) && t.IsValid && GroundTarget(id,t.Cell))
+            if(id!="teleport")GenDraw.DrawRadiusRing(Caster.Position,GroundRange(id));
+            if(FieldRadius(id)>0 && t.IsValid && GroundTarget(id,t.Cell))
                 GenDraw.DrawRadiusRing(t.Cell,FieldRadius(id),Color.yellow,c=>FieldReaches(t.Cell,c,Caster.Map));
         });
     }
-    bool BeginGround(string id,int rank,IntVec3 cell,Pawn passenger=null){
+    bool BeginGround(string id,int rank,IntVec3 cell,Pawn passenger=null,Pawn[] party=null){
         if(!GroundSpell(id) || CastProblem(id,rank)!=null || !GroundTarget(id,cell))return false;
         var landing=IntVec3.Invalid;
         if(passenger!=null){
@@ -132,7 +136,9 @@ public sealed partial class OriginComp
             landing=PassengerLanding(cell);
             if(!landing.IsValid)return false;
         }
+        if(party!=null && (id!="teleport" || PartyLandings(party,cell)==null))return false;
         var s=Ledger;
+        s.party=party?.ToList();
         s.target=passenger;s.passengerLanding=landing;
         s.cast=id;s.rank=rank;s.destination=cell;s.origin=Caster.Position;
         int ticks=Warmup(id,rank);
@@ -145,7 +151,9 @@ public sealed partial class OriginComp
         var cell=spells.destination;
         var passenger=spells.target;
         var landing=spells.passengerLanding;
-        bool valid=CastProblem(id,rank,true)==null && GroundTarget(id,cell) &&
+        var party=spells.party;
+        var arrivals=party==null?null:PartyLandings(party,cell);
+        bool valid=(party==null || id=="teleport" && arrivals!=null) && CastProblem(id,rank,true)==null && GroundTarget(id,cell) &&
             (landing.IsValid?id=="door" && DoorPassenger(passenger) && DoorLanding(cell,landing):passenger==null);
         CancelCast(valid);
         if(!valid)return false;
@@ -169,6 +177,7 @@ public sealed partial class OriginComp
             Cue(BattleCue.Haste);
             Caster.Position=cell;
             Caster.Notify_Teleported();
+            if(party!=null)for(int i=0;i<party.Count;i++)Transport(party[i],arrivals[i]);
             if(passenger!=null){
                 passenger.Position=landing;
                 passenger.Notify_Teleported();
@@ -176,9 +185,9 @@ public sealed partial class OriginComp
             Cue(BattleCue.Dash);
             return true;
         }
-        int seconds=id switch{"daggers"=>8,"tentacles"=>10,"cloudkill"=>12,_=>15};
+        int seconds=id switch{"gate"=>60,"daggers"=>8,"tentacles"=>10,"cloudkill"=>12,_=>15};
         var dir=cell-Caster.Position;
-        var field=new SpellField{id=id,dc=SpellDC(id),rank=rank,center=cell,end=PowerTick+60*seconds,nextMove=PowerTick+120,
+        var field=new SpellField{id=id,gateOrigin=Caster.Position,dc=SpellDC(id),rank=rank,center=cell,end=PowerTick+60*seconds,nextMove=PowerTick+120,
             drift=Math.Abs(dir.x)>Math.Abs(dir.z)?new IntVec3(Math.Sign(dir.x),0,0):new IntVec3(0,0,Math.Sign(dir.z))};
         if(id=="grease")greaseField=field;
         else{EndConcentration();focusField=field;}
@@ -200,6 +209,7 @@ public sealed partial class OriginComp
     }
     void Pulse(SpellField f){
         var map=Caster.Map;
+        if(f.id=="gate"){DrawGate(f,map);return;}
         if(f.id=="cloudkill" && PowerTick>=f.nextMove){
             f.nextMove=PowerTick+120;
             if(FieldReaches(f.center,f.center+f.drift,map))f.center+=f.drift;

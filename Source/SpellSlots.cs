@@ -14,6 +14,8 @@ public sealed class SpellState : IExposable
     internal float shield;
     internal string cast;
     internal int rank, release;
+    internal Thing handItem;
+    internal List<Pawn> party;
     internal IntVec3 origin, destination=IntVec3.Invalid;
     internal Pawn target;
     internal IntVec3 passengerLanding=IntVec3.Invalid;
@@ -36,6 +38,8 @@ public sealed class SpellState : IExposable
         Scribe_Values.Look(ref rank,"rank");
         Scribe_Values.Look(ref release,"release");
         Scribe_Values.Look(ref origin,"origin");
+        Scribe_References.Look(ref handItem,"handItem");
+        Scribe_Collections.Look(ref party,"rrParty",LookMode.Reference);
         Scribe_Values.Look(ref destination,"rrDestination",IntVec3.Invalid);
         Scribe_References.Look(ref target,"target");
         Scribe_Values.Look(ref passengerLanding,"rrPassengerLanding",IntVec3.Invalid);

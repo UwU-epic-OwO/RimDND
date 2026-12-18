@@ -60,7 +60,7 @@ function Format-GuidePower($path,$rank) {
 
 $paths = [Enum]::GetValues([RimDND.PathClass]) | Sort-Object { $_.ToString() }
 $links = foreach ($path in $paths) { "[$path](#$($path.ToString().ToLowerInvariant()))" }
-Write-GuideLine '# RimRealms class guide'
+Write-GuideLine '# RimRealms – Dungeons & Drop Pods class guide'
 Write-GuideLine
 Write-GuideLine ($links -join ' · ')
 Write-GuideLine
@@ -231,8 +231,8 @@ foreach ($path in $paths) {
                 $names = @{1='Chill Touch and False Life';3='Ray of Enfeeblement and Gentle Repose';5='Animate Dead and Vampiric Touch';7='Blight'}
                 $row.Add("[$($names[$rank])](README.md#wizard-necromancy)")
             }
-            if (!$sub -and $path -eq 'Wizard' -and $rank -in 1,3,5,7,9) {
-                $spatial = @{1='Find Familiar, Unseen Servant, Fog Cloud and Grease';3='Misty Step, Web and Cloud of Daggers';5='Summon Fey';7='Dimension Door and Black Tentacles';9='Cloudkill and Steel Wind Strike'}
+            if (!$sub -and $path -eq 'Wizard' -and $rank -in 1,3,5,7,9,11,13) {
+                $spatial = @{1='Mage Hand, Find Familiar, Unseen Servant, Fog Cloud and Grease';3='Misty Step, Web and Cloud of Daggers';5='Summon Fey';7='Dimension Door, Black Tentacles and Summon Elemental';9='Cloudkill and Steel Wind Strike';11='Arcane Gate';13='Teleport'}
                 $row.Add("[$($spatial[$rank])](README.md#wizard-conjuration)")
             }
             $thirdCaster = $sub -in 'Eldritch Knight','Arcane Trickster'

@@ -147,6 +147,7 @@ public sealed partial class OriginComp
         if(ArcaneRank==0)yield break;
         if(focusField!=null){
             var field=Pages[DivineIndex(focusField.id)];
+            if(field.id=="gate")yield return GateCommand(focusField);
             if(field.id=="daggers")yield return MoveDaggersCommand(focusField);
             yield return new CombatAction{
                 Id="endField",Name="End "+field.name,Kind=TrayKind.Spells,Icon=field.icon,CanAuto=false,

@@ -8,13 +8,14 @@ public sealed partial class OriginComp
 {
     static bool NeedsVoice(string id)=>id!="steel";
     const float ComponentMinimum=.25f;
-    static bool NeedsHands(string id)=>id is not ("word" or "massWord" or "lifePrayer" or "misty" or "door");
+    static bool NeedsHands(string id)=>id is not ("word" or "massWord" or "lifePrayer" or "misty" or "door" or "teleport");
     internal static bool OptionalRitual(string id)=>id is "repose" or "silence";
     internal static bool Ritual(string id,int rank)=>id is "unseen" or "familiar" || rank==0 && OptionalRitual(id);
+    static bool ReusableFocus(string id)=>id is "holyAura" or "bless" or "earth";
     internal static string Components(string id){
         string result=!NeedsVoice(id)?"S":NeedsHands(id)?"V · S":"V";
         int cost=SilverCost(id);
-        if(cost>0)result+=" · M  "+cost+" silver"+(id is "holyAura" or "bless"?" focus":"");
+        if(cost>0)result+=" · M  "+cost+" silver"+(ReusableFocus(id)?" focus":"");
         return result;
     }
     static float CastingSpeed(string id,float talking,float hands)=>
@@ -60,6 +61,7 @@ public sealed partial class OriginComp
         (p.HostileTo(Caster) || p==OrderedTarget() && p.Faction==null && p.RaceProps.Animal);
     bool DivineCandidate(string id,Pawn p,bool automatic){
         if(!VisiblePawn(p))return false;
+        if(id=="earth")return !automatic && p==Caster && !HasEarth;
         if(id=="fey")return !automatic && p==Caster && !HasFey;
         if(id=="familiar")return !automatic && p==Caster && !HasFamiliar;
         if(id=="unseen")return !automatic && p==Caster && !HasServant;

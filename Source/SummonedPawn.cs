@@ -19,6 +19,8 @@ public sealed class SummonedPawn : Pawn
     const string Kind="RimRealms_BoundDead";
 
     const string Fey="RimRealms_Fey";
+    const string Earth="RimRealms_Earth";
+    bool IsEarth=>def.defName==Earth;
     bool IsFey=>def.defName==Fey;
 
     static SummonedPawn Create(Pawn caster,string kind,Corpse body=null)
@@ -31,7 +33,7 @@ public sealed class SummonedPawn : Pawn
         var pawn=(SummonedPawn)PawnGenerator.GeneratePawn(request);
         pawn.anchor=body;
         if(body==null)pawn.summoner=caster;
-        pawn.Name=new NameSingle((kind==Helper?"Unseen servant ":kind==Fey?"Fey ":"Thrall ")+(pawn.thingIDNumber%1000));
+        pawn.Name=new NameSingle((kind==Helper?"Unseen servant ":kind==Earth?"Earth elemental ":kind==Fey?"Fey ":"Thrall ")+(pawn.thingIDNumber%1000));
         MutantUtility.SetPawnAsMutantInstantly(pawn,DefDatabase<MutantDef>.GetNamed(kind),RotStage.Fresh);
         // Core only filters subhumans out of its census with Anomaly active.
         // An ancient spirit is on loan, so use guest status on Core maps.
@@ -51,6 +53,17 @@ public sealed class SummonedPawn : Pawn
         pawn.skills.GetSkill(SkillDefOf.Plants).Level=12;
         pawn.skills.GetSkill(SkillDefOf.Melee).Level=10;
         pawn.skills.GetSkill(SkillDefOf.Shooting).Level=6;
+        GenSpawn.Spawn(pawn,cell,caster.Map);
+        return pawn;
+    }
+
+    internal static SummonedPawn CallEarth(Pawn caster,IntVec3 cell){
+        var pawn=Create(caster,Earth);
+        pawn.expires=GenTicks.TicksGame+15000;
+        pawn.skills.GetSkill(SkillDefOf.Mining).Level=14;
+        pawn.skills.GetSkill(SkillDefOf.Construction).Level=12;
+        pawn.skills.GetSkill(SkillDefOf.Melee).Level=12;
+        pawn.skills.GetSkill(SkillDefOf.Shooting).Level=4;
         GenSpawn.Spawn(pawn,cell,caster.Map);
         return pawn;
     }
@@ -79,12 +92,13 @@ public sealed class SummonedPawn : Pawn
     }
     public override string GetInspectString()=>Peaceful
         ? base.GetInspectString()+$"\nUnseen Servant · {summoner?.LabelShort} · Firefighting, basic tasks, hauling and cleaning"
-        : IsFey ? base.GetInspectString()+$"\nSummon Fey · {summoner?.LabelShort} · {Math.Max(0,expires-GenTicks.TicksGame)/2500f:0.#} h left"
+        : IsFey || IsEarth ? base.GetInspectString()+$"\n{(IsEarth?"Summon Elemental":"Summon Fey")} · {summoner?.LabelShort} · {Math.Max(0,expires-GenTicks.TicksGame)/2500f:0.#} h left"
         : base.GetInspectString()+$"\nAnimate Dead · {Math.Max(0,expires-GenTicks.TicksGame)/2500f:0.#} h left";
     protected override void TickInterval(int delta){
-        bool lost=Peaceful || IsFey
+        bool lost=Peaceful || IsFey || IsEarth
             ? summoner==null || summoner.Destroyed || summoner.Dead || summoner.Faction!=Faction.OfPlayer ||
-              (IsFey ? GenTicks.TicksGame>=expires || summoner.GetComp<OriginComp>()?.OwnsFey(this)!=true
+              (IsEarth ? GenTicks.TicksGame>=expires || summoner.GetComp<OriginComp>()?.OwnsEarth(this)!=true
+               : IsFey ? GenTicks.TicksGame>=expires || summoner.GetComp<OriginComp>()?.OwnsFey(this)!=true
                      : summoner.GetComp<OriginComp>()?.OwnsServant(this)!=true)
             : anchor==null || anchor.Destroyed || anchor.GetComp<ReposeComp>() is not {Bound:true} binding ||
            binding.Servant!=this || GenTicks.TicksGame>=expires;
@@ -99,7 +113,8 @@ public sealed class SummonedPawn : Pawn
     internal void Dissolve(){
         if(dissolving || Destroyed)return;
         dissolving=true;
-        if(IsFey)summoner?.GetComp<OriginComp>()?.ForgetFey(this);
+        if(IsEarth)summoner?.GetComp<OriginComp>()?.ForgetEarth(this);
+        else if(IsFey)summoner?.GetComp<OriginComp>()?.ForgetFey(this);
         else summoner?.GetComp<OriginComp>()?.ForgetServant(this);
         if(anchor!=null && !anchor.Destroyed && anchor.GetComp<ReposeComp>() is ReposeComp binding && binding.Servant==this)
             binding.Unbind();
@@ -133,7 +148,7 @@ public sealed class SummonedPawn : Pawn
         }
         // Pawn.GetGizmos also requests a DLC-specific entity codex entry.
         yield return new Command_Toggle{
-            defaultLabel=Drafted?"Undraft":"Draft",defaultDesc=IsFey?"Take direct control or resume growing, cutting plants and basic colony work.":"Take direct control or resume firefighting, basic tasks, hauling and cleaning.",
+            defaultLabel=Drafted?"Undraft":"Draft",defaultDesc=IsEarth?"Take direct control or resume mining, construction and basic colony work.":IsFey?"Take direct control or resume growing, cutting plants and basic colony work.":"Take direct control or resume firefighting, basic tasks, hauling and cleaning.",
             icon=FeatureArt.Atlas,iconTexCoords=FeatureArt.UV(FeatureArt.Attack),
             hotKey=KeyBindingDefOf.Command_ColonistDraft,isActive=()=>Drafted,
             toggleAction=()=>drafter.Drafted=!Drafted

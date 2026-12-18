@@ -68,7 +68,11 @@ public sealed partial class OriginComp
         ("fog","Fog Cloud",1,148,"Conjuration","You fill the air with thick fog. The smoke obscures shots through it and blocks automated turrets’ sight. The smoke disperses naturally."),
         ("fey","Summon Fey",3,149,"Conjuration","You call a woodland spirit to aid your colony. It tends crops, cuts plants and performs simple chores. You may draft it for battle and give it equipment. You can have one such spirit at a time."),
         ("steel","Steel Wind Strike",5,150,"Conjuration","You vanish in a flurry of steel. You strike up to five visible enemies within 12 cells of you for 32 cutting damage each, then reappear in an empty space beside one of them."),
-        ("hold","Hold Person",2,151,"Enchantment","You bind a humanlike foe in place. While held, the creature cannot move, attack or cast spells. A successful Wisdom save frees it.")
+        ("hold","Hold Person",2,151,"Enchantment","You bind a humanlike foe in place. While held, the creature cannot move, attack or cast spells. A successful Wisdom save frees it."),
+        ("hand","Mage Hand",0,152,"Conjuration","A spectral hand brings you a loose item you can see. It carries up to 5 kg from a stack and leaves the rest in place. You cannot take corpses, forbidden goods, burning items or supplies reserved for a job."),
+        ("earth","Summon Elemental",4,153,"Conjuration","You call an earth elemental to mine, build and defend your colony. You can draft it and give it equipment. You can have only one earth elemental at a time."),
+        ("gate","Arcane Gate",6,154,"Conjuration","You link the ground at your feet to a visible point more than 3 cells away. Use Traverse Gate to send yourself or an ally through either portal, even if downed."),
+        ("teleport","Teleport",7,155,"Conjuration","You vanish and reappear at an explored point on this map. You can bring up to eight drafted or downed allies you can see within 4 cells. Each arrives in a separate space near you.")
     };
     internal int DivineRank=>Math.Min(9,((build?.Rank(PathClass.Cleric)??0)+1)/2);
     internal bool HasBook=>Active && (ArcaneRank>0 || DivineRank>0);
@@ -76,7 +80,7 @@ public sealed partial class OriginComp
         "lifePrayer"=>"Life","flare"=>"Light","mirror"=>"Trickery","weapon"=>"War",_=>null
     };
     internal static bool GraveSpell(string id)=>id is "animate" or "chill" or "falseLife" or "enfeeble" or "drain" or "blight";
-    internal static bool WizardOnly(string id)=>id is "unseen" or "familiar" or "fey" || GroundSpell(id) || GraveSpell(id);
+    internal static bool WizardOnly(string id)=>id is "unseen" or "familiar" or "fey" or "hand" or "earth" || GroundSpell(id) || GraveSpell(id);
     int WizardRank=>Math.Min(9,(Wizard+1)/2);
     static int PageRank(int i,int arcane,int divine,int wizard)=>i<ArcanePages?arcane:
         Pages[i].id is "hold" or "repose"?Math.Max(wizard,divine):WizardOnly(Pages[i].id)?wizard:divine;

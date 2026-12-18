@@ -14,6 +14,7 @@ public sealed partial class OriginComp
         "greater" => 100,
         "revivify" => 300,
         "raise" => 500,
+        "earth" => 400,
         "resurrect" or "holyAura" => 1000,
         "trueReturn" => 25000,
         _ => 0
@@ -23,14 +24,14 @@ public sealed partial class OriginComp
     {
         int cost=SilverCost(id);
         if(cost==0 || FindMaterials(cost,null))return null;
-        string purpose=(id=="holyAura" || id=="bless") ? "a reusable focus worth" : "components worth";
+        string purpose=ReusableFocus(id) ? "a reusable focus worth" : "components worth";
         return $"Requires {purpose} {cost} silver in reachable colony storage. 1 gold counts as 10 silver. Forbidden and reserved stacks are excluded.";
     }
 
     void PayMaterial(string id)
     {
         int cost=SilverCost(id);
-        if(cost==0 || (id=="holyAura" || id=="bless"))return;
+        if(cost==0 || ReusableFocus(id))return;
         var payment=new List<(Thing stack,int count)>();
         if(!FindMaterials(cost,payment)){
             Log.Error($"[RimRealms] Components disappeared during resolution of {id}.");
