@@ -5,7 +5,8 @@ namespace RimDND;
 // Coordinates are in a 64-unit square with the origin at the top left.
 internal sealed class DivineArt
 {
-    static readonly Texture2D[] cache=new Texture2D[13];
+    internal const int Count=30;
+    static readonly Texture2D[] cache=new Texture2D[Count];
     const int N=128;
     const int Ink=0x191632,Gold=0xffbd46,Light=0xfff8cc,Bronze=0xbd5925,Mint=0x68ffcd,
         Teal=0x068580,Rose=0xff6682,Ruby=0xaf204f,Sky=0x79dfff,Violet=0x8751df;
@@ -88,9 +89,22 @@ internal sealed class DivineArt
         }
     }
 
+    void Spirit(int x,int y,int color)
+    {
+        Ring(x,y,9,9,Ink);
+        Ring(x,y,7,7,color);
+        Shape(color,x-12,y+21,x-7,y+8,x+7,y+8,x+12,y+21,x,y+17);
+        Shape(Ink,x-5,y-2,x,y,x+5,y-2,x+3,y+3,x-3,y+3);
+    }
+
     Texture2D Paint(int i)
     {
         int hue=i==1?Bronze:i==7?Violet:i==3||i==8?Ruby:i==4||i==11?Gold:Teal;
+        if(i>=13) hue=i switch
+        {
+            18=>Ruby,19 or 26=>Violet,17 or 21 or 23 or 25=>Bronze,
+            16 or 20 or 27=>Gold,_=>Teal
+        };
         for(int y=0;y<N;y++)
         for(int x=0;x<N;x++)
         {
@@ -183,6 +197,136 @@ internal sealed class DivineArt
                     Ring(x,y,6,6,Light);
                     Shape(Gold,x-9,y+13,x-5,y+7,x+5,y+7,x+9,y+13);
                 }
+                break;
+            case 13: // Revivify
+                Ring(32,32,25,3,Mint);
+                Heart(32,36,17);
+                Shape(Gold,40,3,18,35,30,35,23,60,48,26,35,26);
+                Shape(Light,36,13,24,32,34,32,28,49,43,29,32,29);
+                break;
+            case 14: // Raise dead
+                Shape(Sky,13,54,16,28,23,22,41,22,48,28,51,54);
+                Shape(Teal,18,52,20,30,26,26,38,26,44,30,46,52);
+                Cross(32,39,9,Ink);
+                Shape(Gold,6,51,58,51,61,58,3,58);
+                Shape(Light,10,24,32,3,54,24,32,15);
+                break;
+            case 15: // Resurrection
+            case 16: // True resurrection
+                if(i==16)
+                {
+                    Ring(32,32,27,3,Gold);
+                    Star(32,32,31,Gold);
+                    Wings();
+                }
+                Ring(32,15,12,3,Gold);
+                Ring(32,18,6,6,Light);
+                Shape(Mint,5,16,26,26,38,26,59,16,39,35,32,61,25,35);
+                Shape(Light,5,16,32,29,59,16,36,34,32,53,28,34);
+                Star(14,44,9);
+                Star(50,44,9);
+                break;
+            case 17: // Guiding bolt
+                Ring(43,21,16,3,Gold);
+                Shape(Gold,3,60,24,31,39,22,33,39);
+                Shape(Light,3,60,32,26,40,24,33,35);
+                Star(43,21,21);
+                Star(13,26,7,Sky);
+                Star(40,51,7,Sky);
+                break;
+            case 18: // Inflict wounds
+                for(int x=5;x<=31;x+=13)
+                {
+                    Shape(Ink,x,58,x+6,28,x+29,5,x+15,34);
+                    Shape(Rose,x,58,x+9,29,x+29,5,x+13,33);
+                }
+                Shape(Ruby,46,33,55,48,54,55,46,59,38,55,37,48);
+                Shape(Rose,46,33,52,48,46,54,40,48);
+                break;
+            case 19: // Silence
+                Ring(32,32,25,3,Sky);
+                Shape(Light,7,32,24,22,32,25,40,22,57,32,42,42,22,42);
+                Shape(Ink,7,32,32,30,57,32,32,36);
+                Shape(Ink,7,51,50,6,58,13,14,58);
+                Shape(Rose,9,51,51,8,56,13,14,56);
+                break;
+            case 20: // Spirit guardians
+                Ring(32,32,23,3,Gold);
+                Spirit(32,12,Light);
+                Spirit(13,36,Sky);
+                Spirit(51,36,Mint);
+                Star(32,42,12);
+                break;
+            case 21: // Flame strike
+                Shape(0xff5321,18,4,46,4,43,38,59,25,51,48,32,61,13,48,5,25,21,38);
+                Shape(Gold,23,4,41,4,38,46,52,39,32,59,12,39,26,46);
+                Shape(Light,28,4,36,4,32,54);
+                Star(32,45,16);
+                break;
+            case 22: // Blade barrier
+                for(int x=14;x<=50;x+=18)
+                {
+                    int y=x==32?3:11;
+                    Shape(Sky,x,y,x+6,y+12,x+5,y+36,x-5,y+36,x-6,y+12);
+                    Shape(Light,x,y,x,y+36,x-5,y+36,x-6,y+12);
+                    Cross(x,y+40,9,Gold);
+                }
+                break;
+            case 23: // Sunburst
+                Shape(Gold,8,8,32,19,56,8,45,32,56,56,32,45,8,56,19,32);
+                Star(32,32,32,Gold);
+                Ring(32,32,17,17,Bronze);
+                Ring(32,32,14,14,Light);
+                break;
+            case 24: // Prayer of healing
+                Cross(32,16,13,Gold);
+                Cross(32,16,9,Light);
+                for(int s=-1;s<=1;s+=2)
+                {
+                    int X(int d)=>32+s*d;
+                    Shape(Mint,X(2),22,X(8),26,X(13),41,X(18),38,X(29),51,X(20),60,X(2),47);
+                    Shape(Light,X(2),22,X(5),26,X(9),43,X(20),60,X(2),47);
+                }
+                break;
+            case 25: // Scorching light
+                Ring(16,16,13,13,Gold);
+                Shape(Gold,15,15,60,43,46,57);
+                Shape(Light,15,15,56,47,50,53);
+                Star(16,16,16);
+                Star(50,50,13);
+                break;
+            case 26: // Mirror image
+                Spirit(14,21,Violet);
+                Spirit(50,21,Violet);
+                Spirit(32,31,Sky);
+                Star(32,10,9);
+                Star(13,49,6);
+                Star(51,49,6);
+                break;
+            case 28: // Guiding star above a hand
+                Ring(32,21,16,2,Gold);
+                Star(32,21,20,Gold);
+                Star(32,21,13);
+                Shape(Sky,5,38,16,35,31,42,41,41,39,46,28,47,40,49,57,35,60,40,43,56,24,55,9,60);
+                Shape(Light,16,35,31,42,41,41,38,44,30,45);
+                break;
+            case 29: // Bread and water
+                Shape(Sky,35,20,59,20,54,47,40,47);
+                Shape(Light,35,18,60,18,59,23,36,23);
+                Shape(Bronze,4,44,9,32,21,28,38,30,48,40,48,52,5,52);
+                Shape(Gold,4,43,9,32,21,28,38,30,47,40,43,46,8,46);
+                Shape(Light,14,30,20,29,15,40,11,40);
+                Shape(Light,26,28,32,29,27,39,23,39);
+                Star(26,14,9);
+                break;
+            case 27: // Spiritual weapon
+                Ring(39,24,20,3,Sky);
+                Shape(Gold,5,53,36,22,43,29,12,60);
+                Shape(Light,8,54,36,26,39,29,11,57);
+                Shape(Sky,17,16,32,2,62,32,48,47);
+                Shape(Light,17,16,32,2,36,6,22,21);
+                Shape(Teal,24,23,38,9,56,27,42,41);
+                Star(40,25,13);
                 break;
         }
         var texture=new Texture2D(N,N,TextureFormat.RGBA32,true){wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Trilinear};

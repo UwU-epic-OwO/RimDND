@@ -21,14 +21,62 @@ public sealed partial class OriginComp
         if (pulses > 0 && Caster.Spawned && RimDndMod.Included(Caster)) HealWounds(Caster, pulses);
     }
 
+    static bool WithinPart(BodyPartRecord part, BodyPartRecord root)
+    {
+        for (; part != null; part = part.parent)
+            if (part == root) return true;
+        return false;
+    }
+
+    static bool Hardware(Hediff h) => h is Hediff_AddedPart or Hediff_Implant ||
+        h.def.addedPartProps != null || h.def.countsAsAddedPartOrImplant;
+
+    // Modded replacements may identify themselves as implants without addedPartProps.
+    // Treat the entire non-core branch as protected during structural changes.
+    static bool ProtectedBranch(HediffSet set, BodyPartRecord part) =>
+        set.PartOrAnyAncestorHasDirectlyAddedParts(part) ||
+        set.hediffs.Any(h => h.Part!=null && Hardware(h) &&
+            (WithinPart(h.Part,part) || !h.Part.IsCorePart && WithinPart(part,h.Part)));
+
+    static bool NaturalPath(HediffSet set, BodyPartRecord part)
+    {
+        for (var node = part; node != null; node = node.parent)
+            if (set.PartIsMissing(node)) return false;
+        // An implant anchored to the torso does not turn the entire body artificial.
+        return !set.PartOrAnyAncestorHasDirectlyAddedParts(part) &&
+            !set.hediffs.Any(h => h.Part != null && (h is Hediff_AddedPart || h.def.addedPartProps!=null) &&
+                WithinPart(part,h.Part));
+    }
+
+    static bool SafeInjury(Hediff_Injury wound) => wound?.Part != null &&
+        wound.def.injuryProps != null && wound.def.everCurableByItem && !Hardware(wound) &&
+        wound.Severity > 0 && wound.CanHealNaturally() && NaturalPath(wound.pawn.health.hediffSet, wound.Part);
+
+    static BodyPartRecord RegrowthPart(Pawn p)
+    {
+        var set = p.health.hediffSet;
+        foreach (var h in set.hediffs)
+        {
+            if (h is not Hediff_MissingPart || h.Part?.parent == null || !set.PartIsMissing(h.Part)) continue;
+            var tags = h.Part.def.tags;
+            if (tags == null || !tags.Any(t => t == BodyPartTagDefOf.ManipulationLimbCore ||
+                t == BodyPartTagDefOf.ManipulationLimbSegment || t == BodyPartTagDefOf.ManipulationLimbDigit ||
+                t == BodyPartTagDefOf.MovingLimbCore || t == BodyPartTagDefOf.MovingLimbSegment ||
+                t == BodyPartTagDefOf.MovingLimbDigit)) continue;
+            if (NaturalPath(set,h.Part.parent) && !ProtectedBranch(set,h.Part)) return h.Part;
+        }
+        return null;
+    }
+
     static bool CanStabilize(Hediff h) => h is Hediff_Injury wound &&
-        wound.BleedRate > 0 && wound.CanHealNaturally() && wound.TendableNow();
+        SafeInjury(wound) && wound.BleedRate > 0 && wound.TendableNow();
 
     internal bool CanMend(string id, Pawn target)
     {
         if (target == null || target.Dead || !target.Spawned) return false;
         if (id == "spare") return target.health.hediffSet.hediffs.Any(CanStabilize);
-        if (id == "regenerate" && target.GetComp<OriginComp>()?.regenerationTicks != 0) return false;
+        if (id == "regenerate") return target.GetComp<OriginComp>()?.regenerationTicks == 0 &&
+            (WorstWound(target) != null || RegrowthPart(target) != null);
         return (id is "word" or "cure" or "massWord" or "massCure" or "heal" or "regenerate" or "massHeal")
             && WorstWound(target) != null;
     }
@@ -46,7 +94,7 @@ public sealed partial class OriginComp
     {
         int amount = id switch
         {
-            "word" => 5, "cure" => 9, "massWord" => 7, "massCure" => 16,
+            "lifePrayer" => 11, "word" => 5, "cure" => 9, "massWord" => 7, "massCure" => 16,
             "heal" => 40, "regenerate" => 18, "massHeal" => 55, _ => 0
         };
         if (amount == 0) return 0;
@@ -59,7 +107,7 @@ public sealed partial class OriginComp
     {
         if (id == "spare") return "Tend all eligible bleeding wounds without removing the injuries.";
         string effect = $"Heal up to {MendAmount(id)} injury damage";
-        return effect + (id == "regenerate" ? " now and 1 per second for 30 seconds." :
+        return effect + (id == "regenerate" ? " now and 1 per second for 30 seconds. Regrow one missing natural limb or digit without disturbing implants." :
             id is "massWord" or "massCure" or "massHeal" ? " per target." : ".");
     }
 
@@ -72,7 +120,18 @@ public sealed partial class OriginComp
                 wound.Tended(1f, 1f);
             return;
         }
-        if (HealWounds(target, MendAmount(id)) && id == "regenerate")
-            target.GetComp<OriginComp>().regenerationTicks = 30 * 60;
+        bool healed = HealWounds(target, MendAmount(id));
+        if (id != "regenerate") return;
+        if (RegrowthPart(target) is BodyPartRecord part &&
+            target.health.hediffSet.GetMissingPartFor(part) is Hediff_MissingPart missing && missing.Part == part)
+        {
+            // The same amputation can leave a marker on every bone and digit.
+            // Restrict cleanup to missing-part markers in this hardware-free branch.
+            var set=target.health.hediffSet;
+            foreach(var marker in set.hediffs.OfType<Hediff_MissingPart>().Where(m=>WithinPart(m.Part,part)).ToArray())
+                if(set.hediffs.Contains(marker))target.health.RemoveHediff(marker);
+            healed = true;
+        }
+        if (healed) target.GetComp<OriginComp>().regenerationTicks = 30 * 60;
     }
 }

@@ -19,6 +19,7 @@ public sealed partial class OriginComp
     void ExposeDivine()
     {
         ExposeMending();
+        ExposePrayers();
         Scribe_Values.Look(ref blessEnd,"rdBless");
         Scribe_Values.Look(ref holyEnd,"rdHoly");
         Scribe_Values.Look(ref deathEnd,"rdDeathWard");
@@ -28,6 +29,7 @@ public sealed partial class OriginComp
     void TickDivine(int delta)
     {
         TickMending(delta);
+        TickPrayers(delta);
         if((blessEnd|holyEnd|deathEnd)==0)return;
         if(blessEnd!=0 && blessEnd<=PowerTick){blessEnd=0;Invalidate();}
         if(holyEnd<=PowerTick)holyEnd=0;
@@ -50,6 +52,8 @@ public sealed partial class OriginComp
     static bool AutomaticPrayer(string id)=>id is "word" or "cure" or "spare" or "heal" or "sacred";
     internal string DivineDescription(string id)
     {
+        if(ReturnSpell(id))return ReturnDescription(id);
+        if(CombatPrayerDescription(id) is string prayer)return prayer+" 6s cooldown.";
         string effect=id switch{
             "sacred"=>$"Strike a hostile or ordered wild animal for {SacredPower} burn damage.",
             "bless"=>"+3 melee and shooting ratings for 30s on up to three allies.",
@@ -71,7 +75,7 @@ public sealed partial class OriginComp
         if(!releasing && Caster.stances.FullBodyBusy && !(automatic && WeaponRecovery))return "Busy with another action";
         if(divineReady!=null && divineReady.TryGetValue(id,out int end) && end>PowerTick)return "Ready in "+Remaining(end);
         if(rank>0 && Capacity(rank)<=(spells?.used[rank]??0))return $"Requires a rank {rank} slot";
-        return id=="sacred" && Caster.WorkTagIsDisabled(WorkTags.Violent)?"Incapable of violence":null;
+        return (id is "sacred" or "guiding" or "inflict" or "strike" or "sun" or "flare" or "blade" or "weapon" or "spirits") && Caster.WorkTagIsDisabled(WorkTags.Violent)?"Incapable of violence":null;
     }
     static Hediff Poison(Pawn p)=>p.health.hediffSet.hediffs.FirstOrDefault(h=>h.def.defName is "FoodPoisoning" or "ToxicBuildup");
     bool Friendly(Pawn p)=>p!=null && p.Spawned && !p.Dead && p.Map==Caster.Map && p.Faction==Caster.Faction &&
@@ -91,6 +95,7 @@ public sealed partial class OriginComp
     }
     bool DivineTarget(string id,Pawn p,bool automatic)
     {
+        if(CombatPrayerDescription(id)!=null)return !automatic && CombatPrayerTarget(id,p);
         if(id=="sacred")return AutoTarget(p) && (!automatic || p.Position.InHorDistOf(Caster.Position,8*(int)Mode(id)));
         return Friendly(p) && InSight(Caster,p,Reach(id)) && Eligible(id,p) &&
             (!automatic || MendPriority(p)>=4-(int)Mode(id));
@@ -102,15 +107,19 @@ public sealed partial class OriginComp
             var page=Pages[i];
             string id=page.id;
             int rank=page.rank;
+            bool self=id is "food" or "mirror" or "spirits" or "blade" or "weapon";
             yield return new CombatAction{
                 Id=id,Name=page.name,Rank=rank,Kind=TrayKind.Spells,Icon=page.icon,
                 Count=(rank==0?"Free":$"R{rank}  {SlotsLeft(rank)}/{Capacity(rank)}")+$" · {Warmup(id)/60f:0.##}s cast",
-                Description=DivineDescription(id),Disabled=CastProblem(id,rank),
+                Description=DivineDescription(id),Disabled=CastProblem(id,rank)??(self && !CombatPrayerTarget(id,Caster)?"Already active":null),
                 CanAuto=AutomaticPrayer(id),CanReserve=rank>0 && AutomaticPrayer(id),
                 Policy=id=="sacred"?SpellPolicy:"Downed or critical / also bleeding or below 70% / any eligible injury. Drafted allies and civilians are eligible.",
-                Use=()=>Find.Targeter.BeginTargeting(new TargetingParameters{
-                    canTargetPawns=true,canTargetBuildings=false,validator=t=>DivineTarget(id,t.Thing as Pawn,false)
-                },t=>BeginSpell(id,rank,t.Thing as Pawn))
+                Use=()=>{
+                    if(ReturnSpell(id)){AimReturn(id,rank);return;}
+                    if(self){BeginSpell(id,rank,Caster);return;}
+                    Find.Targeter.BeginTargeting(new TargetingParameters{
+                    canTargetSelf=true,canTargetPawns=true,canTargetBuildings=false,validator=t=>DivineTarget(id,t.Thing as Pawn,false)
+                },t=>BeginSpell(id,rank,t.Thing as Pawn));}
             };
         }
     }
@@ -141,12 +150,16 @@ public sealed partial class OriginComp
     }
     bool ReleaseDivine(string id,int rank,Pawn target)
     {
+        if(ReturnSpell(id))return ReleaseReturn(id,rank);
         bool valid=CastProblem(id,rank,true)==null && DivineTarget(id,target,spells.automatic) &&
             (!spells.automatic || Auto(id,1,rank>0 && SlotsLeft(rank)==0));
         CancelCast(valid);
         if(!valid)return false;
+        bool combat=CombatPrayerDescription(id)!=null;
+        if(combat && !ResolveCombatPrayer(id,target))return false;
         PaySlot(rank);
         (divineReady??=new())[id]=PowerTick+360;
+        if(combat)return true;
         if(id=="sacred"){
             CombatFeedback.Play(BattleCue.Grace,target.DrawPos,target.Map,true);
             target.TakeDamage(new DamageInfo(DamageDefOf.Burn,SacredPower,.3f,-1,Caster));

@@ -23,7 +23,7 @@ public sealed partial class OriginComp
     bool Hasted => spells?.hasteUntil > PowerTick && !Raging && Active;
     bool Shielded => spells?.shield > 0 && spells.shieldUntil > PowerTick;
     bool Evoker => Wizard >= 3 && Build.Subclass(PathClass.Wizard) == "Evocation";
-    bool SpellReady => Ready && !Raging && Caster.stances?.stunner?.Stunned != true;
+    bool SpellReady => Ready && !Silenced && !Raging && Caster.stances?.stunner?.Stunned != true;
     int nextSpellCheck;
     bool HasIntCasting => Wizard>0 || ArcaneFighter>0 || ArcaneRogue>0;
     bool UseCharisma => Sorcerer>0 && (!HasIntCasting || spells?.charisma==true);
@@ -94,7 +94,13 @@ public sealed partial class OriginComp
         BlockImpact(ref hit,ref absorbed,ref spells.shield);
     }
 
-    static int Warmup(string id) => id switch { "word" or "massWord"=>15, "cure" or "regenerate"=>90, "bolt" or "spare" or "sacred"=>30, "armor"=>45, _=>60 };
+    static int Warmup(string id) => id switch {
+        "revivify"=>90, "raise"=>240, "resurrect"=>360, "trueReturn"=>480,
+        "lifePrayer" or "food"=>180, "sun" or "strike"=>120,
+        "word" or "massWord"=>15, "cure" or "regenerate"=>90,
+        "bolt" or "spare" or "sacred"=>30, "armor"=>45, _=>60
+    };
+    string CastName=>Array.Find(Pages,page=>page.id==spells.cast).name??spells.cast;
     static string CastId(string id,int rank) => id=="ray" && rank>2 ? "ray"+rank : id;
     int Cooldown(string id) => spells==null ? 0 : id switch
     {
@@ -104,11 +110,12 @@ public sealed partial class OriginComp
 
     string CastProblem(string id,int rank,bool releasing=false,bool automatic=false)
     {
+        if (Silenced) return "Silenced · "+Remaining(silenceEnd);
         if (!SpellReady) return Raging ? "Cannot cast while raging" : "Caster unavailable";
         if(DivineIndex(id)>=0)return DivineProblem(id,rank,releasing,automatic);
         if (ArcaneRank < (id=="haste" ? 3 : id=="ray" ? 2 : 1)) return "Class rank too low";
         if (!Prepared(id)) return "Spell is not prepared";
-        if (!releasing && CastingSpell) return "Casting " + spells.cast + " · " + Remaining(spells.release);
+        if (!releasing && CastingSpell) return "Casting " + CastName + " · " + Remaining(spells.release);
         if (!releasing && Caster.stances.FullBodyBusy &&
             !(automatic && id is ("bolt" or "ray") && WeaponRecovery)) return "Busy with another action";
         if (Cooldown(id) > PowerTick) return "Ready in " + Remaining(Cooldown(id));
@@ -164,6 +171,7 @@ public sealed partial class OriginComp
         if(!released && Caster.Spawned)Cue(BattleCue.Release);
         spells.cast = null;
         spells.target = null;
+        spells.body = null;
         spells.rank = spells.release = 0;
         spells.automatic = spells.hostile = spells.weaving = false;
         if (Caster.stances?.curStance is SpellWarmup) Caster.stances.SetStance(new Stance_Mobile());

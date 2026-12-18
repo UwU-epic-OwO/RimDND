@@ -17,10 +17,10 @@ public sealed partial class OriginComp
             var path=PathClass.Cleric;
             check(Advance(path,build.NeedsTraining(path)?build.AvailableTrainings(path)[0]:"","",n==3?"Life":"",null),"Life cleric "+n);
         }
-        check(NewPages==8 && DivineRank==9 && Actions().Count(a=>a.Kind==TrayKind.Spells)==5 &&
+        check(NewPages==19 && DivineRank==9 && Actions().Count(a=>a.Kind==TrayKind.Spells)==8 &&
             !TryArmor() && !AvailablePage(0),"Cleric access and preparation");
-        for(int i=5;i<Pages.Length;i++)if(!Learned(i))check(ChangePage(i),"Learn "+Pages[i].name);
-        check(Actions().Count(a=>a.Kind==TrayKind.Spells)==13,"All cleric spells prepared");
+        for(int i=5;i<Pages.Length;i++)if(AvailablePage(i) && !Learned(i))check(ChangePage(i),"Learn "+Pages[i].name);
+        check(Actions().Count(a=>a.Kind==TrayKind.Spells)==27,"All cleric spells prepared");
         var wound=HediffMaker.MakeHediff(DefDatabase<HediffDef>.GetNamed("Cut"),Caster,Caster.RaceProps.body.corePart);
         wound.Severity=4;
         Caster.health.AddHediff(wound);
@@ -66,6 +66,13 @@ public sealed partial class OriginComp
         check(stopped && deathEnd==0,"Consume heavy hit ward");
         check(BeginSpell("bless",1,Caster) && ReleaseSpell() && BlessBonus==3 && !Eligible("bless",Caster),"Bless does not stack");
         blessEnd=0;divineReady=null;
+        float work=Caster.GetStatValue(StatDefOf.WorkSpeedGlobal);
+        check(BeginSpell("guidance",0,Caster) && ReleaseSpell() &&
+            Math.Abs(Caster.GetStatValue(StatDefOf.WorkSpeedGlobal)-work*1.25f)<.01f,"Guidance changes vanilla work speed");
+        guidanceUntil=0;
+        int Meals()=>Caster.Map.listerThings.ThingsOfDef(ThingDefOf.MealSimple).Sum(t=>t.stackCount);
+        int meals=Meals();
+        check(BeginSpell("food",3,Caster) && ReleaseSpell() && Meals()==meals+3,"Create three simple meals");
         Invalidate();
     }
 

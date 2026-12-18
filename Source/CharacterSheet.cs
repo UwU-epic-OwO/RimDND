@@ -39,6 +39,7 @@ internal sealed class CharacterSheet
     }
     internal static void ReturnToScores(Pawn p){if(current?.pawn==p)current.page=SheetPage.Scores;}
     internal static void DrawTab(Pawn p,Vector2 size)=>For(p).Draw(size);
+    internal static void ShowReturns(Pawn p){var sheet=For(p);(sheet.spells??=new Spellbook(sheet.comp)).Filter(3);}
     internal static SpendPoints Draft(Pawn p)=>For(p).Allocation;
     SpendPoints Allocation=>draft??=new SpendPoints(comp);
     void Label(Rect r,string text,Color color,bool big=false,TextAnchor anchor=TextAnchor.MiddleLeft){

@@ -121,6 +121,10 @@ public sealed partial class GameProbe : GameComponent
                 if(reload)
                 {
                     Report(comp.Build.Pack()+" "+comp.PowerSummary);
+                    if(comp.Build.Rank(PathClass.Cleric)==17){
+                        comp.ProbeReloadReturn(Check);
+                        Report("Complete");UnityEngine.Application.Quit();return;
+                    }
                     if(comp.Fighter==4){
                         Check(comp.Build.Subclass(PathClass.Fighter)=="Battle Master" && comp.Build.Subclass(PathClass.Wizard)=="Evocation","saved two subclasses");
                         Check(comp.Build.Pick(6)=="Parry" && comp.Build.Spent(0)==2 && comp.Build.Points==0,"saved maneuver and ASI");
@@ -373,14 +377,17 @@ public sealed partial class GameProbe : GameComponent
                 c.ProbeDivine(Check);
                 c.OpenBook();
             }
-            if(!reload && frames==259)Shot("ClericBook");
+            if(!reload && frames==258)CharacterSheet.ShowReturns(subject);
+            if(!reload && frames==259)Shot("ClericReturns");
             if(!reload && frames>=260){
                 var c=subject.GetComp<OriginComp>();
                 if(frames==260)foreach(BattleCue cue in Enum.GetValues(typeof(BattleCue))){
                     var sound=DefDatabase<SoundDef>.GetNamedSilentFail(CombatFeedback.Style(cue).sound);
                     Check(sound!=null && !sound.sustain && !sound.isUndefined && sound.subSounds.Count>0,"Core sound "+cue);
                 }
-                if(frames==260){((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();subject.drafter.Drafted=true;c.TrayBuild(Check);c.ShowTray(TrayKind.Martial);}
+                if(frames==260){((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
+                    c.ProbeLimbs(Check);c.ProbeReturns(Check);c.ProbePrayers(Check);
+                    subject.drafter.Drafted=true;c.TrayBuild(Check);c.ShowTray(TrayKind.Martial);}
                 if(frames==269)Shot("MartialTray");
                 if(frames==271)c.ShowTray(TrayKind.Spells,true);
                 if(frames==278)Shot("SpellTray");

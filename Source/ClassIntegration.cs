@@ -77,6 +77,8 @@ public sealed partial class OriginComp
     {
         absorbed=false;
         Contact(dinfo.Instigator as Pawn);
+        PrayerDamage(ref dinfo,ref absorbed);
+        if(absorbed)return;
         HeroDamage(ref dinfo,ref absorbed);
         if(!absorbed)DivineGuard(ref dinfo,ref absorbed);
         if(absorbed || !Active) return;
@@ -142,8 +144,11 @@ public sealed class ClassPart : StatPart
 {
     double Factor(StatRequest req)
     {
-        if(req.Thing is not Pawn pawn || pawn.GetComp<OriginComp>() is not OriginComp c || !c.Active) return 1;
-        return c.Build.Factor(parentStat.defName)*c.PowerFactor(parentStat.defName)*c.HeroFactor(parentStat.defName);
+        if(req.Thing is not Pawn pawn || pawn.GetComp<OriginComp>() is not OriginComp c) return 1;
+        double guidance=parentStat.defName=="WorkSpeedGlobal" && c.guidanceUntil>0 &&
+            c.guidanceUntil>GenTicks.TicksGame && RimDndMod.Included(pawn)?1.25:1;
+        if(!c.Active)return guidance;
+        return guidance*c.Build.Factor(parentStat.defName)*c.PowerFactor(parentStat.defName)*c.HeroFactor(parentStat.defName);
     }
     int Offset(StatRequest req)=>parentStat.defName is "MeleeHitChance" or "ShootingAccuracyPawn" &&
         req.Thing is Pawn p && p.Spawned && p.Faction==Faction.OfPlayer && RimDndMod.Included(p)

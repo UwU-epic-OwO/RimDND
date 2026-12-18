@@ -29,11 +29,32 @@ public sealed partial class OriginComp
         ("heal", "Heal", 6, 109, "Abjuration", "Focus your power on one badly wounded ally."),
         ("regenerate", "Regenerate", 7, 110, "Transmutation", "Sustained healing for a patient with multiple wounds."),
         ("holyAura", "Holy Aura", 8, 111, "Abjuration", "Bless allies within sight at the moment of casting. Protection travels with them."),
-        ("massHeal", "Mass Heal", 9, 112, "Abjuration", "Reach every wounded ally in the area.")
+        ("massHeal", "Mass Heal", 9, 112, "Abjuration", "Reach every wounded ally in the area."),
+        ("revivify", "Revivify", 3, 113, "Necromancy", "Reach the body before the one-minute window closes."),
+        ("raise", "Raise Dead", 5, 114, "Necromancy", "Refrigeration keeps a body fresh, but does not stop the ten-day clock."),
+        ("resurrect", "Resurrection", 7, 115, "Necromancy", "Rebuild lost natural parts. Installed replacements stay in place."),
+        ("trueReturn", "True Resurrection", 9, 116, "Necromancy", "Even a skeleton can return. The body must still exist on the map."),
+        ("guiding", "Guiding Bolt", 1, 117, "Evocation", "Time the strike just before an ally fires."),
+        ("inflict", "Inflict Wounds", 1, 118, "Necromancy", "A close-range answer to armored attackers."),
+        ("silence", "Silence", 2, 119, "Illusion", "Break enemy spell warmups without silencing your own side."),
+        ("spirits", "Spirit Guardians", 3, 120, "Conjuration", "Move with the front line to keep enemies in the circle."),
+        ("strike", "Flame Strike", 5, 121, "Evocation", "Call down a column of light on a cluster of foes."),
+        ("blade", "Blade Barrier", 6, 122, "Evocation", "Protect your flanks with a moving ring of blades."),
+        ("sun", "Sunburst", 8, 123, "Evocation", "Stun a wave of attackers and give allies time to retreat."),
+        ("lifePrayer", "Prayer of Healing", 2, 124, "Life domain", "A group prayer for wounded allies."),
+        ("flare", "Scorching Light", 2, 125, "Light domain", "Sear a tightly packed group of attackers."),
+        ("mirror", "Mirror Image", 2, 126, "Trickery domain", "Three illusory doubles intercept incoming attacks."),
+        ("weapon", "Spiritual Weapon", 2, 127, "War domain", "A spectral weapon fights alongside you."),
+        ("guidance", "Guidance", 0, 128, "Divination", "Help an ally finish an urgent job. Does not stack with itself."),
+        ("food", "Create Food and Water", 3, 129, "Conjuration", "Creates ordinary perishable food. Core RimWorld has no separate thirst need.")
     };
     internal int DivineRank=>Math.Min(9,((build?.Rank(PathClass.Cleric)??0)+1)/2);
     internal bool HasBook=>Active && (ArcaneRank>0 || DivineRank>0);
-    internal bool InBook(int i)=>i>=ArcanePages?DivineRank>0:ArcaneRank>0;
+    internal static string DomainFor(string id)=>id switch{
+        "lifePrayer"=>"Life","flare"=>"Light","mirror"=>"Trickery","weapon"=>"War",_=>null
+    };
+    internal bool InBook(int i)=>i<ArcanePages?ArcaneRank>0:
+        DivineRank>0 && (DomainFor(Pages[i].id) is not string domain || build.Subclass(PathClass.Cleric)==domain);
     internal int NewPages=>toLearn?.Count??0;
     internal string BookLabel=>NewPages==0?"Spellbook":$"Spellbook +{NewPages}";
     internal bool AvailablePage(int i)=>HasBook && InBook(i) && Pages[i].rank<=(i>=ArcanePages?DivineRank:ArcaneRank);
@@ -81,10 +102,24 @@ internal sealed class Spellbook
     const TextAnchor Mid=TextAnchor.MiddleCenter;
     internal int selected;
     Vector2 scroll,listScroll;
-    readonly int[] indices;
+    readonly int[] all;
+    int[] indices;
+    int category;
+    static readonly string[] Filters={"All","Support","Combat","Revive"};
+    static int Section(string id)=>id switch{
+        "revivify" or "raise" or "resurrect" or "trueReturn"=>3,
+        "sacred" or "inflict" or "guiding" or "silence" or "spirits" or "strike" or "blade" or "sun" or "flare" or "weapon" or "bolt" or "ray"=>2,
+        _=>1
+    };
+    internal void Filter(int value){
+        var entries=value==0?all:all.Where(i=>Section(OriginComp.Pages[i].id)==value).ToArray();
+        if(entries.Length==0)return;
+        indices=entries;category=value;
+        selected=indices[0];listScroll=scroll=Vector2.zero;
+    }
     internal Spellbook(OriginComp c){
         owner=c;
-        indices=Enumerable.Range(0,OriginComp.Pages.Length).Where(c.InBook).OrderBy(i=>OriginComp.Pages[i].rank).ToArray();
+        all=indices=Enumerable.Range(0,OriginComp.Pages.Length).Where(c.InBook).OrderBy(i=>OriginComp.Pages[i].rank).ToArray();
         selected=-1;
         for(int i=0;i<OriginComp.Pages.Length;i++)if(c.AvailablePage(i)&&!c.Learned(i)){selected=i;break;}
         if(selected<0)selected=indices[0];
@@ -116,7 +151,15 @@ internal sealed class Spellbook
             }
             TextLine(new(2,0,left,29),$"{learned} learned   ·   {ready} prepared   ·   {owner.NewPages} new",Style.Muted);
             const float row=62;
-            Widgets.BeginScrollView(new Rect(0,33,left,foot-34),ref listScroll,new Rect(0,0,left-19,indices.Length*row));
+            float top=33;
+            if(owner.DivineRank>0){
+                for(int i=0;i<Filters.Length;i++){
+                    float width=left/Filters.Length;
+                    if(Link(new Rect(i*width,30,width-2,27),Filters[i],category==i))Filter(i);
+                }
+                top=62;
+            }
+            Widgets.BeginScrollView(new Rect(0,top,left,foot-top-1),ref listScroll,new Rect(0,0,left-19,indices.Length*row));
             left-=19;
             try{for(int n=0;n<indices.Length;n++){
                 int i=indices[n];
@@ -143,7 +186,9 @@ internal sealed class Spellbook
             string text=(action?.Description??(page.icon>=100?owner.DivineDescription(page.id):page.id=="haste"?"Double movement and work speed. Halve aim time and attack cooldowns for 20 seconds.":"Fire three flame projectiles at a target within 24 cells."))+"\n\n"+page.detail;
             if(!unlocked && page.icon>=100)text+="\n\nUnlock at Cleric "+(page.rank*2-1)+".";
             else if(!unlocked)text+="\n\nUnlock at Wizard or Sorcerer "+(page.rank==2?"3":"5")+", or Eldritch Knight or Arcane Trickster "+(page.rank==2?"7":"13")+".";
-            else text+="\n\n"+(owner.Learned(selected)?"Unpreparing removes all ranks from combat and automation. Your Auto settings are kept.":"Learning is free and prepares the spell immediately.");
+            else if(!owner.Learned(selected))text+="\n\nLearning is free and prepares the spell immediately.";
+            else if(action?.CanAuto==true)text+="\n\nUnpreparing hides the spell and pauses Auto. Your settings are kept.";
+            else text+="\n\nManual cast from the Spells tray.";
             var view=new Rect(x,175,rw,Math.Max(40,foot-227));
             Text.WordWrap=true;
             Widgets.BeginScrollView(view,ref scroll,new Rect(0,0,rw-19,Text.CalcHeight(text,rw-20)+5));

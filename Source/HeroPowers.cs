@@ -160,7 +160,7 @@ public sealed partial class OriginComp
     {
         Hediff_Injury worst = null;
         foreach (var h in p.health.hediffSet.hediffs)
-            if (h is Hediff_Injury wound && wound.CanHealNaturally() && wound.Severity > (worst?.Severity ?? 0))
+            if (h is Hediff_Injury wound && wound.Severity > (worst?.Severity ?? 0) && SafeInjury(wound))
                 worst = wound;
         return worst;
     }

@@ -21,7 +21,7 @@ internal static class FeatureArt
     internal static Rect UV(int id)=>uv[id];
     internal static void Draw(int id,float x,float y,float size,float brightness=1)
     {
-        if(id>=100 && id<=112){DivineArt.Draw(id-100,x,y,size,brightness);return;}
+        if(id>=100 && id<100+DivineArt.Count){DivineArt.Draw(id-100,x,y,size,brightness);return;}
         if(id>=16){ClassArt.Draw(id-16,x,y,size,brightness);return;}
         var old=GUI.color;
         GUI.color=new Color(brightness,brightness,brightness,1);

@@ -54,7 +54,7 @@ public sealed partial class OriginComp
         if(Mode(action.Id)==AutoMode.Off)return null;
         if(AutoPaused)return "Auto paused";
         if(!Caster.Drafted)return "Waiting for draft";
-        if(CastingSpell)return "Casting "+spells.cast;
+        if(CastingSpell)return "Casting "+CastName;
         if(Caster.pather.Moving)return "Waiting for movement to stop";
         var target=EngagedTarget();
         if(target==null)return "Waiting for a visible target or attack order";
@@ -137,7 +137,7 @@ public sealed partial class OriginComp
         if (CastingSpell)
             yield return new CombatAction {
                 Id="cancelCast", Name="Cancel cast", Kind=TrayKind.Spells, Icon=FeatureArt.Book, CanAuto=false,
-                Count=spells.cast+" · "+Remaining(spells.release), Description="Stop casting and release the reserved slot.", Use=()=>CancelCast()
+                Count=CastName+" · "+Remaining(spells.release), Description="Stop casting and release the reserved slot.", Use=()=>CancelCast()
             };
         if(DivineRank>0)foreach(var entry in DivineActions())yield return entry;
         if(ArcaneRank==0)yield break;

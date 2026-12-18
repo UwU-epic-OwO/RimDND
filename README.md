@@ -14,11 +14,11 @@ Clerics and arcane casters have a **Spellbook** in Attributes and at the top of 
 
 ## Cleric magic
 
-[Cleric spellbook](Screenshots/ClericBook.png) · [Inline ability points](Screenshots/SpendPoints.png)
+[Cleric spellbook and resurrection tiers](Screenshots/ClericReturns.png) · [Inline ability points](Screenshots/SpendPoints.png)
 
 At Cleric 1, draft a pawn and open **Spells**. Use **Spare the Dying** to tend a bleeding wound without erasing the injury. **Healing Word** takes a quarter second from up to 18 cells away. **Cure Wounds** takes 1.5 seconds at touch range and heals four more damage. All three can target the caster, other colonists and same-faction animals. The caster needs line of sight. Moving out of range or finishing treatment before release returns the reserved slot.
 
-Healing uses natural injuries, starting with the worst. Add the Wisdom modifier and another 3 for Life Clerics to each listed healing amount, once per patient. Scars, lost parts and infections remain. Regenerate adds a fixed follow-up effect. These prayers do not resurrect the dead.
+Healing uses natural injuries, starting with the worst. Add the Wisdom modifier and another 3 for Life Clerics to each listed healing amount, once per patient. Ordinary healing, automatic triage, stabilization and martial self-healing only consider naturally recoverable injury records on present, natural parts. They leave implants, missing parts, scars, diseases and other status effects alone. Lesser Restoration specifically targets food poisoning and toxic buildup. Regenerate can also regrow one unoccupied limb or digit. The spell skips replacements and hidden missing parts under them. Remove an unwanted prosthesis through surgery before regrowing the limb.
 
 | Cleric level | Spell | Effect |
 |---|---|---|
@@ -31,11 +31,44 @@ Healing uses natural injuries, starting with the worst. Add the Wisdom modifier 
 | 7 | Death Ward | Negate one external hit of at least 20 damage over six colony hours. |
 | 9 | Mass Cure Wounds | Heal 16 each on up to six allies within 6 cells of the target. |
 | 11 | Heal | Heal 40 damage on one ally. |
-| 13 | Regenerate | Heal 18 damage, then one per second for 30 seconds. |
+| 13 | Regenerate | Regrow one eligible limb or digit, heal 18 damage and heal one per second for 30 seconds. |
 | 15 | Holy Aura | Allies within 9 cells of the target at release take half external damage for 30 seconds. |
 | 17 | Mass Heal | Heal 55 each on all eligible allies within 16 cells of the target. |
 
-The first five spells arrive prepared. Learn later prayers in the spellbook. Each uses its own rank in the shared slot pool and has a six-second cooldown. Right-click Spare the Dying, Healing Word, Cure Wounds or Heal to enable triage. Cautious covers downed patients and those below 35% health. Balanced adds bleeding and health below 70%. Eager includes any eligible injury. Sacred Flame also supports Auto against engaged enemies and ordered wildlife. Group spells, wards, restoration and regeneration are manual.
+All cantrips and rank 1 spells arrive prepared. Learn later prayers in the spellbook. Each uses its own rank in the shared slot pool and has a six-second cooldown. Right-click Spare the Dying, Healing Word, Cure Wounds or Heal to enable triage. Cautious covers downed patients and those below 35% health. Balanced adds bleeding and health below 70%. Eager includes any eligible injury. Sacred Flame also supports Auto against engaged enemies and ordered wildlife. Group spells, wards, restoration and regeneration are manual.
+
+### Bringing allies back
+
+Select **Spellbook → Revive** to compare the four tiers. Cast manually from **Spells** on an exposed same-faction corpse in sight. Bodies in graves or being carried must be placed on the map first. These prayers spend a shared spell slot. They require no serum. A failed eligibility check at release refunds the reservation.
+
+| Spell | Cleric level | Cast | Eligible body |
+|---|---|---|---|
+| Revivify | 5 | 1.5 s | Fresh, dead for at most 60 seconds of simulation time. Range 6 cells. |
+| Raise Dead | 9 | 4 s | Fresh, at most 10 colony days old. Touch. |
+| Resurrection | 13 | 6 s | Fresh or rotting, at most 60 colony days old. Touch. |
+| True Resurrection | 17 | 8 s | Any age, including a skeleton. Touch. |
+
+The first two require viable organs and preserve amputations. The last two can rebuild missing natural parts including a lost brain. All tiers keep installed replacements. The game handles resurrection, including its normal resolution of lethal conditions and effects specifically marked for removal on resurrection. Third-party resurrection callbacks can change that behavior. A destroyed corpse cannot be targeted.
+
+### Battle and colony prayers
+
+The book groups spells under **All**, **Support**, **Combat** and **Revive**. Each domain gets one exclusive spell alongside the 26 common Cleric spells. Additional prayers are manual.
+
+| Cleric level | Spell | Effect |
+|---|---|---|
+| 1 | Guidance | Touch a worker for +25% global work speed for one colony hour. |
+| 1 | Guiding Bolt | 18 burn damage. The next direct hit within 10 seconds deals 50% extra. |
+| 1 | Inflict Wounds | 28 burn damage at touch range with 200% penetration. |
+| 3 | Silence | Interrupt nearby enemy RimRealms casts and prevent new casts for 12 seconds. |
+| 3, Life | Prayer of Healing | Heal 11 plus Wisdom modifier and Life bonus on up to six allies. |
+| 3, Light | Scorching Light | 22 burn damage in a three-cell radius. |
+| 3, Trickery | Mirror Image | Three images each intercept one direct hit. Lasts 20 seconds. |
+| 3, War | Spiritual Weapon | Strike the nearest enemy within eight cells each second for ten seconds. |
+| 5 | Spirit Guardians | Burn nearby enemies for 5 damage per second for ten seconds. |
+| 5 | Create Food and Water | Place three ordinary simple meals near the caster. |
+| 9 | Flame Strike | 36 burn damage in a four-cell radius. |
+| 11 | Blade Barrier | A moving barrier cuts nearby enemies for 12 damage per second for ten seconds. |
+| 15 | Sunburst | 54 burn damage and three seconds of stun in an eight-cell radius. |
 
 ## Combat trays
 

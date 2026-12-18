@@ -36,6 +36,11 @@ public sealed partial class OriginComp
     {
         if (ProjectsAura && VisibleStatus)
             DrawReach(build.Rank(C.Paladin) >= 18 ? 12f : 6f);
+        if ((spiritsLeft|bladesLeft|weaponLeft)!=0 && VisibleStatus){
+            if(spiritsLeft>0)DrawReach(4);
+            if(bladesLeft>0)DrawReach(3);
+            if(weaponLeft>0)DrawReach(8);
+        }
         if (ProjectsGuidance && VisibleStatus)
             DrawReach(9f);
     }
@@ -51,6 +56,8 @@ public sealed partial class OriginComp
 
     public override void PostDraw()
     {
+        if((imagesEnd|guideEnd|silenceEnd|spiritsLeft|bladesLeft|weaponLeft|deathEnd|holyEnd|blessEnd|regenerationTicks)!=0 ||
+            spells?.body!=null)DrawPrayers();
         if(build==null && inspiredUntil==0 && guidedBy==null)return;
         int now = PowerTick;
         bool aura = ProjectsAura || ProjectsGuidance;
@@ -106,6 +113,37 @@ public sealed partial class OriginComp
             }
     }
 
+    void DrawPrayers()
+    {
+        if(!VisibleStatus)return;
+        float angle=(PowerTick*2+Caster.thingIDNumber)%360;
+        var p=Caster.DrawPos;
+        p.y=AltitudeLayer.MoteOverheadLow.AltitudeFor();
+        if(spells?.body is Corpse body && body.Spawned && body.Map==Caster.Map && !body.Position.Fogged(body.Map)){
+            var center=body.DrawPos;
+            center.y=p.y;
+            Stamp(center,StatusInk.Halo,2.2f,2.2f,angle*.5f);
+            Stamp(center,StatusInk.Gold,.75f,1.4f);
+            for(int i=0;i<6;i++)
+                Stamp(center+Vector3Utility.FromAngleFlat(angle+60*i)*.85f,StatusInk.Gold,.16f,.34f,angle+60*i);
+        }
+        if(imagesEnd>PowerTick)
+            for(int i=0;i<images;i++)
+                Stamp(p+Vector3Utility.FromAngleFlat(angle*.5f+120*i)*.75f,StatusInk.Armor,.63f,.92f);
+        if(bladesLeft>0 || spiritsLeft>0 || weaponLeft>0){
+            for(int i=0;i<6;i++){
+                float a=angle*2+60*i;
+                if(bladesLeft>0)Stamp(p+Vector3Utility.FromAngleFlat(a)*1.22f,StatusInk.Sword,.46f,.98f,a+65);
+                if(spiritsLeft>0 && i%2==0)Stamp(p+Vector3Utility.FromAngleFlat(-a)*.9f,StatusInk.Gold,.44f,.77f,-a);
+            }
+            if(weaponLeft>0)Stamp(p+new Vector3(.72f,0,.45f+.13f*Mathf.Sin(angle*Mathf.Deg2Rad)),StatusInk.Sword,.72f,1.24f,32);
+        }
+        if(deathEnd>PowerTick || holyEnd>PowerTick || blessEnd>PowerTick)
+            Stamp(p+new Vector3(0,0,.65f),StatusInk.Halo,.92f,.43f);
+        if(Silenced || guideEnd>PowerTick)Stamp(p+new Vector3(0,0,.78f),Silenced?StatusInk.Daze:StatusInk.Gold,.43f,.52f,45);
+        if(regenerationTicks>0)Stamp(p+new Vector3(-.42f,0,.44f),StatusInk.Speed,.37f,.54f);
+    }
+
     static void Stamp(Vector3 pos, Material ink, float width, float height, float angle=0f)
     {
         var transform = Matrix4x4.TRS(pos, Quaternion.AngleAxis(angle, Vector3.up), new Vector3(width,1f,height));
@@ -116,6 +154,7 @@ public sealed partial class OriginComp
     static class StatusInk
     {
         internal static readonly Material Armor = Bake(new Color(.56f,.27f,1f), Ward),
+            Sword = Bake(new Color(1f,.82f,.38f), Blade),
             Shield = Bake(new Color(.08f,.76f,1f), Bubble),
             Halo = Bake(new Color(1f,.61f,.12f), Seal),
             Gold = Bake(new Color(1f,.72f,.13f), Star,64),
@@ -151,6 +190,16 @@ public sealed partial class OriginComp
 
         static float Ember(float x,float y) =>
             1.62f*Mathf.Max(0f,1f-x*x*(2f+y)-y*y);
+
+        static float Blade(float x,float y)
+        {
+            float edge=Mathf.Abs(x);
+            float width=y>.5f ? (.95f-y)*.42f : .18f;
+            if(y>-.43f && y<.95f && edge<width)return .95f;
+            if(y<-.39f && y>-.5f && edge<.64f)return 1f;
+            if(y<-.42f && y>-.86f && edge<.1f)return .9f;
+            return .42f*Glow(edge,.28f)*Mathf.Clamp01((1-Mathf.Abs(y))*5f);
+        }
 
         static float Ward(float x,float y)
         {

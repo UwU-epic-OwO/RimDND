@@ -37,12 +37,18 @@ public sealed partial class OriginComp
             if (MaxSlots > 0)
             {
                 parts.Add(SlotSummary);
-                if (CastingSpell) parts.Add("Casting " + spells.cast + " " + Remaining(spells.release));
+                if (CastingSpell) parts.Add("Casting " + CastName + " " + Remaining(spells.release));
                 if (Hasted) parts.Add("Haste " + Remaining(spells.hasteUntil));
                 if (Shielded) parts.Add($"Shield {spells.shield:0.#} " + Remaining(spells.shieldUntil));
                 if (Armored) parts.Add(HasShield ? "Armor suspended" : $"Armor {barrier:0.#}");
                 if (Wizard >= 2) parts.Add(recovered ? "Recovery used" : "Recovery ready");
             }
+            if(guidanceUntil>PowerTick)parts.Add("Guidance "+Remaining(guidanceUntil));
+            if(Silenced)parts.Add("Silence "+Remaining(silenceEnd));
+            if(imagesEnd>PowerTick)parts.Add($"Mirror Image ×{images} "+Remaining(imagesEnd));
+            if(spiritsLeft>0)parts.Add("Spirit Guardians "+Remaining(PowerTick+spiritsLeft));
+            if(bladesLeft>0)parts.Add("Blade Barrier "+Remaining(PowerTick+bladesLeft));
+            if(weaponLeft>0)parts.Add("Spiritual Weapon "+Remaining(PowerTick+weaponLeft));
             if (blessEnd>PowerTick) parts.Add("Bless +3 "+Remaining(blessEnd));
             if (deathEnd>PowerTick) parts.Add("Death Ward "+Remaining(deathEnd));
             if (holyEnd>PowerTick) parts.Add("Holy Aura "+Remaining(holyEnd));

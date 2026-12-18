@@ -95,7 +95,7 @@ Write-GuideLine '| War Priest | WIS modifier, minimum 1 | All |'
 Write-GuideLine
 Write-GuideLine '## Spellcasting'
 Write-GuideLine
-Write-GuideLine 'Clerics start with Spare the Dying, Sacred Flame, Healing Word, Cure Wounds and Bless. Learn a new prayer every odd Cleric level through 17. See [Cleric magic](README.md#cleric-magic) for the full progression, ranges and healing rules.'
+Write-GuideLine 'Clerics start with three cantrips and five rank 1 spells. Learn higher prayers every odd Cleric level through 17, including a domain prayer at 3 and four tiers of resurrection starting at 5. See [Cleric magic](README.md#cleric-magic) for the full progression, ranges and healing rules.'
 Write-GuideLine ''
 Write-GuideLine 'Wizard and Sorcerer unlock the first group at rank 1, Scorching Ray at 3 and Haste at 5. Eldritch Knight and Arcane Trickster unlock them at 3, 7 and 13. Other classes can contribute slots without granting spells. Select a source for Fire Bolt when both INT and CHA are available. Open Spellbook from Attributes or Spells to learn newly unlocked Scorching Ray and Haste. Existing casters keep their previously unlocked spells.'
 Write-GuideLine

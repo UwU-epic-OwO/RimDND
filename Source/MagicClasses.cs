@@ -149,24 +149,28 @@ public static partial class ClassCatalog
         Add(Cleric, 14, "Improved Blessed Strikes", "Increase melee damage and shorten ranged cooldown.", "MeleeDamageFactor", 18, "RangedCooldownFactor", -12);
         Hold(Cleric, 20, "Greater Divine Intervention", "Extend divine aid to wish magic.");
 
-        HoldSub(Cleric, "Life", 3, "Life Spells", "Unlock the Life spell list.");
+        Sub(Cleric, "Life", 3, "Prayer of Healing", "A group prayer for wounded allies. Learn in Spellbook.");
+        features[Cleric][^1].Reserved=false;
         Sub(Cleric, "Life", 3, "Disciple of Life", "Improve tend quality and surgery success.", "MedicalTendQuality", 15, "MedicalSurgerySuccessChance", 8);
         Sub(Cleric, "Life", 6, "Blessed Healer", "Heal injuries and regain rest faster.", "InjuryHealingFactor", 25, "RestRateMultiplier", 15);
         Sub(Cleric, "Life", 17, "Supreme Healing", "Operate faster and further improve tending and surgery success.", "MedicalOperationSpeed", 40, "MedicalTendQuality", 25, "MedicalSurgerySuccessChance", 15);
 
-        HoldSub(Cleric, "Light", 3, "Light Spells", "Unlock the Light spell list.");
+        Sub(Cleric, "Light", 3, "Scorching Light", "Sear a tightly packed group of attackers. Learn in Spellbook.");
+        features[Cleric][^1].Reserved=false;
         Sub(Cleric, "Light", 3, "Warding Flare", "Reduce incoming damage.", "IncomingDamageFactor", -9);
         Sub(Cleric, "Light", 3, "Radiance of the Dawn", "Line up shots more quickly.", "AimingDelayFactor", -10);
         Sub(Cleric, "Light", 6, "Improved Warding Flare", "Shorten aim time and stagger.", "AimingDelayFactor", -15, "StaggerDurationFactor", -20);
         Sub(Cleric, "Light", 17, "Corona of Light", "Further reduce damage and shorten ranged cooldown.", "IncomingDamageFactor", -14, "RangedCooldownFactor", -20);
 
-        HoldSub(Cleric, "Trickery", 3, "Trickery Spells", "Unlock the Trickery spell list.");
+        Sub(Cleric, "Trickery", 3, "Mirror Image", "Three illusory doubles intercept incoming attacks. Learn in Spellbook.");
+        features[Cleric][^1].Reserved=false;
         Sub(Cleric, "Trickery", 3, "Blessing of the Trickster", "Stalk prey quietly and spring fewer traps.", "HuntingStealth", 20, "PawnTrapSpringChance", -20);
         Sub(Cleric, "Trickery", 3, "Invoke Duplicity", "Mislead attackers to reduce incoming damage.", "IncomingDamageFactor", -8);
         Sub(Cleric, "Trickery", 6, "Trickster's Transposition", "Move faster and leave less dirt.", "MoveSpeed", 12, "FilthRate", -25);
         Sub(Cleric, "Trickery", 17, "Perfected Duplicity", "Take less damage and negotiate better.", "IncomingDamageFactor", -16, "NegotiationAbility", 30);
 
-        HoldSub(Cleric, "War", 3, "War Spells", "Unlock the War spell list.");
+        Sub(Cleric, "War", 3, "Spiritual Weapon", "A spectral weapon fights alongside you. Learn in Spellbook.");
+        features[Cleric][^1].Reserved=false;
         Sub(Cleric, "War", 3, "War Priest", "Make an extra melee strike in reach. Wisdom modifier uses per short rest, minimum one.");
         features[Cleric][^1].Reserved=false;
         Sub(Cleric, "War", 3, "Guided Strike", "Spend Channel Divinity for a 10-second aura. Allies in sight within 9 cells gain +4 melee and shooting ratings.");

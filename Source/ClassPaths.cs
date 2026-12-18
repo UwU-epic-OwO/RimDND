@@ -76,6 +76,8 @@ public sealed partial class ClassWindow
     static int PassiveIcon(ClassCatalog.Feature f,PathClass c)
     {
         if(f.Reserved)return FeatureArt.Book;
+        if(c==PathClass.Cleric && f.Rank==3)
+            foreach(var p in OriginComp.Pages)if(p.name==f.Name)return p.icon;
         var stat=f.Changes.Keys.FirstOrDefault();
         return stat switch {
             "MeleeDamageFactor"=>FeatureArt.Attack,"IncomingDamageFactor"=>FeatureArt.Armor,
@@ -157,10 +159,9 @@ public sealed partial class ClassWindow
             if(c==PathClass.Fighter && n==2)Choice(Gift.Surge);
             int tier=SpellTier(c,sub,n);
             if(c==PathClass.Cleric && tier>0){
-                var prayer=OriginComp.Pages.First(p=>p.icon>=100 && p.rank==tier);
-                Add(prayer.icon,tier==1?"Divine magic":prayer.name,tier==1?
-                    "Spare the Dying, Sacred Flame, Healing Word, Cure Wounds and Bless arrive prepared.":
-                    prayer.detail+" Learn and prepare in Spellbook.");
+                if(tier==1)Add(102,"Divine magic",string.Join(", ",OriginComp.Pages.Where(p=>p.icon>=100 && p.rank<=1).Select(p=>p.name))+". Prepared at level 1.");
+                else foreach(var prayer in OriginComp.Pages.Where(p=>p.icon>=100 && p.rank==tier && OriginComp.DomainFor(p.id)==null))
+                    Add(prayer.icon,prayer.name,prayer.detail+" Learn and prepare in Spellbook.");
             }
             if(c==PathClass.Wizard && n==2)Choice(Gift.Recovery);
             if(c is PathClass.Wizard or PathClass.Sorcerer || sub is "Arcane Trickster" or "Eldritch Knight")

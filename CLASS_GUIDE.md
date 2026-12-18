@@ -33,7 +33,7 @@ Most charge-based actions have separate six-second cooldowns. Reactions share a 
 
 ## Spellcasting
 
-Clerics start with Spare the Dying, Sacred Flame, Healing Word, Cure Wounds and Bless. Learn a new prayer every odd Cleric level through 17. See [Cleric magic](README.md#cleric-magic) for the full progression, ranges and healing rules.
+Clerics start with three cantrips and five rank 1 spells. Learn higher prayers every odd Cleric level through 17, including a domain prayer at 3 and four tiers of resurrection starting at 5. See [Cleric magic](README.md#cleric-magic) for the full progression, ranges and healing rules.
 
 Wizard and Sorcerer unlock the first group at rank 1, Scorching Ray at 3 and Haste at 5. Eldritch Knight and Arcane Trickster unlock them at 3, 7 and 13. Other classes can contribute slots without granting spells. Select a source for Fire Bolt when both INT and CHA are available. Open Spellbook from Attributes or Spells to learn newly unlocked Scorching Ray and Haste. Existing casters keep their previously unlocked spells.
 
@@ -286,7 +286,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | Channel Divinity heals 3 more damage per pawn.<br>Reserved · **Life Spells** · Unlock the Life spell list.<br>**Disciple of Life** · Improve tend quality and surgery success. Medical Tend Quality +15%, Medical Surgery Success Chance +8% |
+| 3 | Channel Divinity heals 3 more damage per pawn.<br>**Prayer of Healing** (active). A group prayer for wounded allies. Learn in Spellbook.<br>**Disciple of Life** · Improve tend quality and surgery success. Medical Tend Quality +15%, Medical Surgery Success Chance +8% |
 | 6 | **Blessed Healer** · Heal injuries and regain rest faster. Injury Healing Factor +25%, Rest Rate Multiplier +15% |
 | 17 | **Supreme Healing** · Operate faster and further improve tending and surgery success. Medical Operation Speed +40%, Medical Tend Quality +25%, Medical Surgery Success Chance +15% |
 
@@ -294,7 +294,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | Reserved · **Light Spells** · Unlock the Light spell list.<br>**Warding Flare** · Reduce incoming damage. Incoming Damage Factor -9%<br>**Radiance of the Dawn** · Line up shots more quickly. Aiming Delay Factor -10% |
+| 3 | **Scorching Light** (active). Sear a tightly packed group of attackers. Learn in Spellbook.<br>**Warding Flare** · Reduce incoming damage. Incoming Damage Factor -9%<br>**Radiance of the Dawn** · Line up shots more quickly. Aiming Delay Factor -10% |
 | 6 | **Improved Warding Flare** · Shorten aim time and stagger. Aiming Delay Factor -15%, Stagger Duration Factor -20% |
 | 17 | **Corona of Light** · Further reduce damage and shorten ranged cooldown. Incoming Damage Factor -14%, Ranged Cooldown Factor -20% |
 
@@ -302,7 +302,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | Reserved · **Trickery Spells** · Unlock the Trickery spell list.<br>**Blessing of the Trickster** · Stalk prey quietly and spring fewer traps. Hunting Stealth +20%, Pawn Trap Spring Chance -20%<br>**Invoke Duplicity** · Mislead attackers to reduce incoming damage. Incoming Damage Factor -8% |
+| 3 | **Mirror Image** (active). Three illusory doubles intercept incoming attacks. Learn in Spellbook.<br>**Blessing of the Trickster** · Stalk prey quietly and spring fewer traps. Hunting Stealth +20%, Pawn Trap Spring Chance -20%<br>**Invoke Duplicity** · Mislead attackers to reduce incoming damage. Incoming Damage Factor -8% |
 | 6 | **Trickster's Transposition** · Move faster and leave less dirt. Move Speed +12%, Filth Rate -25% |
 | 17 | **Perfected Duplicity** · Take less damage and negotiate better. Incoming Damage Factor -16%, Negotiation Ability +30% |
 
@@ -310,7 +310,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | Reserved · **War Spells** · Unlock the War spell list.<br>**War Priest** (active). Make an extra melee strike in reach. Wisdom modifier uses per short rest, minimum one.<br>**Guided Strike** (active). Spend Channel Divinity for a 10-second aura. Allies in sight within 9 cells gain +4 melee and shooting ratings. |
+| 3 | **Spiritual Weapon** (active). A spectral weapon fights alongside you. Learn in Spellbook.<br>**War Priest** (active). Make an extra melee strike in reach. Wisdom modifier uses per short rest, minimum one.<br>**Guided Strike** (active). Spend Channel Divinity for a 10-second aura. Allies in sight within 9 cells gain +4 melee and shooting ratings. |
 | 6 | Reserved · **War God's Blessing** · Use Channel Divinity to cast a protective or offensive spell. |
 | 17 | **Avatar of Battle** · Reduce damage and raise pain tolerance. Incoming Damage Factor -20%, Pain Shock Threshold +15% |
 

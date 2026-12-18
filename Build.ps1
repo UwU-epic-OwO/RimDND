@@ -16,7 +16,9 @@ if ($Smoke) {
     $src += Join-Path $PSScriptRoot 'Tests\PowerChecks.cs'
     $src += Join-Path $PSScriptRoot 'Tests\AllPaths.cs'
     $src += Join-Path $PSScriptRoot 'Tests\CombatChecks.cs'
-    $src += Join-Path $PSScriptRoot 'Tests\SpellChecks.cs'
+    foreach($probe in 'SpellChecks','PrayerChecks','LimbChecks','ReturnChecks'){
+        $src += Join-Path $PSScriptRoot "Tests\$probe.cs"
+    }
     $src += Join-Path $PSScriptRoot 'Tests\TrayChecks.cs'
     $src += Join-Path $PSScriptRoot 'Tests\WeaveChecks.cs'
     $src += Join-Path $PSScriptRoot 'Tests\MartialChecks.cs'
