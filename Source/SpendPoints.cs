@@ -67,7 +67,7 @@ internal sealed class SpendPoints : Window
     {
         if(!Available || comp.Read() is not Block b){Close();return;}
         var pawn=(Pawn)comp.parent;
-        var theme=SheetStyle.For(RimDndMod.Settings.theme);
+        var theme=comp.PawnStyle;
         var font=Text.Font;
         var anchor=Text.Anchor;
         var color=GUI.color;

@@ -2,6 +2,14 @@
 
 RimWorld 1.7.5041, Core only. Enable **RimDND — Attributes and Classes** in Mods, restart, then select a pawn on a map and open **Attributes**. The package ID is unchanged. Make a backup before testing on a long-running save.
 
+## Character controls
+
+Open **Attributes** for a pawn's abilities and theme. A classed colonist gets direct links to the class planner, overview and proficiencies. The **Classes** command on the map opens the planner even between levels. **Level up** replaces it when enough XP is banked.
+
+Arcane casters have a **Spellbook** in Attributes and at the top of Spells. Fire Bolt, Mage Armor and Shield arrive prepared. New Scorching Ray and Haste unlocks appear with a plus sign. Click **Learn & prepare** once. Store or prepare any learned spell for free outside a cast. Storing a spell hides its ranks and disables automation while preserving the policies. Existing saves keep all previously available spells prepared.
+
+[Character controls](Screenshots/CharacterHub.png) · [Spellbook](Screenshots/LiveSpellbook.png) · [Active defenses](Screenshots/Wards.png)
+
 ## Combat trays
 
 Select a classed colonist and open **Martial**, **Spells** or **Reactions** beside the draft command. Only available categories appear. **Details** expands the compact controls into a decorated panel with descriptions. Neither view pauses combat. With multiple pawns selected, click the name to switch the acting pawn.
@@ -9,6 +17,7 @@ Select a classed colonist and open **Martial**, **Spells** or **Reactions** besi
 - Left-click an ability to use it. Right-click to choose Off, Cautious, Balanced or Eager. Each menu explains the trigger. **Reserve last** protects the last charge or eligible slot from automatic use.
 - Automation starts off per ability and requires a drafted pawn. The **Auto** command pauses or resumes all automatic actions without changing individual preferences. Manual orders stay available. Reactions never open a prompt.
 - Action Surge and War Priest make an extra adjacent melee strike during recovery. Battle Masters choose their first maneuver during leveling and learn two more from Martial. Choices include Parry, Precision Attack, Quick Toss and Lunging Attack.
+- Automatic fire considers engaged hostiles and wild animals under a direct player attack order. Casters stand still to cast and can begin a projectile during weapon recovery. Aiming and firing bursts take priority. Cautious, Balanced and Eager reach 8, 16 and 24 cells. Bystanders and structures can block automatic fire. Grass is allowed and can ignite.
 - The first arcane spells are Fire Bolt, Mage Armor, Shield, Scorching Ray and self-targeted Haste. The spell tray shows shared slots by rank. Fire can hit allies and start fires. Automated attacks check the lane and target area again at release. Moving targets and spreading fire remain dangerous. Ordinary armor works with Mage Armor. A shield belt suspends the ward.
 
 [Quick spells](Screenshots/QuickSpells.png) · [Martial](Screenshots/MartialTray.png) · [Spell details](Screenshots/SpellTray.png) · [Shield settings](Screenshots/ReactionTray.png)
@@ -34,7 +43,7 @@ The overview combines Constitution and class levels into one resistance percenta
 
 ## Proficiencies and expertise
 
-Open **Overview → Proficiencies** to review all eleven proficiencies, live bonuses and next tier. Each can be learned once. Total character level sets every tier, including new proficiencies. Rogue 1 and 6, Bard 2 and 9, and Ranger 9 can double one existing proficiency, including future increases. If every known proficiency is already expert, the opportunity passes without another bonus. A first-level Rogue can upgrade the training selected on the same level.
+Open **Attributes → Proficiencies** to review all eleven proficiencies, live bonuses and next tier. Each can be learned once. Total character level sets every tier, including new proficiencies. Rogue 1 and 6, Bard 2 and 9, and Ranger 9 can double one existing proficiency, including future increases. If every known proficiency is already expert, the opportunity passes without another bonus. A first-level Rogue can upgrade the training selected on the same level.
 
 Older saves retain levels, banked full levels and fractional progress to the next level. Legacy duplicate training is replaced by the first unused option for that class where possible. Old expertise picks convert to the first eligible learned proficiency. Keep a backup before migrating.
 
@@ -53,7 +62,7 @@ Enable developer mode, open the class planner on a free colonist and choose **DE
 - **All effects** lists the stats touched by the six abilities. Change shows the combined attribute adjustment before vanilla limits. Current shows the in-game value including other modifiers. Green means beneficial, red means detrimental. For example, less time between attacks is beneficial. Vanilla skills and passions remain on the Bio tab.
 - Click an origin row to jump to its ability.
 - **Options → Mod settings → RimDND** offers Living world, Neutral (all 10s, retain class effects) and Classes only. The exclusion field accepts comma-separated race ThingDef names. Mode changes preserve origins.
-- Choose a sheet theme in the same settings. **Moonrise** is the default. **Ember** uses a sunset citadel and bronze trim. **Classic** keeps RimWorld's plain dark panels. The choice applies to every pawn and has no gameplay effects.
+- Choose a sheet theme in the same settings. **Moonrise** is the default. **Ember** uses a sunset citadel and bronze trim. **Classic** keeps RimWorld's plain dark panels. Change individual pawns from their sheet, overview, planner or spellbook. Default follows the global choice.
 - Major effects improve at even scores. STR 14 and 15 both grant +28% melee damage, while STR 16 grants +48%. Minor effects such as carrying capacity improve at every point. Existing saves keep their rolled abilities and use the new effect schedules.
 
 Humanlike pawns use the same starting distribution regardless of faction. Core animals use species templates and individual variation. Their ordinary stat changes are measured against their own template. Unmapped nonhuman creatures default to neutral. The interface currently uses English labels alongside localized vanilla names.

@@ -18,6 +18,7 @@ if ($Smoke) {
     $src += Join-Path $PSScriptRoot 'Tests\CombatChecks.cs'
     $src += Join-Path $PSScriptRoot 'Tests\SpellChecks.cs'
     $src += Join-Path $PSScriptRoot 'Tests\TrayChecks.cs'
+    $src += Join-Path $PSScriptRoot 'Tests\WeaveChecks.cs'
     $src += Join-Path $PSScriptRoot 'Tests\MartialChecks.cs'
     $dest = Join-Path $PSScriptRoot 'Tests\Probe'
     New-Item -ItemType Directory -Force -Path $dest | Out-Null

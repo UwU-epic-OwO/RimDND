@@ -16,7 +16,7 @@ public sealed class SpellState : IExposable
     internal int rank, release;
     internal IntVec3 origin;
     internal Pawn target;
-    internal bool automatic, hostile, charisma;
+    internal bool automatic, hostile, charisma, weaving;
 
     public void ExposeData()
     {
@@ -34,6 +34,7 @@ public sealed class SpellState : IExposable
         Scribe_Values.Look(ref release,"release");
         Scribe_Values.Look(ref origin,"origin");
         Scribe_References.Look(ref target,"target");
+        Scribe_Values.Look(ref weaving,"weaving");
         Scribe_Values.Look(ref automatic,"automatic");
         Scribe_Values.Look(ref hostile,"hostile");
         Scribe_Values.Look(ref charisma,"charisma");

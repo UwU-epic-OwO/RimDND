@@ -72,7 +72,8 @@ public sealed partial class GameProbe : GameComponent
     Pawn spellTarget;
     float initialHealth;
     int startTick;
-    bool fired,impactShot;
+    bool fired,impactShot,gunFired,woven;
+    int endDemo;
     void ClassTest()
     {
         string dir=GenFilePaths.SaveDataFolderPath;
@@ -100,6 +101,7 @@ public sealed partial class GameProbe : GameComponent
                         Check(b.Scores[0]==b.Base[0]+Math.Min(3,b.Child[0]+b.Adult[0])+2,"reloaded ability allocation");
                         Report("Complete");UnityEngine.Application.Quit();return;
                     }
+                    Check(comp.themeOverride==1 && !comp.Prepared("shield") && comp.Prepared("ray") && comp.ChangePage(2),"Saved theme, learned and prepared spells");
                     Check(comp.Fighter==2 && comp.Wizard==3 && comp.Slots==5 && comp.Surging,"saved levels and powers");
                     Check(comp.AutoPaused && comp.Mode("shield")==AutoMode.Balanced && !comp.Reserve("shield"),"saved Auto pause, policy and reserve");
                     comp.AutoPaused=false;
@@ -246,6 +248,10 @@ public sealed partial class GameProbe : GameComponent
                     planner.Select(PathClass.Wizard);
                     Check(planner.Confirm(),"secondary training");
                     Check(new ClassWindow(c).Selected==PathClass.Wizard,"continue to rank 4");
+                    Check(c.NewPages==1 && !c.Prepared("ray") && !c.Prepared("ray3"),"Ray awaits learning");
+                    Check(c.ChangePage(3) && c.Learned(3) && c.Prepared("ray3"),"Learn all ray ranks");
+                    Check(c.ChangePage(3) && !c.Actions().Any(a=>a.Id=="ray") && c.ChangePage(3),"Unprepare and restore Ray");
+                    c.themeOverride=1;
                     c.ProbeSpells(Check);
                     c.ProbeTray(Check);
                     Check(c.ProbeArmor() && !c.TryArmor() && c.Slots==5,"armor cost");
@@ -254,7 +260,9 @@ public sealed partial class GameProbe : GameComponent
                     Check(c.TrySurge() && !c.TrySurge() && subject.GetStatValue(StatDefOf.WorkSpeedGlobal)>labor,"surge cooldown and work");
                     Report(c.Build.Pack()+" "+c.PowerSummary);
                     Report("Commands: "+string.Join(", ",subject.GetGizmos().OfType<Command>().Select(g=>g.defaultLabel)));
+                    Check(c.ChangePage(2),"Store Shield before saving");
                     GameDataSaveLoader.SaveGame("ClassCheck");
+                    c.ChangePage(2);
                     CheckHeroes(subject,Check);
                     c.ProbeAllPaths(Check);
                 }
@@ -344,7 +352,36 @@ public sealed partial class GameProbe : GameComponent
                 if(frames==289)Shot("ReactionTray");
                 if(frames==291)c.ShowTray(TrayKind.Spells);
                 if(frames==298)Shot("QuickSpells");
-                if(frames==301){Find.WindowStack.WindowOfType<CombatTray>()?.Close();c.ProbeMartial(Check);c.ProbeCombat(Check);}
+                if(frames==301){Find.WindowStack.WindowOfType<CombatTray>()?.Close();c.OpenBook();}
+                if(frames==306)Shot("LiveSpellbook");
+                if(frames==307){
+                    Find.WindowStack.WindowOfType<Spellbook>().Close();
+                    InspectPaneUtility.OpenTab(typeof(AttributeTab));
+                }
+                if(frames==312)Shot("CharacterHub");
+                if(frames==313){
+                    ((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
+                    c.WardDemo();
+                    Find.CameraDriver.SetRootPosAndSize(subject.DrawPos,11f);
+                }
+                if(frames==319)Shot("Aura");
+                if(frames==321){c.ClearDemo();c.ProbeMartial(Check);c.ProbeCombat(Check);c.ProbeWeave(Check);c.StartRanged(Check);
+                    startTick=GenTicks.TicksGame;
+                    Find.TickManager.CurTimeSpeed=TimeSpeed.Normal;}
+                if(endDemo>0 && frames==endDemo){Shot("Wards");}
+                if(endDemo>0 && frames==endDemo+4)frames=3000;
+                if(frames>321 && endDemo==0){
+                    gunFired|=c.RifleBurst;
+                    woven|=c.Woven;
+                    if((gunFired && c.Released && woven) || GenTicks.TicksGame-startTick>550 || frames>1600){
+                        Check(gunFired,"Live rifle burst");
+                        Check(woven && c.Released,"Fire Bolt interleaves with live rifle recovery");
+                        Find.Selector.ClearSelection();
+                        c.ShowStatusSamples();
+                        Find.CameraDriver.SetRootPosAndSize(subject.DrawPos+new UnityEngine.Vector3(1,0,-3),11f);
+                        endDemo=frames+65;
+                    }
+                }
             }
             if(reload && frames>12 && spellTarget!=null){
                 int elapsed=GenTicks.TicksGame-startTick;
@@ -363,7 +400,7 @@ public sealed partial class GameProbe : GameComponent
                 Check(spellTarget.Dead || spellTarget.health.summaryHealth.SummaryHealthPercent<initialHealth,"friendly fire reduced health");
                 frames=3000;
             }
-            if(frames>=(reload ? 2500 : 308))
+            if(frames>=(reload ? 2500 : 2000))
             {
                 foreach(var msg in Log.Messages.Where(m=>m.type==LogMessageType.Error).Take(10)) Report("Error "+msg.text.Substring(0,Math.Min(500,msg.text.Length)));
                 Report("Complete");UnityEngine.Application.Quit();

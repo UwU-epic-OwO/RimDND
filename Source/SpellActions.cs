@@ -66,6 +66,7 @@ public sealed partial class OriginComp
     string ShieldProblem()
     {
         if (!SpellReady || ArcaneRank < 1) return "Requires an available arcane caster outside Rage";
+        if (!Prepared("shield")) return "Shield is not prepared";
         if (Shielded) return $"Blocking {spells.shield:0.#} for {Remaining(spells.shieldUntil)}";
         if (reactionUntil > PowerTick) return "Reactions in " + Remaining(reactionUntil);
         if (spells?.shieldReady > PowerTick) return "Shield in " + Remaining(spells.shieldReady);
@@ -101,12 +102,14 @@ public sealed partial class OriginComp
         "armor"=>spells.armorReady, _=>spells.hasteReady
     };
 
-    string CastProblem(string id,int rank,bool releasing=false)
+    string CastProblem(string id,int rank,bool releasing=false,bool automatic=false)
     {
         if (!SpellReady) return Raging ? "Cannot cast while raging" : "Caster unavailable";
         if (ArcaneRank < (id=="haste" ? 3 : id=="ray" ? 2 : 1)) return "Class rank too low";
+        if (!Prepared(id)) return "Spell is not prepared";
         if (!releasing && CastingSpell) return "Casting " + spells.cast + " · " + Remaining(spells.release);
-        if (!releasing && Caster.stances.FullBodyBusy) return "Busy with another action";
+        if (!releasing && Caster.stances.FullBodyBusy &&
+            !(automatic && id is ("bolt" or "ray") && WeaponRecovery)) return "Busy with another action";
         if (Cooldown(id) > PowerTick) return "Ready in " + Remaining(Cooldown(id));
         if (rank>0 && (rank>9 || Capacity(rank) <= (spells?.used[rank]??0))) return $"Requires a rank {rank} slot";
         if (id is "bolt" or "ray" && Caster.WorkTagIsDisabled(WorkTags.Violent)) return "Incapable of violence";
@@ -134,7 +137,7 @@ public sealed partial class OriginComp
 
     bool BeginSpell(string id,int rank,Pawn target=null,bool automatic=false)
     {
-        if (CastProblem(id,rank)!=null || id is "ray" or "bolt" && !ValidSpellTarget(target)) return false;
+        if (CastProblem(id,rank,automatic:automatic)!=null || id is "ray" or "bolt" && !ValidSpellTarget(target)) return false;
         var s = Ledger;
         s.cast = id;
         s.rank = rank;
@@ -144,7 +147,8 @@ public sealed partial class OriginComp
         s.automatic = automatic;
         s.origin = Caster.Position;
         Cue(id is "bolt" or "ray"?BattleCue.Kindle:BattleCue.Focus);
-        Caster.stances.SetStance(new SpellWarmup(Warmup(id),target??Caster));
+        s.weaving = automatic && target != null && WeaponRecovery;
+        if (!s.weaving) Caster.stances.SetStance(new SpellWarmup(Warmup(id),target??Caster));
         return true;
     }
 
@@ -159,7 +163,7 @@ public sealed partial class OriginComp
         spells.cast = null;
         spells.target = null;
         spells.rank = spells.release = 0;
-        spells.automatic = spells.hostile = false;
+        spells.automatic = spells.hostile = spells.weaving = false;
         if (Caster.stances?.curStance is SpellWarmup) Caster.stances.SetStance(new Stance_Mobile());
     }
 

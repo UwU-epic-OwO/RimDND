@@ -23,7 +23,7 @@ public sealed class AttributeTab : ITab
     };
     const TextAnchor Center=TextAnchor.MiddleCenter, Right=TextAnchor.MiddleRight;
     const GameFont Large=GameFont.Medium;
-    SheetStyle Style => SheetStyle.For(RimDndMod.Settings.theme);
+    SheetStyle Style => ((Pawn)SelThing).GetComp<OriginComp>().PawnStyle;
     Color Panel => Style.Row;
     Color Selected => Style.Selected;
     Color Muted => Style.Muted;
@@ -59,10 +59,10 @@ public sealed class AttributeTab : ITab
     void Header(Pawn p, float w)
     {
         Style.Paint(size);
-        float tabs=w-366;
+        float tabs=Math.Min(294,w*.34f),span=w-tabs-32;
         var comp=p.GetComp<OriginComp>();
         bool spend=comp.CanAdvance && RimDndMod.Settings.mode!=WorldMode.Neutral && comp.Build.Points>0;
-        float plaque=Math.Min(275,tabs-(comp.Active || spend ? 184 : 34));
+        float plaque=tabs-44;
         Bar(32,26,plaque,66,Ink);
         Bar(32,26,66,66,Bronze);
         Bar(33,27,64,64,Ink);
@@ -74,41 +74,35 @@ public sealed class AttributeTab : ITab
         Label(109,30,plaque-82,32,p.LabelShortCap.ToString(),Gold,TextAnchor.MiddleLeft,Large);
         int age=p.ageTracker.AgeBiologicalYears;
         string years=age==0 ? "Under a year" : age==1 ? "1 year" : age+" years";
-        Label(110,61,plaque-82,24,comp.Active ? comp.ClassLabel : role+"   ·   "+years,Muted);
-        if(comp.Active && Widgets.ButtonText(new Rect(tabs-145,spend?55:36,137,37),"Overview"))
-            comp.OpenOverview();
-        if(spend)
-        {
-            Rect bank=new(tabs-145,17,137,33);
-            Widgets.DrawBoxSolid(bank,Selected);
-            Widgets.DrawHighlightIfMouseover(bank);
-            Label(bank.x,bank.y,bank.width,bank.height,comp.Build.Points==1?"Spend 1 point":$"Spend {comp.Build.Points} points",Gold,Center);
-            if(Widgets.ButtonInvisible(bank)) Find.WindowStack.Add(new SpendPoints(comp));
-        }
-        if(comp.CanAdvance)
-        {
-            Rect level=new(tabs,17,302,33);
-            Widgets.DrawBoxSolid(level,Ink);
-            Widgets.DrawHighlightIfMouseover(level);
-            string title=!comp.Active ? "Choose first class   ·   Free" : comp.Capped ? "Review classes   ·   Level 20" :
-                comp.Earned ? "Level up   ·   "+comp.Build.XP+" XP" : $"Classes   ·   {comp.Build.XP} / {comp.Build.Cost} XP";
-            Label(level.x,level.y,level.width,level.height,title,Gold,Center);
-            TooltipHandler.TipRegion(level,role+"   ·   "+years+"\nOpen the class planner.\n"+comp.PowerSummary);
-            if(Widgets.ButtonInvisible(level)) comp.OpenPlanner();
-        }
-        for(int i=0;i<Pages.Length;i++)
-        {
-            Rect r=new(tabs+i*102,55,98,37);
-            Widgets.DrawBoxSolid(r,Ink);
-            if(page==i)
-            {
-                Widgets.DrawBoxSolid(r,Selected);
-                Bar(r.x,r.yMax-2,r.width,2,Gold);
-            }
+        Label(110,61,plaque-82,24,comp.Active ? $"Lv {comp.Build.Level}  ·  "+(comp.Capped?"Maximum":comp.Earned?"Level ready":$"{comp.Build.Cost-comp.Build.XP} XP to go") : years,Muted);
+        bool Nav(Rect r,string text,bool active=false){
+            Bar(r.x,r.y,r.width,r.height,active?Selected:Ink);
+            if(active)Bar(r.x,r.yMax-2,r.width,2,Gold);
             Widgets.DrawHighlightIfMouseover(r);
-            Label(r.x,r.y,r.width,r.height,Pages[i],page==i ? Gold : Muted,Center);
-            if(Widgets.ButtonInvisible(r)){ page=i; scroll=Vector2.zero; }
+            Label(r.x+3,r.y,r.width-6,r.height,text,active?Gold:Light,Center);
+            return Widgets.ButtonInvisible(r);
         }
+        TooltipHandler.TipRegion(new Rect(32,26,plaque,66),comp.ClassLabel+"\n"+(comp.Active?comp.XpSummary+"\n":"")+role+"   ·   "+years);
+        if(comp.CanAdvance){
+            int count=comp.Active?(comp.HasBook?4:3):1;
+            float cell=span/count;
+            string title=!comp.Active?"Choose first class   ·   Free":comp.Earned?"Level up  ›":"Class planner";
+            Rect planner=new(tabs,21,cell-3,33);
+            if(Nav(planner,title,comp.Earned))comp.OpenPlanner();
+            TooltipHandler.TipRegion(planner,role+"   ·   "+years+"\n"+comp.PowerSummary);
+            if(comp.Active){
+                if(Nav(new(tabs+cell,21,cell-3,33),"Overview"))comp.OpenOverview();
+                if(Nav(new(tabs+2*cell,21,cell-3,33),"Proficiencies"))comp.OpenProficiencies();
+                if(comp.HasBook && Nav(new(tabs+3*cell,21,cell-3,33),comp.BookLabel,comp.NewPages>0))comp.OpenBook();
+            }
+        }else Label(tabs,21,span,33,role,Muted,Center);
+        float width=span/(spend?5:4);
+        for(int i=0;i<Pages.Length;i++){
+            if(Nav(new(tabs+i*width,58,width-3,34),Pages[i],page==i)){page=i;scroll=Vector2.zero;}
+        }
+        if(spend && Nav(new(tabs+3*width,58,width-3,34),$"Spend {comp.Build.Points} pts",true))
+            Find.WindowStack.Add(new SpendPoints(comp));
+        comp.ThemeButton(new Rect(tabs+span-width,58,width-3,34));
         Rule(26,102,w-52);
     }
     protected override void FillTab()

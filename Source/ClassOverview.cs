@@ -25,7 +25,7 @@ internal sealed class ClassOverview : Window
     Vector2 classScroll, featureScroll;
     static readonly Color Gold=new(1f,.82f,.51f), Light=new(.94f,.94f,.89f);
     Progression Build=>comp.Build;
-    SheetStyle Theme=>SheetStyle.For(RimDndMod.Settings.theme);
+    SheetStyle Theme=>comp.PawnStyle;
     public override Vector2 InitialSize=>new(Math.Min(1070,UI.screenWidth-24),Math.Min(720,UI.screenHeight-24));
     protected override float Margin=>0;
 
@@ -97,9 +97,10 @@ internal sealed class ClassOverview : Window
             const float x=44;
             float width=rect.width-2*x, left=Math.Min(338,width*.36f), foot=rect.height-88;
             GUI.DrawTexture(new Rect(x,33,74,74),PortraitsCache.Get(pawn,new Vector2(110,110),Rot4.South,cameraZoom:1.5f));
-            Line(new(x+86,34,width-285,38),pawn.LabelShortCap.ToString(),Gold,true);
-            Line(new(x+86,73,width-285,27),Build.Level==20?"Level 20   ·   Maximum level":
+            Line(new(x+86,34,width-449,38),pawn.LabelShortCap.ToString(),Gold,true);
+            Line(new(x+86,73,width-449,27),Build.Level==20?"Level 20   ·   Maximum level":
                 $"Level {Build.Level}   ·   {Build.XP} / {Build.Cost} XP",Theme.Muted);
+            comp.ThemeButton(new Rect(x+width-350,48,150,39));
             bool spend=comp.CanAdvance && Build.Points>0 && RimDndMod.Settings.mode!=WorldMode.Neutral;
             string points=Build.Points==1?"1 ability point":Build.Points+" ability points";
             if(spend)
@@ -110,7 +111,7 @@ internal sealed class ClassOverview : Window
             else Line(new(x+width-191,47,191,39),points+" banked",Theme.Muted,false,TextAnchor.MiddleRight);
 
             ClassWindow.OverviewRule(x,113,width);
-            Line(new(x,121,left-143,36),"Classes",Gold,true);
+            if(Link(new Rect(x,121,left-147,36),"Classes",!showProficiencies)){showProficiencies=false;featureScroll=Vector2.zero;}
             if(Link(new Rect(x+left-141,121,141,36),"Proficiencies",showProficiencies))
             {
                 ShowProficiencies();
@@ -130,6 +131,7 @@ internal sealed class ClassOverview : Window
                 Close();
                 comp.OpenPlanner();
             }
+            if(comp.HasBook && Link(new Rect(x+201,foot+9,152,37),comp.BookLabel))comp.OpenBook();
             if(Link(new Rect(x+width-120,foot+9,120,37),"Close")) Close();
         }
         finally {Text.Font=font; Text.Anchor=anchor; Text.WordWrap=wrap; GUI.color=color;}

@@ -161,7 +161,7 @@ public sealed partial class ClassWindow
             {
                 if(tier==1)Add(FeatureArt.Book,"Arcane magic","Fire Bolt, Mage Armor and Shield unlock in the combat trays.");
                 if(tier==2)Choice(Gift.Ray);
-                if(tier==3)Add(FeatureArt.Haste,"Haste","Concentrate for up to 20 seconds to accelerate movement, work and attacks.");
+                if(tier==3)Add(FeatureArt.Haste,"Haste","Learn in Spellbook. Concentrate for up to 20 seconds to accelerate movement, work and attacks.");
             }
             foreach(var f in groups[n].OrderBy(f=>f.Reserved))
                 Add(PassiveIcon(f,c),f.Name,Stats(f),f.Reserved);

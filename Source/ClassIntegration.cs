@@ -47,6 +47,7 @@ public sealed partial class OriginComp
             Scribe_Values.Look(ref combatToday,"rimDndCombatToday");
             if(Scribe.mode==LoadSaveMode.LoadingVars && saved!=null && !saved.StartsWith("3|"))xpToday=Math.Min(Experience.WorkCap,xpToday*10);
             Scribe_Values.Look(ref recentCombat,"rimDndCombat",-1000);
+            ExposeBook();
             ExposePowers();
             ExposeHeroes();
             ExposeCombat();
@@ -59,7 +60,9 @@ public sealed partial class OriginComp
     }
     internal bool Advance(PathClass path,string training,string style,string subclass="",string choice="")
     {
+        int prior=ArcaneRank;
         if(!CanAdvance || !Build.Take(path,training,style,subclass,choice)) return false;
+        UnlockPages(prior);
         Invalidate();
         return true;
     }
@@ -118,10 +121,10 @@ public sealed partial class OriginComp
     public override IEnumerable<Gizmo> CompGetGizmosExtra()
     {
         if(!CanAdvance) yield break;
-        if(!Active || Earned)
+        if(!Active || Earned || Find.Selector.SingleSelectedThing==Caster)
             yield return new Command_Action {
-                defaultLabel=Active ? "Level up" : "Choose class",
-                defaultDesc=Active ? "Choose the next level for this colonist." :
+                defaultLabel=!Active ? "Choose class" : Earned ? "Level up" : "Classes",
+                defaultDesc=Active ? "Open the class planner. Review features and plan your next level." :
                     "First level is free. Keep existing attributes, skills and passions.",
                 icon=FeatureArt.Atlas,iconTexCoords=FeatureArt.UV(FeatureArt.Level),groupable=false,action=OpenPlanner
             };

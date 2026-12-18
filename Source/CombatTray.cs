@@ -30,7 +30,7 @@ public sealed partial class OriginComp
         if(!CanAdvance || !Active)yield break;
         var current=(Build,Build.Level,extraTechniques?.Count??0);
         if(trayKinds==null || trayKey!=current){
-            trayKinds=Actions().Select(a=>a.Kind).Distinct().OrderBy(k=>k).ToArray();
+            trayKinds=Actions().Select(a=>a.Kind).Concat(HasBook?new[]{TrayKind.Spells}:Array.Empty<TrayKind>()).Distinct().OrderBy(k=>k).ToArray();
             trayKey=current;
         }
         if(trayKinds.Length==0)yield break;
@@ -38,7 +38,7 @@ public sealed partial class OriginComp
         {
             int icon=kind==TrayKind.Martial?FeatureArt.Attack:kind==TrayKind.Spells?FeatureArt.Book:FeatureArt.Armor;
             yield return new TrayCommand {
-                key=(int)kind,defaultLabel=kind.ToString(),icon=FeatureArt.Atlas,iconTexCoords=FeatureArt.UV(icon),
+                key=(int)kind,defaultLabel=kind==TrayKind.Spells && NewPages>0?"Spells +":kind.ToString(),icon=FeatureArt.Atlas,iconTexCoords=FeatureArt.UV(icon),
                 defaultDesc="Open "+kind+". Left-click to use an action. Right-click to set automation.",
                 alsoClickIfOtherInGroupClicked=false,action=()=>CombatTray.Toggle(this,kind)
             };
@@ -74,7 +74,7 @@ internal sealed class CombatTray : Window
     int spellRank=-1;
     internal void EditPolicy(string id)=>editing=editing==id?null:id;
     Pawn Actor=>(Pawn)owner.parent;
-    SheetStyle Style=>SheetStyle.For(RimDndMod.Settings.theme);
+    SheetStyle Style=>owner.PawnStyle;
     static readonly Color Gold=new(1f,.84f,.55f), Light=new(.96f,.95f,.90f), Warning=new(1f,.69f,.54f);
     static readonly AutoMode[] Modes=(AutoMode[])Enum.GetValues(typeof(AutoMode));
     protected override float Margin=>0;
@@ -105,7 +105,7 @@ internal sealed class CombatTray : Window
     {
         var tray=Find.WindowStack.WindowOfType<CombatTray>();
         if(tray!=null && tray.kind==k){tray.Close();return;}
-        if(tray!=null && tray.owner.Actions().Any(a=>a.Kind==k))c=tray.owner;
+        if(tray!=null && (k==TrayKind.Spells && tray.owner.HasBook || tray.owner.Actions().Any(a=>a.Kind==k)))c=tray.owner;
         Open(c,k,tray?.expanded??preferDetails);
     }
 
@@ -183,7 +183,9 @@ internal sealed class CombatTray : Window
         var actors=OriginComp.TraySelection();
         var actions=owner.Actions().ToArray();
         var list=actions.Where(a=>a.Kind==kind && a.Id is not ("endHaste" or "cancelCast")).ToArray();
-        var name=new Rect(0,0,w-193,30);
+        bool book=kind==TrayKind.Spells && owner.HasBook;
+        if(book && Button(new(w-305,0,110,30),owner.BookLabel,owner.NewPages>0)){Close();owner.OpenBook();return;}
+        var name=new Rect(0,0,w-(book?308:193),30);
         string title=kind+"   /   "+Actor.LabelShortCap+(actors.Length>1?"   ›":"");
         Label(name,title,Gold);
         if(actors.Length>1)
@@ -195,7 +197,7 @@ internal sealed class CombatTray : Window
                 for(int i=1;i<=actors.Length;i++)
                 {
                     var next=actors[(start+i)%actors.Length];
-                    if(!next.Actions().Any(a=>a.Kind==kind))continue;
+                    if(!(kind==TrayKind.Spells && next.HasBook) && !next.Actions().Any(a=>a.Kind==kind))continue;
                     owner=next;editing=null;spellRank=-1;break;
                 }
                 return;
@@ -270,12 +272,12 @@ internal sealed class CombatTray : Window
         }
         ClassWindow.OverviewRule(0,y+2,w);
         y+=8;
-        float footer=settings==null?23:110;
+        float footer=settings==null?23:owner.AutoHint(settings)==null?110:132;
         // Measure the filtered rows here so window positioning never has to evaluate the action catalog again.
         if(!expanded)compactHeight=2*Pad+y+Math.Clamp((list.Length+1)/2,1,3)*CompactRow+footer+1;
         float end=h-footer;
         if(end-y<50)end=y+50;
-        if(list.Length==0)Label(new(0,y,w,30),"No actions available.",Style.Muted);
+        if(list.Length==0)Label(new(0,y,w,30),book?"Prepare spells in the Spellbook.":"No actions available.",Style.Muted);
         else Actions(new Rect(0,y,w,end-y),list);
         if(settings!=null)Settings(settings,w,end);
         else Label(new(0,h-22,w,22),"Left-click to use   ·   Right-click for automation",Style.Muted,TextAnchor.MiddleCenter);
@@ -331,6 +333,7 @@ internal sealed class CombatTray : Window
                 string tip=action.Name+"   ·   "+action.Count+"\n"+action.Description+
                     (ready?"":"\n\n"+action.Disabled)+"\n\nAutomation   ·   "+policy+
                     (action.CanAuto?"\nRight-click to configure.":"");
+                if(hover && owner.AutoHint(action) is string reason)tip+="\n"+reason;
                 TooltipHandler.TipRegion(r,tip);
                 if(hover && Event.current.type==EventType.MouseDown && Event.current.button==1)
                 {
@@ -363,6 +366,8 @@ internal sealed class CombatTray : Window
         string policy=a.Policy??(owner.Mode(a.Id)==AutoMode.Off?"Manual only.":"Automatic orders use the selected sensitivity.");
         Text.Font=GameFont.Small;Text.WordWrap=true;GUI.color=Style.Muted;
         Widgets.Label(hint,policy);
+        if(owner.AutoHint(a) is string reason)
+            Label(new(0,y+106,w,24),reason,Gold);
         TooltipHandler.TipRegion(hint,policy);
     }
 }

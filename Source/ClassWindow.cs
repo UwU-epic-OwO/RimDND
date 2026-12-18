@@ -41,8 +41,7 @@ public sealed partial class ClassWindow : Window
     static readonly Color Gold=new(1f,.82f,.51f), Light=new(.94f,.94f,.89f),
         Dark=new(.025f,.042f,.055f,.91f), Green=new(.55f,.9f,.72f), Dim=new(.55f,.60f,.64f);
     const TextAnchor Mid=TextAnchor.MiddleCenter, Right=TextAnchor.MiddleRight;
-    SheetStyle Theme=>SheetStyle.For(RimDndMod.Settings.theme==SheetTheme.Classic ? SheetTheme.Classic :
-        path is PathClass.Barbarian or PathClass.Fighter or PathClass.Monk or PathClass.Paladin or PathClass.Rogue or PathClass.Ranger ? SheetTheme.Ember : SheetTheme.Moonrise);
+    SheetStyle Theme=>comp.PawnStyle;
     public override Vector2 InitialSize=>new(Math.Min(1130,UI.screenWidth-24),Math.Min(768,UI.screenHeight-24));
     protected override float Margin=>0;
     static readonly PathClass[] playable=Enum.GetValues(typeof(PathClass)).Cast<PathClass>().ToArray();
@@ -131,7 +130,7 @@ public sealed partial class ClassWindow : Window
         (FeatureArt.Armor,"Mage Armor",$"Spend 1 slot to block {OriginComp.WardCapacity} ranged damage for 6 hours. Ordinary armor is allowed. A shield belt suspends the barrier."),
         (FeatureArt.Recovery,"Arcane Recovery","Restore one spent spell slot once per rest. Four hours of sleep refill spent slots."),
         (FeatureArt.Evocation,"Evocation","Add 2 damage to each spell hit, including each of the three bolts from Scorching Ray."),
-        (FeatureArt.Ray,"Scorching Ray","Spend one rank 2 slot for three bolts. Each higher slot rank adds one bolt. Allies can burn."),
+        (FeatureArt.Ray,"Scorching Ray","Learn in Spellbook. A rank 2 slot fires 3 bolts, +1 per higher slot rank. Allies can burn."),
         (FeatureArt.Training,"Training","Choose a new proficiency at starting rank 1 or rank 3 in each later class. "+Scaling)
     };
     internal void ChooseSubclass(string name)
@@ -193,8 +192,8 @@ public sealed partial class ClassWindow : Window
     string Description(int i,Gift g)
     {
         string s=Selection(i,g);
-        if(s=="")return cards[(int)g].text;
-        if(g==Gift.Training)return s+"\n"+Describe(s,Progression.Tier(i)*(Build.IsExpert(s)?2:1))+"\n"+Scaling;
+        if(s=="")return g==Gift.Training && PickingTraining?"Choose one permanent proficiency.":cards[(int)g].text;
+        if(g==Gift.Training)return s+"\n"+Describe(s,Progression.Tier(i)*(Build.IsExpert(s)?2:1))+(PickingTraining?"":"\n"+Scaling);
         return s+"\n"+Describe(s);
     }
     static void TextAt(float x,float y,float w,float h,string s,Color color,TextAnchor anchor=TextAnchor.MiddleLeft,bool big=false)

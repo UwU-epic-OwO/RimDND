@@ -66,6 +66,7 @@ public sealed partial class ClassWindow
         TextAt(right+60,30,250,34,"Character level",Gold,TextAnchor.MiddleLeft,true);
         TextAt(right+60,63,248,25,comp.Capped?"Available ranks complete":entered==0?"First level is free":$"{Build.XP} XP banked   ·   {Build.Cost} to advance",Light);
         TooltipHandler.TipRegion(new Rect(right-24,25,320,76),comp.XpSummary+"\n"+comp.PowerSummary);
+        comp.ThemeButton(new Rect(rect.width/2-84,Prefs.DevMode?19:40,168,34));
         if(Prefs.DevMode && Pick(new Rect(rect.width/2-84,57,168,35),"DEV   Wizard preview",true))
             Find.WindowStack.Add(new WizardPreview());
         Rule(42,105,rect.width-84);
@@ -129,12 +130,38 @@ public sealed partial class ClassWindow
             step==Step.Feature && Decision.Subclass=="Battle Master"?"First maneuver · learn two more in Martial.":"Choose one permanent bonus.";
         TextAt(13,y+41,w-18,25,subtitle,Theme.Muted);
         y+=73;
+        if(step==Step.Training)
+        {
+            Text.Font=GameFont.Small;
+            Text.WordWrap=true;
+            float lines=Text.CalcHeight(Scaling,w-26);
+            Paragraph(new Rect(13,y,w-26,lines),Scaling,Gold);
+            y+=lines+12;
+        }
         float foot=selecting ? (hasClass||step==Step.Future ? 49:0) : comp.Capped?0:NeedsSubclass&&Decision!=null&&Build.NeedsTraining(path)?136:103;
         float height=Math.Max(65,h-y-foot);
         string[] options=step==Step.Feature?Decision.Options:step==Step.Subclass?ClassCatalog.Options(path):step==Step.Style ? Progression.Styles : step==Step.Training ? Build.AvailableTrainings(path) : Array.Empty<string>();
         int count=selecting?RowNames.Length+(step==Step.Future?1:0) : step==Step.Review ? (comp.Capped?Build.Classes.Count():catalog[(int)path].cells[Rank].Count) : options.Length;
-        float itemH=selecting?108:step==Step.Subclass?116:step==Step.Feature?126:step==Step.Review?144:step==Step.Training?144:80;
-        Widgets.BeginScrollView(new Rect(0,y,w,height),ref listScroll,new Rect(0,0,w-18,count*itemH));
+        float itemH=selecting?108:step==Step.Subclass?116:step==Step.Feature?126:step==Step.Review?144:80;
+        float contentHeight=count*itemH;
+        string[] descriptions=null;
+        float[] offsets=null;
+        if(step==Step.Training)
+        {
+            descriptions=new string[count];
+            offsets=new float[count+1];
+            Text.Font=GameFont.Small;
+            Text.WordWrap=true;
+            for(int j=0;j<count;j++)
+            {
+                descriptions[j]=Describe(options[j],Progression.Tier(Next));
+                // Match the text inset and scrollbar allowance in Item.
+                offsets[j+1]=offsets[j]+44+Text.CalcHeight(descriptions[j],w-53);
+            }
+            Text.WordWrap=false;
+            contentHeight=offsets[count];
+        }
+        Widgets.BeginScrollView(new Rect(0,y,w,height),ref listScroll,new Rect(0,0,w-18,contentHeight));
         try
         {
             for(int j=0;j<count;j++)
@@ -164,7 +191,8 @@ public sealed partial class ClassWindow
                 {
                     var g=step==Step.Style?Gift.Style:Gift.Training;
                     string value=options[j];
-                    string description=Describe(value,g==Gift.Training?Progression.Tier(Next):1)+(g==Gift.Training?"\n"+Scaling:"");
+                    if(offsets!=null) r=new Rect(1,offsets[j],w-20,offsets[j+1]-offsets[j]);
+                    string description=descriptions?[j]??Describe(value);
                     if(Item(r,-1,value,description,Selection(Next,g)==value,true))
                     {
                         Choose(g,value);Inspect(Next,g);

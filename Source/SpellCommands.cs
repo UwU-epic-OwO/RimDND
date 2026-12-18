@@ -2,38 +2,82 @@ using System;
 using System.Collections.Generic;
 using RimWorld;
 using Verse;
+using Verse.AI;
 
 namespace RimDND;
 
 public sealed partial class OriginComp
 {
-    // Recheck the actual lane and the impact area at release. Never auto-target a neutral or downed pawn.
+    Pawn OrderedTarget()
+    {
+        var job = Caster.CurJob;
+        return job?.playerForced == true && (job.def == JobDefOf.AttackStatic || job.def == JobDefOf.AttackMelee)
+            ? job.targetA.Thing as Pawn : null;
+    }
+
+    bool AutoTarget(Pawn target) => ValidSpellTarget(target) && !target.Downed &&
+        (target.HostileTo(Caster) || target == OrderedTarget() && target.Faction == null && target.RaceProps.Animal);
+
+    Pawn EngagedTarget()
+    {
+        if (OrderedTarget() is Pawn order) return AutoTarget(order) ? order : null;
+        if (Caster.LastAttackTargetTick > 0 && PowerTick-Caster.LastAttackTargetTick <= 300 &&
+            Caster.LastAttackedTarget.Thing is Pawn recent && AutoTarget(recent)) return recent;
+        var enemy = Caster.mindState?.enemyTarget as Pawn;
+        return AutoTarget(enemy) ? enemy : null;
+    }
+
+    // Direct projectiles have no blast radius. Check nearby bystanders for secondary fire.
     bool SafeShot(Pawn target,bool ray)
     {
-        if (!ValidSpellTarget(target) || target.Downed || !target.HostileTo(Caster) ||
-            target.Position.InHorDistOf(Caster.Position,3)) return false;
+        if (!AutoTarget(target)) return false;
         var map = Caster.Map;
+        bool Protected(Thing t) => t != Caster && t != target &&
+            (t is Pawn || t is Building) && !t.HostileTo(Caster);
         foreach (var cell in GenSight.PointsOnLineOfSight(Caster.Position,target.Position))
-        {
             foreach (var thing in cell.GetThingList(map))
-            {
-                if (thing==Caster || thing==target) continue;
-                if (thing is Pawn || thing is Building || thing.FlammableNow) return false;
-            }
-        }
-        int cells = GenRadial.NumCellsInRadius(ray?3f:2f);
+                if (Protected(thing)) return false;
+        int cells = GenRadial.NumCellsInRadius(ray?2f:1.5f);
         for (int i=0;i<cells;i++)
         {
             var cell = target.Position+GenRadial.RadialPattern[i];
-            if (!cell.InBounds(map) || cell.Fogged(map)) return false;
+            if (!cell.InBounds(map)) continue;
             foreach (var thing in cell.GetThingList(map))
-            {
-                if (thing == target) continue;
-                if (thing is Pawn pawn && pawn.HostileTo(Caster)) continue;
-                if (thing is Pawn || thing is Building || thing.FlammableNow) return false;
-            }
-            if (cell.GetTerrain(map).GetStatValueAbstract(StatDefOf.Flammability)>0f) return false;
+                if (Protected(thing)) return false;
         }
+        return true;
+    }
+
+    internal string AutoHint(CombatAction action)
+    {
+        if(action.Id!="bolt" && !action.Id.StartsWith("ray",StringComparison.Ordinal))return null;
+        if(Mode(action.Id)==AutoMode.Off)return null;
+        if(AutoPaused)return "Auto paused";
+        if(!Caster.Drafted)return "Waiting for draft";
+        if(CastingSpell)return "Casting "+spells.cast;
+        if(Caster.pather.Moving)return "Waiting for movement to stop";
+        var target=EngagedTarget();
+        if(target==null)return "Waiting for a visible target or attack order";
+        if(!Caster.Position.InHorDistOf(target.Position,8f*(int)Mode(action.Id)))return "Target beyond Auto range";
+        if(action.CanReserve && Reserve(action.Id) && SlotsLeft(action.Id=="ray"?2:int.Parse(action.Id.Substring(3)))<=1)
+            return "Holding the last slot";
+        if(!SafeShot(target,action.Id!="bolt"))return "Unsafe line or impact area";
+        return action.Disabled??"Tracking "+target.LabelShortCap;
+    }
+
+    bool WeaponRecovery => Caster.stances.curStance is Stance_Cooldown cd &&
+        cd.verb?.Bursting != true && Caster.equipment?.PrimaryEq?.PrimaryVerb?.Bursting != true;
+
+    bool ContinueWarmup()
+    {
+        if (Caster.stances.curStance is SpellWarmup) return true;
+        if (!spells.weaving || Caster.pather.Moving) return false;
+        if (WeaponRecovery) return true;
+        if (Caster.stances.curStance is not Stance_Mobile) return false;
+        // The weapon recovered first. Hold only the remaining spell warmup.
+        spells.weaving = false;
+        if (spells.release > PowerTick)
+            Caster.stances.SetStance(new SpellWarmup(spells.release-PowerTick,spells.target));
         return true;
     }
 
@@ -42,20 +86,18 @@ public sealed partial class OriginComp
         if (spells?.hasteUntil > 0 && (!Hasted || !Ready)) EndConcentration();
         if (CastingSpell)
         {
-            if (!SpellReady || Caster.Position != spells.origin || Caster.stances.curStance is not SpellWarmup ||
+            if (!SpellReady || Caster.Position != spells.origin || !ContinueWarmup() ||
                 spells.automatic && !Auto(CastId(spells.cast,spells.rank))) CancelCast();
             else if (PowerTick >= spells.release) ReleaseSpell();
             return;
         }
         if (PowerTick < nextSpellCheck || policies?.Count is not >0 || AutoPaused || !Caster.Drafted) return;
-        nextSpellCheck = PowerTick + 30;
-        if (!SpellReady || ArcaneRank==0 || Caster.stances.FullBodyBusy || Caster.pather.Moving) return;
+        nextSpellCheck = PowerTick + 6;
+        if (!SpellReady || ArcaneRank==0 || (Caster.stances.FullBodyBusy && !WeaponRecovery) || Caster.pather.Moving) return;
         if (Recoverable>0 && Auto("recovery",Slots==0?1:Slots*2<=MaxSlots?2:3,true)) { Recover(); return; }
 
-        var enemy = Caster.LastAttackedTarget.Thing as Pawn;
-        if (Caster.LastAttackTargetTick <= 0 || PowerTick-Caster.LastAttackTargetTick > 300) enemy = null;
-        if (enemy == null || !enemy.HostileTo(Caster)) enemy = Caster.mindState?.enemyTarget as Pawn;
-        if (enemy == null || enemy.Downed || !enemy.HostileTo(Caster) || !ValidSpellTarget(enemy)) return;
+        var enemy = EngagedTarget();
+        if (enemy == null) return;
 
         int danger = enemy.Position.InHorDistOf(Caster.Position,8f) ? 1 :
             enemy.Position.InHorDistOf(Caster.Position,16f) ? 2 : 3;
@@ -65,14 +107,14 @@ public sealed partial class OriginComp
         if (ArcaneRank>=2)
             for (int rank=2;rank<=SlotRows[CasterLevel].Length;rank++)
             {
-                if (!Auto(CastId("ray",rank),danger,SlotsLeft(rank)<=1) || CastProblem("ray",rank)!=null) continue;
+                if (!Auto(CastId("ray",rank),danger,SlotsLeft(rank)<=1) || CastProblem("ray",rank,automatic:true)!=null) continue;
                 if (SafeShot(enemy,true) && BeginSpell("ray",rank,enemy,true)) return;
             }
-        if (Auto("bolt",danger) && CastProblem("bolt",0)==null && SafeShot(enemy,false))
+        if (Auto("bolt",danger) && CastProblem("bolt",0,automatic:true)==null && SafeShot(enemy,false))
             BeginSpell("bolt",0,enemy,true);
     }
 
-    const string SpellPolicy = "Engaged hostile in sight within 8 / 16 / 24 cells. Wait while moving or busy.";
+    const string SpellPolicy = "Hostile or ordered wildlife within 8 / 16 / 24 cells. Stand still.";
     CombatAction SpellCommand(string id,string name,int icon,int rank,string detail)
     {
         bool targeted = id is "bolt" or "ray";
@@ -82,7 +124,7 @@ public sealed partial class OriginComp
             Count=cost+" · "+(Warmup(id)/60f).ToString("0.##")+"s cast",
             Disabled=CastProblem(id,rank),
             Description=detail+" 6s cooldown."+ (targeted?" Aim within 24 cells. Allies and terrain can burn.":""),
-            Policy=SpellPolicy+(targeted?" Only clear lanes and safe impact areas.":""),
+            Policy=SpellPolicy+(targeted?" Can cast during weapon recovery. Avoids nearby allies.":""),
             Use=()=>{ if (targeted) AimSpell(id,rank); else BeginSpell(id,rank); }
         };
     }

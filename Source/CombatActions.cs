@@ -55,7 +55,7 @@ public sealed partial class OriginComp
         if(!CanAdvance || !Active)yield break;
         foreach(var a in HeroActions())yield return a;
         foreach(var a in MartialActions())yield return a;
-        foreach(var a in SpellActions())yield return a;
+        foreach(var a in SpellActions())if(Prepared(a.Id))yield return a;
         if(Build.Rank(PathClass.Monk)>=3)yield return DeflectAction();
     }
     internal int ChannelMax=>Build.Rank(PathClass.Cleric) switch {>=18=>4,>=6=>3,>=2=>2,_=>0};
@@ -121,6 +121,7 @@ public sealed partial class OriginComp
     void TickCombat(int delta)
     {
         if(!Active || !Caster.Spawned)return;
+        if((PowerTick+Caster.thingIDNumber)%24==0)StatusParticles();
         TickSpells(delta);
         TickMartial(delta);
         if(Raging && (!Ready || Caster.Downed))EndRage();
