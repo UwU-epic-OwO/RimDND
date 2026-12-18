@@ -1,0 +1,30 @@
+<Defs>
+  <ThingDef ParentName="RRBoundBody">
+    <defName>RimRealms_Fey</defName>
+    <label>woodland fey</label>
+    <description>A woodland spirit called to tend crops and defend the colony for six hours.</description>
+  </ThingDef>
+  <PawnKindDef ParentName="BasePlayerPawnKind">
+    <defName>RimRealms_Fey</defName>
+    <label>woodland fey</label>
+    <race>RimRealms_Fey</race>
+    <isFighter>true</isFighter>
+    <initialResistanceRange>0~0</initialResistanceRange>
+    <humanPregnancyChance>0</humanPregnancyChance>
+    <modExtensions>
+      <li Class="RimDND.SummonWork">
+        <specialties>
+          <li>Growing</li>
+          <li>PlantCutting</li>
+        </specialties>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+  <MutantDef ParentName="RRBoundMutant">
+    <defName>RimRealms_Fey</defName>
+    <label>woodland fey</label>
+    <description>Draft this spirit for combat or leave it to grow crops, cut plants and help with basic colony work.</description>
+    <skinColorOverride>(0.55,0.83,0.38)</skinColorOverride>
+    <hairColorOverride>(0.19,0.36,0.13)</hairColorOverride>
+  </MutantDef>
+</Defs>

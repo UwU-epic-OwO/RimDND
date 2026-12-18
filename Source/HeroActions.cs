@@ -38,7 +38,7 @@ public sealed partial class OriginComp
         C.Barbarian=>" Ends concentration and blocks spells. Activate again to end early. Fighting can extend Rage up to 60s. Regain one use on a short rest.",
         C.Cleric=>" Shares Channel Divinity with Guided Strike. Regain one use on a short rest.",
         C.Monk=>" Costs 1 Focus. Recover on a short rest.",
-        C.Bard=>" Recover all uses on long rest, or short rest at Bard 5.",
+        C.Bard=>" You regain all uses after a long rest. At Bard level 5, a short rest also restores them.",
         C.Fighter or C.Druid=>" Regain one use on a short rest.",
         _=>$" Recharges in {HeroHours(c)} hours."
     };

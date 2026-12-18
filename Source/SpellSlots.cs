@@ -16,6 +16,7 @@ public sealed class SpellState : IExposable
     internal int rank, release;
     internal IntVec3 origin, destination=IntVec3.Invalid;
     internal Pawn target;
+    internal IntVec3 passengerLanding=IntVec3.Invalid;
     internal Corpse body;
     internal int remedy=-1;
     internal bool automatic, hostile, charisma, weaving;
@@ -37,6 +38,7 @@ public sealed class SpellState : IExposable
         Scribe_Values.Look(ref origin,"origin");
         Scribe_Values.Look(ref destination,"rrDestination",IntVec3.Invalid);
         Scribe_References.Look(ref target,"target");
+        Scribe_Values.Look(ref passengerLanding,"rrPassengerLanding",IntVec3.Invalid);
         Scribe_References.Look(ref body,"body");
         Scribe_Values.Look(ref remedy,"rdRemedy",-1);
         Scribe_Values.Look(ref weaving,"weaving");

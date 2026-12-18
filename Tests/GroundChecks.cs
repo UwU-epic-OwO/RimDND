@@ -17,6 +17,26 @@ public sealed partial class OriginComp
         check(!ReleaseSpell() && SlotsLeft(2)==Capacity(2),"Blocked landing refunds slot");
         check(BeginGround("misty",2,cell) && ReleaseSpell() && Caster.Position==cell,"Misty Step");
         check(BeginGround("door",4,from) && ReleaseSpell() && Caster.Position==from,"Door return");
+        divineReady.Remove("door");
+        spells.used[4]=0;
+        var friend=PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist,Faction.OfPlayer,Caster.Map.Tile);
+        GenSpawn.Spawn(friend,cell,Caster.Map);
+        try{
+            friend.health.AddHediff(HediffDefOf.Anesthetic);
+            var goal=GenRadial.RadialCellsAround(from,10,false).First(c=>!from.InHorDistOf(c,5) &&
+                GroundTarget("door",c) && PassengerLanding(c).IsValid);
+            int slots=SlotsLeft(4);
+            check(friend.Downed && BeginGround("door",4,goal,friend),"Downed door passenger");
+            spells.target=null;
+            check(!ReleaseSpell() && SlotsLeft(4)==slots,"Missing passenger cancels door");
+            check(BeginGround("door",4,goal,friend),"Retry door");
+            spells.passengerLanding=goal;
+            check(!ReleaseSpell() && SlotsLeft(4)==slots,"Shared landing cancels door");
+            check(BeginGround("door",4,goal,friend) && ReleaseSpell() && Caster.Position==goal &&
+                (friend.Position-goal).LengthHorizontalSquared==1 && SlotsLeft(4)==slots-1,"Door rescue");
+            Caster.Position=from;
+            Caster.Notify_Teleported();
+        }finally{friend.Destroy();}
         check(BeginGround("grease",1,cell) && ReleaseSpell() && greaseField!=null,"Grease");
         spells.hasteUntil=PowerTick+600;
         check(BeginGround("web",2,from) && ReleaseSpell() && !Hasted && Caster.stances.stagger.Staggered,"Web catches caster");
@@ -40,9 +60,39 @@ public sealed partial class OriginComp
             if(!pawn.Destroyed && !pawn.Dead)pawn.Destroy();
             if(pawn.Corpse!=null)pawn.Corpse.Destroy();
         }
+        divineReady.Remove("daggers");
+        check(BeginGround("daggers",3,far) && ReleaseSpell() && focusField.rank==3 && DaggerDamage(focusField.rank)==21,"Upcast blades");
+        int deadline=focusField.end,pulse=focusField.nextHit,slotsAfter=SlotsLeft(3);
+        var shift=GenRadial.RadialCellsAround(far,5,false).First(c=>GroundTarget("daggers",c));
+        check(!MoveDaggers(focusField,shift),"No immediate move");
+        focusField.nextMove=PowerTick;
+        check(MoveDaggers(focusField,shift) && focusField.end==deadline && focusField.nextHit==pulse &&
+            SlotsLeft(3)==slotsAfter && !MoveDaggers(focusField,far),"Move preserves duration, slot and pulse");
         focusField.end=PowerTick;
         TickFields();
         check(focusField==null,"Field expiry");
+        check(BeginGround("fog",1,far) && ReleaseSpell() && GasUtility.GasDensity(far,map,GasType.BlindSmoke)>0,"Fog creates Core smoke");
+        check(ChangePage(DivineIndex("steel")),"Learn Steel Wind Strike");
+        spells.used[5]=0;
+        var enemy=PawnGenerator.GeneratePawn(PawnKindDefOf.Pirate,Faction.OfPirates,map.Tile);
+        var spot=GenRadial.RadialCellsAround(from,10,false).First(c=>GroundTarget("misty",c) && !from.InHorDistOf(c,5) &&
+            GenAdj.CardinalDirections.Any(d=>GroundTarget("misty",c+d)));
+        var end=GenAdj.CardinalDirections.Select(d=>spot+d).First(c=>GroundTarget("misty",c));
+        GenSpawn.Spawn(enemy,spot,map);
+        silenceEnd=PowerTick+600;
+        try{
+            check(ComponentProblem("steel")==null && ComponentProblem("misty")!=null,"Steel needs gesture alone");
+            check(BeginGround("steel",5,end) && ReleaseSpell() && Caster.Position==end && SlotsLeft(5)==0,"Steel Wind Strike lands beside enemy");
+            Caster.Position=from;
+            Caster.Notify_Teleported();
+        }finally{
+            silenceEnd=0;
+            if(enemy.Spawned)enemy.Destroy();
+            if(enemy.Corpse?.Spawned==true)enemy.Corpse.Destroy();
+        }
+        for(int i=0;i<Pages.Length;i++){
+            check(!string.IsNullOrEmpty(SpellProse(i)) && SpellFacts(i).Count()>=4 && SpellNotes(i).All(n=>!string.IsNullOrEmpty(n.value)),"Handbook "+Pages[i].name);
+        }
         spells=old;
         divineReady=null;
     }

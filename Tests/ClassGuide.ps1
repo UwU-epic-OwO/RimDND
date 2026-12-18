@@ -55,7 +55,7 @@ function Format-GuidePower($path,$rank) {
         if ($m.Value -eq $other) { return $other }
         return "$($m.Value)–$other"
     })
-    "**$name** (active). $detail"
+    "**$name** (active). " + $detail.Replace("`n","<br>")
 }
 
 $paths = [Enum]::GetValues([RimDND.PathClass]) | Sort-Object { $_.ToString() }
@@ -228,8 +228,8 @@ foreach ($path in $paths) {
                 $names = @{1='Chill Touch and False Life';3='Ray of Enfeeblement and Gentle Repose';5='Animate Dead and Vampiric Touch';7='Blight'}
                 $row.Add("[$($names[$rank])](README.md#wizard-necromancy)")
             }
-            if (!$sub -and $path -eq 'Wizard' -and $rank -in 1,3,7,9) {
-                $spatial = @{1='Find Familiar, Unseen Servant and Grease';3='Misty Step, Web and Cloud of Daggers';7='Dimension Door and Black Tentacles';9='Cloudkill'}
+            if (!$sub -and $path -eq 'Wizard' -and $rank -in 1,3,5,7,9) {
+                $spatial = @{1='Find Familiar, Unseen Servant, Fog Cloud and Grease';3='Misty Step, Web and Cloud of Daggers';5='Summon Fey';7='Dimension Door and Black Tentacles';9='Cloudkill and Steel Wind Strike'}
                 $row.Add("[$($spatial[$rank])](README.md#wizard-conjuration)")
             }
             $thirdCaster = $sub -in 'Eldritch Knight','Arcane Trickster'
@@ -259,7 +259,7 @@ foreach ($path in $paths) {
                 }
                 foreach ($name in $decision.Options) {
                     $choice = [RimDND.ClassCatalog]::Choice($name)
-                    $effect = if ($choice.Changes.Count) { Format-GuideStats $choice } else { $choice.Description }
+                    $effect = if ($choice.Changes.Count) { Format-GuideStats $choice } else { $choice.Description.Replace("`n","<br>") }
                     $row.Add("• $name · $effect")
                 }
             }

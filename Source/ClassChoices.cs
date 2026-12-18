@@ -142,40 +142,24 @@ public sealed partial class ClassWindow
         float height=Math.Max(65,h-y-foot);
         string[] options=step==Step.Feature?Decision.Options:step==Step.Subclass?ClassCatalog.Options(path):step==Step.Style ? Progression.Styles : step==Step.Training ? Build.AvailableTrainings(path) : Array.Empty<string>();
         int count=selecting?RowNames.Length+(step==Step.Future?1:0) : step==Step.Review ? (comp.Capped?Build.Classes.Count():catalog[(int)path].cells[Rank].Count) : options.Length;
-        float itemH=selecting?108:step==Step.Subclass?116:step==Step.Feature?126:step==Step.Review?144:80;
-        float contentHeight=count*itemH;
-        string[] descriptions=null;
-        float[] offsets=null;
-        if(step==Step.Training)
+        var rows=new Rect[count];
+        float Layout(bool draw)
         {
-            descriptions=new string[count];
-            offsets=new float[count+1];
-            Text.Font=GameFont.Small;
-            Text.WordWrap=true;
+            float top=0;
             for(int j=0;j<count;j++)
             {
-                descriptions[j]=Describe(options[j],Progression.Tier(Next));
-                // Match the text inset and scrollbar allowance in Item.
-                offsets[j+1]=offsets[j]+44+Text.CalcHeight(descriptions[j],w-53);
-            }
-            Text.WordWrap=false;
-            contentHeight=offsets[count];
-        }
-        Widgets.BeginScrollView(new Rect(0,y,w,height),ref listScroll,new Rect(0,0,w-18,contentHeight));
-        try
-        {
-            for(int j=0;j<count;j++)
-            {
-                var r=new Rect(1,j*itemH,w-20,itemH);
-                if(selecting) ClassItem(r,j);
-                else if(step==Step.Review) Reward(r,j);
+                ref Rect r=ref rows[j];
+                if(!draw)r=new Rect(1,top,w-20,0);
+                else if(r.yMax<listScroll.y || r.y>listScroll.y+height)continue;
+                if(selecting) ClassItem(ref r,j);
+                else if(step==Step.Review) Reward(ref r,j);
                 else if(step==Step.Feature && Decision.Expertise){
                     string name=options[j];
-                    if(Item(r,29,name,ExpertiseText(name),pick==name,true)){PickFeature(name);break;}
+                    if(Item(ref r,29,name,ExpertiseText(name),pick==name,true)){PickFeature(name);break;}
                 }
                 else if(step==Step.Feature){
                     var opt=ClassCatalog.Choice(options[j]);
-                    if(Item(r,PassiveIcon(opt,path),opt.Name,Stats(opt),pick==opt.Name,true)){PickFeature(opt.Name);break;}
+                    if(Item(ref r,PassiveIcon(opt,path),opt.Name,Stats(opt),pick==opt.Name,true)){PickFeature(opt.Name);break;}
                 }
                 else if(step==Step.Subclass){
                     string name=options[j];
@@ -184,24 +168,28 @@ public sealed partial class ClassWindow
                     var entry=unlocks.FirstOrDefault(f=>!f.Reserved);
                     string desc=entry==null?"Spell features reserved until spellcasting.":$"Rank {entry.Rank}   ·   {entry.Name}\n"+Stats(entry).Split('\n').Last();
                     if(bonus!=null)desc=bonus.Title+"   ·   "+string.Join(" / ",bonus.Options);
-                    if(path==PathClass.Wizard && name=="Evocation")desc="Rank 3   ·   +2 damage per spell hit.";
-                    if(Item(r,BranchIcon(path,name),name,desc,specialty==name,true)){ChooseSubclass(name);break;}
+                    if(path==PathClass.Wizard && name=="Evocation")desc="Your Fire Bolt and each ray of Scorching Ray deal 2 extra damage.";
+                    if(Item(ref r,BranchIcon(path,name),name,desc,specialty==name,true)){ChooseSubclass(name);break;}
                 }
                 else
                 {
                     var g=step==Step.Style?Gift.Style:Gift.Training;
                     string value=options[j];
-                    if(offsets!=null) r=new Rect(1,offsets[j],w-20,offsets[j+1]-offsets[j]);
-                    string description=descriptions?[j]??Describe(value);
-                    if(Item(r,-1,value,description,Selection(Next,g)==value,true))
+                    string description=Describe(value,step==Step.Training?Progression.Tier(Next):1);
+                    if(Item(ref r,-1,value,description,Selection(Next,g)==value,true))
                     {
                         Choose(g,value);Inspect(Next,g);
                         break;
                     }
                 }
+                top+=r.height;
                 if(selecting!=(step==Step.Class||step==Step.Future)) break;
             }
+            return top;
         }
+        float contentHeight=Layout(false);
+        Widgets.BeginScrollView(new Rect(0,y,w,height),ref listScroll,new Rect(0,0,w-18,contentHeight));
+        try { Layout(true); }
         finally { Widgets.EndScrollView(); }
         y=h-foot;
         if(foot==0) return;
@@ -230,23 +218,75 @@ public sealed partial class ClassWindow
         else if(line<y+60) TextAt(12,line,w-20,42,"Selections are permanent after confirmation.",Theme.Muted);
     }
     Step LastDecision()=>NeedsSubclass&&specialty==""?Step.Subclass:Decision!=null&&pick==""?Step.Feature:StyleNeeded && style=="" ? Step.Style : Build.NeedsTraining(path)?Step.Training:Decision!=null?Step.Feature:NeedsSubclass?Step.Subclass:StyleNeeded?Step.Style:Step.Review;
-    bool Item(Rect r,int icon,string name,string text,bool selected,bool enabled)
+    internal static string Body(string title,string text)
     {
+        text??="";
+        return text.StartsWith(title+"\n",StringComparison.Ordinal)?text.Substring(title.Length+1):text;
+    }
+    // Measure and draw with identical widths, including the inset for effect lines.
+    internal static float FeatureParagraphs(string body,float width,bool draw=false,float x=0,float y=0,bool dim=false)
+    {
+        var wrap=Text.WordWrap;
+        var anchor=Text.Anchor;
+        Text.Font=GameFont.Small;
+        Text.WordWrap=true;
+        Text.Anchor=TextAnchor.UpperLeft;
+        float height=0;
+        foreach(string line in body.Split('\n'))
+        {
+            if(string.IsNullOrWhiteSpace(line))continue;
+            bool effect=height>0;
+            float inset=effect?11:0;
+            if(effect)height+=5;
+            float h=Text.CalcHeight(line,width-inset)+2;
+            if(draw)
+            {
+                if(effect)Fill(x,y+height+3,2,h-6,dim?Dim:Gold);
+                GUI.color=dim?Dim:effect?Gold:Light;
+                Widgets.Label(new Rect(x+inset,y+height,width-inset,h),line);
+                GUI.color=Color.white;
+            }
+            height+=h;
+        }
+        Text.WordWrap=wrap;
+        Text.Anchor=anchor;
+        return height;
+    }
+    bool Item(ref Rect r,int icon,string name,string text,bool selected,bool enabled)
+    {
+        bool draw=r.height>0;
+        text=Body(name,text);
+        float x=icon>=0?67:31,width=r.width-x-2;
+        Text.WordWrap=true;
+        Text.Font=icon>=0?GameFont.Medium:GameFont.Small;
+        float heading=Text.CalcHeight(name,width)+3;
+        Text.Font=GameFont.Small;
+        Text.WordWrap=false;
+        if(!draw)
+        {
+            r.height=Math.Max(74,heading+FeatureParagraphs(text,width)+22);
+            return false;
+        }
         bool hover=enabled && Mouse.IsOver(r);
         if(selected||hover) Wash(r,selected?Theme.Selected:Theme.Row);
         if(selected) Rule(10,r.yMax-6,r.width-22);
-        float x=icon>=0?67:31;
-        if(icon>=0) FeatureArt.Draw(icon,8,r.center.y-24,48,enabled?1f:.55f);
+        if(icon>=0) FeatureArt.Draw(icon,8,r.y+8,48,enabled?1f:.55f);
         else TextAt(2,r.y+4,26,28,selected?"◆":"◇",selected?Gold:Theme.Muted,Mid);
-        TextAt(x,r.y+5,r.width-x,30,name,selected||hover?Gold:enabled?Light:Dim,TextAnchor.MiddleLeft,icon>=0);
-        Paragraph(new Rect(x,r.y+30,r.width-x-2,r.height-33),text,enabled?Theme.Muted:Dim);
+        Text.WordWrap=true;
+        Text.Font=icon>=0?GameFont.Medium:GameFont.Small;
+        Text.Anchor=TextAnchor.UpperLeft;
+        GUI.color=selected||hover?Gold:enabled?Light:Dim;
+        Widgets.Label(new Rect(x,r.y+5,width,heading),name);
+        GUI.color=Color.white;
+        Text.WordWrap=false;
+        FeatureParagraphs(text,width,true,x,r.y+heading+7,!enabled);
         TooltipHandler.TipRegion(r,name+"\n"+text);
         return enabled && Widgets.ButtonInvisible(r);
     }
-    void ClassItem(Rect r,int j)
+    void ClassItem(ref Rect r,int j)
     {
         if(j==RowNames.Length){
-            if(Item(r,-1,"Continue previous class","Clear this forecast change.",choices[editing]==null,true)) Plan(editing,null);
+            if(Item(ref r,-1,"Continue previous class","Clear this forecast change.",choices[editing]==null,true)) Plan(editing,null);
             return;
         }
         var c=(PathClass)j;
@@ -256,7 +296,7 @@ public sealed partial class ClassWindow
         string desc=!available?"Unavailable":n==1 ? ClassDescriptions[j]:
             string.Join("   ·   ",catalog[j].cells[n].Select(item=>item.title).Take(3));
         if(available)desc=ResistancePreview(future?editing:Next,c)+"\n"+desc;
-        if(Item(r,ClassIcon(c),RowNames[j]+(available?$"  {n}":""),desc,
+        if(Item(ref r,ClassIcon(c),RowNames[j]+(available?$"  {n}":""),desc,
             future?choices[editing]==c:hasClass&&path==c,available))
         {
             if(future) Plan(editing,c); else Select(c);
@@ -276,16 +316,16 @@ public sealed partial class ClassWindow
         "Choose a bloodline at rank 3. Spell features are reserved.",
         "Invocations and patron gifts. Pact spells are reserved."
     };
-    void Reward(Rect r,int j)
+    void Reward(ref Rect r,int j)
     {
         if(comp.Capped)
         {
             var c=Build.Classes.ElementAt(j);
-            Item(r,ClassIcon(c),c.ToString(),"Rank "+Build.Rank(c)+"   "+Build.Subclass(c),false,false);
+            Item(ref r,ClassIcon(c),c.ToString(),"Rank "+Build.Rank(c)+"   "+Build.Subclass(c),false,false);
             return;
         }
         var data=catalog[(int)path].cells[Rank][j];
-        if(Item(r,data.icon,data.title,data.description,inspection==Next&&selectedGift==j,!data.reserved))
+        if(Item(ref r,data.icon,data.title,data.description,inspection==Next&&selectedGift==j,!data.reserved))
             OpenFeature(Next,j);
     }
 }

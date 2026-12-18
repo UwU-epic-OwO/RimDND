@@ -141,7 +141,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 1 | **Rage** (active). Deal 30% more melee damage and take 25% less damage from attacks. Lasts 30s. Ends concentration and blocks spells. Activate again to end early. Fighting can extend Rage up to 60s. Regain one use on a short rest.<br>**Unarmored Defense** · Soften incoming hits in any outfit. Incoming Damage Factor -6%<br>**Weapon Mastery** · Put more weight behind each melee hit. Melee Damage Factor +8% |
+| 1 | **Rage** (active). While raging, you deal 30% more melee damage and take 25% less damage from attacks.<br>Duration   ·   30 seconds   ·   Ends concentration and blocks spells. Activate again to end early. Fighting can extend Rage up to 60s. Regain one use on a short rest.<br>**Unarmored Defense** · Soften incoming hits in any outfit. Incoming Damage Factor -6%<br>**Weapon Mastery** · Put more weight behind each melee hit. Melee Damage Factor +8% |
 | 2 | **Danger Sense** · Spring fewer traps and recover sooner from stagger. Pawn Trap Spring Chance -20%, Stagger Duration Factor -10%<br>**Reckless Attack** · Trade greater exposure to damage for heavier strikes. Melee Damage Factor +18%, Incoming Damage Factor +5% |
 | 3 | **Choose a subclass** · Berserker, Wild Heart, World Tree, Zealot<br>**Primal Knowledge** · Mine faster and forage more food on the road. Mining Speed +20%, Foraged Nutrition Per Day +25% |
 | 4 | **Ability improvement** · +2 points |
@@ -204,7 +204,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 1 | **Bardic Inspiration** (active). Inspire another classed colonist in sight within 12 cells. Improve work speed and melee and shooting accuracy by 11–30%. Lasts 32–70s. Recover all uses on long rest, or short rest at Bard 5. |
+| 1 | **Bardic Inspiration** (active). Inspire another classed colonist in sight within 12 cells. Improve work speed and melee and shooting accuracy by 11–30%.<br>Duration   ·   32–70 seconds   ·   You regain all uses after a long rest. At Bard level 5, a short rest also restores them. |
 | 2 | **Expertise** · Double one known proficiency that lacks expertise, if available.<br>**Jack of All Trades** · Work faster across tasks. Work Speed Global +5% |
 | 3 | **Choose a subclass** · Dance, Glamour, Lore, Valor |
 | 4 | **Ability improvement** · +2 points |
@@ -264,7 +264,7 @@ When loading an older save, duplicate training changes to an available proficien
 | Rank | Features and effects |
 |---:|---|
 | 1 | **Divine Order** · choose one<br>• Thaumaturge · Medical Tend Quality +12%, Social Impact +10%<br>• Protector · Incoming Damage Factor -6%, Melee Damage Factor +10% |
-| 2 | **Channel Divinity** (active). Heal up to 4–13 injury damage per same-faction pawn in sight within 5 cells, including yourself. Shares Channel Divinity with Guided Strike. Regain one use on a short rest. |
+| 2 | **Channel Divinity** (active). You and each ally you can see within 5 cells heal up to 4–13 points of injury damage.<br>Shares Channel Divinity with Guided Strike. Regain one use on a short rest. |
 | 3 | **Choose a subclass** · Life, Light, Trickery, War |
 | 4 | **Ability improvement** · +2 points |
 | 5 | **Sear Undead** · Strike harder in melee. Melee Damage Factor +15% |
@@ -323,7 +323,7 @@ When loading an older save, duplicate training changes to an available proficien
 | Rank | Features and effects |
 |---:|---|
 | 1 | **Primal Order** · choose one<br>• Magician · Plant Work Speed +15%, Train Animal Chance +15%<br>• Warden · Carrying Capacity +15%, Incoming Damage Factor -6%<br>**Druidic** · Improve taming and the chance of bonding with animals. Tame Animal Chance +12%, Bond Animal Chance Factor +20% |
-| 2 | **Wild Shape** (active). Assume a bear's aspect. Gain 40% melee damage and 20% movement speed. Take 15% less attack damage. Appearance and equipment stay unchanged. Lasts 32–50s. Regain one use on a short rest.<br>Reserved · **Wild Companion** · Summon a familiar using druid magic. |
+| 2 | **Wild Shape** (active). Assume a bear's aspect. Gain 40% melee damage and 20% movement speed. Take 15% less attack damage. Appearance and equipment stay unchanged.<br>Duration   ·   32–50 seconds   ·   Regain one use on a short rest.<br>Reserved · **Wild Companion** · Summon a familiar using druid magic. |
 | 3 | **Choose a subclass** · Land, Moon, Sea, Stars |
 | 4 | **Ability improvement** · +2 points |
 | 5 | Reserved · **Wild Resurgence** · Exchange spell slots and Wild Shape uses. |
@@ -385,7 +385,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 1 | **Fighting Style** · choose one<br>Archery · Aiming Delay Factor -10%<br>Dueling · Melee Damage Factor +10%<br>Defense · Incoming Damage Factor -5%<br>**Second Wind** (active). Heal up to 6–25 injury damage on yourself. Regain one use on a short rest.<br>**Weapon Mastery** · Strike harder and sight a target sooner. Melee Damage Factor +5%, Aiming Delay Factor -5% |
+| 1 | **Fighting Style** · choose one<br>Archery · Aiming Delay Factor -10%<br>Dueling · Melee Damage Factor +10%<br>Defense · Incoming Damage Factor -5%<br>**Second Wind** (active). You draw on a reserve of stamina to heal up to 6–25 points of injury damage.<br>Regain one use on a short rest.<br>**Weapon Mastery** · Strike harder and sight a target sooner. Melee Damage Factor +5%, Aiming Delay Factor -5% |
 | 2 | **Action Surge** (active). Spend one use on an extra melee swing in reach without resetting recovery. Cooldown 6 s.<br>**Tactical Mind** · Learn drills faster and put them to work on the production line. Global Learning Factor +10%, General Labor Speed +10% |
 | 3 | **Choose a subclass** · Champion, Battle Master, Eldritch Knight, Psi Warrior |
 | 4 | **Ability improvement** · +2 points |
@@ -420,7 +420,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | Choose the first maneuver here and two more in Martial. Each costs one Superiority Die. Precision adds +8 accuracy and Parry blocks 24 + twice the positive DEX modifier. Auto requires 20 / 12 / 5 damage. Reactions share a 6 s lock. Other maneuvers each have a 6 s cooldown.<br>**Maneuver** · choose one<br>• Quick Toss · Spend one Superiority Die to throw a pilum at a hostile pawn within 8 cells.<br>• Parry · Guard for 3 seconds. Block 24 melee damage plus twice your positive DEX modifier. Spend one die on impact.<br>• Precision Attack · Arm the next attack for up to 10 seconds. Spend one die at release for extra accuracy.<br>• Lunging Attack · Approach a hostile pawn within 3 cells and spend one die on a melee strike.<br>**Student of War** · Build defenses and finish general labor faster. Construction Speed +15%, General Labor Speed +10% |
+| 3 | Choose the first maneuver here and two more in Martial. Each costs one Superiority Die. Precision adds +8 accuracy and Parry blocks 24 + twice the positive DEX modifier. Auto requires 20 / 12 / 5 damage. Reactions share a 6 s lock. Other maneuvers each have a 6 s cooldown.<br>**Maneuver** · choose one<br>• Quick Toss · You hurl a pilum at an enemy within 8 cells. You need a clear line of fire.<br>Cost   ·   1 Superiority Die<br>• Parry · You guard against a melee blow for 3 seconds. You block up to 24 damage plus twice your Dexterity modifier, with a minimum of 24.<br>Cost   ·   1 Superiority Die on impact<br>• Precision Attack · You steady your next weapon attack within 10 seconds, gaining +8 accuracy. This rises to +10 at Fighter level 10 and +12 at level 18.<br>Cost   ·   1 Superiority Die when you attack<br>• Lunging Attack · You close the distance to a foe within 3 cells and make a melee attack.<br>Cost   ·   1 Superiority Die when you strike<br>**Student of War** · Build defenses and finish general labor faster. Construction Speed +15%, General Labor Speed +10% |
 | 7 | Learn the remaining maneuver. Superiority Dice increase to 5.<br>**Know Your Enemy** · Find weak points in melee and recover sooner between bursts. Melee Damage Factor +12%, Ranged Cooldown Factor -8% |
 | 10 | Parry now blocks 30 plus its DEX bonus. Precision Attack adds +10 accuracy.<br>**Improved Superiority** · Soften incoming hits and return blows sooner. Incoming Damage Factor -10%, Melee Cooldown Factor -8% |
 | 15 | Superiority Dice increase to 6.<br>**Relentless** · Shorten staggers and bring sights on target faster. Stagger Duration Factor -30%, Aiming Delay Factor -15% |
@@ -454,7 +454,7 @@ When loading an older save, duplicate training changes to an available proficien
 | Rank | Features and effects |
 |---:|---|
 | 1 | **Martial Arts** · Strike faster and harder with any melee weapon. Melee Cooldown Factor -8%, Melee Damage Factor +6%<br>**Unarmored Defense** · Reduce damage in any outfit. Incoming Damage Factor -5% |
-| 2 | **Flurry of Blows** (active). Reduce melee cooldown by 45% and increase melee hit chance by 15%. Lasts 5–11s. Costs 1 Focus. Recover on a short rest.<br>**Unarmored Movement** · Move faster in any outfit. Move Speed +10%<br>**Uncanny Metabolism** · Recover rest and heal wounds faster. Rest Rate Multiplier +15%, Injury Healing Factor +15% |
+| 2 | **Flurry of Blows** (active). Reduce melee cooldown by 45% and increase melee hit chance by 15%.<br>Duration   ·   5–11 seconds   ·   Costs 1 Focus. Recover on a short rest.<br>**Unarmored Movement** · Move faster in any outfit. Move Speed +10%<br>**Uncanny Metabolism** · Recover rest and heal wounds faster. Rest Rate Multiplier +15%, Injury Healing Factor +15% |
 | 3 | **Choose a subclass** · Warrior of Mercy, Warrior of Shadow, Warrior of the Elements, Warrior of the Open Hand<br>**Deflect Attacks** · Arm for 3 s or enable automation. Block up to 15 + Monk rank + positive DEX modifier in physical damage. Uses the shared 6 s reaction lock. |
 | 4 | **Ability improvement** · +2 points<br>**Slow Fall** · Find footing sooner after a staggering hit. Stagger Duration Factor -25% |
 | 5 | **Extra Attack** · cooldowns ÷2<br>**Stunning Strike** · Drive harder blows into vulnerable spots. Melee Damage Factor +15% |
@@ -516,7 +516,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 1 | **Lay on Hands** (active). Heal up to 10–48 injury damage on yourself or a same-faction pawn within touch range. Recharges in 12 hours.<br>**Weapon Mastery** · Put more weight behind each melee attack. Melee Damage Factor +8% |
+| 1 | **Lay on Hands** (active). Your touch heals up to 10–48 points of injury damage on yourself or an ally.<br>Recharges in 12 hours.<br>**Weapon Mastery** · Put more weight behind each melee attack. Melee Damage Factor +8% |
 | 2 | **Fighting Style** · choose one<br>• Defense · Incoming Damage Factor -5%<br>• Dueling · Melee Damage Factor +10%<br>• Interception · Stagger Duration Factor -20%, Pain Shock Threshold +8%<br>Reserved · **Paladin's Smite** · Channel divine magic through a melee hit. |
 | 3 | **Choose a subclass** · Oath of Devotion, Oath of Glory, Oath of the Ancients, Oath of Vengeance<br>**Channel Divinity** · Build immunity faster and make a stronger impression. Immunity Gain Speed +15%, Social Impact +15% |
 | 4 | **Ability improvement** · +2 points |
@@ -588,7 +588,7 @@ When loading an older save, duplicate training changes to an available proficien
 | 7 | No new base feature. Check your subclass below. |
 | 8 | **Ability improvement** · +2 points |
 | 9 | **Expertise** · Double one known proficiency that lacks expertise, if available. |
-| 10 | **Tireless** (active). Restore 30–40% of your rest bar. Recharges in 12 hours.<br>**Tireless** · Regain rest faster and shorten staggers. Rest Rate Multiplier +25%, Stagger Duration Factor -20% |
+| 10 | **Tireless** (active). You catch your breath and recover 30–40% Rest.<br>Recharges in 12 hours.<br>**Tireless** · Regain rest faster and shorten staggers. Rest Rate Multiplier +25%, Stagger Duration Factor -20% |
 | 11 | No new base feature. Check your subclass below. |
 | 12 | **Ability improvement** · +2 points |
 | 13 | **Relentless Hunter** · Recover sooner after bursts and hit harder in melee. Ranged Cooldown Factor -12%, Melee Damage Factor +15% |
@@ -644,7 +644,7 @@ When loading an older save, duplicate training changes to an available proficien
 | Rank | Features and effects |
 |---:|---|
 | 1 | **Expertise** · Double one known proficiency that lacks expertise, if available.<br>**Thieves' Cant** · Make a stronger impression in conversation. Social Impact +12%<br>**Weapon Mastery** · Ready the next swing or aimed shot sooner. Melee Cooldown Factor -5%, Aiming Delay Factor -5%<br>**Sneak Attack** · Exploit openings for greater average melee damage. Melee Damage Factor +10% |
-| 2 | **Cunning Action** (active). Move 50% faster and take 25% less damage from ranged attacks. Lasts 6–15s. Recharges in 2 hours. |
+| 2 | **Cunning Action** (active). Move 50% faster and take 25% less damage from ranged attacks.<br>Duration   ·   6–15 seconds   ·   Recharges in 2 hours. |
 | 3 | **Choose a subclass** · Thief, Assassin, Arcane Trickster, Soulknife<br>**Steady Aim** · Spend less time lining up shots. Aiming Delay Factor -12% |
 | 4 | **Ability improvement** · +2 points |
 | 5 | **Cunning Strike** · Strike harder in close combat. Melee Damage Factor +15%<br>**Uncanny Dodge** · Take less damage from incoming hits. Incoming Damage Factor -10% |
@@ -750,7 +750,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | **Draconic Resilience** (active). Draconic scales reduce damage from attacks by 25%. Lasts 15–32s. Recharges in 6 hours.<br>Reserved · **Draconic Spells** · Unlock the Draconic spell list. |
+| 3 | **Draconic Resilience** (active). Draconic scales reduce damage from attacks by 25%.<br>Duration   ·   15–32 seconds   ·   Recharges in 6 hours.<br>Reserved · **Draconic Spells** · Unlock the Draconic spell list. |
 | 6 | **Elemental Affinity** · Increase melee damage and mining speed. Melee Damage Factor +18%, Mining Speed +20% |
 | 14 | **Dragon Wings** · Move faster and avoid traps more often. Move Speed +18%, Pawn Trap Spring Chance -25% |
 | 18 | Reserved · **Dragon Companion** · Enhance a summoned dragon. |
@@ -804,7 +804,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | **Healing Light** (active). Heal up to 7–24 injury damage on yourself or a same-faction pawn in sight within 12 cells. Recharges in 12 hours.<br>Reserved · **Celestial Spells** · Unlock the Celestial spell list. |
+| 3 | **Healing Light** (active). You heal up to 7–24 points of injury damage on yourself or an ally you can see within 12 cells.<br>Recharges in 12 hours.<br>Reserved · **Celestial Spells** · Unlock the Celestial spell list. |
 | 6 | **Radiant Soul** · Build immunity faster and hit harder in melee. Immunity Gain Speed +18%, Melee Damage Factor +12% |
 | 10 | **Celestial Resilience** · Heal injuries faster and withstand more pain. Injury Healing Factor +30%, Pain Shock Threshold +12% |
 | 14 | **Searing Vengeance** · Reduce incoming damage and shorten melee cooldown. Incoming Damage Factor -12%, Melee Cooldown Factor -15% |
@@ -833,15 +833,15 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 1 | [Chill Touch and False Life](README.md#wizard-necromancy)<br>[Find Familiar, Unseen Servant and Grease](README.md#wizard-conjuration)<br>[Fire Bolt, Mage Armor and Shield](#spellcasting)<br>**Ritual Adept** (active). Unseen Servant hauls and cleans indefinitely. Cast rituals without a spell slot. |
+| 1 | [Chill Touch and False Life](README.md#wizard-necromancy)<br>[Find Familiar, Unseen Servant, Fog Cloud and Grease](README.md#wizard-conjuration)<br>[Fire Bolt, Mage Armor and Shield](#spellcasting)<br>**Ritual Adept** (active). Unseen Servant hauls and cleans indefinitely. Cast rituals without a spell slot. |
 | 2 | **Arcane Recovery** (active). Once per long rest restore one spent slot, highest eligible first. Maximum slot rank is half Wizard rank rounded up, capped at 5.<br>**Scholar** · Extract more research from each session. Research Speed +15% |
 | 3 | **Choose a subclass** · Abjuration, Divination, Evocation, Illusion<br>[Ray of Enfeeblement and Gentle Repose](README.md#wizard-necromancy)<br>[Misty Step, Web and Cloud of Daggers](README.md#wizard-conjuration)<br>[Scorching Ray](#spellcasting) |
 | 4 | **Ability improvement** · +2 points |
-| 5 | [Animate Dead and Vampiric Touch](README.md#wizard-necromancy)<br>[Haste](#spellcasting)<br>Reserved · **Memorize Spell** · Change a prepared spell after study. |
+| 5 | [Animate Dead and Vampiric Touch](README.md#wizard-necromancy)<br>[Summon Fey](README.md#wizard-conjuration)<br>[Haste](#spellcasting)<br>Reserved · **Memorize Spell** · Change a prepared spell after study. |
 | 6 | No new base feature. Check your subclass below. |
 | 7 | [Blight](README.md#wizard-necromancy)<br>[Dimension Door and Black Tentacles](README.md#wizard-conjuration) |
 | 8 | **Ability improvement** · +2 points |
-| 9 | [Cloudkill](README.md#wizard-conjuration) |
+| 9 | [Cloudkill and Steel Wind Strike](README.md#wizard-conjuration) |
 | 10 | No new base feature. Check your subclass below. |
 | 11 | No new base feature. Check your subclass below. |
 | 12 | **Ability improvement** · +2 points |

@@ -6,7 +6,7 @@ namespace RimDND;
 [Verse.StaticConstructorOnStartup]
 internal sealed class DivineArt
 {
-    internal const int Count=48;
+    internal const int Count=51;
     static readonly Texture2D[] cache=new Texture2D[Count];
     const int N=128;
     const int Ink=0x18151e,Gold=0xe8b96b,Light=0xfff5d6,Bronze=0xa46234,Mint=0xa2e1bf,
@@ -506,6 +506,33 @@ internal sealed class DivineArt
                 Shape(Ink,34,47,37,47,37,56,34,56);
                 Ring(10,13,4,4,Mint);
                 Ring(54,10,3,3,Teal);
+                break;
+            case 48: // Fog Cloud
+                Ring(31,28,17,17,Sky);
+                Ring(18,34,12,12,Light);
+                Ring(45,33,13,13,Light);
+                Shape(Teal,4,35,55,32,50,38,10,41);
+                Shape(Sky,3,46,61,41,57,47,14,51);
+                Shape(Light,20,55,50,51,42,56);
+                break;
+            case 49: // Summon Fey
+                foreach(int d in new[]{1,-1}){
+                    int X(int x)=>32+x*d;
+                    Shape(Teal,32,38,X(13),14,X(28),9,X(23),30,X(8),39,X(24),42,X(19),54,X(5),49);
+                    Shape(Mint,32,38,X(13),18,X(24),13,X(7),34);
+                    Shape(Mint,32,38,X(20),44,X(18),50);
+                }
+                Star(32,35,18,Gold);
+                Ring(32,15,6,6,Light);
+                break;
+            case 50: // Steel Wind Strike
+                Ring(32,33,24,3,Sky);
+                Shape(Light,9,48,41,13,59,4,49,23,17,55);
+                Shape(Teal,14,53,58,6,46,23,19,54);
+                Shape(Gold,5,34,31,57,28,61,2,38);
+                Shape(Gold,11,46,18,52,8,61,2,56);
+                Star(45,38,11);
+                Star(22,15,8,Sky);
                 break;
             case 27: // Spiritual weapon
                 Ring(39,24,20,3,Sky);

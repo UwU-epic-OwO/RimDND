@@ -124,13 +124,13 @@ public sealed partial class ClassWindow : Window
     internal enum Gift { Style, Surge, Champion, Bolt, Armor, Recovery, Evocation, Ray, Training }
     static readonly (int icon,string name,string text)[] cards={
         (FeatureArt.Style,"Fighting Style","Choose a permanent weapon or defense bonus. Archery also applies to firearms."),
-        (FeatureArt.Surge,"Action Surge","Make an immediate adjacent melee attack during recovery. One use per short rest, two at Fighter 17. 6s cooldown."),
+        (FeatureArt.Surge,"Action Surge","You can make an extra melee attack against a foe within reach, even while recovering from your last attack.\nOnce per short rest, twice at Fighter level 17. Allow 6 seconds between uses."),
         (FeatureArt.Champion,"Champion","Gain 10% melee damage. This multiplies with Strength and Dueling."),
-        (FeatureArt.Bolt,"Fire Bolt","Free cantrip. Flame damage scales with your casting ability. 6s cooldown. Allies can burn."),
+        (FeatureArt.Bolt,"Fire Bolt","You hurl a mote of flame. Its damage increases with your casting ability and character level.\nCantrip   ·   24 cells   ·   6-second cooldown"),
         (FeatureArt.Armor,"Mage Armor",$"Spend 1 slot to block {OriginComp.WardCapacity} ranged damage for 6 hours. Ordinary armor is allowed. A shield belt suspends the barrier."),
         (FeatureArt.Recovery,"Arcane Recovery","Restore one spent spell slot once per rest. Four hours of sleep refill spent slots."),
-        (FeatureArt.Evocation,"Evocation","Add 2 damage to each spell hit, including each of the three bolts from Scorching Ray."),
-        (FeatureArt.Ray,"Scorching Ray","Learn in Spellbook. A rank 2 slot fires 3 bolts, +1 per higher slot rank. Allies can burn."),
+        (FeatureArt.Evocation,"Evocation","Your Fire Bolt and each ray of Scorching Ray deal 2 extra damage."),
+        (FeatureArt.Ray,"Scorching Ray","You loose three rays of fire at a creature. Each slot rank above 2 adds one ray.\nRank 2   ·   24 cells   ·   6-second cooldown"),
         (FeatureArt.Training,"Training","Choose a new proficiency at starting rank 1 or rank 3 in each later class. "+Scaling)
     };
     internal void ChooseSubclass(string name)

@@ -18,18 +18,21 @@ public sealed class SummonedPawn : Pawn
     bool dissolving;
     const string Kind="RimRealms_BoundDead";
 
-    static SummonedPawn Create(Pawn caster,Corpse body)
+    const string Fey="RimRealms_Fey";
+    bool IsFey=>def.defName==Fey;
+
+    static SummonedPawn Create(Pawn caster,string kind,Corpse body=null)
     {
-        var request=new PawnGenerationRequest(PawnKindDef.Named(body==null?Helper:Kind),caster.Faction,
+        var request=new PawnGenerationRequest(PawnKindDef.Named(kind),caster.Faction,
             tile:caster.Map.Tile,forceGenerateNewPawn:true,canGeneratePawnRelations:false,
-            mustBeCapableOfViolence:body!=null,allowPregnant:false,allowFood:false,allowAddictions:false,
+            mustBeCapableOfViolence:kind!=Helper,allowPregnant:false,allowFood:false,allowAddictions:false,
             fixedBiologicalAge:30,fixedGender:body?.InnerPawn.gender,forceNoBackstory:true,
             forbidAnyTitle:true,forceNoGear:true);
         var pawn=(SummonedPawn)PawnGenerator.GeneratePawn(request);
         pawn.anchor=body;
         if(body==null)pawn.summoner=caster;
-        pawn.Name=new NameSingle((body==null?"Unseen servant ":"Thrall ")+(pawn.thingIDNumber%1000));
-        MutantUtility.SetPawnAsMutantInstantly(pawn,DefDatabase<MutantDef>.GetNamed(body==null?Helper:Kind),RotStage.Fresh);
+        pawn.Name=new NameSingle((kind==Helper?"Unseen servant ":kind==Fey?"Fey ":"Thrall ")+(pawn.thingIDNumber%1000));
+        MutantUtility.SetPawnAsMutantInstantly(pawn,DefDatabase<MutantDef>.GetNamed(kind),RotStage.Fresh);
         // Core only filters subhumans out of its census with Anomaly active.
         // An ancient spirit is on loan, so use guest status on Core maps.
         if(!ModsConfig.AnomalyActive)pawn.guest.SetGuestStatus(Faction.OfAncients);
@@ -37,13 +40,23 @@ public sealed class SummonedPawn : Pawn
     }
 
     internal static SummonedPawn Conjure(Pawn caster,IntVec3 cell){
-        var pawn=Create(caster,null);
+        var pawn=Create(caster,Helper);
+        GenSpawn.Spawn(pawn,cell,caster.Map);
+        return pawn;
+    }
+
+    internal static SummonedPawn CallFey(Pawn caster,IntVec3 cell){
+        var pawn=Create(caster,Fey);
+        pawn.expires=GenTicks.TicksGame+15000;
+        pawn.skills.GetSkill(SkillDefOf.Plants).Level=12;
+        pawn.skills.GetSkill(SkillDefOf.Melee).Level=10;
+        pawn.skills.GetSkill(SkillDefOf.Shooting).Level=6;
         GenSpawn.Spawn(pawn,cell,caster.Map);
         return pawn;
     }
 
     internal static SummonedPawn Raise(Pawn caster,Corpse body,int expiry){
-        var pawn=Create(caster,body);
+        var pawn=Create(caster,Kind,body);
         pawn.expires=expiry;
         pawn.skills.GetSkill(SkillDefOf.Melee).Level=8;
         pawn.skills.GetSkill(SkillDefOf.Shooting).Level=6;
@@ -66,11 +79,13 @@ public sealed class SummonedPawn : Pawn
     }
     public override string GetInspectString()=>Peaceful
         ? base.GetInspectString()+$"\nUnseen Servant · {summoner?.LabelShort} · Firefighting, basic tasks, hauling and cleaning"
+        : IsFey ? base.GetInspectString()+$"\nSummon Fey · {summoner?.LabelShort} · {Math.Max(0,expires-GenTicks.TicksGame)/2500f:0.#} h left"
         : base.GetInspectString()+$"\nAnimate Dead · {Math.Max(0,expires-GenTicks.TicksGame)/2500f:0.#} h left";
     protected override void TickInterval(int delta){
-        bool lost=Peaceful
+        bool lost=Peaceful || IsFey
             ? summoner==null || summoner.Destroyed || summoner.Dead || summoner.Faction!=Faction.OfPlayer ||
-              summoner.GetComp<OriginComp>()?.OwnsServant(this)!=true
+              (IsFey ? GenTicks.TicksGame>=expires || summoner.GetComp<OriginComp>()?.OwnsFey(this)!=true
+                     : summoner.GetComp<OriginComp>()?.OwnsServant(this)!=true)
             : anchor==null || anchor.Destroyed || anchor.GetComp<ReposeComp>() is not {Bound:true} binding ||
            binding.Servant!=this || GenTicks.TicksGame>=expires;
         if(lost || Downed || Faction!=Faction.OfPlayer){
@@ -84,7 +99,8 @@ public sealed class SummonedPawn : Pawn
     internal void Dissolve(){
         if(dissolving || Destroyed)return;
         dissolving=true;
-        summoner?.GetComp<OriginComp>()?.ForgetServant(this);
+        if(IsFey)summoner?.GetComp<OriginComp>()?.ForgetFey(this);
+        else summoner?.GetComp<OriginComp>()?.ForgetServant(this);
         if(anchor!=null && !anchor.Destroyed && anchor.GetComp<ReposeComp>() is ReposeComp binding && binding.Servant==this)
             binding.Unbind();
         if(MapHeld!=null){
@@ -117,7 +133,7 @@ public sealed class SummonedPawn : Pawn
         }
         // Pawn.GetGizmos also requests a DLC-specific entity codex entry.
         yield return new Command_Toggle{
-            defaultLabel=Drafted?"Undraft":"Draft",defaultDesc="Take direct control or resume firefighting, basic tasks, hauling and cleaning.",
+            defaultLabel=Drafted?"Undraft":"Draft",defaultDesc=IsFey?"Take direct control or resume growing, cutting plants and basic colony work.":"Take direct control or resume firefighting, basic tasks, hauling and cleaning.",
             icon=FeatureArt.Atlas,iconTexCoords=FeatureArt.UV(FeatureArt.Attack),
             hotKey=KeyBindingDefOf.Command_ColonistDraft,isActive=()=>Drafted,
             toggleAction=()=>drafter.Drafted=!Drafted

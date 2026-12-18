@@ -16,7 +16,7 @@ Clerics and arcane casters have a **Spellbook** in Attributes and at the top of 
 
 Open **Spells** on a drafted or undrafted caster. For a manual pawn or corpse order outside reach or line of sight, the pawn walks to a reachable casting position. Another order cancels the approach. The pawn checks the target again before starting and at release. Auto-casting never starts a chase.
 
-* **V** requires at least 25% Talking. **S** requires at least 25% Manipulation. The lower required capacity sets casting speed, up to 150%. Healing Word, Mass Healing Word and Prayer of Healing only require speech. At 50% Talking, a verbal spell takes twice as long. Losing a required capacity interrupts the cast.
+* **V** requires at least 25% Talking. **S** requires at least 25% Manipulation. The lower required capacity sets casting speed, up to 150%. Healing Word, Mass Healing Word, Prayer of Healing, Misty Step and Dimension Door only require speech. Steel Wind Strike uses Manipulation alone and can be cast while silenced. At 50% Talking, a verbal spell takes twice as long. Losing a required capacity interrupts the cast.
 * **M** uses reachable, permitted, unreserved colony stockpiles and shelves on the same map. One gold covers ten silver. Greater Restoration costs 100 silver, Revivify 300, Raise Dead 500, Resurrection 1,000 and True Resurrection 25,000. Successful casts consume those amounts. Bless and Holy Aura require reusable foci represented by 5 and 1,000 silver of stored value respectively. No currency is spent on them. Unpriced materials and copper are ignored.
 * **Rituals** take ten seconds at normal capacity and spend no slot. Right-click Gentle Repose or Silence for their ritual versions. Left-click for a fast cast using a slot. Wizard 1 gets Unseen Servant as a ritual. One servant per caster fights fires, handles basic tasks, hauls and cleans indefinitely. It cannot fight or equip gear. Select it and choose Dismiss to release it.
 * **Targets** for manual medical spells include eligible living creatures of any faction. Secondary healing targets and automatic triage remain in your faction. Healing can get an enemy back on their feet. Spare the Dying tends bleeding without closing wounds. Buffs and resurrection stay faction-restricted. Fire Bolt and Scorching Ray allow deliberate friendly fire. Targeted offensive prayers and necromancy require a hostile or explicitly attacked wild animal.
@@ -27,16 +27,17 @@ The [typed resistance and immunity checklist](Design/TypedResistance.md) tracks 
 
 [Conjuration in the spellbook](Screenshots/Conjuration.png)
 
-Combine School, Rank, Class and Action to narrow the book. Each menu shows choices that match the other filters. Shared spells appear under each applicable class, and optional rituals appear under both Regular and Ritual. Clear filters restores the full list. The combat tray keeps its slot rank controls.
+Combine School, Rank, Class and Action to narrow the book. Each menu shows choices that match the other filters. Shared spells appear under each applicable class, and optional rituals appear under both Regular and Ritual. Clear filters restores the full list. Each entry lists the casting time for the selected pawn, range, components, duration and cooldown. Look below the description for special rules and higher-rank effects. The combat tray keeps its slot rank controls.
 
 | Wizard level | What becomes available |
 | --- | --- |
-| 1 | **Find Familiar** consumes 10 silver in a slot-free ritual. One persistent spirit cat follows the Wizard and grants +10% Sight within five cells. It can coexist with **Unseen Servant**. **Grease** slows movement for 15 seconds. |
-| 3 | **Misty Step** jumps up to 12 cells in sight. **Web** slows movement by 90%. **Cloud of Daggers** cuts everyone in a small area each second. |
-| 7 | **Dimension Door** moves the caster alone up to 36 cells through walls to explored ground. **Black Tentacles** slows and crushes targets. |
-| 9 | **Cloudkill** inflicts toxic buildup on flesh and drifts away from the caster until obstructed. Toxic resistance reduces exposure. |
+| 1 | **Find Familiar** consumes 10 silver in a slot-free ritual. One persistent spirit cat follows the Wizard and grants +10% Sight within five cells. It can coexist with **Unseen Servant**. **Grease** slows movement for 15 seconds. **Fog Cloud** creates a bank of ordinary blinding smoke that disperses naturally. |
+| 3 | **Misty Step** jumps up to 12 cells in sight. **Web** slows movement by 90%. **Cloud of Daggers** deals 14 cutting damage on arrival and every second. Right-click to spend a higher slot for 7 more damage per rank. Use **Move Daggers** every two seconds to shift the cloud up to 12 cells without extending the spell or adding extra hits. |
+| 5 | **Summon Fey** calls a draftable woodland spirit for six colony hours. It performs basic chores and tends crops and cuts plants with Plants 12. Each Wizard may maintain one. |
+| 7 | **Dimension Door** travels up to 36 cells through walls to explored ground. You can bring an adjacent ally, even if downed. Both landing cells must remain clear until the spell resolves. **Black Tentacles** slows and crushes targets. |
+| 9 | **Cloudkill** inflicts toxic buildup on flesh and drifts away from the caster until obstructed. Toxic resistance reduces exposure. **Steel Wind Strike** hits up to five visible enemies for 32 cutting damage each and moves you to the empty cell you chose beside a foe. |
 
-Choose ground within range directly. These spells never walk the caster into a hazard. Teleports require an empty landing at release. Area spells affect allies, animals and the caster. Walls block their pulses. One concentration field can be active per caster, sharing concentration with Haste. Use **End** in the tray to clear it early. Each caster can maintain one Grease slick independently.
+Choose ground within range directly. These spells never walk the caster into a hazard. Teleports require an empty landing at release. Hazardous fields affect allies, animals and the caster. Walls block their pulses. You can concentrate on only one spell at a time. Starting another concentration effect ends the first. Use **End** in the tray to clear it early. Each caster can maintain one Grease slick independently.
 
 ## Wizard necromancy
 

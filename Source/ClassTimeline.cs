@@ -7,6 +7,8 @@ namespace RimDND;
 public sealed partial class ClassWindow
 {
     int selectedGift;
+    Vector2 detailScroll;
+    string lastDetail;
     static Color Accent(int icon,Color fallback)=>icon switch {
         FeatureArt.ASI=>new Color(.52f,1f,.69f),
         FeatureArt.Attack=>new Color(1f,.72f,.45f),
@@ -88,7 +90,7 @@ public sealed partial class ClassWindow
                     if(selected) Rule(r.x,r.yMax-1,r.width);
                     FeatureArt.Draw(item.icon,r.x+2,r.y+5,33,item.reserved?.46f:i>Next && !selected ? .74f : 1f);
                     Paragraph(new Rect(r.x+40,r.y,r.width-40,r.height),item.title,item.reserved?Dim:Accent(item.icon,selected?Gold:i>Next?new Color(.77f,.8f,.82f):Light));
-                    TooltipHandler.TipRegion(r,item.title+"\n"+item.description);
+                    TooltipHandler.TipRegion(r,item.title+"\n"+Body(item.title,item.description));
                     if(Widgets.ButtonInvisible(r)) OpenFeature(i,j);
                 }
                 y+=rh;
@@ -104,6 +106,12 @@ public sealed partial class ClassWindow
         FeatureArt.Draw(detail.icon,6,bottom+24,61);
         TextAt(78,bottom+9,w-82,31,detail.title,Gold,TextAnchor.MiddleLeft,true);
         TextAt(78,bottom+41,w-82,24,$"{order[level]} {rank[level]}    /    {detail.state}",Theme.Muted);
-        Paragraph(new Rect(78,bottom+66,w-84,64),detail.description,Light);
+        string body=Body(detail.title,detail.description);
+        if(lastDetail!=body){detailScroll=Vector2.zero;lastDetail=body;}
+        float bodyWidth=w-102;
+        float bodyHeight=FeatureParagraphs(body,bodyWidth);
+        Widgets.BeginScrollView(new Rect(78,bottom+66,w-84,64),ref detailScroll,new Rect(0,0,bodyWidth,bodyHeight));
+        try { FeatureParagraphs(body,bodyWidth,true,0,0,detail.reserved); }
+        finally { Widgets.EndScrollView(); }
     }
 }

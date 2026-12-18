@@ -58,41 +58,19 @@ public sealed partial class OriginComp
     static DamageDef RadiantDamage=>DefDatabase<DamageDef>.GetNamed("Beam");
     static float Reach(string id)=>id switch{"cure" or "regenerate" or "deathWard" or "antidote" or "restore" or "greater"=>1.5f,"spare"=>6,"sacred"=>24,_=>18};
     static bool AutomaticPrayer(string id)=>id is "word" or "cure" or "spare" or "heal" or "sacred";
-    internal string DivineDescription(string id)
-    {
-        if(GroundSpell(id))return GroundDescription(id);
-        if(id=="familiar")return "Ritual · A spirit cat follows you and grants +10% Sight within five cells. No spell slot.";
-        if(id=="unseen")return "Ritual · A helper fights fires, handles basic tasks, hauls and cleans. No spell slot. Dismiss from the servant’s controls.";
-        if(ReturnSpell(id))return ReturnDescription(id);
-        if(GraveSpell(id))return GraveDescription(id);
-        if(CombatPrayerDescription(id) is string prayer)return prayer+" 6s cooldown.";
-        string effect=id switch{
-            "sacred"=>$"Strike a hostile or ordered wild animal for {SacredPower} radiant beam damage.",
-            "bless"=>"+3 melee and shooting ratings for 30s on up to three allies.",
-            "restore"=>"Cure one common infection, disease, poisoning, blindness or hearing loss.",
-            "greater"=>"Remove one natural scar, chronic ailment, hypothermia or heatstroke.",
-            "antidote"=>"Clear food poisoning and toxic buildup. Halve further toxin exposure for 1 colony hour.",
-            "deathWard"=>"Negate the next external hit of 20 or more damage within 6 colony hours.",
-            "holyAura"=>"Allies take half damage from external attacks for 30s.",
-            _=>MendDescription(id)
-        };
-        if(Radius(id)>0)effect+=id is "massCure" or "massWord"?" Target and up to five allies.":"";
-        return effect+(Reach(id)<2?" Touch.":$" Range {Reach(id)} cells.")+
-            (Radius(id)>0?$" Radius {Radius(id)} cells.":"")+" 6s cooldown.";
-    }
-
     string DivineProblem(string id,int rank,bool releasing,bool automatic)
     {
         int i=DivineIndex(id);
-        if(!AvailablePage(i) || (Pages[i].rank!=rank && !(rank==0 && OptionalRitual(id))) || !Prepared(id))return "Prepare this spell first";
+        if(!AvailablePage(i) || (Pages[i].rank!=rank && !(id=="daggers" && rank>2 && rank<=9) && !(rank==0 && OptionalRitual(id))) || !Prepared(id))return "Prepare this spell first";
         if(!releasing && CastingSpell)return "Already casting";
         if(!releasing && Caster.stances.FullBodyBusy && !(automatic && WeaponRecovery))return "Busy with another action";
         if(divineReady!=null && divineReady.TryGetValue(id,out int end) && end>PowerTick)return "Ready in "+Remaining(end);
+        if(id=="fey" && HasFey)return "A woodland spirit already serves you";
         if(id=="familiar" && HasFamiliar)return "Already bonded";
         if(id=="unseen" && HasServant)return "Already serving this Wizard";
         if(MaterialProblem(id) is string shortfall)return shortfall;
         if(rank>0 && !Ritual(id,rank) && Capacity(rank)<=(spells?.used[rank]??0))return $"Requires a rank {rank} slot";
-        return (id is "daggers" or "tentacles" or "cloudkill" or "sacred" or "guiding" or "inflict" or "strike" or "sun" or "flare" or "blade" or "weapon" or "spirits" || GraveSpell(id) && id!="falseLife") && Caster.WorkTagIsDisabled(WorkTags.Violent)?"Incapable of violence":null;
+        return (id is "steel" or "daggers" or "tentacles" or "cloudkill" or "sacred" or "guiding" or "inflict" or "strike" or "sun" or "flare" or "blade" or "weapon" or "spirits" || GraveSpell(id) && id!="falseLife") && Caster.WorkTagIsDisabled(WorkTags.Violent)?"Incapable of violence":null;
     }
     bool Friendly(Pawn p)=>p!=null && p.Spawned && !p.Dead && p.Map==Caster.Map && p.Faction==Caster.Faction &&
         !p.HostileTo(Caster) && p.RaceProps.IsFlesh && RimDndMod.Included(p) && !p.Position.Fogged(p.Map);
@@ -126,8 +104,8 @@ public sealed partial class OriginComp
             var page=Pages[i];
             string id=page.id;
             int rank=page.rank;
-            if(id=="unseen" && HasServant || id=="familiar" && HasFamiliar){
-                Thing helper=id=="unseen"?unseenServant:familiar;
+            if(id=="unseen" && HasServant || id=="familiar" && HasFamiliar || id=="fey" && HasFey){
+                Thing helper=id=="unseen"?unseenServant:id=="fey"?fey:familiar;
                 yield return new CombatAction{
                     Id=id,Name=page.name,Rank=rank,Kind=TrayKind.Spells,Icon=page.icon,CanAuto=false,
                     Count="Active · Locate",Description="Select your companion to inspect or dismiss it.",
@@ -136,13 +114,14 @@ public sealed partial class OriginComp
                 };
                 continue;
             }
-            bool self=id is "familiar" or "unseen" or "falseLife" or "food" or "mirror" or "spirits" or "blade" or "weapon";
+            bool self=id is "fey" or "familiar" or "unseen" or "falseLife" or "food" or "mirror" or "spirits" or "blade" or "weapon";
             yield return new CombatAction{
                 Id=id,Name=page.name,Rank=rank,Kind=TrayKind.Spells,Icon=page.icon,
                 Count=(Ritual(id,rank)?"Ritual":rank==0?"Free":$"R{rank}  {SlotsLeft(rank)}/{Capacity(rank)}")+$" · {Warmup(id,rank)/60f:0.##}s · "+Components(id),
-                Description=DivineDescription(id),Disabled=CastProblem(id,rank)??(self && !DivineTarget(id,Caster,false)?"Already active":null),
+                Description=SpellSummary(i),Disabled=CastProblem(id,rank)??(self && !DivineTarget(id,Caster,false)?"Already active":null),
                 CanAuto=AutomaticPrayer(id),CanReserve=rank>0 && AutomaticPrayer(id),
                 Policy=id=="sacred"?SpellPolicy:"Downed or critical / also bleeding or below 70% / any eligible injury. Drafted allies and civilians are eligible.",
+                ChooseRank=id=="daggers" && Capacity(3)>0?ChooseDaggers:null,
                 RitualCast=OptionalRitual(id)?()=>{
                     var problem=CastProblem(id,0);
                     if(problem==null)AimPrayer(id,0);
@@ -195,13 +174,14 @@ public sealed partial class OriginComp
             PayMaterial(id);
             return true;
         }
-        bool combat=CombatPrayerDescription(id)!=null;
+        if(id=="fey" && !SummonFey())return false;
+        bool combat=CombatPrayer(id);
         if(GraveSpell(id) && !ResolveGrave(id,target))return false;
         if(combat && !ResolveCombatPrayer(id,target))return false;
         PayMaterial(id);
         PaySlot(rank);
         (divineReady??=new())[id]=PowerTick+360;
-        if(combat || GraveSpell(id))return true;
+        if(combat || GraveSpell(id) || id=="fey")return true;
         if(id=="sacred"){
             CombatFeedback.Play(BattleCue.Grace,target.DrawPos,target.Map,true);
             target.TakeDamage(new DamageInfo(RadiantDamage,SacredPower,.3f,-1,Caster));

@@ -141,15 +141,13 @@ internal sealed class ClassOverview
                         description=description.Substring(item.title.Length+1);
                     if(!showProficiencies && description.IndexOf("\n×2 at character level",StringComparison.Ordinal) is int end && end>0)
                         description=description.Substring(0,end);
-                    float h=Text.CalcHeight(description,textWidth)+6;
+                    float h=ClassWindow.FeatureParagraphs(description,textWidth)+6;
                     if(draw && y+h+62>=featureScroll.y && y<=featureScroll.y+view.height)
                     {
                         FeatureArt.Draw(item.icon,2,y+4,54);
                         Line(new(65,y,textWidth,27),item.title,Light);
                         Line(new(65,y+26,textWidth,24),item.state,item.color);
-                        GUI.color=Theme.Muted;
-                        Widgets.Label(new Rect(65,y+52,textWidth,h),description);
-                        GUI.color=Color.white;
+                        ClassWindow.FeatureParagraphs(description,textWidth,true,65,y+52,item.reserved);
                     }
                     y+=h+65;
                 }

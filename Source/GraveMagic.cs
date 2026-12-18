@@ -33,15 +33,6 @@ public sealed partial class OriginComp
         }
     }
 
-    string GraveDescription(string id) => id switch {
-        "chill" => "Deal 8 necrotic damage and block RimRealms wound healing for 6s. Touch.",
-        "falseLife" => "Absorb up to 16 damage over 30s. Self only. Does not stack.",
-        "enfeeble" => "Halve one enemy’s direct physical melee damage for 12s. Range 18 cells.",
-        "drain" => "Deal 24 necrotic damage to a flesh target and heal your wounds for half the damage dealt. Touch.",
-        "blight" => "Deal 44 necrotic damage to one flesh target. Range 18 cells.",
-        _ => null
-    };
-
     bool GraveTarget(string id,Pawn target)=>GraveCandidate(id,target) && InCastPosition(id,target);
     bool GraveCandidate(string id,Pawn target)
     {

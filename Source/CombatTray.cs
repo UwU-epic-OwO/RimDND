@@ -280,7 +280,7 @@ internal sealed class CombatTray : Window
         if(list.Length==0)Label(new(0,y,w,30),book?"Prepare spells in the Spellbook.":"No actions available.",Style.Muted);
         else Actions(new Rect(0,y,w,end-y),list);
         if(settings!=null)Settings(settings,w,end);
-        else Label(new(0,h-22,w,22),"Left-click to use   ·   Right-click for automation or rituals",Style.Muted,TextAnchor.MiddleCenter);
+        else Label(new(0,h-22,w,22),"Left-click to use   ·   Right-click for options",Style.Muted,TextAnchor.MiddleCenter);
     }
 
     static int SpellRank(CombatAction action)=>action.Id switch
@@ -297,6 +297,16 @@ internal sealed class CombatTray : Window
         float row=expanded?104:CompactRow;
         owner.TrayScroll.TryGetValue(kind,out var scroll);
         float total=row*((list.Length+columns-1)/columns);
+        float[] offsets=null;
+        if(expanded){
+            offsets=new float[list.Length+1];
+            Text.WordWrap=true;
+            Text.Font=GameFont.Small;
+            for(int i=0;i<list.Length;i++)
+                offsets[i+1]=offsets[i]+Math.Max(row,Text.CalcHeight(list[i].Disabled??list[i].Description??"",cell-71)+56);
+            Text.WordWrap=false;
+            total=offsets[list.Length];
+        }
         if(total>view.height && Mouse.IsOver(view) && Event.current.type==EventType.ScrollWheel)
         {
             scroll.y+=Math.Sign(Event.current.delta.y)*row;
@@ -308,9 +318,10 @@ internal sealed class CombatTray : Window
         {
             for(int i=0;i<list.Length;i++)
             {
-                float y=i/columns*row;
-                if(y+row<scroll.y || y>scroll.y+view.height)continue;
-                var r=new Rect(i%columns*cell,y,cell-3,row-2);
+                float y=expanded?offsets[i]:i/columns*row;
+                float height=expanded?offsets[i+1]-y:row;
+                if(y+height<scroll.y || y>scroll.y+view.height)continue;
+                var r=new Rect(i%columns*cell,y,cell-3,height-2);
                 var action=list[i];
                 bool hover=Mouse.IsOver(r);
                 if(hover || editing==action.Id)ClassWindow.OverviewWash(r,Style.Selected);
@@ -319,14 +330,14 @@ internal sealed class CombatTray : Window
                 FeatureArt.Draw(action.Icon,r.x+3,r.y+6,icon,ready?1:.58f);
                 float x=r.x+icon+8,w=r.xMax-x;
                 Label(new(x,y,w,expanded?24:20),action.Name,ready?Light:Style.Muted);
-                string policy=action.RitualCast!=null?"Right-click · Ritual":action.CanAuto?"Auto "+owner.Mode(action.Id):"Manual";
+                string policy=action.ChooseRank!=null?"Right-click · Rank":action.RitualCast!=null?"Right-click · Ritual":action.CanAuto?"Auto "+owner.Mode(action.Id):"Manual";
                 if(action.CanReserve && owner.Reserve(action.Id))policy+=" · Reserve";
                 Label(new(x,y+(expanded?23:19),expanded?w*.58f:w,expanded?23:20),action.Count,Gold);
                 if(expanded)
                 {
                     Label(new(x+w*.58f,y+23,w*.42f,23),policy,Style.Muted,TextAnchor.MiddleRight);
                     Text.WordWrap=true;GUI.color=ready?Style.Muted:Warning;Text.Anchor=TextAnchor.UpperLeft;
-                    Widgets.Label(new Rect(x,y+47,w,53),action.Disabled??action.Description);
+                    Widgets.Label(new Rect(x,y+47,w,height-51),action.Disabled??action.Description);
                     GUI.color=Color.white;Text.WordWrap=false;
                 }
                 else Label(new(x,y+38,w,21),action.Disabled??policy,ready?Style.Muted:Warning);
@@ -338,7 +349,8 @@ internal sealed class CombatTray : Window
                 if(hover && Event.current.type==EventType.MouseDown && Event.current.button==1)
                 {
                     Event.current.Use();
-                    if(action.RitualCast!=null)action.RitualCast();
+                    if(action.ChooseRank!=null)action.ChooseRank();
+                    else if(action.RitualCast!=null)action.RitualCast();
                     else if(action.CanAuto)EditPolicy(action.Id);
                     break;
                 }

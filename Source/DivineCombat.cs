@@ -24,22 +24,8 @@ public sealed partial class OriginComp
         Scribe_Values.Look(ref weaponLeft,"rdWeaponLeft");
     }
 
-    string CombatPrayerDescription(string id) => id switch {
-        "guidance" => "Increase global work speed by 25% for one colony hour. Touch.",
-        "food" => "Place three simple meals near the caster.",
-        "guiding" => "Deal 18 radiant beam damage. The next direct hit within 10s deals 50% extra damage. Range 24 cells.",
-        "inflict" => "Deal 28 armor-bypassing necrotic damage. Touch.",
-        "silence" => "Interrupt RimRealms spells and prevent casting for 12s on enemies within 4 cells of the target. Range 18 cells.",
-        "spirits" => "Guardians follow you, striking enemies with radiant light within 4 cells for 5 damage each second for 10s.",
-        "strike" => "Deal 36 burn damage to enemies within 4 cells of the target. Range 24 cells.",
-        "blade" => "A moving blade barrier cuts enemies within 3 cells of you for 12 damage each second for 10s.",
-        "sun" => "Deal 54 radiant beam damage and stun enemies for 3s within 8 cells of the target. Range 24 cells.",
-        "lifePrayer" => $"Heal up to {MendAmount("lifePrayer")} injury damage each on a patient and up to five nearby allies within 6 cells. Range 18 cells.",
-        "flare" => "Deal 22 radiant beam damage to enemies within 3 cells of the target. Range 18 cells.",
-        "mirror" => "Create three images of yourself for 20s. Each absorbs one direct hit.",
-        "weapon" => "Summon a weapon that strikes the nearest enemy within 8 cells of you for 7 blunt damage each second for 10s.",
-        _ => null
-    };
+    static bool CombatPrayer(string id)=>id is "guidance" or "food" or "guiding" or "inflict" or "silence" or
+        "spirits" or "strike" or "blade" or "sun" or "lifePrayer" or "flare" or "mirror" or "weapon";
 
     bool CombatPrayerTarget(string id,Pawn p) => PrayerCandidate(id,p) && InCastPosition(id,p);
     bool PrayerCandidate(string id,Pawn p) => id switch {
@@ -142,7 +128,7 @@ public sealed partial class OriginComp
                 var c=enemy.GetComp<OriginComp>();
                 if(c==null)continue;
                 c.silenceEnd=PowerTick+720;
-                c.CancelCast();
+                if(c.CastingSpell && NeedsVoice(c.spells.cast))c.CancelCast();
                 MoteMaker.ThrowText(enemy.DrawPos,enemy.Map,"Silenced");
             }else{
                 if(id=="sun")enemy.stances.stunner.StunFor(180,Caster);

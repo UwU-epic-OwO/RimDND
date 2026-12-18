@@ -130,7 +130,7 @@ public sealed partial class ClassWindow
             }
             if(i is 5 or 9 or 13 or 17)
                 Add(FeatureArt.Training,"Proficiency ×"+Progression.Tier(i),
-                    $"Character level {i} improves every trained proficiency. Expertise doubles the new bonus. Future training starts at this tier.");
+                    $"At character level {i}, your proficiency bonus increases for every skill you have trained or learn later.\nExpertise doubles this bonus.");
             var decision=ClassCatalog.PickAt(c,n,sub);
             if(decision!=null){
                 string selection=earned?Build.Pick(i):i==Next && path==c?pick:"";
@@ -138,17 +138,17 @@ public sealed partial class ClassWindow
                 {
                     bool none=earned || (i==Next && hasClass && Decision==null && !Build.NeedsTraining(c));
                     if(selection!="")Add(29,"Expertise",selection+"   ·   "+ExpertiseText(selection));
-                    else Add(29,decision.Title,none?"No eligible proficiency at this rank. Expertise cannot stack.":"Double one trained proficiency, including its future tier increases. Each proficiency can gain expertise once.");
+                    else Add(29,decision.Title,none?"You already have expertise in every eligible proficiency.":"Double one trained proficiency, including its future tier increases. Each proficiency can gain expertise once.");
                 }
                 else if(selection=="")Add(29,decision.Title,"Choose one of "+string.Join(", ",decision.Options)+".");
                 else Add(29,selection,Stats(ClassCatalog.Choice(selection)));
             }
-            if(Progression.ASI(c,n))Add(FeatureArt.ASI,"ASI +2","Bank two points. Spend them on the Attributes page, up to a score of 20.");
-            if(n==19) Add(29,"Epic feat","Reserved until epic feats are available. No selection or points yet.",true);
+            if(Progression.ASI(c,n))Add(FeatureArt.ASI,"ASI +2","You gain two ability points. Increase one score by 2 or two scores by 1, up to 20.\nSpend your points on the Abilities page whenever you’re ready.");
+            if(n==19) Add(29,"Epic feat","This level will grant an epic feat when those feats become available.",true);
             if(n==ClassCatalog.ExtraAt(c,sub) || c==PathClass.Fighter && (n==11 || n==20))
             {
                 int speed=n==20?4:n==11?3:2;
-                Add(FeatureArt.Attack,speed==2?"Extra Attack":"Extra Attack ×"+speed,$"Divide melee and ranged cooldowns by {speed}. Only the strongest Extra Attack applies.");
+                Add(FeatureArt.Attack,speed==2?"Extra Attack":"Extra Attack ×"+speed,$"You recover between melee and ranged attacks {speed} times as fast.\nIf more than one class grants Extra Attack, use the highest bonus.");
             }
             if(n==OriginComp.HeroUnlock(c) && OriginComp.HeroAvailable(c,sub))
                 Add(ClassIcon(c),OriginComp.HeroName(c),OriginComp.HeroDescription(c,Math.Max(n,Build.Rank(c)))+" "+OriginComp.HeroVariant(c,sub));
@@ -177,12 +177,12 @@ public sealed partial class ClassWindow
             {
                 if(tier==1)Add(FeatureArt.Book,"Arcane magic","Fire Bolt, Mage Armor and Shield unlock in the combat trays.");
                 if(tier==2)Choice(Gift.Ray);
-                if(tier==3)Add(FeatureArt.Haste,"Haste","Learn in Spellbook. Concentrate for up to 20 seconds to accelerate movement, work and attacks.");
+                if(tier==3)Add(FeatureArt.Haste,"Haste","You move and work twice as fast. Aiming and attack recovery take half as long.\nConcentration, up to 20 seconds.");
             }
             foreach(var f in groups[n].OrderBy(f=>f.Reserved))
                 Add(PassiveIcon(f,c),f.Name,Stats(f),f.Reserved);
             if(tier>0)Add(FeatureArt.Slot,"Rank "+tier+" slots",c==PathClass.Warlock?"Pact Magic is reserved.":
-                "Single-class slot milestone. Combined caster levels determine shared slots. Spells unlock by class rank.",c==PathClass.Warlock);
+                "Your combined caster levels determine how many spell slots you have. Each class unlocks its own spells as you advance.",c==PathClass.Warlock);
             if(row.cells[n].Count==0)
                 Add(FeatureArt.Armor,"Resistance",i>0?ResistancePreview(i,c):"This rank improves base damage resistance. The amount depends on your previous levels.");
         }

@@ -446,10 +446,10 @@ public sealed partial class OriginComp
     {
         const string attackPolicy="Engaged target only. Cautious below half health, Balanced in recovery, Eager whenever legal.";
         if(Fighter>=2) yield return Maneuver("surge","Action Surge",
-            "One instant extra melee swing, even during recovery. Uses your current melee order or asks for a target in reach. 6s cooldown.",attackPolicy,FeatureArt.Surge);
+            "You make an extra melee attack against a foe within reach, even during recovery.\nCooldown   ·   6 seconds",attackPolicy,FeatureArt.Surge);
         if(WarCleric)
         {
-            yield return Maneuver("warpriest","War Priest","Extra melee swing in reach without moving or resetting recovery. 6s cooldown.",attackPolicy,FeatureArt.Attack);
+            yield return Maneuver("warpriest","War Priest","You make an extra melee attack without interrupting your recovery.\nCooldown   ·   6 seconds",attackPolicy,FeatureArt.Attack);
             yield return Maneuver("guidedStrike","Guided Strike","10s moving aura. You and free colonists in sight within 9 cells gain +4 melee and shooting ratings. Does not stack.",
                 "In combat with at least 3 / 2 / 1 colonists in sight and range, including self.",FeatureArt.Slot);
         }
@@ -471,7 +471,7 @@ public sealed partial class OriginComp
             {
                 "quickToss"=>Maneuver(id,name,"Throw a pilum up to 8 cells. Technique supplies the projectile. No inventory ammo consumed. Clear lane required. Moving allies risk interception. 6s cooldown.",
                     "Engaged foe in clear lane within 4 / 6 / 8 cells.",FeatureArt.Ray),
-                "parry"=>Maneuver(id,name,$"Arm or cancel 3s guard. Block up to {ParryPower} melee damage on impact. Unused guard costs nothing. Locks reactions 6s.",
+                "parry"=>Maneuver(id,name,$"You guard for 3 seconds and block up to {ParryPower} melee damage. You spend a die only if struck.\nReaction cooldown   ·   6 seconds",
                     "Block melee hits of at least 20 / 12 / 5 damage after wards.",FeatureArt.Attack),
                 "precision"=>Maneuver(id,name,$"Arm or cancel +{DiePower} accuracy rating for the next weapon attack in 10s. Spend on release, even on a miss. 6s cooldown.",attackPolicy,FeatureArt.Style),
                 _=>Maneuver(id,name,"Approach a foe within 3 cells and swing. Spend at the strike. No automatic chains. 6s cooldown.",

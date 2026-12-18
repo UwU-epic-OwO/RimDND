@@ -10,12 +10,13 @@ internal sealed class SpellField : IExposable
 {
     internal string id;
     internal IntVec3 center, drift;
-    internal int end,nextHit,nextMove,nextVisual;
+    internal int end,nextHit,nextMove,nextVisual,rank=2;
     public void ExposeData(){
         Scribe_Values.Look(ref id,"spell");
         Scribe_Values.Look(ref center,"center");
         Scribe_Values.Look(ref drift,"drift");
         Scribe_Values.Look(ref end,"end");
+        Scribe_Values.Look(ref rank,"rank",2);
         Scribe_Values.Look(ref nextHit,"nextHit");
         Scribe_Values.Look(ref nextMove,"nextMove");
     }
@@ -29,45 +30,106 @@ public sealed partial class OriginComp
         Scribe_Deep.Look(ref greaseField,"rrGrease");
         Scribe_Deep.Look(ref focusField,"rrConcentration");
     }
-    static bool GroundSpell(string id)=>id is "grease" or "web" or "daggers" or "misty" or "door" or "tentacles" or "cloudkill";
-    static bool Blink(string id)=>id is "misty" or "door";
+    static bool GroundSpell(string id)=>id is "fog" or "steel" or "grease" or "web" or "daggers" or "misty" or "door" or "tentacles" or "cloudkill";
+    static bool Blink(string id)=>id is "steel" or "misty" or "door";
     static float FieldRadius(string id)=>id switch{
-        "grease"=>2.5f,"web" or "tentacles"=>3.5f,"daggers"=>1.5f,"cloudkill"=>4.5f,_=>0
+        "fog"=>3.5f,"grease"=>2.5f,"web" or "tentacles"=>3.5f,"daggers"=>1.5f,"cloudkill"=>4.5f,_=>0
     };
-    static int GroundRange(string id)=>id switch{"door"=>36,"misty"=>12,_=>24};
-    static string GroundDescription(string id){
-        string effect=id switch{
-            "grease"=>"Stagger movement for 15s. Replaces your last slick.",
-            "web"=>"Slow movement by 90% for 15s.",
-            "daggers"=>"Deal 14 cutting damage each second for 8s.",
-            "tentacles"=>"Slow movement by 80% and deal 12 blunt damage each second for 10s.",
-            "cloudkill"=>"Add 12% toxic buildup per second for 12s. Drifts a cell every 2s.",
-            _=>"Teleport to an unoccupied cell."
-        };
-        return effect+" Range "+GroundRange(id)+" cells."+(Blink(id)?"":$" Radius {FieldRadius(id)}."+
-            (id=="grease"?"":" Concentration replaces Haste or another focused field."))+" 6s cooldown.";
+    static int GroundRange(string id)=>id switch{"door"=>36,"misty" or "steel"=>12,_=>24};
+    static int DaggerDamage(int rank)=>14+7*(rank-2);
+    void ChooseDaggers(){
+        var options=new System.Collections.Generic.List<FloatMenuOption>();
+        for(int n=2;n<=9 && Capacity(n)>0;n++){
+            int rank=n;
+            string reason=CastProblem("daggers",rank);
+            string label=$"Rank {rank}   ·   {DaggerDamage(rank)} damage   ·   "+(reason??$"{SlotsLeft(rank)} slots left");
+            options.Add(new FloatMenuOption(label,reason==null?()=>AimGround("daggers",rank):null));
+        }
+        Find.WindowStack.Add(new FloatMenu(options));
     }
+    bool CanMoveDaggers(SpellField field,IntVec3 cell)=>field!=null && field==focusField && field.id=="daggers" &&
+        Ready && !CastingSpell && PowerTick>=field.nextMove && PowerTick<field.end && field.center!=cell &&
+        field.center.InHorDistOf(cell,12f) && GroundTarget("daggers",cell);
+    bool MoveDaggers(SpellField field,IntVec3 cell){
+        if(!CanMoveDaggers(field,cell))return false;
+        field.center=cell;
+        field.nextMove=PowerTick+120;
+        // Preserve the pulse schedule, remaining duration and slot expenditure.
+        CombatFeedback.Play(BattleCue.Parry,cell.ToVector3Shifted(),Caster.Map);
+        return true;
+    }
+    CombatAction MoveDaggersCommand(SpellField field)=>new CombatAction{
+        Name="Move Daggers",Id="moveDaggers",Icon=144,Rank=field.rank,Kind=TrayKind.Spells,CanAuto=false,
+        Count="Free   ·   "+Remaining(field.end),
+        Disabled=PowerTick<field.nextMove?"Ready in "+Remaining(field.nextMove):CastingSpell?"Already casting":null,
+        Description="Move the blades up to 12 cells to a point you can see within spell range. The duration stays the same.",
+        Use=()=>Find.Targeter.BeginTargeting(new TargetingParameters{
+            canTargetLocations=true,canTargetBuildings=false,canTargetPawns=false,
+            validator=t=>t.Map==Caster.Map && CanMoveDaggers(field,t.Cell)
+        },t=>MoveDaggers(field,t.Cell))
+    };
     bool GroundTarget(string id,IntVec3 cell){
         if(!Caster.Spawned)return false;
         var map=Caster.Map;
-        return cell.InBounds(map) && !cell.Fogged(map) && Caster.Position.InHorDistOf(cell,GroundRange(id)) &&
+        return cell.InBounds(map) && (id!="steel" || SteelTargets(cell).Any()) && !cell.Fogged(map) && Caster.Position.InHorDistOf(cell,GroundRange(id)) &&
             (id=="door" || cell==Caster.Position || GenSight.LineOfSight(Caster.Position,cell,map,true)) &&
-            (Blink(id)?cell.Standable(map) && cell.GetFirstPawn(map)==null:cell.Walkable(map));
+            (Blink(id)?cell.Standable(map) && cell.GetFirstPawn(map)==null && !cell.ContainsStaticFire(map):cell.Walkable(map));
+    }
+    // The first strike anchors the landing. The remaining strikes favor nearby foes.
+    System.Collections.Generic.IEnumerable<Pawn> SteelTargets(IntVec3 landing){
+        var foes=Caster.Map.mapPawns.AllPawnsSpawned.Where(p=>!p.Downed && p.HostileTo(Caster) &&
+            !p.Position.Fogged(Caster.Map) && InSight(Caster,p,12)).OrderBy(p=>p.Position.DistanceToSquared(landing)).Take(5);
+        bool first=true;
+        foreach(var foe in foes){
+            if(first && !foe.Position.InHorDistOf(landing,1.5f))yield break;
+            first=false;
+            yield return foe;
+        }
+    }
+    bool DoorPassenger(Pawn p)=>Caster.Spawned && p!=Caster && Friendly(p) && InSight(Caster,p,1.5f);
+    bool DoorLanding(IntVec3 cell,IntVec3 landing){
+        var map=Caster.Map;
+        return landing.InBounds(map) && (cell-landing).LengthHorizontalSquared==1 && landing.Standable(map) &&
+            !landing.Fogged(map) && landing.GetFirstPawn(map)==null && !landing.ContainsStaticFire(map);
+    }
+    IntVec3 PassengerLanding(IntVec3 cell){
+        foreach(var offset in GenAdj.CardinalDirections)
+            if(DoorLanding(cell,cell+offset))return cell+offset;
+        return IntVec3.Invalid;
     }
     void AimGround(string id,int rank){
+        if(id=="door" && Caster.Spawned){
+            var choices=Caster.Map.mapPawns.AllPawnsSpawned.Where(DoorPassenger)
+                .Select(p=>new FloatMenuOption("Take "+p.LabelShortCap+(p.Downed?" (downed)":""),()=>AimLanding(id,rank,p))).ToList();
+            if(choices.Count>0){
+                choices.Insert(0,new FloatMenuOption("Travel alone",()=>AimLanding(id,rank,null)));
+                Find.WindowStack.Add(new FloatMenu(choices));
+                return;
+            }
+        }
+        AimLanding(id,rank,null);
+    }
+    void AimLanding(string id,int rank,Pawn passenger){
         Find.Targeter.BeginTargeting(new TargetingParameters{
             canTargetLocations=true,canTargetBuildings=false,canTargetPawns=false,
-            validator=t=>t.Map==Caster.Map && GroundTarget(id,t.Cell)
-        },t=>BeginGround(id,rank,t.Cell),t=>{
+            validator=t=>t.Map==Caster.Map && GroundTarget(id,t.Cell) && (passenger==null || PassengerLanding(t.Cell).IsValid)
+        },t=>BeginGround(id,rank,t.Cell,passenger),t=>{
             if(!Caster.Spawned || Find.CurrentMap!=Caster.Map)return;
             GenDraw.DrawRadiusRing(Caster.Position,GroundRange(id));
             if(!Blink(id) && t.IsValid && GroundTarget(id,t.Cell))
                 GenDraw.DrawRadiusRing(t.Cell,FieldRadius(id),Color.yellow,c=>FieldReaches(t.Cell,c,Caster.Map));
         });
     }
-    bool BeginGround(string id,int rank,IntVec3 cell){
+    bool BeginGround(string id,int rank,IntVec3 cell,Pawn passenger=null){
         if(!GroundSpell(id) || CastProblem(id,rank)!=null || !GroundTarget(id,cell))return false;
+        var landing=IntVec3.Invalid;
+        if(passenger!=null){
+            if(id!="door" || !DoorPassenger(passenger))return false;
+            landing=PassengerLanding(cell);
+            if(!landing.IsValid)return false;
+        }
         var s=Ledger;
+        s.target=passenger;s.passengerLanding=landing;
         s.cast=id;s.rank=rank;s.destination=cell;s.origin=Caster.Position;
         int ticks=Warmup(id,rank);
         s.release=PowerTick+ticks;
@@ -77,21 +139,42 @@ public sealed partial class OriginComp
     }
     bool ReleaseGround(string id,int rank){
         var cell=spells.destination;
-        bool valid=CastProblem(id,rank,true)==null && GroundTarget(id,cell);
+        var passenger=spells.target;
+        var landing=spells.passengerLanding;
+        bool valid=CastProblem(id,rank,true)==null && GroundTarget(id,cell) &&
+            (landing.IsValid?id=="door" && DoorPassenger(passenger) && DoorLanding(cell,landing):passenger==null);
         CancelCast(valid);
         if(!valid)return false;
         PaySlot(rank);
         (divineReady??=new())[id]=PowerTick+360;
+        if(id=="fog"){
+            foreach(var c in GenRadial.RadialCellsAround(cell,FieldRadius(id),true))
+                if(FieldReaches(cell,c,Caster.Map))GasUtility.AddGas(c,Caster.Map,GasType.BlindSmoke,230);
+            CombatFeedback.Play(BattleCue.Dash,cell.ToVector3Shifted(),Caster.Map);
+            return true;
+        }
         if(Blink(id)){
+            if(id=="steel"){
+                foreach(var foe in SteelTargets(cell).ToArray()){
+                    if(!foe.Spawned || foe.Dead)continue;
+                    CombatFeedback.Play(BattleCue.Parry,foe.DrawPos,foe.Map,false);
+                    foe.TakeDamage(new DamageInfo(DamageDefOf.Cut,32,.55f,-1,Caster));
+                }
+                if(!Caster.Spawned || Caster.Downed || !cell.Standable(Caster.Map) || cell.GetFirstPawn(Caster.Map)!=null)return true;
+            }
             Cue(BattleCue.Haste);
             Caster.Position=cell;
             Caster.Notify_Teleported();
+            if(passenger!=null){
+                passenger.Position=landing;
+                passenger.Notify_Teleported();
+            }
             Cue(BattleCue.Dash);
             return true;
         }
         int seconds=id switch{"daggers"=>8,"tentacles"=>10,"cloudkill"=>12,_=>15};
         var dir=cell-Caster.Position;
-        var field=new SpellField{id=id,center=cell,end=PowerTick+60*seconds,nextMove=PowerTick+120,
+        var field=new SpellField{id=id,rank=rank,center=cell,end=PowerTick+60*seconds,nextMove=PowerTick+120,
             drift=Math.Abs(dir.x)>Math.Abs(dir.z)?new IntVec3(Math.Sign(dir.x),0,0):new IntVec3(0,0,Math.Sign(dir.z))};
         if(id=="grease")greaseField=field;
         else{EndConcentration();focusField=field;}
@@ -134,7 +217,7 @@ public sealed partial class OriginComp
                 case "tentacles":
                     p.stances?.stagger.StaggerFor(62,.2f);
                     p.TakeDamage(new DamageInfo(DamageDefOf.Blunt,12,.3f,-1,Caster));break;
-                case "daggers":p.TakeDamage(new DamageInfo(DamageDefOf.Cut,14,.4f,-1,Caster));break;
+                case "daggers":p.TakeDamage(new DamageInfo(DamageDefOf.Cut,DaggerDamage(f.rank),.4f,-1,Caster));break;
                 case "cloudkill":
                     if(p.RaceProps.IsFlesh){
                         float exposure=.12f*Mathf.Clamp01(1-p.GetStatValue(StatDefOf.ToxicResistance));

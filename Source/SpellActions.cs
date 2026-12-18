@@ -25,7 +25,7 @@ public sealed partial class OriginComp
     bool Hasted => spells?.hasteUntil > PowerTick && !Raging && Active;
     bool Shielded => spells?.shield > 0 && spells.shieldUntil > PowerTick;
     bool Evoker => Wizard >= 3 && Build.Subclass(PathClass.Wizard) == "Evocation";
-    bool SpellReady => Ready && !Silenced && !Raging && Caster.stances?.stunner?.Stunned != true;
+    bool SpellReady => Ready && !Raging && Caster.stances?.stunner?.Stunned != true;
     int nextSpellCheck;
     bool HasIntCasting => Wizard>0 || ArcaneFighter>0 || ArcaneRogue>0;
     bool UseCharisma => Sorcerer>0 && (!HasIntCasting || spells?.charisma==true);
@@ -183,7 +183,7 @@ public sealed partial class OriginComp
         spells.cast = null;
         spells.target = null;
         spells.body = null;
-        spells.destination=IntVec3.Invalid;
+        spells.destination=spells.passengerLanding=IntVec3.Invalid;
         spells.remedy=-1;
         spells.rank = spells.release = 0;
         spells.automatic = spells.hostile = spells.weaving = false;

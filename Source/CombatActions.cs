@@ -16,7 +16,7 @@ internal sealed class CombatAction
     public TrayKind Kind;
     public int Icon, Rank=-1;
     public string Source;
-    public Action Use,CycleSource,RitualCast;
+    public Action Use,CycleSource,RitualCast,ChooseRank;
 }
 
 public sealed partial class OriginComp

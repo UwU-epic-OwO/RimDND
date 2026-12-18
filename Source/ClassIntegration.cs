@@ -41,6 +41,7 @@ public sealed partial class OriginComp
         ExposeGrave();
         ExposeServant();
         ExposeFamiliar();
+        ExposeFey();
         string saved = Scribe.mode==LoadSaveMode.Saving && build?.Level>0 ? build.Pack() : null;
         Scribe_Values.Look(ref saved,"rimDndClass");
         if(Scribe.mode==LoadSaveMode.LoadingVars) build=saved==null ? null : Progression.Unpack(saved);

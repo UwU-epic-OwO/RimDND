@@ -1,0 +1,133 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using Verse;
+
+namespace RimDND;
+
+public sealed partial class OriginComp
+{
+    static bool Concentration(string id)=>id is "haste" or "web" or "daggers" or "tentacles" or "cloudkill";
+    static string Duration(string id)=>id switch{
+        "armor" or "deathWard" or "fey"=>"6 colony hours",
+        "shield" or "chill"=>"6 seconds",
+        "haste" or "mirror"=>"20 seconds",
+        "bless" or "regenerate" or "holyAura" or "falseLife"=>"30 seconds",
+        "guiding" or "spirits" or "blade" or "weapon" or "tentacles"=>"10 seconds",
+        "silence" or "enfeeble" or "cloudkill"=>"12 seconds",
+        "guidance" or "antidote"=>"1 colony hour", "repose"=>"10 colony days",
+        "animate"=>"1 colony day", "unseen" or "familiar"=>"Until dismissed or lost",
+        "grease" or "web"=>"15 seconds", "daggers"=>"8 seconds",
+        "fog"=>"Until the smoke disperses", _=>"Instantaneous"
+    };
+    static string SpellRange(string id){
+        if(id is "shield" or "haste" or "armor" or "unseen" or "familiar" or "fey" or "falseLife" or
+            "mirror" or "food" or "spirits" or "blade" or "weapon")return "Self";
+        float reach=GroundSpell(id)?GroundRange(id):ManualRange(id);
+        string range=reach<2?"Touch":$"{reach} cells";
+        return FieldRadius(id)>0?range+$"   ·   {FieldRadius(id)}-cell radius":range;
+    }
+    internal string SpellProse(int index){
+        var page=Pages[index];
+        string id=page.id;
+        if(id=="regenerate")return $"You immediately heal up to {MendAmount(id)} points of injury damage. "+page.detail;
+        if(MendAmount(id)>0)return page.detail+" "+(id is "massCure" or "massWord" or "massHeal" or "lifePrayer"?"Each creature heals":"The creature heals")+
+            $" up to {MendAmount(id)} points of injury damage.";
+        return page.detail+(id switch{
+            "bolt"=>$" On a hit, the target takes {SpellDamage(false)} fire damage.",
+            "ray"=>$" Each ray deals {SpellDamage(true)} fire damage.",
+            "sacred"=>$" The target takes {SacredPower} radiant damage.",
+            "shield"=>$" The barrier absorbs up to {ShieldCapacity} damage from direct hits.",
+            "armor"=>$" The ward fades after absorbing {WardCapacity} damage.",
+            _=>""
+        });
+    }
+    string SpellSummary(int i){
+        string id=Pages[i].id;
+        string duration=Duration(id);
+        string timing=duration=="Instantaneous"?"":"   ·   "+(Concentration(id)?"Concentration, up to ":"")+duration;
+        return SpellRange(id)+timing+(Ritual(id,Pages[i].rank)?"   ·   No slot":"   ·   6s cooldown")+"\n"+SpellProse(i);
+    }
+    internal IEnumerable<(string label,string value)> SpellFacts(int i){
+        var page=Pages[i];
+        string id=page.id;
+        bool ritual=Ritual(id,page.rank);
+        string time=id=="shield"?"Reaction (instant)":$"{Warmup(id,page.rank)/60f:0.##} s";
+        if(ritual)time+="   ·   Ritual, no spell slot";
+        if(OptionalRitual(id))time+=$"   ·   {Warmup(id,0)/60f:0.##} s as a ritual";
+        yield return ("Casting time",time);
+        yield return ("Range",SpellRange(id));
+        yield return ("Components",Components(id)+"   ·   "+(!NeedsVoice(id)?"25% Manipulation":NeedsHands(id)?"25% Talking and Manipulation":"25% Talking"));
+        yield return ("Duration",(Concentration(id)?"Concentration, up to ":"")+Duration(id));
+        if(!ritual)yield return ("Cooldown",id=="shield"?"12 seconds   ·   6 seconds between reactions":"6 seconds");
+    }
+    internal IEnumerable<(string label,string value)> SpellNotes(int i){
+        string id=Pages[i].id;
+        if(Concentration(id))yield return ("Concentration","Casting another concentration spell ends this one. Damage can also break your concentration.");
+        if(id=="ray")yield return ("Higher ranks","Each rank above 2 adds one ray. All ranks share a cooldown.");
+        if(id=="bolt")yield return ("Cantrip growth","Your damage increases at character levels 5, 11 and 17.");
+        if(id is "restore" or "greater")yield return ("Treatment","Press Tab while aiming to cycle through ailments you can cure.");
+        if(id=="shield")yield return ("Reactions","Use the Reactions tray to raise the barrier or set an automatic trigger.");
+        if(id=="door")yield return ("Passenger","Choose an adjacent ally before selecting your destination. If either landing is blocked, you keep the spell slot.");
+        if(id=="steel")yield return ("Destination","Choose an empty cell beside a foe. The spell favors enemies closest to that cell.");
+        if(id=="fey")yield return ("Training","Plants 12, Melee 10 and Shooting 6. The spirit leaves its equipment behind when it departs.");
+        if(OptionalRitual(id))yield return ("Ritual","Right-click the spell in the tray to cast it without spending a slot.");
+        if(Medical(id))yield return ("Targets","You may aid a creature of any faction. Automatic care and additional healing are limited to your faction.");
+        if(ReturnSpell(id))yield return ("Remains",id is "animate" or "repose"?"Choose an exposed body.":"Choose an unburied ally. The time limit is checked when you finish casting.");
+        if(SilverCost(id)>0)yield return ("Materials",(id is "bless" or "holyAura"?"Keep a reusable focus worth ":"A successful cast consumes ")+SilverCost(id)+" silver from colony storage. One gold is worth 10 silver.");
+        if(id=="daggers"){
+            yield return ("Move Daggers","Every 2 seconds, you can move the cloud up to 12 cells within range at no cost.");
+            yield return ("Higher ranks","Each rank above 2 adds 7 damage to every strike. Right-click the spell in the tray to choose a slot.");
+        }
+    }
+}
+
+internal sealed partial class Spellbook
+{
+    void DrawEntry(float x,float w,float foot,bool unlocked){
+        var page=OriginComp.Pages[selected];
+        TextLine(new(x,0,w,24),owner.SlotSummary,Style.Muted,Mid);
+        FeatureArt.Draw(page.icon,x+2,28,58);
+        TextLine(new(x+70,24,w-72,35),page.name,Gold,TextAnchor.MiddleLeft,true);
+        string subtitle=(page.rank==0?"Cantrip":"Rank "+page.rank)+"   ·   "+page.school+"   ·   "+string.Join(", ",tags[selected][2]);
+        if(OriginComp.DomainFor(page.id) is string domain)subtitle+=" ("+domain+")";
+        TextLine(new(x+70,58,w-72,24),subtitle,Style.Muted);
+        ClassWindow.OverviewRule(x,90,w);
+        var view=new Rect(x,98,w,Math.Max(48,foot-150));
+        float width=w-20;
+        Text.Font=GameFont.Small;
+        Text.Anchor=TextAnchor.UpperLeft;
+        Text.WordWrap=true;
+        var rows=new List<(Rect rect,string text,Color tint)>();
+        float y=0;
+        void Row(string label,string text,Color tint){
+            float indent=label==null?0:116;
+            float labelHeight=label==null?0:Text.CalcHeight(label,109)+2;
+            float height=Math.Max(Math.Max(22,labelHeight),Text.CalcHeight(text,width-indent)+2);
+            if(label!=null)rows.Add((new Rect(0,y,109,labelHeight),label,Gold));
+            rows.Add((new Rect(indent,y,width-indent,height),text,tint));
+            y+=height;
+        }
+        foreach(var fact in owner.SpellFacts(selected))Row(fact.label,fact.value,Light);
+        y+=10;
+        Row(null,owner.SpellProse(selected),Light);
+        foreach(var note in owner.SpellNotes(selected)){
+            y+=9;
+            Row(note.label,note.value,Light);
+        }
+        if(!unlocked){
+            y+=10;
+            string source=page.id=="repose"?"Wizard or Cleric":OriginComp.WizardOnly(page.id)?"Wizard":"Cleric";
+            Row(null,selected<OriginComp.ArcanePages?
+                $"Requires Wizard or Sorcerer level {page.rank*2-1}, or Eldritch Knight or Arcane Trickster level {page.rank*6-5}.":
+                $"Requires {source} level {page.rank*2-1}.",Style.Muted);
+        }
+        Widgets.BeginScrollView(view,ref scroll,new Rect(0,0,width,y+6));
+        try{
+            foreach(var row in rows){
+                GUI.color=row.tint;
+                Widgets.Label(row.rect,row.text);
+            }
+        }finally{Widgets.EndScrollView();GUI.color=Color.white;Text.WordWrap=false;}
+    }
+}

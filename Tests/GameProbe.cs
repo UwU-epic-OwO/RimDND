@@ -407,7 +407,7 @@ public sealed partial class GameProbe : GameComponent
             }
             if(!reload && frames==239)CharacterSheet.Open(subject,SheetPage.Origins);
             if(!reload && frames==241)Shot("HeroOrigins");
-            if(!reload && frames==242)CharacterSheet.Open(subject,SheetPage.Features);
+            if(!reload && frames==242){Messages.Clear();CharacterSheet.Open(subject,SheetPage.Features);}
             if(!reload && frames==244)Shot("ClassOverview");
             if(!reload && frames==245)subject.GetComp<OriginComp>().OpenProficiencies();
             if(!reload && frames==248)Shot("Proficiencies");
@@ -436,10 +436,10 @@ public sealed partial class GameProbe : GameComponent
                     Check(sound!=null && !sound.sustain && !sound.isUndefined && sound.subSounds.Count>0,"Core sound "+cue);
                 }
                 if(frames==260){((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
-                    c.ProbeRestoration(Check);c.ProbeLimbs(Check);c.ProbeReturns(Check);c.ProbePrayers(Check);c.ProbeNecro(Check);c.ProbeServant(Check);c.ProbeFamiliar(Check);c.ProbeGround(Check);c.ProbeApproach(Check);
+                    c.ProbeRestoration(Check);c.ProbeLimbs(Check);c.ProbeReturns(Check);c.ProbePrayers(Check);c.ProbeNecro(Check);c.ProbeServant(Check);c.ProbeFamiliar(Check);c.ProbeFey(Check);c.ProbeGround(Check);c.ProbeApproach(Check);
                     subject.drafter.Drafted=true;c.TrayBuild(Check);new Spellbook(c).ProbeFilters(Check);c.ShowTray(TrayKind.Martial);}
                 if(frames==269)Shot("MartialTray");
-                if(frames==271)c.ShowTray(TrayKind.Spells,true);
+                if(frames==271){Messages.Clear();c.ShowTray(TrayKind.Spells,true);}
                 if(frames==278)Shot("SpellTray");
                 if(frames==281){c.ShowTray(TrayKind.Reactions,true);Find.WindowStack.WindowOfType<CombatTray>().EditPolicy("shield");}
                 if(frames==289)Shot("ReactionTray");

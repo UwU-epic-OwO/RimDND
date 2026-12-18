@@ -7,10 +7,10 @@ public static partial class ClassCatalog
     static void Decisions()
     {
         // Legacy builds take the first option. Keep the former passive first when replacing one.
-        Option("Quick Toss", "Spend one Superiority Die to throw a pilum at a hostile pawn within 8 cells.");
-        Option("Parry", "Guard for 3 seconds. Block 24 melee damage plus twice your positive DEX modifier. Spend one die on impact.");
-        Option("Precision Attack", "Arm the next attack for up to 10 seconds. Spend one die at release for extra accuracy.");
-        Option("Lunging Attack", "Approach a hostile pawn within 3 cells and spend one die on a melee strike.");
+        Option("Quick Toss", "You hurl a pilum at an enemy within 8 cells. You need a clear line of fire.\nCost   ·   1 Superiority Die");
+        Option("Parry", "You guard against a melee blow for 3 seconds. You block up to 24 damage plus twice your Dexterity modifier, with a minimum of 24.\nCost   ·   1 Superiority Die on impact");
+        Option("Precision Attack", "You steady your next weapon attack within 10 seconds, gaining +8 accuracy. This rises to +10 at Fighter level 10 and +12 at level 18.\nCost   ·   1 Superiority Die when you attack");
+        Option("Lunging Attack", "You close the distance to a foe within 3 cells and make a melee attack.\nCost   ·   1 Superiority Die when you strike");
         Decision(Fighter, 3, "Battle Master", "Combat Superiority", "Maneuver", "Quick Toss", "Parry", "Precision Attack", "Lunging Attack");
 
         Option("Bear", "Take less damage from incoming attacks.", "IncomingDamageFactor", -10);

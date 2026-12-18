@@ -9,14 +9,6 @@ namespace RimDND;
 public sealed partial class OriginComp
 {
     static bool ReturnSpell(string id)=>id is "animate" or "repose" or "revivify" or "raise" or "resurrect" or "trueReturn";
-    static string ReturnDescription(string id)=> (id switch {
-        "animate"=>"Raise a servant for one colony day. It hauls and cleans. Draft it to fight or order it to equip gear. Touch.",
-        "repose"=>"Prevent animation and deadlife dust conversion. Keep a fresh or rotting body from decaying for 10 colony days. Touch.",
-        "revivify"=>"Fresh body within 60s. Requires viable organs. Range 6 cells.",
-        "raise"=>"Fresh body up to 10 days old. Requires viable organs. Touch.",
-        "resurrect"=>"Fresh or rotting body up to 60 days old. Restore missing natural parts. Touch.",
-        _=>"Any age, including skeletons. Restore missing natural parts. Touch."
-    })+(id is "animate" or "repose"?" Target an exposed body.":" Target an unburied ally. Time limits apply at release.");
     static bool WithinReturnWindow(string id,int age,RotStage stage)=>age>=0 && id switch{
         "revivify"=>age<=3600 && stage==RotStage.Fresh,
         "raise"=>age<=600000 && stage==RotStage.Fresh,

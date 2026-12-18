@@ -41,7 +41,7 @@ internal sealed class CharacterSheet
     internal static void DrawTab(Pawn p,Vector2 size)=>For(p).Draw(size);
     static Spellbook BookFor(Pawn p){var sheet=For(p);return sheet.spells??=new Spellbook(sheet.comp);}
     internal static void ShowReturns(Pawn p)=>BookFor(p).ShowSchool("Necromancy","revivify");
-    internal static void ShowConjuration(Pawn p)=>BookFor(p).ShowSchool("Conjuration","web");
+    internal static void ShowConjuration(Pawn p)=>BookFor(p).ShowSchool("Conjuration","daggers");
     internal static SpendPoints Draft(Pawn p)=>For(p).Allocation;
     SpendPoints Allocation=>draft??=new SpendPoints(comp);
     void Label(Rect r,string text,Color color,bool big=false,TextAnchor anchor=TextAnchor.MiddleLeft){

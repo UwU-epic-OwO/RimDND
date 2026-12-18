@@ -12,59 +12,62 @@ public sealed partial class OriginComp
     HashSet<string> toLearn,unprepared;
     internal const int ArcanePages=5;
     internal static readonly (string id,string name,int rank,int icon,string school,string detail)[] Pages={
-        ("bolt","Fire Bolt",0,FeatureArt.Bolt,"Evocation","A free projectile. Gains damage at character levels 5, 11 and 17."),
-        ("armor","Mage Armor",1,FeatureArt.Armor,"Abjuration","Clothing and ordinary armor are compatible. The ward ends when its capacity runs out."),
-        ("shield","Shield",1,FeatureArt.Slot,"Abjuration","Find this spell in Reactions. Automated casts protect against the triggering hit, after existing wards."),
-        ("ray","Scorching Ray",2,FeatureArt.Ray,"Evocation","Each higher slot adds one ray. All ranks share a cooldown and are prepared together."),
-        ("haste","Haste",3,FeatureArt.Haste,"Transmutation","Self only. Concentration ends on a failed Constitution save, incapacitation or entering Rage."),
-        ("spare", "Spare the Dying", 0, 100, "Necromancy", "Stabilize a bleeding patient without restoring lost health."),
-        ("sacred", "Sacred Flame", 0, 101, "Evocation", "A focused strike of light. No projectile, splash or ignition."),
-        ("word", "Healing Word", 1, 102, "Abjuration", "A quick rescue from behind the firing line."),
-        ("cure", "Cure Wounds", 1, 103, "Abjuration", "Close the distance for stronger healing."),
-        ("bless", "Bless", 1, 104, "Enchantment", "Cast on a firing line before battle. Repeated blessings do not stack."),
-        ("restore", "Lesser Restoration", 2, 105, "Abjuration", "Hover over a patient to see the condition. Press Tab to cycle through eligible treatments."),
-        ("massWord", "Mass Healing Word", 3, 106, "Abjuration", "Center the prayer on a wounded patient. The most urgent cases come first."),
-        ("deathWard", "Death Ward", 4, 107, "Abjuration", "Protect a frontline pawn before a dangerous charge. Smaller hits still hurt."),
-        ("massCure", "Mass Cure Wounds", 5, 108, "Abjuration", "Restore a wounded squad without moving into melee."),
-        ("heal", "Heal", 6, 109, "Abjuration", "Focus your power on one badly wounded patient."),
-        ("regenerate", "Regenerate", 7, 110, "Transmutation", "Sustained healing for a patient with multiple wounds."),
-        ("holyAura", "Holy Aura", 8, 111, "Abjuration", "Bless allies within sight at the moment of casting. Protection travels with them."),
-        ("massHeal", "Mass Heal", 9, 112, "Abjuration", "Reach every wounded ally in the area."),
-        ("revivify", "Revivify", 3, 113, "Necromancy", "Reach the body before the one-minute window closes."),
-        ("raise", "Raise Dead", 5, 114, "Necromancy", "Refrigeration keeps a body fresh, but does not stop the ten-day clock."),
-        ("resurrect", "Resurrection", 7, 115, "Necromancy", "Rebuild lost natural parts. Installed replacements stay in place."),
-        ("trueReturn", "True Resurrection", 9, 116, "Necromancy", "Even a skeleton can return. The body must still exist on the map."),
-        ("guiding", "Guiding Bolt", 1, 117, "Evocation", "Time the strike just before an ally fires."),
-        ("inflict", "Inflict Wounds", 1, 118, "Necromancy", "A close-range answer to armored attackers."),
-        ("silence", "Silence", 2, 119, "Illusion", "Break enemy spell warmups without silencing your own side."),
-        ("spirits", "Spirit Guardians", 3, 120, "Conjuration", "Move with the front line to keep enemies in the circle."),
-        ("strike", "Flame Strike", 5, 121, "Evocation", "Call down a column of light on a cluster of foes."),
-        ("blade", "Blade Barrier", 6, 122, "Evocation", "Protect your flanks with a moving ring of blades."),
-        ("sun", "Sunburst", 8, 123, "Evocation", "Stun a wave of attackers and give allies time to retreat."),
-        ("lifePrayer", "Prayer of Healing", 2, 124, "Abjuration", "A group prayer for wounded allies."),
-        ("flare", "Scorching Light", 2, 125, "Evocation", "Sear a tightly packed group of attackers."),
-        ("mirror", "Mirror Image", 2, 126, "Illusion", "Three illusory doubles intercept incoming attacks."),
-        ("weapon", "Spiritual Weapon", 2, 127, "Evocation", "A spectral weapon fights alongside you."),
-        ("guidance", "Guidance", 0, 128, "Divination", "Help an ally finish an urgent job. Does not stack with itself."),
-        ("food", "Create Food and Water", 3, 129, "Conjuration", "Creates ordinary perishable food. Core RimWorld has no separate thirst need."),
-        ("repose", "Gentle Repose", 2, 130, "Necromancy", "Preserves time left on revival spells. Renew for another 10 days. Cannot reverse decay or reopen an expired window."),
-        ("greater", "Greater Restoration", 5, 131, "Abjuration", "Press Tab while aiming to choose a condition. Restoring a bad back leaves the pawn’s biological age unchanged."),
-        ("antidote", "Protection from Poison", 2, 132, "Abjuration", "Toxic fallout continues. Shelter and protective clothing still help."),
-        ("chill","Chill Touch",0,133,"Necromancy","Necrotic wounds bypass armor. Doctors can still tend wounds. Natural recovery continues."),
-        ("falseLife","False Life",1,134,"Necromancy","A temporary reserve. Does not mend existing wounds."),
-        ("enfeeble","Ray of Enfeeblement",2,135,"Necromancy","Ranged attacks and explosions retain their strength."),
-        ("animate","Animate Dead",3,136,"Necromancy","Bind a humanlike corpse or skeleton. The original body stays available for revival. Gentle Repose ends the binding. Gear drops when the servant dissolves."),
-        ("drain","Vampiric Touch",3,137,"Necromancy","Each cast delivers one armor-bypassing strike. Only recoverable injuries can close."),
-        ("blight","Blight",4,138,"Necromancy","Withers living tissue through armor. Ineffective against mechanoids."),
-        ("unseen","Unseen Servant",1,139,"Conjuration","One per Wizard. Persists until dismissed, destroyed or its master dies or leaves the colony. Cannot fight or equip gear."),
-        ("familiar","Find Familiar",1,140,"Conjuration","Call one spirit cat. Select the familiar to dismiss it."),
-        ("grease","Grease",1,141,"Conjuration","Slick a choke point. Everyone can slip, including allies."),
-        ("misty","Misty Step",2,142,"Conjuration","Escape melee or cross a gap. Pick a visible, empty landing cell."),
-        ("web","Web",2,143,"Conjuration","Slow a group to a crawl. Allies are also caught in the strands."),
-        ("daggers","Cloud of Daggers",2,144,"Conjuration","Seal a narrow passage with whirling blades. Friendly fire."),
-        ("door","Dimension Door",4,145,"Conjuration","Cross walls to explored ground. Only the caster travels."),
-        ("tentacles","Black Tentacles",4,146,"Conjuration","Crush and entangle everyone within reach. Friendly fire."),
-        ("cloudkill","Cloudkill",5,147,"Conjuration","A poison bank drifts away from you. Toxic resistance protects living targets. Friendly fire.")
+        ("bolt","Fire Bolt",0,FeatureArt.Bolt,"Evocation","You hurl a mote of flame at a creature. The bolt can ignite the ground or strike a creature in its path."),
+        ("armor","Mage Armor",1,FeatureArt.Armor,"Abjuration","A shimmering ward surrounds you, absorbing ranged damage. You can wear armor beneath it. A shield belt suppresses the ward."),
+        ("shield","Shield",1,FeatureArt.Slot,"Abjuration","A barrier springs up before you. If you raise it in response to a blow, it protects you from that blow as well."),
+        ("ray","Scorching Ray",2,FeatureArt.Ray,"Evocation","You loose three rays of fire at a creature. The flames can spread to nearby allies and buildings."),
+        ("haste","Haste",3,FeatureArt.Haste,"Transmutation","Your movements quicken. You move and work twice as fast, and take half as long to aim and recover between attacks."),
+        ("spare", "Spare the Dying", 0, 100, "Necromancy", "You staunch the bleeding of a creature you can see. Each bleeding wound receives care, but the wounds still need time to heal."),
+        ("sacred", "Sacred Flame", 0, 101, "Evocation", "A shaft of searing light descends upon one foe. The light leaves no flame behind."),
+        ("word", "Healing Word", 1, 102, "Abjuration", "A word of comfort closes the wounds of a creature you can see."),
+        ("cure", "Cure Wounds", 1, 103, "Abjuration", "You lay a hand on a wounded creature and knit its flesh together."),
+        ("bless", "Bless", 1, 104, "Enchantment", "You bless up to three allies within 5 cells of your chosen ally. Each gains +3 to melee and shooting accuracy. Repeated blessings do not stack."),
+        ("restore", "Lesser Restoration", 2, 105, "Abjuration", "Your touch ends one common disease, infection, poisoning or ailment affecting sight or hearing."),
+        ("massWord", "Mass Healing Word", 3, 106, "Abjuration", "Your voice carries healing magic to one creature and up to five allies within 6 cells of it. The most grievously wounded receive aid first."),
+        ("deathWard", "Death Ward", 4, 107, "Abjuration", "Your touch wards a creature against a mighty blow. The ward negates the next external hit that would deal at least 20 damage, then fades."),
+        ("massCure", "Mass Cure Wounds", 5, 108, "Abjuration", "Healing light pours over a creature and up to five allies within 6 cells of it. The most grievously wounded receive aid first."),
+        ("heal", "Heal", 6, 109, "Abjuration", "A surge of life closes a creature’s wounds and cures blood loss, common diseases, poisons and ailments of sight or hearing."),
+        ("regenerate", "Regenerate", 7, 110, "Transmutation", "Your touch can restore one missing natural limb or digit. Wounds continue to close at 1 point per second. Installed prosthetics remain in place."),
+        ("holyAura", "Holy Aura", 8, 111, "Abjuration", "You surround allies within 9 cells of your chosen ally with holy light. Each takes half damage from external attacks, even after leaving the area."),
+        ("massHeal", "Mass Heal", 9, 112, "Abjuration", "A wave of healing washes over one creature and all allies within 16 cells of it. It also cures blood loss, common diseases, poisoning and ailments of sight or hearing."),
+        ("revivify", "Revivify", 3, 113, "Necromancy", "You return a fallen ally to life within 60 seconds of death. The body must be fresh and its vital organs intact."),
+        ("raise", "Raise Dead", 5, 114, "Necromancy", "You restore life to an ally who died within the last 10 colony days. The body must be fresh and its vital organs intact."),
+        ("resurrect", "Resurrection", 7, 115, "Necromancy", "You restore life to an ally who died within the last 60 colony days. Even a decaying body can be restored. Missing natural parts regrow around existing implants."),
+        ("trueReturn", "True Resurrection", 9, 116, "Necromancy", "You call an ally back to life, however long ago they died. Even a skeleton suffices. Missing natural parts regrow without disturbing implants."),
+        ("guiding", "Guiding Bolt", 1, 117, "Evocation", "A bolt of light deals 18 radiant damage and marks your foe. The next direct hit against the marked creature deals 50% more damage and ends the mark."),
+        ("inflict", "Inflict Wounds", 1, 118, "Necromancy", "A touch of grave magic deals 28 necrotic damage to a foe, bypassing armor."),
+        ("silence", "Silence", 2, 119, "Illusion", "You steal the voices of enemies within 4 cells of your target. Spells that require speech are interrupted and cannot be cast while the silence lasts."),
+        ("spirits", "Spirit Guardians", 3, 120, "Conjuration", "Guardian spirits circle you. Each second, they deal 5 radiant damage to every enemy within 4 cells of you."),
+        ("strike", "Flame Strike", 5, 121, "Evocation", "A pillar of flame engulfs your foe, dealing 36 burn damage to the target and other enemies within 4 cells."),
+        ("blade", "Blade Barrier", 6, 122, "Evocation", "A ring of blades follows you. Each second, the blades deal 12 cutting damage to every enemy within 3 cells of you."),
+        ("sun", "Sunburst", 8, 123, "Evocation", "Light erupts around your foe. The target and other enemies within 8 cells take 54 radiant damage and are stunned for 3 seconds."),
+        ("lifePrayer", "Prayer of Healing", 2, 124, "Abjuration", "You offer a prayer for a wounded creature and up to five wounded allies within 6 cells of it."),
+        ("flare", "Scorching Light", 2, 125, "Evocation", "A flash of sunlight deals 22 radiant damage to your foe and other enemies within 3 cells of it."),
+        ("mirror", "Mirror Image", 2, 126, "Illusion", "Three illusory doubles appear beside you. Each intercepts one direct hit before it vanishes."),
+        ("weapon", "Spiritual Weapon", 2, 127, "Evocation", "You call forth a spectral weapon. Each second it strikes the nearest enemy within 8 cells of you for 7 blunt damage."),
+        ("guidance", "Guidance", 0, 128, "Divination", "You touch an ally and guide their hands. Their global work speed increases by 25% for the duration."),
+        ("food", "Create Food and Water", 3, 129, "Conjuration", "You conjure three simple meals nearby. They spoil as ordinary food does."),
+        ("repose", "Gentle Repose", 2, 130, "Necromancy", "You ward a body against decay and reanimation, ending any existing binding. Time spent under the ward does not count toward a resurrection deadline. An expired deadline cannot be renewed."),
+        ("greater", "Greater Restoration", 5, 131, "Abjuration", "Your touch removes one lasting affliction, such as a scar, cataracts or a bad back. You can also cure hypothermia or heatstroke. The creature’s age is unchanged."),
+        ("antidote", "Protection from Poison", 2, 132, "Abjuration", "Your touch purges food poisoning and toxic buildup. The creature suffers half the usual exposure to toxins for the duration."),
+        ("chill","Chill Touch",0,133,"Necromancy","Your touch deals 8 necrotic damage and prevents magical wound healing. The creature can still receive medical care and heal naturally."),
+        ("falseLife","False Life",1,134,"Necromancy","You draw on a semblance of life to absorb up to 16 damage. The spell leaves existing wounds unchanged."),
+        ("enfeeble","Ray of Enfeeblement",2,135,"Necromancy","A sickly ray saps a foe’s strength. Its direct physical melee attacks deal half damage."),
+        ("animate","Animate Dead",3,136,"Necromancy","You bind a spirit to a humanlike corpse or skeleton. The spirit performs simple chores and can be drafted and equipped. The body remains available for revival. The spirit drops its gear when the binding ends."),
+        ("drain","Vampiric Touch",3,137,"Necromancy","You draw life from a creature of flesh, dealing 24 necrotic damage. Your wounds heal by half the damage dealt."),
+        ("blight","Blight",4,138,"Necromancy","Withering magic deals 44 necrotic damage to a creature of flesh. The magic passes through armor."),
+        ("unseen","Unseen Servant",1,139,"Conjuration","You call a tireless servant to fight fires, perform basic tasks, haul goods and clean. It cannot fight or equip gear. You can have one such servant at a time."),
+        ("familiar","Find Familiar",1,140,"Conjuration","A spirit takes the form of a cat and follows you. While it stays within 5 cells, you gain +10% Sight. You can have one familiar at a time."),
+        ("grease","Grease",1,141,"Conjuration","You coat the ground in slippery grease. Creatures crossing the slick stagger and move at half speed. Casting the spell again clears the previous slick."),
+        ("misty","Misty Step",2,142,"Conjuration","Silvery mist envelops you, and you reappear in an empty space you can see."),
+        ("web","Web",2,143,"Conjuration","You weave a mass of sticky strands. Creatures caught in the webs move at one tenth of their usual speed, including you and your allies."),
+        ("daggers","Cloud of Daggers",2,144,"Conjuration","You summon a whirlwind of blades at a point you can see. Each creature in the area takes 14 cutting damage when the blades appear and every second thereafter."),
+        ("door","Dimension Door",4,145,"Conjuration","You open a passage to an empty space you have explored, even beyond a wall. You may bring one adjacent ally, including a downed ally. Both of you need room to arrive."),
+        ("tentacles","Black Tentacles",4,146,"Conjuration","Writhing tentacles erupt from the ground. Creatures in the area move at one fifth of their usual speed and take 12 blunt damage when the tentacles appear and every second thereafter."),
+        ("cloudkill","Cloudkill",5,147,"Conjuration","You conjure a bank of poisonous vapor. Creatures of flesh in the cloud gain 12% toxic buildup each second, reduced by toxic resistance. The cloud drifts one cell away from you every 2 seconds until obstructed."),
+        ("fog","Fog Cloud",1,148,"Conjuration","You fill the air with thick fog. The smoke obscures shots through it and blocks automated turrets’ sight. The smoke disperses naturally."),
+        ("fey","Summon Fey",3,149,"Conjuration","You call a woodland spirit to aid your colony. It tends crops, cuts plants and performs simple chores. You may draft it for battle and give it equipment. You can have one such spirit at a time."),
+        ("steel","Steel Wind Strike",5,150,"Conjuration","You vanish in a flurry of steel. You strike up to five visible enemies within 12 cells of you for 32 cutting damage each, then reappear in an empty space beside one of them.")
     };
     internal int DivineRank=>Math.Min(9,((build?.Rank(PathClass.Cleric)??0)+1)/2);
     internal bool HasBook=>Active && (ArcaneRank>0 || DivineRank>0);
@@ -72,7 +75,7 @@ public sealed partial class OriginComp
         "lifePrayer"=>"Life","flare"=>"Light","mirror"=>"Trickery","weapon"=>"War",_=>null
     };
     internal static bool GraveSpell(string id)=>id is "animate" or "chill" or "falseLife" or "enfeeble" or "drain" or "blight";
-    internal static bool WizardOnly(string id)=>id is "unseen" or "familiar" || GroundSpell(id) || GraveSpell(id);
+    internal static bool WizardOnly(string id)=>id is "unseen" or "familiar" or "fey" || GroundSpell(id) || GraveSpell(id);
     int WizardRank=>Math.Min(9,(Wizard+1)/2);
     static int PageRank(int i,int arcane,int divine,int wizard)=>i<ArcanePages?arcane:
         Pages[i].id=="repose"?Math.Max(wizard,divine):WizardOnly(Pages[i].id)?wizard:divine;
@@ -249,25 +252,8 @@ internal sealed partial class Spellbook
             }
             }finally{Widgets.EndScrollView();}
             var page=OriginComp.Pages[selected];
-            var action=owner.SpellActions().FirstOrDefault(a=>a.Id==page.id);
             bool unlocked=owner.AvailablePage(selected);
-            TextLine(new(x,0,rw,29),owner.SlotSummary,Style.Muted,Mid);
-            FeatureArt.Draw(page.icon,x+rw/2-34,32,68);
-            TextLine(new(x,100,rw,34),page.name,Gold,Mid,true);
-            TextLine(new(x,134,rw,26),page.school+"   ·   "+(action?.Count??"Rank "+page.rank),Style.Muted,Mid);
-            ClassWindow.OverviewRule(x,165,rw);
-            string text=(action?.Description??(page.icon>=100?owner.DivineDescription(page.id):page.id=="haste"?"Double movement and work speed. Halve aim time and attack cooldowns for 20 seconds.":"Fire three flame projectiles at a target within 24 cells."))+"\n\n"+page.detail;
-            text+="\n\n"+owner.CastingNotes(page.id);
-            if(!unlocked && page.icon>=100)text+="\n\nUnlock at "+(page.id=="repose"?"Wizard or Cleric ":OriginComp.WizardOnly(page.id)?"Wizard ":"Cleric ")+(page.rank*2-1)+".";
-            else if(!unlocked)text+="\n\nUnlock at Wizard or Sorcerer "+(page.rank==2?"3":"5")+", or Eldritch Knight or Arcane Trickster "+(page.rank==2?"7":"13")+".";
-            else if(!owner.Learned(selected))text+="\n\nLearning is free and prepares the spell immediately.";
-            else if(action?.CanAuto==true)text+="\n\nUnpreparing hides the spell and pauses Auto. Your settings are kept.";
-            else text+="\n\nManual cast from the Spells tray.";
-            var view=new Rect(x,175,rw,Math.Max(40,foot-227));
-            Text.WordWrap=true;
-            Widgets.BeginScrollView(view,ref scroll,new Rect(0,0,rw-19,Text.CalcHeight(text,rw-20)+5));
-            try{GUI.color=Light;Widgets.Label(new Rect(0,0,rw-20,1000),text);}
-            finally{Widgets.EndScrollView();GUI.color=Color.white;Text.WordWrap=false;}
+            DrawEntry(x,rw,foot,unlocked);
             string label=!owner.Learned(selected)?"Learn & prepare":owner.Prepared(page.id)?"Unprepare":"Prepare";
             var control=new Rect(x+rw*.15f,foot-48,rw*.7f,37);
             if(unlocked && !owner.CastingSpell){

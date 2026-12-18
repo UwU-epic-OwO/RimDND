@@ -16,7 +16,7 @@ public sealed partial class OriginComp
             var path=PathClass.Wizard;
             check(Advance(path,build.NeedsTraining(path)?build.AvailableTrainings(path)[0]:"","",n==3?"Evocation":"",null),"Wizard "+n);
         }
-        check(NewPages==12 && !AvailablePage(DivineIndex("cure")),"Wizard unlocks");
+        check(NewPages==13 && !AvailablePage(DivineIndex("cure")),"Wizard unlocks");
         for(int i=0;i<Pages.Length;i++)if(AvailablePage(i) && !Learned(i))check(ChangePage(i),"Learn "+Pages[i].name);
         check(BeginSpell("falseLife",1,Caster) && ReleaseSpell() && FalseLifeActive && !BeginSpell("falseLife",1,Caster),"Manual False Life");
         falseLifeEnd=PowerTick;
@@ -90,8 +90,11 @@ public sealed partial class OriginComp
         GameDataSaveLoader.SaveGame("SummonCheck");
         var memories=Caster.needs.mood.thoughts.memories.Memories;
         int count=memories.Count;
-        minion.TakeDamage(new DamageInfo(DamageDefOf.Cut,60,3f,-1,null,minion.health.hediffSet.GetBrain()));
-        check(minion.Destroyed && !ward.Bound && memories.Count==count && minion.Corpse==null,"No summon corpse or death memory");
+        minion.TakeDamage(new DamageInfo(DamageDefOf.Cut,600,3f,-1,null,minion.health.hediffSet.GetBrain()));
+        check(minion.Destroyed,"Lethal injury dissolves summoned pawn");
+        check(!ward.Bound,"Death releases the corpse binding");
+        check(minion.Corpse==null,"No summoned corpse");
+        check(memories.Count==count,"No death memory from summoned pawn");
         check(gun.Spawned && coat.Spawned && !coat.WornByCorpse,$"Drop clean gear · gun {gun.Spawned}, coat {coat.Spawned}, taint {coat.WornByCorpse}");
         check(ward.Bind(Caster),"Renew servant");
         minion=ward.Servant;

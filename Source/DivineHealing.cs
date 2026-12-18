@@ -104,15 +104,6 @@ public sealed partial class OriginComp
         return Math.Max(1, amount + wisdom + (life ? 3 : 0));
     }
 
-    internal string MendDescription(string id)
-    {
-        if(id is "heal" or "massHeal")return $"Heal up to {MendAmount(id)} damage{(id=="massHeal"?" each":"")}. Clear blood loss, common diseases, poisons and sensory conditions.";
-        if (id == "spare") return "Tend all eligible bleeding wounds without removing the injuries.";
-        string effect = $"Heal up to {MendAmount(id)} injury damage";
-        return effect + (id == "regenerate" ? " now and 1 per second for 30 seconds. Regrow one missing natural limb or digit without disturbing implants." :
-            id is "massWord" or "massCure" or "massHeal" ? " per target." : ".");
-    }
-
     internal void Mend(string id, Pawn target)
     {
         if (!CanMend(id, target)) return;

@@ -6,36 +6,29 @@ namespace RimDND;
 
 public sealed partial class OriginComp
 {
-    // All spells currently in the book have a verbal component.
+    static bool NeedsVoice(string id)=>id!="steel";
     const float ComponentMinimum=.25f;
     static bool NeedsHands(string id)=>id is not ("word" or "massWord" or "lifePrayer" or "misty" or "door");
     internal static bool OptionalRitual(string id)=>id is "repose" or "silence";
     internal static bool Ritual(string id,int rank)=>id is "unseen" or "familiar" || rank==0 && OptionalRitual(id);
     internal static string Components(string id){
-        string result=NeedsHands(id)?"V · S":"V";
+        string result=!NeedsVoice(id)?"S":NeedsHands(id)?"V · S":"V";
         int cost=SilverCost(id);
         if(cost>0)result+=" · M  "+cost+" silver"+(id is "holyAura" or "bless"?" focus":"");
         return result;
     }
     static float CastingSpeed(string id,float talking,float hands)=>
-        Math.Min(1.5f,NeedsHands(id)?Math.Min(talking,hands):talking);
+        Math.Min(1.5f,!NeedsVoice(id)?hands:NeedsHands(id)?Math.Min(talking,hands):talking);
     float CapacityForSpell(string id)=>CastingSpeed(id,
         Caster.health.capacities.GetLevel(PawnCapacityDefOf.Talking),
         Caster.health.capacities.GetLevel(PawnCapacityDefOf.Manipulation));
     string ComponentProblem(string id){
-        if(Silenced)return "Silenced · "+Remaining(silenceEnd);
-        if(Caster.health.capacities.GetLevel(PawnCapacityDefOf.Talking)<ComponentMinimum)
+        if(NeedsVoice(id) && Silenced)return "Silenced · "+Remaining(silenceEnd);
+        if(NeedsVoice(id) && Caster.health.capacities.GetLevel(PawnCapacityDefOf.Talking)<ComponentMinimum)
             return "Verbal · requires 25% Talking";
         if(NeedsHands(id) && Caster.health.capacities.GetLevel(PawnCapacityDefOf.Manipulation)<ComponentMinimum)
             return "Somatic · requires 25% Manipulation";
         return null;
-    }
-    internal string CastingNotes(string id){
-        string notes=NeedsHands(id)?"V · S   Requires 25% Talking and Manipulation. The lower capacity sets casting speed.":"V   Requires 25% Talking. Speech sets casting speed.";
-        if(SilverCost(id)>0)notes+="\n"+(id is "bless" or "holyAura"?"Reusable focus · Keep ":"Consumed on success · Pay ")+SilverCost(id)+" silver in colony storage. One gold covers 10 silver.";
-        if(OptionalRitual(id))notes+=$"\nRight-click in Spells for a {Warmup(id,0)/60f:0.##}s ritual without a slot.";
-        if(Medical(id))notes+="\nManual care accepts any faction. Automatic care and secondary targets stay in your faction.";
-        return notes;
     }
     int Warmup(string id,int rank=-1){
         int ticks=Ritual(id,rank)?600:BaseWarmup(id);
@@ -67,10 +60,11 @@ public sealed partial class OriginComp
         (p.HostileTo(Caster) || p==OrderedTarget() && p.Faction==null && p.RaceProps.Animal);
     bool DivineCandidate(string id,Pawn p,bool automatic){
         if(!VisiblePawn(p))return false;
+        if(id=="fey")return !automatic && p==Caster && !HasFey;
         if(id=="familiar")return !automatic && p==Caster && !HasFamiliar;
         if(id=="unseen")return !automatic && p==Caster && !HasServant;
         if(GraveSpell(id))return !automatic && id!="animate" && GraveCandidate(id,p);
-        if(CombatPrayerDescription(id)!=null)return !automatic && PrayerCandidate(id,p);
+        if(CombatPrayer(id))return !automatic && PrayerCandidate(id,p);
         if(id=="sacred")return OffensiveCandidate(p) && (!automatic || p.Position.InHorDistOf(Caster.Position,8*(int)Mode(id)));
         return (!automatic && Medical(id)?Patient(p):Friendly(p)) && Eligible(id,p) &&
             (!automatic || MendPriority(p)>=4-(int)Mode(id));

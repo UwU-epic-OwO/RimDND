@@ -143,6 +143,7 @@ public sealed partial class OriginComp
         if(ArcaneRank==0)yield break;
         if(focusField!=null){
             var field=Pages[DivineIndex(focusField.id)];
+            if(field.id=="daggers")yield return MoveDaggersCommand(focusField);
             yield return new CombatAction{
                 Id="endField",Name="End "+field.name,Kind=TrayKind.Spells,Icon=field.icon,CanAuto=false,
                 Count=Remaining(focusField.end),Description="Release concentration and clear the field. The spent slot stays spent.",Use=EndConcentration
@@ -165,11 +166,11 @@ public sealed partial class OriginComp
             $"Block {WardCapacity} ranged damage over 6 colony hours. A shield belt suspends this ward.");
         if (ArcaneRank>=3)
             yield return SpellCommand("haste","Haste",FeatureArt.Haste,3,
-                "Concentrate up to 20s. Double own movement and work speed. Halve aim time and both attack cooldowns. Injury risks a CON check.");
+                "Concentration, up to 20 seconds. You move and work twice as fast. Aiming and attack recovery take half as long.");
         if (ArcaneRank>=2)
             for (int rank=2;rank<=SlotRows[CasterLevel].Length;rank++)
                 yield return SpellCommand("ray",rank==2?"Scorching Ray":"Scorching Ray R"+rank,FeatureArt.Ray,rank,
-                    $"{rank+1} shots for {SpellDamage(true)} flame damage each. Spend one rank {rank} slot. All ranks share the same");
+                    $"{rank+1} rays deal {SpellDamage(true)} flame damage each. All ranks share a");
         if (Wizard>=2)
             yield return new CombatAction {
                 Id="recovery", Name="Arcane Recovery", Kind=TrayKind.Spells, Icon=FeatureArt.Recovery,

@@ -50,22 +50,22 @@ public sealed partial class OriginComp
         int r = Math.Max(rank, HeroUnlock(c));
         string detail = c switch
         {
-            C.Fighter => $"Heal up to {5+r} injury damage on yourself.",
-            C.Barbarian => "Deal 30% more melee damage and take 25% less damage from attacks.",
+            C.Fighter => $"You draw on a reserve of stamina to heal up to {5+r} points of injury damage.",
+            C.Barbarian => "While raging, you deal 30% more melee damage and take 25% less damage from attacks.",
             C.Monk => "Reduce melee cooldown by 45% and increase melee hit chance by 15%.",
             C.Rogue => "Move 50% faster and take 25% less damage from ranged attacks.",
-            C.Ranger => $"Restore {20+r}% of your rest bar.",
-            C.Paladin => $"Heal up to {8+2*r} injury damage on yourself or a same-faction pawn within touch range.",
+            C.Ranger => $"You catch your breath and recover {20+r}% Rest.",
+            C.Paladin => $"Your touch heals up to {8+2*r} points of injury damage on yourself or an ally.",
             C.Bard => $"Inspire another classed colonist in sight within 12 cells. Improve work speed and melee and shooting accuracy by {10+r}%.",
-            C.Cleric => $"Heal up to {3+r/2} injury damage per same-faction pawn in sight within 5 cells, including yourself.",
+            C.Cleric => $"You and each ally you can see within 5 cells heal up to {3+r/2} points of injury damage.",
             C.Druid => "Assume a bear's aspect. Gain 40% melee damage and 20% movement speed. Take 15% less attack damage. Appearance and equipment stay unchanged.",
             C.Sorcerer => "Draconic scales reduce damage from attacks by 25%.",
-            C.Warlock => $"Heal up to {4+r} injury damage on yourself or a same-faction pawn in sight within 12 cells.",
+            C.Warlock => $"You heal up to {4+r} points of injury damage on yourself or an ally you can see within 12 cells.",
             _ => ""
         };
         if (detail.Length == 0) return "";
         int seconds = Duration(c,r);
-        return detail + (seconds > 0 ? $" Lasts {seconds}s." : "") + HeroRest(c);
+        return detail + "\n" + (seconds > 0 ? $"Duration   ·   {seconds} seconds   ·   " : "") + HeroRest(c).Trim();
     }
 
     internal static string HeroVariant(C c,string subclass) => (c,subclass) switch

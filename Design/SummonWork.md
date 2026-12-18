@@ -20,8 +20,7 @@ the two. A simple job filed under a skilled category stays outside this profile.
 
 ## Future specialists
 
-Add a work extension to a new woodland creature's PawnKindDef to enable these
-additional jobs at priority 2.
+Summon Fey uses this extension on its PawnKindDef to enable two additional jobs at priority 2. The woodland spirit has Plants 12, Melee 10 and Shooting 6.
 
 ```xml
 <modExtensions>
