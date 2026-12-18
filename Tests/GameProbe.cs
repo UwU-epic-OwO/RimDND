@@ -125,7 +125,7 @@ public sealed partial class GameProbe : GameComponent
                     Report(comp.Build.Pack()+" "+comp.PowerSummary);
                     if(comp.Wizard==13){
                         comp.ProbeTravelReload(Check);
-                        Report("Complete");UnityEngine.Application.Quit();return;
+                        return;
                     }
                     if(comp.Wizard>=7 && comp.Approaching){
                         Check(!subject.Drafted,"Undrafted caster saved");
@@ -197,6 +197,11 @@ public sealed partial class GameProbe : GameComponent
                     Check(Find.CurrentMap.mapPawns.AllPawnsSpawned.OfType<SummonedPawn>().Any(c.OwnsServant),"Servant remains active after ticks");
                     Report("Complete");UnityEngine.Application.Quit();
                 }
+                return;
+            }
+            if(reload && subject?.GetComp<OriginComp>()?.Wizard==13){
+                if(frames==19)Shot("TeleportOdds");
+                if(frames==22){Report("Complete");UnityEngine.Application.Quit();}
                 return;
             }
             if(reload && subject?.GetComp<OriginComp>()?.Wizard==7){
@@ -442,14 +447,18 @@ public sealed partial class GameProbe : GameComponent
                 }
                 if(frames==260){((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
                     c.ProbeRestoration(Check);c.ProbeLimbs(Check);c.ProbeReturns(Check);c.ProbePrayers(Check);c.ProbeNecro(Check);c.ProbeServant(Check);c.ProbeFamiliar(Check);c.ProbeFey(Check);c.ProbeGround(Check);c.ProbeSaves(Check);c.ProbeApproach(Check);
-                    c.ProbeTravel(Check);Messages.Clear();c.OpenBook();CharacterSheet.ShowGate(subject);}
-                if(frames==262)Shot("ArcaneGate");
-                if(frames==263)CharacterSheet.ShowEarth(subject);
-                if(frames==265)Shot("EarthElemental");
-                if(frames==266){((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
+                    c.ProbeTravel(Check);Messages.Clear();c.PreviewCircle();}
+                if(frames==262)Shot("TeleportationCircle");
+                if(frames==263)c.PreviewLoad();
+                if(frames==265)Shot("LoadCircle");
+                if(frames==266){c.CheckLoading(Check);c.ClearPreview();Find.Selector.Select(subject);c.OpenBook();CharacterSheet.ShowCircle(subject);}
+                if(frames==268)Shot("CircleBook");
+                if(frames==269)CharacterSheet.ShowGate(subject);
+                if(frames==270)Shot("ArcaneGate");
+                if(frames==271){((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
                     subject.drafter.Drafted=true;c.TrayBuild(Check);c.ProbeTrainedSave(Check);new Spellbook(c).ProbeFilters(Check);c.ShowTray(TrayKind.Martial);}
-                if(frames==269)Shot("MartialTray");
-                if(frames==271){Messages.Clear();c.ShowTray(TrayKind.Spells,true);}
+                if(frames==273)Shot("MartialTray");
+                if(frames==274){Messages.Clear();c.ShowTray(TrayKind.Spells,true);}
                 if(frames==278)Shot("SpellTray");
                 if(frames==281){c.ShowTray(TrayKind.Reactions,true);Find.WindowStack.WindowOfType<CombatTray>().EditPolicy("shield");}
                 if(frames==289)Shot("ReactionTray");

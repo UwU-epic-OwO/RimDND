@@ -40,7 +40,7 @@ public sealed partial class OriginComp
     internal void EndConcentration()
     {
         held=null;
-        focusField=null;
+        ClearFocusField();
         if (spells == null || spells.hasteUntil == 0) return;
         spells.hasteUntil = 0;
         Invalidate();
@@ -101,7 +101,7 @@ public sealed partial class OriginComp
     }
 
     static int BaseWarmup(string id) => id switch {
-        "hand"=>30, "earth" or "gate" or "teleport"=>120, "misty"=>15, "door" or "tentacles" or "cloudkill"=>90, "animate"=>180, "chill"=>30, "blight"=>90, "revivify"=>90, "raise"=>240, "resurrect"=>360, "trueReturn"=>480,
+        "circle"=>360, "hand"=>30, "earth" or "gate" or "teleport"=>120, "misty"=>15, "door" or "tentacles" or "cloudkill"=>90, "animate"=>180, "chill"=>30, "blight"=>90, "revivify"=>90, "raise"=>240, "resurrect"=>360, "trueReturn"=>480,
         "lifePrayer" or "food"=>180, "sun" or "strike"=>120,
         "word" or "massWord"=>15, "cure" or "regenerate"=>90,
         "bolt" or "spare" or "sacred"=>30, "armor"=>45, _=>60
@@ -185,6 +185,7 @@ public sealed partial class OriginComp
         spells.target = null;
         spells.body = null;
         spells.handItem=null;
+        spells.worldTile=RimWorld.Planet.PlanetTile.Invalid;
         spells.party=null;
         spells.destination=spells.passengerLanding=IntVec3.Invalid;
         spells.remedy=-1;

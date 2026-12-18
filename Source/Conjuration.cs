@@ -9,6 +9,7 @@ namespace RimDND;
 internal sealed class SpellField : IExposable
 {
     internal System.Collections.Generic.Dictionary<int,int> saves;
+    internal ArcanePortal entrance,exit;
     internal int dc;
     internal string id;
     internal IntVec3 center, drift, gateOrigin;
@@ -18,7 +19,11 @@ internal sealed class SpellField : IExposable
         Scribe_Values.Look(ref dc,"dc");
         Scribe_Values.Look(ref id,"spell");
         Scribe_Values.Look(ref center,"center");
-        if(id=="gate")Scribe_Values.Look(ref gateOrigin,"gateOrigin");
+        if(id=="gate"){
+            Scribe_Values.Look(ref gateOrigin,"gateOrigin");
+            Scribe_References.Look(ref entrance,"entrance");
+            Scribe_References.Look(ref exit,"exit");
+        }
         Scribe_Values.Look(ref drift,"drift");
         Scribe_Values.Look(ref end,"end");
         Scribe_Values.Look(ref rank,"rank",2);
@@ -35,12 +40,12 @@ public sealed partial class OriginComp
         Scribe_Deep.Look(ref greaseField,"rrGrease");
         Scribe_Deep.Look(ref focusField,"rrConcentration");
     }
-    static bool GroundSpell(string id)=>id is "teleport" or "gate" or "fog" or "steel" or "grease" or "web" or "daggers" or "misty" or "door" or "tentacles" or "cloudkill";
+    static bool GroundSpell(string id)=>id is "circle" or "teleport" or "gate" or "fog" or "steel" or "grease" or "web" or "daggers" or "misty" or "door" or "tentacles" or "cloudkill";
     static bool Blink(string id)=>id is "teleport" or "steel" or "misty" or "door";
     static float FieldRadius(string id)=>id switch{
         "fog"=>3.5f,"grease"=>2.5f,"web" or "tentacles"=>3.5f,"daggers"=>1.5f,"cloudkill"=>4.5f,_=>0
     };
-    static int GroundRange(string id)=>id switch{"gate" or "door"=>36,"misty" or "steel"=>12,_=>24};
+    static int GroundRange(string id)=>id switch{"circle"=>6,"gate" or "door"=>36,"misty" or "steel"=>12,_=>24};
     static int DaggerDamage(int rank)=>14+7*(rank-2);
     void ChooseDaggers(){
         var options=new System.Collections.Generic.List<FloatMenuOption>();
@@ -105,7 +110,14 @@ public sealed partial class OriginComp
         return IntVec3.Invalid;
     }
     void AimGround(string id,int rank){
-        if(id=="teleport" && ChooseParty(rank))return;
+        if(id=="circle"){PlanJourney(true);return;}
+        if(id=="teleport"){
+            Find.WindowStack.Add(new FloatMenu(new(){
+                new FloatMenuOption("Local teleport",()=>{if(!ChooseParty(rank))AimLanding(id,rank,null);}),
+                new FloatMenuOption("World teleport · assemble a party",()=>PlanJourney(false))
+            }));
+            return;
+        }
         if(id=="door" && Caster.Spawned){
             var choices=Caster.Map.mapPawns.AllPawnsSpawned.Where(DoorPassenger)
                 .Select(p=>new FloatMenuOption("Take "+p.LabelShortCap+(p.Downed?" (downed)":""),()=>AimLanding(id,rank,p))).ToList();
@@ -149,6 +161,7 @@ public sealed partial class OriginComp
     }
     bool ReleaseGround(string id,int rank){
         var cell=spells.destination;
+        if(id=="circle")return ReleaseCircle(cell);
         var passenger=spells.target;
         var landing=spells.passengerLanding;
         var party=spells.party;
@@ -199,7 +212,7 @@ public sealed partial class OriginComp
         (c==center || GenSight.LineOfSight(center,c,map,true));
     void TickFields(){
         if(focusField!=null){
-            if(!Ready || !Active || PowerTick>=focusField.end)focusField=null;
+            if(!Ready || !Active || PowerTick>=focusField.end)ClearFocusField();
             else Pulse(focusField);
         }
         if(greaseField!=null){

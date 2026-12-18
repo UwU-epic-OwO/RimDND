@@ -1,0 +1,43 @@
+<Defs>
+  <ThingDef ParentName="BuildingBase">
+    <defName>RimRealms_Circle</defName>
+    <thingClass>RimDND.TransitCircle</thingClass>
+    <label>teleportation circle</label>
+    <description>A seal of passage inscribed by a Wizard. Load passengers and cargo here, then send them to the selected destination.</description>
+    <graphicData>
+      <texPath>Things/RimRealms/Circle</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(3,3)</drawSize>
+    </graphicData>
+    <rotatable>false</rotatable>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>FloorEmplacement</altitudeLayer>
+    <passability>Standable</passability>
+    <castEdgeShadows>false</castEdgeShadows>
+    <fillPercent>0</fillPercent>
+    <building>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+    </building>
+    <statBases>
+      <MaxHitPoints>200</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <comps>
+      <li Class="CompProperties_Transporter">
+        <massCapacity>500</massCapacity>
+        <max1PerGroup>true</max1PerGroup>
+        <canChangeAssignedThingsAfterStarting>true</canChangeAssignedThingsAfterStarting>
+        <shouldTickContents>true</shouldTickContents>
+      </li>
+    </comps>
+    <inspectorTabs><li>ITab_ContentsTransporter</li></inspectorTabs>
+  </ThingDef>
+  <JobDef>
+    <defName>RimRealms_Inscribe</defName>
+    <driverClass>RimDND.InscribeDriver</driverClass>
+    <reportString>Inscribing TargetA.</reportString>
+    <suspendable>false</suspendable>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+  </JobDef>
+</Defs>

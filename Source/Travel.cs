@@ -32,10 +32,10 @@ public sealed partial class OriginComp
         var cells=Arrivals(center,3,false).Take(party.Count).ToArray();
         return cells.Length==party.Count?cells:null;
     }
-    static void Transport(Pawn p,IntVec3 landing){
+    static void Transport(Pawn p,IntVec3 landing,bool endJob=true){
         CombatFeedback.Play(BattleCue.Haste,p.DrawPos,p.Map,false);
         p.Position=landing;
-        p.Notify_Teleported();
+        p.Notify_Teleported(endJob);
         CombatFeedback.Play(BattleCue.Dash,p.DrawPos,p.Map);
     }
     IntVec3 GateExit(SpellField gate,Pawn p){
@@ -63,7 +63,8 @@ public sealed partial class OriginComp
             canTargetPawns=true,canTargetBuildings=false,validator=t=>GateExit(gate,t.Thing as Pawn).IsValid
         },t=>Traverse(gate,t.Thing as Pawn))
     };
-    static void DrawGate(SpellField gate,Map map){
+    void DrawGate(SpellField gate,Map map){
+        EnsurePortals(gate,map);
         if(PowerTick<gate.nextVisual)return;
         gate.nextVisual=PowerTick+12;
         if(map!=Find.CurrentMap)return;

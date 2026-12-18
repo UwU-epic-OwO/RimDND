@@ -841,7 +841,7 @@ When loading an older save, duplicate training changes to an available proficien
 | 6 | No new base feature. Check your subclass below. |
 | 7 | [Blight](README.md#wizard-necromancy)<br>[Dimension Door, Black Tentacles and Summon Elemental](README.md#wizard-conjuration) |
 | 8 | **Ability improvement** · +2 points |
-| 9 | [Cloudkill and Steel Wind Strike](README.md#wizard-conjuration) |
+| 9 | [Cloudkill, Steel Wind Strike and Teleportation Circle](README.md#wizard-conjuration) |
 | 10 | No new base feature. Check your subclass below. |
 | 11 | [Arcane Gate](README.md#wizard-conjuration) |
 | 12 | **Ability improvement** · +2 points |

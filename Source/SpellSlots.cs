@@ -14,6 +14,7 @@ public sealed class SpellState : IExposable
     internal float shield;
     internal string cast;
     internal int rank, release;
+    internal RimWorld.Planet.PlanetTile worldTile=RimWorld.Planet.PlanetTile.Invalid;
     internal Thing handItem;
     internal List<Pawn> party;
     internal IntVec3 origin, destination=IntVec3.Invalid;
@@ -38,6 +39,7 @@ public sealed class SpellState : IExposable
         Scribe_Values.Look(ref rank,"rank");
         Scribe_Values.Look(ref release,"release");
         Scribe_Values.Look(ref origin,"origin");
+        Scribe_Values.Look(ref worldTile,"rrWorldTile",RimWorld.Planet.PlanetTile.Invalid);
         Scribe_References.Look(ref handItem,"handItem");
         Scribe_Collections.Look(ref party,"rrParty",LookMode.Reference);
         Scribe_Values.Look(ref destination,"rrDestination",IntVec3.Invalid);

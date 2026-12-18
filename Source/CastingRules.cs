@@ -8,7 +8,7 @@ public sealed partial class OriginComp
 {
     static bool NeedsVoice(string id)=>id!="steel";
     const float ComponentMinimum=.25f;
-    static bool NeedsHands(string id)=>id is not ("word" or "massWord" or "lifePrayer" or "misty" or "door" or "teleport");
+    static bool NeedsHands(string id)=>id is not ("word" or "massWord" or "lifePrayer" or "misty" or "door" or "teleport" or "circle");
     internal static bool OptionalRitual(string id)=>id is "repose" or "silence";
     internal static bool Ritual(string id,int rank)=>id is "unseen" or "familiar" || rank==0 && OptionalRitual(id);
     static bool ReusableFocus(string id)=>id is "holyAura" or "bless" or "earth";

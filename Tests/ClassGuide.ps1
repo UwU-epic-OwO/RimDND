@@ -232,7 +232,7 @@ foreach ($path in $paths) {
                 $row.Add("[$($names[$rank])](README.md#wizard-necromancy)")
             }
             if (!$sub -and $path -eq 'Wizard' -and $rank -in 1,3,5,7,9,11,13) {
-                $spatial = @{1='Mage Hand, Find Familiar, Unseen Servant, Fog Cloud and Grease';3='Misty Step, Web and Cloud of Daggers';5='Summon Fey';7='Dimension Door, Black Tentacles and Summon Elemental';9='Cloudkill and Steel Wind Strike';11='Arcane Gate';13='Teleport'}
+                $spatial = @{1='Mage Hand, Find Familiar, Unseen Servant, Fog Cloud and Grease';3='Misty Step, Web and Cloud of Daggers';5='Summon Fey';7='Dimension Door, Black Tentacles and Summon Elemental';9='Cloudkill, Steel Wind Strike and Teleportation Circle';11='Arcane Gate';13='Teleport'}
                 $row.Add("[$($spatial[$rank])](README.md#wizard-conjuration)")
             }
             $thirdCaster = $sub -in 'Eldritch Knight','Arcane Trickster'

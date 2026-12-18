@@ -71,8 +71,9 @@ public sealed partial class OriginComp
         ("hold","Hold Person",2,151,"Enchantment","You bind a humanlike foe in place. While held, the creature cannot move, attack or cast spells. A successful Wisdom save frees it."),
         ("hand","Mage Hand",0,152,"Conjuration","A spectral hand brings you a loose item you can see. It carries up to 5 kg from a stack and leaves the rest in place. You cannot take corpses, forbidden goods, burning items or supplies reserved for a job."),
         ("earth","Summon Elemental",4,153,"Conjuration","You call an earth elemental to mine, build and defend your colony. You can draft it and give it equipment. You can have only one earth elemental at a time."),
-        ("gate","Arcane Gate",6,154,"Conjuration","You link the ground at your feet to a visible point more than 3 cells away. Use Traverse Gate to send yourself or an ally through either portal, even if downed."),
-        ("teleport","Teleport",7,155,"Conjuration","You vanish and reappear at an explored point on this map. You can bring up to eight drafted or downed allies you can see within 4 cells. Each arrives in a separate space near you.")
+        ("gate","Arcane Gate",6,154,"Conjuration","You link the ground at your feet to a visible point more than 3 cells away. Right-click a portal to walk through it with your load. Use Traverse Gate to move a downed ally."),
+        ("teleport","Teleport",7,155,"Conjuration","Choose a point on this map or take a party across the world. Up to eight companions can travel with you. On a world journey, you may bring as much cargo as the party can carry."),
+        ("circle","Teleportation Circle",5,156,"Conjuration","You inscribe a circle linked to a permanent settlement on this world layer. Load travelers and supplies, then send them together. You may stay behind.")
     };
     internal int DivineRank=>Math.Min(9,((build?.Rank(PathClass.Cleric)??0)+1)/2);
     internal bool HasBook=>Active && (ArcaneRank>0 || DivineRank>0);

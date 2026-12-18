@@ -9,7 +9,7 @@ public sealed partial class OriginComp
 {
     static bool Concentration(string id)=>id is "gate" or "hold" or "haste" or "web" or "daggers" or "tentacles" or "cloudkill";
     static string Duration(string id)=>id switch{
-        "gate"=>"60 seconds", "hold"=>"24 seconds",
+        "circle"=>"Until used or dismissed", "gate"=>"60 seconds", "hold"=>"24 seconds",
         "armor" or "deathWard" or "earth" or "fey"=>"6 colony hours",
         "shield" or "chill"=>"6 seconds",
         "haste" or "mirror"=>"20 seconds",
@@ -24,7 +24,7 @@ public sealed partial class OriginComp
     static string SpellRange(string id){
         if(id is "shield" or "haste" or "armor" or "unseen" or "familiar" or "earth" or "fey" or "falseLife" or
             "mirror" or "food" or "spirits" or "blade" or "weapon")return "Self";
-        if(id=="teleport")return "Anywhere on this map";
+        if(id=="teleport")return "Local or world · same layer";
         if(id=="hand")return "12 cells";
         float reach=GroundSpell(id)?GroundRange(id):ManualRange(id);
         string range=reach<2?"Touch":$"{reach} cells";
@@ -77,7 +77,11 @@ public sealed partial class OriginComp
         if(id=="door")yield return ("Passenger","Choose an adjacent ally before selecting your destination. If either landing is blocked, you keep the spell slot.");
         if(id=="steel")yield return ("Destination","Choose an empty cell beside a foe. The spell favors enemies closest to that cell.");
         if(id=="gate")yield return ("Passage","Cross for free from within 1.5 cells. The exit must be clear.");
-        if(id=="teleport")yield return ("Passengers","Choose your party before aiming. If anyone leaves your reach or the group cannot land together, you keep the slot.");
+        if(id=="circle")yield return ("Passage","Circles always reach their mark. Bind a circle to reuse it. Each new passage requires another casting.");
+        if(id=="teleport"){
+            yield return ("Local","Bring drafted or downed allies you can see within 4 cells to explored ground.");
+            yield return ("World","Choose a destination, then gather at the rune. The odds appear before you commit. A miss lands you up to three tiles away.");
+        }
         if(id=="earth")yield return ("Training","Mining 14, Construction 12 and Melee 12. When the elemental departs, it leaves its equipment behind.");
         if(id=="fey")yield return ("Training","Plants 12, Melee 10 and Shooting 6. The spirit leaves its equipment behind when it departs.");
         if(OptionalRitual(id))yield return ("Ritual","Right-click the spell in the tray to cast it without spending a slot.");

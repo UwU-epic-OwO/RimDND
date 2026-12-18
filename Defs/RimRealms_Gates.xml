@@ -1,0 +1,22 @@
+<Defs>
+  <ThingDef>
+    <defName>RimRealms_ArcanePortal</defName>
+    <label>arcane gate</label>
+    <description>Right-click with a colonist selected to walk through this portal with anything they carry. The portals vanish when the caster loses concentration.</description>
+    <thingClass>RimDND.ArcanePortal</thingClass>
+    <category>Ethereal</category>
+    <altitudeLayer>FloorEmplacement</altitudeLayer>
+    <drawerType>None</drawerType>
+    <tickerType>Normal</tickerType>
+    <selectable>true</selectable>
+    <useHitPoints>false</useHitPoints>
+    <noRightClickDraftAttack>true</noRightClickDraftAttack>
+  </ThingDef>
+  <JobDef>
+    <defName>RimRealms_UseGate</defName>
+    <driverClass>RimDND.GateDriver</driverClass>
+    <reportString>walking through the arcane gate.</reportString>
+    <dropThingBeforeJob>false</dropThingBeforeJob>
+    <carryThingAfterJob>true</carryThingAfterJob>
+  </JobDef>
+</Defs>

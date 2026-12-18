@@ -6,17 +6,21 @@ namespace RimDND;
 [Verse.StaticConstructorOnStartup]
 internal sealed class DivineArt
 {
-    internal const int Count=56;
+    internal const int Count=57;
     static readonly Texture2D[] cache=new Texture2D[Count];
     const int N=128;
     const int Ink=0x18151e,Gold=0xe8b96b,Light=0xfff5d6,Bronze=0xa46234,Mint=0xa2e1bf,
         Teal=0x37857d,Rose=0xe48779,Ruby=0x9e3949,Sky=0x97cfe3,Violet=0x9276ba,Flame=0xd85c32;
     readonly Color32[] pixels=new Color32[N*N];
 
+    internal static Texture2D Icon(int index){
+        if(!cache[index])cache[index]=new DivineArt().Paint(index);
+        return cache[index];
+    }
+
     internal static void Draw(int i,float x,float y,float size,float brightness)
     {
-        if(!cache[i]) cache[i]=new DivineArt().Paint(i);
-        IconFinish.Draw(cache[i],new Rect(0,0,1,1),x,y,size,brightness);
+        IconFinish.Draw(Icon(i),new Rect(0,0,1,1),x,y,size,brightness);
     }
 
     static Color32 Dye(int rgb,byte alpha=255)=>new((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,alpha);
@@ -573,6 +577,17 @@ internal sealed class DivineArt
                     Star(x,10,7,Gold);
                 }
                 Shape(Light,12,36,24,25,24,33,40,33,40,25,52,36,40,47,40,39,24,39,24,47);
+                break;
+            case 56: // Teleportation Circle
+                Ring(32,32,30,3,Gold);
+                Ring(32,32,23,2,Sky);
+                Shape(Teal,32,8,53,44,11,44);
+                Shape(Ink,32,14,48,41,16,41);
+                Shape(Sky,32,56,11,20,53,20);
+                Shape(Ink,32,50,16,23,48,23);
+                Star(32,32,11);
+                Star(32,6,6,Gold);
+                Star(32,58,6,Gold);
                 break;
             case 55: // Teleport
                 Ring(17,46,13,4,Violet);

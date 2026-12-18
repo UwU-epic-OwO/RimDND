@@ -97,6 +97,9 @@ internal static class Registry
     internal static readonly List<StatDef> Affected = new();
     static Registry()
     {
+        var caravan=WorldObjectDefOf.Caravan;
+        caravan.comps=caravan.comps==null?new():new(caravan.comps);
+        caravan.comps.Add(new WorldObjectCompProperties{compClass=typeof(CaravanMagic)});
         var tab = InspectTabManager.GetSharedInstance(typeof(AttributeTab));
         foreach (ThingDef race in DefDatabase<ThingDef>.AllDefsListForReading)
         {
