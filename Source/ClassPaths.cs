@@ -18,7 +18,7 @@ public sealed partial class ClassWindow
         internal PathRow(string title,int ranks){ name=title; earned=ranks; }
         internal void Add(int n,int icon,string title,string description,string state,Color color)
             => cells[n].Add(new Unlock{icon=icon,title=title,description=description,state=state,color=color});
-        internal float Height=>Math.Max(46,10+cells.Max(c=>c.Count)*32);
+        internal float Height=>Math.Max(46,6+cells.Max(c=>c.Count)*38);
     }
     internal sealed class Unlock
     {
@@ -38,7 +38,6 @@ public sealed partial class ClassWindow
         Highlight((int)path,Math.Min(3,Rank),0);
         if(requestedRank>0)
         {
-            firstRank=Math.Max(1,requestedRank-2);
             var cells=paths[selectedRow].cells;
             int nearest=Enumerable.Range(1,20).Where(n=>cells[n].Count>0)
                 .OrderBy(n=>Math.Abs(n-requestedRank)).First();
@@ -48,7 +47,9 @@ public sealed partial class ClassWindow
     internal void Highlight(int row,int n,int index)
     {
         selectedRow=row;selectedRank=n;selectedIndex=index;
+        revealSelection=true;
     }
+    bool revealSelection;
     internal void ReturnToBuild()=>paths=null;
     internal void ScrollPaths(float offset)=>pathScroll.y=offset;
     internal float PathOffset=>pathScroll.y;
@@ -72,45 +73,61 @@ public sealed partial class ClassWindow
         void Proposal(int n,int icon,string title,string text)
             =>row.Add(n,icon,title,text,"Proposed   /   Unavailable",new Color(.47f,.49f,.54f));
         foreach(int n in new[]{4,8,12,16})
-            Proposal(n,11,"Feat or ability increase","Choose a feat or improve your ability scores. The available options are still in design.");
+            Proposal(n,FeatureArt.ASI,"ASI or feat","Ability Score Improvement (ASI) raises your ability scores. Alternatively, choose a feat.");
         if(c==PathClass.Fighter)
         {
-            Proposal(5,0,"Extra Attack","Shorter attack recovery for sustained weapon combat.");
-            Proposal(11,0,"Extra Attack II","Further improve attack speed with equipped weapons.");
-            Proposal(17,6,"Greater Action Surge","Gain another burst of speed before you need to recharge.");
-            Proposal(20,5,"Legendary fighter","Reach the highest tier of sustained weapon attacks.");
+            Proposal(5,FeatureArt.Attack,"Extra Attack","Shorter attack recovery for sustained weapon combat.");
+            Proposal(11,FeatureArt.Attack,"Extra Attack II","Further improve attack speed with equipped weapons.");
+            Proposal(17,FeatureArt.Surge,"Surge II","Gain another burst of speed before you need to recharge.");
+            Proposal(20,FeatureArt.Champion,"Legend","Reach the highest tier of sustained weapon attacks.");
         }
         else
         {
-            Proposal(5,7,"Fireball","Unlock an area spell that can ignite targets and terrain. Allies in the blast are at risk.");
-            Proposal(5,1,"Haste","Temporarily accelerate movement, work, aiming and attacks.");
-            Proposal(11,9,"Sixth-tier magic","Unlock higher-tier spell choices in the spellbook.");
-            Proposal(17,9,"Ninth-tier magic","Unlock the most powerful spells, including large-scale battlefield magic.");
-            Proposal(20,3,"Signature spells","Specialize in favorite spells to cast them more often.");
+            Proposal(5,FeatureArt.Fireball,"Fireball","Unlock an area spell that can ignite targets and terrain. Allies in the blast are at risk.");
+            Proposal(5,FeatureArt.Haste,"Haste","Temporarily accelerate movement, work, aiming and attacks.");
+            for(int tier=3;tier<=9;tier++)
+                Proposal(2*tier-1,FeatureArt.Slot,$"Tier {tier} slots",$"Unlock tier {tier} spell slots. Ranked slots are planned. The current build uses a shared pool.");
+            Proposal(20,FeatureArt.Book,"Signature spells","Specialize in favorite spells to cast them more often.");
         }
         return row;
     }
     void DrawPaths(float w,float h)
     {
         Fill(0,0,w,h,Dark);
-        const float left=138, top=81;
+        const float left=122, top=121;
         float width=w-left-24;
-        int count=Math.Clamp((int)(width/36),1,20);
+        int count=Math.Clamp((int)(width/162),1,5);
+        if(revealSelection && (selectedRank<firstRank || selectedRank>=firstRank+count))
+            firstRank=1+(selectedRank-1)/count*count;
+        revealSelection=false;
         firstRank=Math.Clamp(firstRank,1,21-count);
         float step=width/count;
         TextAt(14,5,175,36,"Class paths",Gold,TextAnchor.MiddleLeft,true);
-        TextAt(188,6,w-300,34,"Compare class ranks independently of character level.",Theme.Muted);
+        TextAt(178,6,w-390,34,"Each row follows one class, independent of total level.",Theme.Muted);
+        TextAt(w-220,6,105,34,$"{firstRank}–{firstRank+count-1} of 20",Gold,Right);
         if(count<20)
         {
             if(Pick(new Rect(w-102,7,42,30),"<",false,"Earlier ranks",firstRank>1)) firstRank=Math.Max(1,firstRank-count);
             if(Pick(new Rect(w-53,7,42,30),">",false,"Later ranks",firstRank+count<=20)) firstRank=Math.Min(21-count,firstRank+count);
         }
-        Fill(10,45,w-20,33,Theme.Row);
-        TextAt(19,45,left-22,33,"Class rank",Gold);
+        TextAt(16,44,left-18,33,"Jump to rank",Theme.Muted);
+        for(int n=1;n<=20;n++)
+        {
+            var jump=new Rect(left+(n-1)*width/20,44,width/20-2,31);
+            bool onPage=n>=firstRank && n<firstRank+count;
+            Widgets.DrawBoxSolid(jump,onPage ? Theme.Selected : Theme.Row);
+            if(onPage) Fill(jump.x,jump.yMax-2,jump.width,2,Gold);
+            Widgets.DrawHighlightIfMouseover(jump);
+            TextAt(jump.x,jump.y,jump.width,30,n.ToString(),onPage?Gold:Light,Mid);
+            if(Widgets.ButtonInvisible(jump)) firstRank=Math.Min(21-count,1+(n-1)/count*count);
+        }
+        Fill(10,86,w-20,33,Theme.Row);
+        TextAt(19,86,left-22,33,"Class rank",Gold);
         for(int n=firstRank;n<firstRank+count;n++)
-            TextAt(left+(n-firstRank)*step,45,step-2,33,n.ToString(),n==selectedRank?Gold:Light,Mid);
-        float viewport=h-top-152;
-        float total=paths.Sum(p=>p.Height);
+            TextAt(left+(n-firstRank)*step,86,step-2,33,"Rank "+n,n==selectedRank?Gold:Light,Mid);
+        float viewport=Math.Max(46,h-top-143);
+        float surplus=Math.Max(0,viewport-paths.Sum(p=>p.Height))/paths.Length;
+        float total=paths.Sum(p=>p.Height)+surplus*paths.Length;
         pathScroll.y=Math.Clamp(pathScroll.y,0,Math.Max(0,total-viewport));
         Widgets.BeginScrollView(new Rect(0,top,w,viewport),ref pathScroll,new Rect(0,0,w-18,total));
         try
@@ -119,12 +136,12 @@ public sealed partial class ClassWindow
             for(int r=0;r<paths.Length;r++)
             {
                 var row=paths[r];
-                float rh=row.Height;
+                float rh=row.Height+surplus;
                 if(y+rh>=pathScroll.y && y<=pathScroll.y+viewport)
                 {
                     Fill(10,y,left-13,rh-3,r==selectedRow?Theme.Selected:Theme.Row);
-                    TextAt(18,y,left-45,rh-3,row.name,r==selectedRow?Gold:Light);
-                    TextAt(left-30,y,24,rh-3,row.earned.ToString(),Green,Mid);
+                    TextAt(16,y+rh/2-24,left-20,24,row.name,r==selectedRow?Gold:Light,Mid);
+                    TextAt(16,y+rh/2,left-20,21,"Rank "+row.earned,Green,Mid);
                     TooltipHandler.TipRegion(new Rect(10,y,left-13,rh-3),row.name+"   /   "+row.earned+" ranks earned");
                     for(int n=firstRank;n<firstRank+count;n++)
                     {
@@ -135,16 +152,30 @@ public sealed partial class ClassWindow
                         for(int k=0;k<items.Count;k++)
                         {
                             var item=items[k];
-                            var b=new Rect(x+(step-32)/2,y+(rh-items.Count*32)/2+32*k,30,30);
+                            float spacing=Math.Min(52,(rh-4)/items.Count);
+                            var b=new Rect(x+2,y+(rh-items.Count*spacing)/2+spacing*k,step-6,spacing-3);
                             bool selected=r==selectedRow && n==selectedRank && k==selectedIndex;
-                            Widgets.DrawBoxSolid(b,Dark);
-                            if(selected)
+                            Color accent=item.icon switch {
+                                FeatureArt.ASI=>new Color(.52f,1f,.69f),
+                                FeatureArt.Attack=>new Color(1f,.72f,.45f),
+                                FeatureArt.Slot=>new Color(.54f,.84f,1f),
+                                _=>Color.clear
+                            };
+                            bool major=accent.a>0;
+                            if(major)
                             {
-                                Fill(b.x,b.y,b.width,2,Light);
-                                Fill(b.x,b.yMax-2,b.width,2,Light);
+                                Widgets.DrawBoxSolid(b,new Color(accent.r,accent.g,accent.b,.12f));
+                                Fill(b.x,b.y,3,b.height,accent);
                             }
+                            if(selected) Fill(b.x,b.yMax-2,b.width,2,Gold);
                             Widgets.DrawHighlightIfMouseover(b);
-                            AbilityMarks.Draw(item.icon,b.x+3,b.y+3,24,item.color);
+                            bool future=n>row.earned && item.color!=Gold;
+                            float size=Math.Min(b.height,major?39:33);
+                            FeatureArt.Draw(item.icon,b.x+5,b.y+(b.height-size)/2,size,selected||major||!future ? 1f:.78f);
+                            Text.WordWrap=true;Text.Font=GameFont.Small;Text.Anchor=TextAnchor.MiddleLeft;
+                            GUI.color=major?accent:selected?Gold:future?new Color(.78f,.81f,.84f):item.color;
+                            Widgets.Label(new Rect(b.x+47,b.y,b.width-48,b.height),item.title);
+                            Text.WordWrap=false;GUI.color=Color.white;
                             TooltipHandler.TipRegion(b,row.name+" "+n+"   /   "+item.title+"\n"+item.state+"\n"+item.description);
                             if(Widgets.ButtonInvisible(b)) Highlight(r,n,k);
                         }
@@ -154,12 +185,20 @@ public sealed partial class ClassWindow
             }
         }
         finally { Widgets.EndScrollView(); }
-        float bottom=h-146;
-        TextAt(16,bottom,w-32,30,"Green   Earned        Gold   Next        Grey   Forecast        Ranks 4–20 are proposals only. Dots mark undecided ranks.",Theme.Muted);
+        float bottom=h-141;
+        void Key(float x,int icon,string label)
+        {
+            FeatureArt.Draw(icon,x,bottom+3,24);
+            TextAt(x+30,bottom,116,30,label,Light);
+        }
+        Key(16,FeatureArt.ASI,"ASI or feat");
+        Key(151,FeatureArt.Attack,"Extra Attack");
+        Key(298,FeatureArt.Slot,"Spell slots");
+        TextAt(436,bottom,w-458,30,"Ranks 4–20 are proposals only.",Theme.Muted,Right);
         var current=paths[selectedRow];
         var info=current.cells[selectedRank][selectedIndex];
         Fill(10,bottom+35,w-20,101,Theme.Row);
-        AbilityMarks.Draw(info.icon,24,bottom+60,48,Gold);
+        FeatureArt.Draw(info.icon,21,bottom+57,54);
         TextAt(88,bottom+39,w-398,34,current.name+" "+selectedRank+"    /    "+info.title,Gold,TextAnchor.MiddleLeft,true);
         TextAt(w-304,bottom+40,278,32,info.state,Light,Right);
         Text.WordWrap=true;Text.Anchor=TextAnchor.UpperLeft;Text.Font=GameFont.Small;

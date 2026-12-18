@@ -90,7 +90,7 @@ public sealed partial class OriginComp
                 defaultLabel=Active ? "Level up" : "Choose class",
                 defaultDesc=Active ? "Choose the next level for this colonist." :
                     "First level is free. Keep existing attributes, skills and passions.",
-                icon=AbilityMarks.Icons[5],groupable=false,action=OpenPlanner
+                icon=FeatureArt.Atlas,iconTexCoords=FeatureArt.UV(FeatureArt.Level),groupable=false,action=OpenPlanner
             };
         if(Active) foreach(var power in PowerGizmos()) yield return power;
     }

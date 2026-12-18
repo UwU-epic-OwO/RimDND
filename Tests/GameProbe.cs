@@ -161,9 +161,11 @@ public sealed class GameProbe : GameComponent
                 if(frames==84){
                     planner.ViewPaths();
                     Check(!planner.Confirm(),"path preview blocks confirmation");
-                    planner.Highlight(1,5,1);
+                    planner.Highlight(1,5,2);
                 }
-                if(frames==92) Shot("ClassPaths");
+                if(frames==88) Shot("ClassPaths");
+                if(frames==90) planner.Highlight(1,17,0);
+                if(frames==94) Shot("LatePaths");
                 if(frames==96){
                     string[] names={"Fighter","Wizard","Barbarian","Bard","Cleric","Druid","Monk","Paladin","Ranger","Rogue","Sorcerer","Warlock"};
                     var rows=names.Select((name,j)=>{
@@ -185,10 +187,10 @@ public sealed class GameProbe : GameComponent
                 }
                 if(frames==107){
                     planner.ReturnToBuild();
-                    planner.ClassOffset=340;
+                    planner.ClassOffset=560;
                 }
                 if(frames==112){
-                    Check(planner.ClassOffset==340,"compact grid reaches last two rows");
+                    Check(planner.ClassOffset==560,"compact grid reaches last two rows");
                     Shot("CompactStress");
                 }
                 if(frames==115)
