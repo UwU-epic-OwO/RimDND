@@ -2,11 +2,18 @@
 
 RimWorld 1.7.5041, Core only. Enable **RimDND — Attributes and Classes** in Mods, restart, then select a pawn on a map and open **Attributes**. The package ID is unchanged. Make a backup before testing on a long-running save.
 
-## Ability design preview
+## Combat trays
 
-[Try the three combat trays](Design/AbilityTray.html) in a browser from a local checkout. [Read the proposed magic system](Design/Abilities.md) or [browse the class conversions](Design/ClassActions.md). Left-click to cast, right-click to configure Auto and pause all automation without losing your choices. Try a light hit and heavy spell with Balanced Shield, or Defeat enemy with Balanced Lunging Attack. Use +6 s to progress time while paused. This is an interactive design draft. The game still uses the current class powers. Run node Tests/AbilityTray.cjs to check the simulation.
+Select a classed colonist and open **Martial**, **Spells** or **Reactions** beside the draft command. Only available categories appear. **Details** expands the compact controls into a decorated panel with descriptions. Neither view pauses combat. With multiple pawns selected, click the name to switch the acting pawn.
 
-[Preview image](Screenshots/AbilityTray.png)
+- Left-click an ability to use it. Right-click to choose Off, Cautious, Balanced or Eager. Each menu explains the trigger. **Reserve last** protects the last charge or eligible slot from automatic use.
+- Automation starts off per ability and requires a drafted pawn. The **Auto** command pauses or resumes all automatic actions without changing individual preferences. Manual orders stay available. Reactions never open a prompt.
+- Action Surge and War Priest make an extra adjacent melee strike during recovery. Battle Masters choose their first maneuver during leveling and learn two more from Martial. Choices include Parry, Precision Attack, Quick Toss and Lunging Attack.
+- The first arcane spells are Fire Bolt, Mage Armor, Shield, Scorching Ray and self-targeted Haste. The spell tray shows shared slots by rank. Fire can hit allies and start fires. Automated attacks check the lane and target area again at release. Moving targets and spreading fire remain dangerous. Ordinary armor works with Mage Armor. A shield belt suspends the ward.
+
+[Quick spells](Screenshots/QuickSpells.png) · [Martial](Screenshots/MartialTray.png) · [Spell details](Screenshots/SpellTray.png) · [Shield settings](Screenshots/ReactionTray.png)
+
+See the [class guide](CLASS_GUIDE.md) for current mechanics. The [interactive prototype](Design/AbilityTray.html), [magic design](Design/Abilities.md) and [class conversions](Design/ClassActions.md) also cover planned content.
 
 ## Class progression
 
@@ -15,10 +22,9 @@ Select a free humanlike colonist on a map and use **Choose class**. The first le
 - All twelve classes share a 20-level limit. Each class offers four subclasses at its own rank 3. See the [class guide](CLASS_GUIDE.md) for individual benefits and decisions. Native skills, passions and origins stay intact.
 - Click a named feature to inspect its effects. **Compare classes** shows independent ranks. Click future classes on the timeline to test a different route. Predictions do not spend XP. Grey reserved features have no effect.
 - All learned proficiency bonuses grow together at character levels 5, 9, 13 and 17. Extra Attack divides melee and ranged cooldowns by the best unlocked multiplier. Multiple classes granting Extra Attack do not multiply it again.
-- Spend two points per ASI on the Attributes page, up to 20 per ability. ASIs occur at class ranks 4, 8, 12 and 16, plus Fighter 6 and 14 and Rogue 10. Rank 19 leaves the epic feat open. Feats, ranked spell slots and spell-only features are deferred. Some caster branches have little or no immediate benefit.
+- Spend two points per ASI on the Attributes page, up to 20 per ability. ASIs occur at class ranks 4, 8, 12 and 16, plus Fighter 6 and 14 and Rogue 10. Rank 19 leaves the epic feat open. Feats and additional spell lists are deferred. Some caster branches have little or no immediate benefit.
 - Every 250 ticks, qualifying work grants 20 XP up to 2,000 per day. Recent hostile combat grants 50 XP instead, without a daily limit. Defeat XP is also uncapped. Hover the level crest for daily totals and the latest split. The [advancement table](CLASS_GUIDE.md#experience) reaches level 20 at 355,000 XP. In developer mode use **DEV +level XP** for accelerated testing.
 - Active powers appear as pawn commands. Wild Shape applies a temporary bear combat profile while keeping the pawn's race and graphics. Most passive features translate directly into vanilla stat modifiers. Enemy classes are outside this release.
-- The original Wizard playtest still has Fire Bolt, Mage Armor and Scorching Ray. Fire spells can hit allies and ignite targets. Ordinary armor works with Mage Armor. A shield belt suspends it. Wizard charges remain a single pool.
 
 [First class](Screenshots/ChooseClass.png) · [Subclass](Screenshots/Subclass.png) · [Maneuver](Screenshots/Maneuver.png) · [Spend points](Screenshots/SpendPoints.png) · [Overview](Screenshots/ClassOverview.png) · [Level 20](Screenshots/Level20.png) · [Compare classes](Screenshots/ClassPaths.png)
 

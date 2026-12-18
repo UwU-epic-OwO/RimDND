@@ -7,10 +7,10 @@ public static partial class ClassCatalog
     static void Decisions()
     {
         // Legacy builds take the first option. Keep the former passive first when replacing one.
-        Option("Quick Toss", "Recover from swings and acquire targets faster.", "MeleeCooldownFactor", -10, "AimingDelayFactor", -8);
-        Option("Parry", "Absorb hits and regain your footing sooner.", "IncomingDamageFactor", -8, "StaggerDurationFactor", -15);
-        Option("Precision Attack", "Take aim and recover between bursts faster.", "AimingDelayFactor", -12, "RangedCooldownFactor", -7);
-        Option("Lunging Attack", "Close the gap and hit harder.", "MoveSpeed", 7, "MeleeDamageFactor", 12);
+        Option("Quick Toss", "Spend one Superiority Die to throw a pilum at a hostile pawn within 8 cells.");
+        Option("Parry", "Guard for 3 seconds. Spend one die only on blocking a melee hit.");
+        Option("Precision Attack", "Arm the next attack for up to 10 seconds. Spend one die at release for extra accuracy.");
+        Option("Lunging Attack", "Approach a hostile pawn within 3 cells and spend one die on a melee strike.");
         Decision(Fighter, 3, "Battle Master", "Combat Superiority", "Maneuver", "Quick Toss", "Parry", "Precision Attack", "Lunging Attack");
 
         Option("Bear", "Take less damage from incoming attacks.", "IncomingDamageFactor", -10);

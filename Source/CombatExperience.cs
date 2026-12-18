@@ -11,6 +11,7 @@ public sealed partial class OriginComp
     // Only allocate on an opponent who actually exchanges blows with a classed colonist.
     Dictionary<int,int> contacts;
     bool paidDefeat;
+    int lastStriker, lastStrikeTick;
     int combatToday;
     string lastReward;
     internal string XpSummary =>
@@ -22,6 +23,8 @@ public sealed partial class OriginComp
 
     void ExposeDefeat()
     {
+        Scribe_Values.Look(ref lastStriker,"rdStriker");
+        Scribe_Values.Look(ref lastStrikeTick,"rdStrikeTime");
         Scribe_Values.Look(ref paidDefeat,"rimDndDefeated");
         if(Scribe.mode!=LoadSaveMode.Saving || contacts?.Count>0)
             Scribe_Collections.Look(ref contacts,"rimDndContacts",LookMode.Value,LookMode.Value);
@@ -36,17 +39,30 @@ public sealed partial class OriginComp
     {
         if(attacker==null || !attacker.HostileTo(Caster))return;
         var other=attacker.GetComp<OriginComp>();
+        if(!paidDefeat && !Caster.Downed && other?.Active==true && other.CanAdvance){
+            lastStriker=attacker.thingIDNumber;lastStrikeTick=PowerTick;
+        }
         Remember(other);
         other?.Remember(this);
         if(Active)MarkCombat();
         if(other?.Active==true)other.MarkCombat();
     }
-    public override void Notify_Downed()=>PayDefeat(Caster.MapHeld);
+    public override void Notify_Downed()
+    {
+        if(build?.Level>0){CancelCast();EndConcentration();EndRage();}
+        PayDefeat(Caster.MapHeld);
+    }
     public override void Notify_Killed(Map map,DamageInfo? dinfo)=>PayDefeat(map);
     void PayDefeat(Map map)
     {
-        if(paidDefeat || contacts==null || map==null || Caster.IsPrisoner || Caster.Faction==Faction.OfPlayer)return;
+        if(paidDefeat || (contacts==null && lastStriker==0) || map==null || Caster.IsPrisoner || Caster.Faction==Faction.OfPlayer)return;
         int tick=GenTicks.TicksGame;
+        if(lastStriker!=0 && tick-lastStrikeTick<=60){
+            foreach(var pawn in map.mapPawns.FreeColonistsSpawned)
+                if(pawn.thingIDNumber==lastStriker){pawn.GetComp<OriginComp>()?.EnemyDefeated(Caster);break;}
+        }
+        lastStriker=0;
+        if(contacts==null)return;
         var party=new List<OriginComp>();
         foreach(var pawn in map.mapPawns.FreeColonists)
             if(contacts.TryGetValue(pawn.thingIDNumber,out int last) && tick-last<=CreditWindow &&

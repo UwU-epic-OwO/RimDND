@@ -101,12 +101,6 @@ public sealed partial class OriginComp
                 amount = 0;
                 MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,"Rage of the Gods");
             }
-            else if (physical && deflectReady <= PowerTick && build.Rank(C.Monk) >= 3)
-            {
-                deflectReady = PowerTick + 360;
-                amount = System.Math.Max(0,amount-8);
-                MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,"Deflect");
-            }
         }
         absorbed = amount <= 0;
         if (!absorbed) amount *= AllyProtection();

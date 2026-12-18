@@ -57,6 +57,7 @@ public sealed partial class ClassWindow
     static string Stats(ClassCatalog.Feature f)
     {
         if(f.Reserved)return "Reserved for spellcasting. "+f.Description;
+        if(f.Changes.Count==0)return f.Description;
         return f.Description+"\n"+string.Join("   ·   ",f.Changes.Select(p=>
             (Registry.Affected.FirstOrDefault(s=>s.defName==p.Key)?.LabelCap.ToString()??p.Key)+" "+p.Value.ToString("+0;-0;0")+"%"));
     }
@@ -154,16 +155,18 @@ public sealed partial class ClassWindow
                 PathClass.Rogue=>"Assassinate", PathClass.Ranger=>"Primal Companion",
                 _=>"Aura of Protection"},reaction);
             if(c==PathClass.Fighter && n==2)Choice(Gift.Surge);
-            if(c==PathClass.Wizard)
+            int tier=SpellTier(c,sub,n);
+            if(c==PathClass.Wizard && n==2)Choice(Gift.Recovery);
+            if(c is PathClass.Wizard or PathClass.Sorcerer || sub is "Arcane Trickster" or "Eldritch Knight")
             {
-                if(n==1)Add(FeatureArt.Book,"Starter magic","Fire Bolt and Mage Armor remain available in the original playtest pool.");
-                if(n==2)Choice(Gift.Recovery);
-                if(n==3)Add(FeatureArt.Ray,"Ray unlocked","Scorching Ray is available. "+(sub=="Evocation"?"Evocation adds 2 damage per hit.":""));
+                if(tier==1)Add(FeatureArt.Book,"Arcane magic","Fire Bolt, Mage Armor and Shield unlock in the combat trays.");
+                if(tier==2)Choice(Gift.Ray);
+                if(tier==3)Add(FeatureArt.Haste,"Haste","Concentrate for up to 20 seconds to accelerate movement, work and attacks.");
             }
             foreach(var f in groups[n].OrderBy(f=>f.Reserved))
                 Add(PassiveIcon(f,c),f.Name,Stats(f),f.Reserved);
-            int tier=SpellTier(c,sub,n);
-            if(tier>0)Add(FeatureArt.Slot,"Tier "+tier+" slots","Reserved until ranked spellcasting is implemented.",true);
+            if(tier>0)Add(FeatureArt.Slot,"Rank "+tier+" slots",c==PathClass.Warlock?"Pact Magic is reserved.":
+                "Single-class slot milestone. Combined caster levels determine shared slots. Spells unlock by class rank.",c==PathClass.Warlock);
             if(row.cells[n].Count==0)
                 Add(FeatureArt.Armor,"Resistance",i>0?ResistancePreview(i,c):"This rank improves base damage resistance. The amount depends on your previous levels.");
         }

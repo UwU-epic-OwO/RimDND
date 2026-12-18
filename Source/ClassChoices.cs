@@ -125,7 +125,8 @@ public sealed partial class ClassWindow
         TextAt(12,y+7,w-18,34,title,Gold,TextAnchor.MiddleLeft,true);
         string subtitle=selecting ? (step==Step.Future?"Forecast only. No XP is spent.":entered==0?"Pick your first rank.":"Choose the class to advance.") :
             step==Step.Review ? (comp.Capped?"No more ranks available.":"Granted automatically with this level.") :
-            step==Step.Training?"Choose a new proficiency.":step==Step.Feature && Decision.Expertise?"Double one trained proficiency.":"Choose one permanent bonus.";
+            step==Step.Training?"Choose a new proficiency.":step==Step.Feature && Decision.Expertise?"Double one trained proficiency." :
+            step==Step.Feature && Decision.Subclass=="Battle Master"?"First maneuver · learn two more in Martial.":"Choose one permanent bonus.";
         TextAt(13,y+41,w-18,25,subtitle,Theme.Muted);
         y+=73;
         float foot=selecting ? (hasClass||step==Step.Future ? 49:0) : comp.Capped?0:NeedsSubclass&&Decision!=null&&Build.NeedsTraining(path)?136:103;
@@ -235,7 +236,7 @@ public sealed partial class ClassWindow
     }
     static readonly string[] ClassDescriptions={
         "Fighting style, weapon mastery and self-healing.",
-        "Scholarship and the existing starter spells. Full spellcasting is reserved.",
+        "Scholarship, ranked arcane spells and Arcane Recovery.",
         "Rage for more melee damage and resistance to attacks.",
         "Inspire another colonist to work and fight more effectively.",
         "Channel healing for nearby allies and improve medical work.",

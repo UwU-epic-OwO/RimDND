@@ -1,0 +1,126 @@
+using System;
+using System.Collections.Generic;
+using RimWorld;
+using Verse;
+using C = RimDND.PathClass;
+
+namespace RimDND;
+
+// One pending cast on the pawn owns exactly one reservation. Persist it alongside the spend ledger.
+public sealed class SpellState : IExposable
+{
+    internal readonly int[] used = new int[10];
+    internal int boltReady, rayReady, armorReady, hasteReady, shieldReady, hasteUntil, shieldUntil;
+    internal float shield;
+    internal string cast;
+    internal int rank, release;
+    internal IntVec3 origin;
+    internal Pawn target;
+    internal bool automatic, hostile, charisma;
+
+    public void ExposeData()
+    {
+        for (int i=1;i<used.Length;i++) Scribe_Values.Look(ref used[i],"used"+i);
+        Scribe_Values.Look(ref boltReady,"boltReady");
+        Scribe_Values.Look(ref rayReady,"rayReady");
+        Scribe_Values.Look(ref armorReady,"armorReady");
+        Scribe_Values.Look(ref hasteReady,"hasteReady");
+        Scribe_Values.Look(ref shieldReady,"shieldReady");
+        Scribe_Values.Look(ref hasteUntil,"hasteUntil");
+        Scribe_Values.Look(ref shieldUntil,"shieldUntil");
+        Scribe_Values.Look(ref shield,"shield");
+        Scribe_Values.Look(ref cast,"cast");
+        Scribe_Values.Look(ref rank,"rank");
+        Scribe_Values.Look(ref release,"release");
+        Scribe_Values.Look(ref origin,"origin");
+        Scribe_References.Look(ref target,"target");
+        Scribe_Values.Look(ref automatic,"automatic");
+        Scribe_Values.Look(ref hostile,"hostile");
+        Scribe_Values.Look(ref charisma,"charisma");
+    }
+}
+
+public sealed partial class OriginComp
+{
+    SpellState spells;
+    SpellState Ledger => spells ??= new SpellState();
+
+    // Indexed by effective caster level, one digit per slot rank. Pact magic has a separate pool.
+    static readonly string[] SlotRows = {
+        "", "2", "3", "42", "43", "432", "433", "4331", "4332", "43331", "43332",
+        "433321", "433321", "4333211", "4333211", "43332111", "43332111",
+        "433321111", "433331111", "433332111", "433332211"
+    };
+
+    int ArcaneFighter => build?.Subclass(C.Fighter) == "Eldritch Knight" ? Fighter : 0;
+    int ArcaneRogue => build?.Subclass(C.Rogue) == "Arcane Trickster" ? build.Rank(C.Rogue) : 0;
+    int Sorcerer => build?.Rank(C.Sorcerer) ?? 0;
+
+    int CasterLevel
+    {
+        get
+        {
+            if (build == null) return 0;
+            int full = Wizard + Sorcerer + build.Rank(C.Cleric) + build.Rank(C.Druid) + build.Rank(C.Bard);
+            int half = (build.Rank(C.Paladin)+1)/2 + (build.Rank(C.Ranger)+1)/2;
+            int a = ArcaneFighter, b = ArcaneRogue;
+            if (full+half == 0 && (a == 0 || b == 0)) return (a+b+2)/3;
+            return full + half + a/3 + b/3;
+        }
+    }
+
+    // Access follows class rank, not the shared slot table.
+    int ArcaneRank => Math.Max((Math.Max(Wizard,Sorcerer)+1)/2,(Math.Max(ArcaneFighter,ArcaneRogue)+5)/6);
+    int Capacity(int rank)
+    {
+        string row = SlotRows[CasterLevel];
+        return rank < 1 || rank > row.Length ? 0 : row[rank-1]-'0';
+    }
+    internal int SlotsLeft(int rank) => rank is <1 or >9 ? 0 :
+        Math.Max(0, Capacity(rank) - (spells?.used[rank] ?? 0) - (spells?.rank == rank ? 1 : 0));
+
+    public int MaxSlots => CountSlots(true);
+    public int Slots => CountSlots(false);
+    int CountSlots(bool capacity)
+    {
+        int count = 0;
+        for (int rank=1;rank<=SlotRows[CasterLevel].Length;rank++)
+            count += capacity ? Capacity(rank) : SlotsLeft(rank);
+        return count;
+    }
+    internal string SlotSummary
+    {
+        get
+        {
+            var parts = new List<string>();
+            for (int rank=1;rank<=SlotRows[CasterLevel].Length;rank++)
+                parts.Add($"R{rank} {SlotsLeft(rank)}/{Capacity(rank)}");
+            return string.Join(" · ",parts);
+        }
+    }
+    void PaySlot(int rank)
+    {
+        if (rank == 0) return;
+        Ledger.used[rank]++;
+        if (refillAt == 0) refillAt = PowerTick+60000;
+    }
+
+    int Recoverable
+    {
+        get
+        {
+            if (spells != null && Wizard >= 2 && !recovered)
+                for (int i=Math.Min(5,(Wizard+1)/2);i>=1;i--)
+                    if (spells.used[i]>0) return i;
+            return 0;
+        }
+    }
+    void Recover()
+    {
+        int rank = Recoverable;
+        if (!Ready || rank == 0 || Raging) return;
+        spells.used[rank]--;
+        recovered = true;
+        MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,$"+1 rank {rank} slot");
+    }
+}

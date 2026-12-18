@@ -1,0 +1,90 @@
+using System;
+using System.Linq;
+using RimWorld;
+using Verse;
+
+namespace RimDND;
+public sealed partial class OriginComp
+{
+    // Compatibility hook for the old smoke test. New actions never issue a legacy surge.
+    internal bool TrySurge()
+    {
+        if (!Ready || Fighter < 2 || surgeReady > PowerTick) return false;
+        surgeUntil = PowerTick + 600;
+        surgeReady = PowerTick + 15000;
+        Invalidate();
+        MoteMaker.ThrowText(Caster.DrawPos, Caster.Map, "Action Surge");
+        return true;
+    }
+
+    internal void ProbeTray(Action<bool,string> check)
+    {
+        var state=(build,policies,reserves,usedCharges,pausedAutomation,spells,heroReady,heroUntil,shortReadyAt,
+            shortProgress,longProgress,longReadyAt,longDue,reactionUntil,barrier,armorUntil,rageLimit);
+        bool draft=Caster.Drafted;
+        var stance=Caster.stances.curStance;
+        try{
+            Caster.drafter.Drafted=true;
+            spells=new SpellState();
+            policies=null;reserves=null;usedCharges=null;
+            reactionUntil=longDue=0;
+            barrier=0;
+            SetMode("shield",AutoMode.Balanced);
+            void Impact(float amount,float expected){
+                var hit=new DamageInfo(DamageDefOf.Bullet,amount);
+                PostPreApplyDamage(ref hit,out bool blocked);
+                check(Math.Abs((blocked?0:hit.Amount)-expected)<.01,"Impact "+amount+" leaves "+expected);
+            }
+            AutoPaused=true;
+            Impact(20,20);
+            check(Mode("shield")==AutoMode.Balanced && SlotsLeft(1)==4,"Auto pause preserves policy");
+            AutoPaused=false;
+            Impact(5,5);Impact(16,0);Impact(10,2);
+            check(SlotsLeft(1)==3,"Shield pays once and absorbs follow-up");
+            spells=new SpellState();reactionUntil=0;
+            spells.used[1]=3;
+            Impact(20,20);
+            Actions().Single(a=>a.Id=="shield").Use();
+            check(SlotsLeft(1)==0 && Shielded,"Auto holds last slot, manual Shield uses it");
+            spells=new SpellState();reactionUntil=0;
+            SetMode("armor",AutoMode.Eager);
+            check(BeginSpell("armor",1,null,true),"Begin automatic ward");
+            AutoPaused=true;
+            check(!CastingSpell && SlotsLeft(1)==4 && TryArmor() && ReleaseSpell(),"Pause refunds warmup, manual cast works");
+            build=new Progression{XP=355000};
+            build.Take(PathClass.Barbarian,"Athletics","");
+            check(TryHero(PathClass.Barbarian) && Raging && Charges("rage",2)==1,"Rage spends charge");
+            EndRage();
+            check(!Raging&&!TryHero(PathClass.Barbarian),"Early end keeps cooldown");
+            longDue=PowerTick;
+            RestCharges(250);
+            check(Charges("rage",2)==2,"Long rest restores charge");
+        }finally{
+            (build,policies,reserves,usedCharges,pausedAutomation,spells,heroReady,heroUntil,shortReadyAt,
+                shortProgress,longProgress,longReadyAt,longDue,reactionUntil,barrier,armorUntil,rageLimit)=state;
+            Caster.drafter.Drafted=draft;
+            Caster.stances.curStance=stance;
+            Invalidate();
+        }
+    }
+    internal void TrayBuild(Action<bool,string> check)
+    {
+        build=new Progression{XP=355000};
+        foreach(var path in new[]{PathClass.Fighter,PathClass.Cleric,PathClass.Wizard,PathClass.Barbarian}){
+            int count=path==PathClass.Wizard?5:path==PathClass.Barbarian?1:3;
+            for(int n=1;n<=count;n++){
+                string sub=path==PathClass.Fighter?"Battle Master":path==PathClass.Cleric?"War":"Evocation";
+                check(build.Take(path,build.NeedsTraining(path)?build.AvailableTrainings(path)[0]:"",
+                    n==1&&path==PathClass.Fighter?"Dueling":"",n==3?sub:"",
+                    path==PathClass.Fighter&&n==3?"Parry":null),"Tray preview "+path+" "+n);
+            }
+        }
+        AutoPaused=false;
+        heroReady=heroUntil=null;usedCharges=null;spells=new SpellState();
+        surgeUntil=surgeReady=armorUntil=0;barrier=0;
+        SetReserve("shield",true);SetMode("lunge",AutoMode.Balanced);
+        foreach(string id in new[]{"lunge","precision"})Actions().First(a=>a.Id=="learn."+id).Use();
+        check(Actions().Any(a=>a.Id=="lunge") && ManeuversToLearn==0,"Learn maneuvers");
+        Invalidate();
+    }
+}

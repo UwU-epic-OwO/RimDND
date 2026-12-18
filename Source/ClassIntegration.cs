@@ -49,6 +49,7 @@ public sealed partial class OriginComp
             Scribe_Values.Look(ref recentCombat,"rimDndCombat",-1000);
             ExposePowers();
             ExposeHeroes();
+            ExposeCombat();
             if(Scribe.mode==LoadSaveMode.LoadingVars && origin!=null)ApplySpent(origin);
         }
     }
@@ -62,7 +63,12 @@ public sealed partial class OriginComp
         Invalidate();
         return true;
     }
-    internal void MarkCombat() => recentCombat=GenTicks.TicksGame;
+    internal void MarkCombat()
+    {
+        recentCombat=lastExchange=PowerTick;
+        if(Raging && rageLimit>PowerTick)
+            heroUntil[PathClass.Barbarian]=Math.Min(rageLimit,Math.Max(heroUntil[PathClass.Barbarian],PowerTick+360));
+    }
     public override void PostPreApplyDamage(ref DamageInfo dinfo, out bool absorbed)
     {
         absorbed=false;
@@ -70,14 +76,21 @@ public sealed partial class OriginComp
         HeroDamage(ref dinfo,ref absorbed);
         if(absorbed || !Active) return;
         Absorb(ref dinfo,out absorbed);
+        if(absorbed || dinfo.Amount<=0)return;
+        bool parried=Deflect(ref dinfo) || TryParry(ref dinfo);
+        if(dinfo.Amount<=0){absorbed=true;return;}
+        ShieldHit(ref dinfo,ref absorbed,!parried);
     }
     public override void CompTickInterval(int delta)
     {
         if(build==null || build.Level==0) return;
+        TickCombat(delta);
         elapsed+=delta;
         if(elapsed<250) return;
+        int sampled=elapsed-elapsed%250;
         elapsed%=250;
         if(!Active) return;
+        RestCharges(sampled);
         CheckRest();
         TickHeroes();
         if(!CanAdvance || Capped || Caster.Downed || Caster.InMentalState || !Caster.Awake()) return;
@@ -113,8 +126,7 @@ public sealed partial class OriginComp
                 icon=FeatureArt.Atlas,iconTexCoords=FeatureArt.UV(FeatureArt.Level),groupable=false,action=OpenPlanner
             };
         if(Active){
-            foreach(var power in HeroGizmos())yield return power;
-            foreach(var power in PowerGizmos())yield return power;
+            foreach(var gizmo in TrayGizmos())yield return gizmo;
         }
     }
 }
@@ -127,10 +139,16 @@ public sealed class ClassPart : StatPart
         if(req.Thing is not Pawn pawn || pawn.GetComp<OriginComp>() is not OriginComp c || !c.Active) return 1;
         return c.Build.Factor(parentStat.defName)*c.PowerFactor(parentStat.defName)*c.HeroFactor(parentStat.defName);
     }
-    public override void TransformValue(StatRequest req,ref float val) => val*=(float)Factor(req);
+    int Offset(StatRequest req)=>parentStat.defName is "MeleeHitChance" or "ShootingAccuracyPawn" &&
+        req.Thing is Pawn p && p.Spawned && p.Faction==Faction.OfPlayer && RimDndMod.Included(p)
+            ? p.GetComp<OriginComp>()?.MartialOffset(parentStat.defName)??0 : 0;
+    public override void TransformValue(StatRequest req,ref float val) => val=val*(float)Factor(req)+Offset(req);
     public override string ExplanationPart(StatRequest req)
     {
         double change=Factor(req)-1;
-        return Math.Abs(change)<1e-6 ? null : "RimDND · Class   "+(change*100).ToString("+0.##;-0.##;0")+"%";
+        int bonus=Offset(req);
+        string factor=Math.Abs(change)<1e-6?"":"RimDND · Class   "+(change*100).ToString("+0.##;-0.##;0")+"%";
+        if(bonus!=0)return (factor==""?"":factor+"\n")+"RimDND · Martial accuracy   +"+bonus;
+        return factor==""?null:factor;
     }
 }

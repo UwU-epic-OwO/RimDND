@@ -22,8 +22,9 @@ namespace RimDND {
 $($catalog -join [Environment]::NewLine)
 public static class GuideRules {
 $(Get-GuideHelper HeroPowers 'internal static int HeroUnlock' 'public void ExposeHeroes')
+$(Get-GuideHelper HeroActions 'static string HeroRest' 'static string HeroPolicy')
 $(Get-GuideHelper HeroReactions 'public static string ReactionText' 'void ExposeReactions')
-public $(Get-GuideHelper ClassPaths 'static int SpellTier' 'void DrawPaths')
+public $(Get-GuideHelper SpellSlots 'static readonly string[] SlotRows' 'int ArcaneFighter')
 }
 }
 "@
@@ -70,9 +71,50 @@ Write-GuideLine
 Write-GuideLine 'A **rank** counts levels in one class. Fighter 5 / Wizard 3 is character level 8. Read both class tables to those ranks and add the chosen subclass rows. Choose a subclass at rank 3. For each **choose one** entry, only the selected option applies.'
 Write-GuideLine
 Write-GuideLine '- **Active** powers use colony commands. Ranges show values at unlock and at class rank 20. Reactions trigger automatically.'
-Write-GuideLine '- **Reserved** entries have no effect. Ranked spell slots and epic feats are previews. Wizard starter magic uses its own pool.'
+Write-GuideLine '- **Reserved** entries have no effect. The shared slot pool works now. Only the spells listed under [Spellcasting](#spellcasting) are available. Epic feats and additional spell lists are previews.'
 Write-GuideLine '- Class bonuses multiply the named RimWorld stats. A −10% cooldown shortens the delay. Two separate +10% bonuses give ×1.21. Normal stat limits still apply.'
 Write-GuideLine '- Extra Attack divides both melee and ranged cooldowns. Only the highest divisor applies. Ability points can raise a score to 20 outside Neutral mode.'
+Write-GuideLine
+Write-GuideLine '## Combat commands'
+Write-GuideLine
+Write-GuideLine 'Select a colonist. Use **Martial** for class actions, **Spells** for ordinary casts and **Reactions** for defenses. Left-click to act or target. Right-click an action to choose Off, Cautious, Balanced or Eager. Automation starts Off and requires a drafted pawn. Auto pauses or resumes the selection. Reserve last protects the final use from automation only.'
+Write-GuideLine
+Write-GuideLine 'Most charge-based actions have separate six-second cooldowns. Reactions share a six-second lock. A short rest requires one continuous colony hour of sleep, rest or recreation while undrafted and out of combat. Short rests have a six-hour cooldown. A long rest restores charges after four hours of sleep or a day from spending a charge, at most once a day.'
+Write-GuideLine
+Write-GuideLine '| Resource | Capacity by class rank | Short rest |'
+Write-GuideLine '|---|---|---|'
+Write-GuideLine '| Second Wind | 2, then 3 at Fighter 4 and 4 at 10 | +1 |'
+Write-GuideLine '| Action Surge | 1, then 2 at Fighter 17 | All |'
+Write-GuideLine '| Superiority Dice | 4, then 5 at Fighter 7 and 6 at 15 | All |'
+Write-GuideLine '| Rage | 2, then 3 / 4 / 5 / 6 at Barbarian 3 / 6 / 12 / 17 | +1 |'
+Write-GuideLine '| Focus | Monk rank | All |'
+Write-GuideLine '| Bardic Inspiration | CHA modifier, minimum 1 | All from Bard 5 |'
+Write-GuideLine '| Wild Shape | 2, then 3 at Druid 6 and 4 at 17 | +1 |'
+Write-GuideLine '| Channel Divinity | 2, then 3 at Cleric 6 and 4 at 18. Shared with Guided Strike. | +1 |'
+Write-GuideLine '| War Priest | WIS modifier, minimum 1 | All |'
+Write-GuideLine
+Write-GuideLine '## Spellcasting'
+Write-GuideLine
+Write-GuideLine 'Wizard and Sorcerer unlock the first group at rank 1, Scorching Ray at 3 and Haste at 5. Eldritch Knight and Arcane Trickster unlock them at 3, 7 and 13. Other classes can contribute slots without granting spells. Select a source for Fire Bolt when both INT and CHA are available.'
+Write-GuideLine
+Write-GuideLine '| Action | Cost | Cast time | Effect |'
+Write-GuideLine '|---|---|---|---|'
+Write-GuideLine '| Fire Bolt | Free | 0.5 s | 10 + INT modifier (Sorcerer uses CHA), minimum 1 flame damage. Add 5 at each character level milestone of 5, 11 and 17. |'
+Write-GuideLine '| Mage Armor | Rank 1 | 0.75 s | Absorb 30 ranged damage over six colony hours. Shield belts suspend the ward. |'
+Write-GuideLine '| Shield | Rank 1 | Instant reaction | Block 24 direct damage over six seconds. Cooldown 12 s. Auto protects the triggering hit after wards at 24 / 16 / 12 damage. |'
+Write-GuideLine '| Scorching Ray | Rank 2 or higher | 1 s | Three shots at 9 flame damage each. Each higher slot rank adds one shot. All ranks share one cooldown. |'
+Write-GuideLine '| Haste | Rank 3 | 1 s | Concentrate for up to 20 s. Double your movement and work speed. Halve aim time and attack cooldowns. Injury risks a CON check against 10 or half damage rounded up, whichever is higher. |'
+Write-GuideLine
+Write-GuideLine 'Ordinary spells have independent six-second cooldowns. Canceling a warmup releases the reserved slot. Fire Bolt and Scorching Ray require sight within 24 cells. Shots can hit allies or ignite terrain. Automated casts need a visible engaged enemy within 8 / 16 / 24 cells and a clear lane for shots. Shield and Mage Armor reserve the final rank 1 slot by default.'
+Write-GuideLine
+Write-GuideLine 'Shared slots refill after four hours of sleep or a day from first expenditure, at most once per day. Add all Wizard, Sorcerer, Bard, Cleric and Druid ranks. Add half of each Ranger and Paladin rank total rounded up. For Eldritch Knight and Arcane Trickster add one third of each rank total rounded down, or rounded up when it is the only casting class. Warlock pact slots remain reserved.'
+Write-GuideLine
+Write-GuideLine '| Caster level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |'
+Write-GuideLine '|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|'
+foreach ($level in 1..20) {
+    $slots = [RimDND.GuideRules]::SlotRows[$level].PadRight(9,'–').ToCharArray()
+    Write-GuideLine "| $level | $($slots -join ' | ') |"
+}
 Write-GuideLine
 Write-GuideLine '## Experience'
 Write-GuideLine
@@ -132,10 +174,6 @@ foreach ($path in $paths) {
     Write-GuideLine "## $path"
     Write-GuideLine
     Write-GuideLine "**Proficiencies** · $([RimDND.Progression]::Trainings($path) -join ' · ')"
-    if ($path -eq 'Wizard') {
-        Write-GuideLine
-        Write-GuideLine 'Starter slots equal Wizard rank + 1. Refill after four hours of sleep or 24 hours from first use. Offensive spells share a five-second cooldown, require line of sight within 24 cells and can hit allies or start fires.'
-    }
     $options = [RimDND.ClassCatalog]::Options($path)
     $unlock = [RimDND.GuideRules]::HeroUnlock($path)
     $sharedPower = [RimDND.GuideRules]::HeroAvailable($path,'')
@@ -160,31 +198,41 @@ foreach ($path in $paths) {
                         $row.Add('**Fighting Style** · choose one')
                         foreach ($style in [RimDND.Progression]::Styles) { $row.Add("$style · $(Format-GuideLabel ([RimDND.Progression]::Describe($style)))") }
                     }
-                    if ($rank -eq 2) { $row.Add('**Action Surge** (active). For 10 seconds, aim time and attack cooldowns drop 35% and work speed rises 50%. Recharges in 6 hours.') }
+                    if ($rank -eq 2) { $row.Add('**Action Surge** (active). Spend one use on an extra melee swing in reach without resetting recovery. Cooldown 6 s.') }
                     if ($rank -eq 11) { $row.Add('**Extra Attack** · cooldowns ÷3') }
                     if ($rank -eq 20) { $row.Add('**Extra Attack** · cooldowns ÷4') }
                 }
-                if ($path -eq 'Wizard') {
-                    switch ($rank) {
-                        1 {
-                            $row.Add('**Fire Bolt** (active). Free shot for 10 + INT modifier flame damage, minimum 1.')
-                            $row.Add('**Mage Armor** (active). Spend 1 slot to block up to 30 ranged damage for 6 hours. Shield belts interfere.')
-                        }
-                        2 { $row.Add('**Arcane Recovery** (active). Recover 1 slot once per rest cycle.') }
-                        3 { $row.Add('**Scorching Ray** (active). Spend 2 slots for three shots dealing 9 flame damage each.') }
-                    }
+                if ($path -eq 'Wizard' -and $rank -eq 2) {
+                    $row.Add('**Arcane Recovery** (active). Once per long rest restore one spent slot, highest eligible first. Maximum slot rank is half Wizard rank rounded up, capped at 5.')
                 }
             } else {
                 if ($path -eq 'Wizard' -and $sub -eq 'Evocation' -and $rank -eq 3) { $row.Add('Starter attacks deal +2 damage per hit.') }
+                if ($sub -eq 'Battle Master') {
+                    switch ($rank) {
+                        3 { $row.Add('Choose the first maneuver here and two more in Martial. Each costs one Superiority Die. Precision adds +8 accuracy and Parry blocks up to 8. Reactions share a 6 s lock. Other maneuvers each have a 6 s cooldown.') }
+                        7 { $row.Add('Learn the remaining maneuver. Superiority Dice increase to 5.') }
+                        10 { $row.Add('Parry and Precision Attack now use 10.') }
+                        15 { $row.Add('Superiority Dice increase to 6.') }
+                        18 { $row.Add('Parry and Precision Attack now use 12.') }
+                    }
+                }
                 $variant = [RimDND.GuideRules]::HeroVariant($path,$sub)
                 if ($variant -and $rank -eq [Math]::Max(3,$unlock)) { $row.Add($variant) }
             }
+            $arcane = !$sub -and $path -in 'Wizard','Sorcerer'
+            $thirdCaster = $sub -in 'Eldritch Knight','Arcane Trickster'
+            if (($arcane -and $rank -eq 1) -or ($thirdCaster -and $rank -eq 3)) {
+                $row.Add('[Fire Bolt, Mage Armor and Shield](#spellcasting)')
+            }
+            if (($arcane -and $rank -eq 3) -or ($thirdCaster -and $rank -eq 7)) { $row.Add('[Scorching Ray](#spellcasting)') }
+            if (($arcane -and $rank -eq 5) -or ($thirdCaster -and $rank -eq 13)) { $row.Add('[Haste](#spellcasting)') }
             if ($rank -eq $unlock -and (!$sub -or !$sharedPower) -and [RimDND.GuideRules]::HeroAvailable($path,$sub)) {
                 $row.Add((Format-GuidePower $path $rank))
             }
             $reaction = [RimDND.GuideRules]::ReactionText($path,$sub,$rank)
             if ($reaction -and (!$sub -or !$reaction.Equals([RimDND.GuideRules]::ReactionText($path,'',$rank)))) {
-                $row.Add("**Automatic** · $reaction")
+                if ($path -eq 'Monk') { $row.Add('**Deflect Attacks** · Arm for 3 s or enable automation. Block up to 8 physical damage. Uses the shared 6 s reaction lock.') }
+                else { $row.Add("**Automatic** · $reaction") }
             }
             if ($rank -eq [RimDND.ClassCatalog]::ExtraAt($path,$sub) -and (!$sub -or $rank -ne [RimDND.ClassCatalog]::ExtraAt($path,''))) {
                 $row.Add('**Extra Attack** · cooldowns ÷2')
@@ -199,7 +247,8 @@ foreach ($path in $paths) {
                 }
                 foreach ($name in $decision.Options) {
                     $choice = [RimDND.ClassCatalog]::Choice($name)
-                    $row.Add("• $name · $(Format-GuideStats $choice)")
+                    $effect = if ($choice.Changes.Count) { Format-GuideStats $choice } else { $choice.Description }
+                    $row.Add("• $name · $effect")
                 }
             }
             foreach ($feature in $features) {
@@ -208,13 +257,11 @@ foreach ($path in $paths) {
                 if ($feature.Reserved) {
                     $reservedCount++
                     $row.Add("Reserved · **$($feature.Name)** · $($feature.Description)")
+                } elseif (!$feature.Changes.Count) {
+                    $row.Add("**$($feature.Name)** (active). $($feature.Description)")
                 } else {
                     $row.Add("**$($feature.Name)** · $($feature.Description) $(Format-GuideStats $feature)")
                 }
-            }
-            $tier = [RimDND.GuideRules]::SpellTier($path,$sub,$rank)
-            if ($tier -and (!$sub -or ![RimDND.GuideRules]::SpellTier($path,'',$rank))) {
-                $row.Add("Reserved · Tier $tier slots")
             }
             if (!$row.Count -and !$sub) { $row.Add('No new base feature. Check your subclass below.') }
             if ($row.Count) { Write-GuideLine "| $rank | $(($row -join '<br>').Replace('|','&#124;')) |" }

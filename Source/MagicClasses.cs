@@ -167,8 +167,10 @@ public static partial class ClassCatalog
         Sub(Cleric, "Trickery", 17, "Perfected Duplicity", "Take less damage and negotiate better.", "IncomingDamageFactor", -16, "NegotiationAbility", 30);
 
         HoldSub(Cleric, "War", 3, "War Spells", "Unlock the War spell list.");
-        Sub(Cleric, "War", 3, "War Priest", "Shorten melee and ranged cooldowns.", "MeleeCooldownFactor", -10, "RangedCooldownFactor", -10);
-        Sub(Cleric, "War", 3, "Guided Strike", "Acquire targets faster.", "AimingDelayFactor", -10);
+        Sub(Cleric, "War", 3, "War Priest", "Make an extra melee strike in reach. Wisdom modifier uses per short rest, minimum one.");
+        features[Cleric][^1].Reserved=false;
+        Sub(Cleric, "War", 3, "Guided Strike", "Spend Channel Divinity for a 10-second aura. Allies in sight within 9 cells gain +4 melee and shooting ratings.");
+        features[Cleric][^1].Reserved=false;
         HoldSub(Cleric, "War", 6, "War God's Blessing", "Use Channel Divinity to cast a protective or offensive spell.");
         Sub(Cleric, "War", 17, "Avatar of Battle", "Reduce damage and raise pain tolerance.", "IncomingDamageFactor", -20, "PainShockThreshold", 15);
 

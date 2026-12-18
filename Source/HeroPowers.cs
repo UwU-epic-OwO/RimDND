@@ -41,7 +41,7 @@ public sealed partial class OriginComp
     };
     static int Duration(C c,int rank) => c switch
     {
-        C.Barbarian => 15 + rank, C.Monk => 5 + rank/3, C.Rogue => 5 + rank/2,
+        C.Barbarian => 30, C.Monk => 5 + rank/3, C.Rogue => 5 + rank/2,
         C.Bard => 30 + 2*rank, C.Druid => 30 + rank,
         C.Sorcerer => 12 + rank, _ => 0
     };
@@ -65,7 +65,7 @@ public sealed partial class OriginComp
         };
         if (detail.Length == 0) return "";
         int seconds = Duration(c,r);
-        return detail + (seconds > 0 ? $" Lasts {seconds}s." : "") + $" Recharges in {HeroHours(c)} hours.";
+        return detail + (seconds > 0 ? $" Lasts {seconds}s." : "") + HeroRest(c);
     }
 
     internal static string HeroVariant(C c,string subclass) => (c,subclass) switch
@@ -193,6 +193,11 @@ public sealed partial class OriginComp
     string HeroProblem(C c)
     {
         if (!Ready || Build.Rank(c) < HeroUnlock(c) || !HeroAvailable(c,Build.Subclass(c))) return "Power unavailable.";
+        if(Caster.stances?.stunner?.Stunned==true)return "Stunned.";
+        if(c==C.Barbarian && Raging)return null;
+        if(CastingSpell)return "Casting a spell.";
+        if(Running(c))return "Already active.";
+        if(HeroPool(c) is string pool && Charges(pool,HeroCapacity(c))==0)return "No uses remaining.";
         if (heroReady != null && heroReady.TryGetValue(c,out int next) && next > PowerTick)
             return (Running(c) ? $"Active for {Remaining(heroUntil[c])}. " : "") + $"Ready in {Remaining(next)}.";
         if (c is C.Monk or C.Barbarian && Caster.WorkTagIsDisabled(WorkTags.Violent))
@@ -205,11 +210,15 @@ public sealed partial class OriginComp
     internal bool TryHero(C c,Pawn target = null)
     {
         if (HeroName(c) == "" || HeroProblem(c) != null) return false;
+        if(c==C.Barbarian && Raging){EndRage();return true;}
         int r = Build.Rank(c);
         string sub = Build.Subclass(c);
         int end = PowerTick + 60 * (Duration(c,r) + (sub == "Valor" ? 15 : sub == "Moon" ? 20 : 0));
         switch (c)
         {
+            case C.Barbarian:
+                EndConcentration();rageLimit=PowerTick+3600;
+                break;
             case C.Fighter:
                 if (!HealWounds(Caster,5+r+(sub == "Champion" ? 5 : 0))) return false;
                 break;
@@ -225,7 +234,7 @@ public sealed partial class OriginComp
                     if (HeroTarget(c,pawn)) healed |= HealWounds(pawn,3+r/2+(sub == "Life" ? 3 : 0));
                 if (!healed)
                 {
-                    Messages.Message("No recoverable injuries nearby.",Caster,MessageTypeDefOf.RejectInput,false);
+                    MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,"No injuries nearby");
                     return false;
                 }
                 break;
@@ -245,7 +254,9 @@ public sealed partial class OriginComp
                 break;
         }
         if (end > PowerTick) (heroUntil ??= new())[c] = end;
-        (heroReady ??= new())[c] = PowerTick + 2500 * HeroHours(c);
+        var key=HeroPool(c);
+        if(key!=null)SpendCharge(key,HeroCapacity(c));
+        (heroReady ??= new())[c] = PowerTick + (key==null?2500*HeroHours(c):360);
         Invalidate();
         MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,HeroName(c));
         return true;
@@ -262,23 +273,4 @@ public sealed partial class OriginComp
         else TryHero(c);
     }
 
-    public IEnumerable<Gizmo> HeroGizmos()
-    {
-        if (!CanAdvance || !Active) yield break;
-        foreach (var c in HeroClasses)
-        {
-            int rank = Build.Rank(c);
-            if (rank < HeroUnlock(c) || !HeroAvailable(c,Build.Subclass(c))) continue;
-            int art = c switch {
-                C.Paladin => 12, C.Fighter => 13, C.Monk => 14, C.Druid => 15, _ => (int)c
-            };
-            string detail = HeroDescription(c,rank);
-            string variant = HeroVariant(c,Build.Subclass(c));
-            if (variant.Length > 0) detail += "\n\n" + variant;
-            var command = Power(HeroName(c),detail,FeatureArt.Level,() => ActivateHero(c),HeroProblem(c));
-            command.icon = ClassArt.Atlas;
-            command.iconTexCoords = ClassArt.UV(art);
-            yield return command;
-        }
-    }
 }

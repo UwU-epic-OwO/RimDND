@@ -1,0 +1,214 @@
+using System;
+using System.Collections.Generic;
+using RimWorld;
+using Verse;
+using Verse.AI;
+
+namespace RimDND;
+
+// A normal busy stance prevents weapon attacks during warmup. Replacing this stance cancels the cast.
+public sealed class SpellWarmup : Stance_Busy
+{
+    public SpellWarmup() {}
+    public SpellWarmup(int ticks, Pawn focus) : base(ticks+2)
+    {
+        neverAimWeapon = true;
+        focusTarg = focus;
+    }
+}
+
+public sealed partial class OriginComp
+{
+    internal bool CastingSpell => spells?.cast != null;
+    bool Hasted => spells?.hasteUntil > PowerTick && !Raging && Active;
+    bool Shielded => spells?.shield > 0 && spells.shieldUntil > PowerTick;
+    bool Evoker => Wizard >= 3 && Build.Subclass(PathClass.Wizard) == "Evocation";
+    bool SpellReady => Ready && !Raging && Caster.stances?.stunner?.Stunned != true;
+    int nextSpellCheck;
+    bool HasIntCasting => Wizard>0 || ArcaneFighter>0 || ArcaneRogue>0;
+    bool UseCharisma => Sorcerer>0 && (!HasIntCasting || spells?.charisma==true);
+    int SpellDamage(bool ray)
+    {
+        if (ray) return 9 + (Evoker ? 2 : 0);
+        int score = Read()?.Scores[UseCharisma ? 5 : 3] ?? 10;
+        int dice = Build.Level switch { >=17=>4, >=11=>3, >=5=>2, _=>1 };
+        return Math.Max(1,10 + (int)Math.Floor((score-10)/2d) + 5*(dice-1)) + (Evoker ? 2 : 0);
+    }
+
+    internal void EndConcentration()
+    {
+        if (spells == null || spells.hasteUntil == 0) return;
+        spells.hasteUntil = 0;
+        Invalidate();
+    }
+
+    public override void PostDeSpawn(Map map, DestroyMode mode)
+    {
+        ClearMartialMap();
+        CancelCast();
+        EndConcentration();
+        base.PostDeSpawn(map,mode);
+    }
+
+    public override void PostPostApplyDamage(DamageInfo dinfo, float totalDamageDealt)
+    {
+        base.PostPostApplyDamage(dinfo,totalDamageDealt);
+        if (!Hasted || totalDamageDealt <= 0) return;
+        int con = Read()?.Scores[2] ?? 10;
+        int dc = Math.Max(10,(int)Math.Ceiling(totalDamageDealt/2));
+        if (!Ready || Rand.RangeInclusive(1,20) + (int)Math.Floor((con-10)/2d) < dc)
+            EndConcentration();
+    }
+
+    static bool DirectImpact(DamageInfo hit) => hit.Amount > 0 && hit.Def.harmsHealth &&
+        (hit.Def.isRanged || hit.Def.isExplosive || hit.Instigator is Pawn && hit.Def.armorCategory != null);
+
+    string ShieldProblem()
+    {
+        if (!SpellReady || ArcaneRank < 1) return "Requires an available arcane caster outside Rage";
+        if (Shielded) return $"Blocking {spells.shield:0.#} for {Remaining(spells.shieldUntil)}";
+        if (reactionUntil > PowerTick) return "Reactions in " + Remaining(reactionUntil);
+        if (spells?.shieldReady > PowerTick) return "Shield in " + Remaining(spells.shieldReady);
+        return SlotsLeft(1) == 0 ? "Requires a rank 1 slot" : null;
+    }
+    bool RaiseShield()
+    {
+        if (ShieldProblem() != null) return false;
+        PaySlot(1);
+        spells.shield = 24;
+        spells.shieldUntil = reactionUntil = PowerTick+360;
+        spells.shieldReady = PowerTick+720;
+        MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,"Shield +24");
+        return true;
+    }
+    static int ShieldMinimum(float damage) => damage >= 24 ? 1 : damage >= 16 ? 2 : damage >= 12 ? 3 : 4;
+
+    // Existing wards were checked by Absorb. A new barrier must include this very impact.
+    internal void ShieldHit(ref DamageInfo hit,ref bool absorbed,bool allowAuto)
+    {
+        if (!allowAuto || absorbed || hit.Amount < 12 || !DirectImpact(hit) ||
+            !Auto("shield",ShieldMinimum(hit.Amount),SlotsLeft(1)<=1) || !RaiseShield()) return;
+        BlockImpact(ref hit,ref absorbed,ref spells.shield);
+    }
+
+    static int Warmup(string id) => id switch { "bolt"=>30, "armor"=>45, _=>60 };
+    static string CastId(string id,int rank) => id=="ray" && rank>2 ? "ray"+rank : id;
+    int Cooldown(string id) => spells==null ? 0 : id switch
+    {
+        "bolt"=>spells.boltReady, "ray"=>spells.rayReady,
+        "armor"=>spells.armorReady, _=>spells.hasteReady
+    };
+
+    string CastProblem(string id,int rank,bool releasing=false)
+    {
+        if (!SpellReady) return Raging ? "Cannot cast while raging" : "Caster unavailable";
+        if (ArcaneRank < (id=="haste" ? 3 : id=="ray" ? 2 : 1)) return "Class rank too low";
+        if (!releasing && CastingSpell) return "Casting " + spells.cast + " · " + Remaining(spells.release);
+        if (!releasing && Caster.stances.FullBodyBusy) return "Busy with another action";
+        if (Cooldown(id) > PowerTick) return "Ready in " + Remaining(Cooldown(id));
+        if (rank>0 && (rank>9 || Capacity(rank) <= (spells?.used[rank]??0))) return $"Requires a rank {rank} slot";
+        if (id is "bolt" or "ray" && Caster.WorkTagIsDisabled(WorkTags.Violent)) return "Incapable of violence";
+        if (id=="armor" && HasShield) return "Remove the shield belt first";
+        if (id=="armor" && Armored) return $"Ward {barrier:0.#} · {Remaining(armorUntil)}";
+        if (id=="haste" && Hasted) return "Concentrating · " + Remaining(spells.hasteUntil);
+        return null;
+    }
+
+    bool ValidSpellTarget(Pawn target) => target != null && target != Caster && target.Spawned &&
+        Caster.Spawned && target.Map == Caster.Map && !target.Dead && target.Position != Caster.Position &&
+        !target.Position.Fogged(Caster.Map) && Caster.Position.InHorDistOf(target.Position,24f) &&
+        GenSight.LineOfSight(Caster.Position,target.Position,Caster.Map,true);
+
+    void AimSpell(string id,int rank)
+    {
+        if (CastProblem(id,rank)!=null) return;
+        var targets = new TargetingParameters {
+            canTargetPawns=true, canTargetBuildings=false, validator=t=>ValidSpellTarget(t.Thing as Pawn)
+        };
+        Find.Targeter.BeginTargeting(targets,t=>BeginSpell(id,rank,t.Thing as Pawn));
+    }
+    internal bool TryCast(bool ray,Pawn target) => BeginSpell(ray?"ray":"bolt",ray?2:0,target);
+    internal bool TryArmor() => BeginSpell("armor",1);
+
+    bool BeginSpell(string id,int rank,Pawn target=null,bool automatic=false)
+    {
+        if (CastProblem(id,rank)!=null || id is "ray" or "bolt" && !ValidSpellTarget(target)) return false;
+        var s = Ledger;
+        s.cast = id;
+        s.rank = rank;
+        s.release = PowerTick+Warmup(id);
+        s.target = target;
+        s.hostile = target != null && target.HostileTo(Caster);
+        s.automatic = automatic;
+        s.origin = Caster.Position;
+        Caster.stances.SetStance(new SpellWarmup(Warmup(id),target??Caster));
+        return true;
+    }
+
+    internal void CancelAutoSpell(string id=null)
+    {
+        if (CastingSpell && spells.automatic && (id==null || id==CastId(spells.cast,spells.rank))) CancelCast();
+    }
+    internal void CancelCast()
+    {
+        if (!CastingSpell) return;
+        spells.cast = null;
+        spells.target = null;
+        spells.rank = spells.release = 0;
+        spells.automatic = spells.hostile = false;
+        if (Caster.stances?.curStance is SpellWarmup) Caster.stances.SetStance(new Stance_Mobile());
+    }
+
+    bool ReleaseSpell()
+    {
+        string id = spells.cast;
+        int rank = spells.rank;
+        Pawn target = spells.target;
+        bool valid = CastProblem(id,rank,true)==null &&
+            (id is not ("ray" or "bolt") || ValidSpellTarget(target) && target.HostileTo(Caster)==spells.hostile) &&
+            (!spells.automatic || Auto(CastId(id,rank),1,rank>0 && SlotsLeft(rank)==0)
+                && (target==null || SafeShot(target,id=="ray")));
+        CancelCast();
+        if (!valid) return false;
+        PaySlot(rank);
+        switch (id)
+        {
+            case "armor":
+                spells.armorReady = PowerTick+360;
+                barrier = 30;
+                armorUntil = PowerTick+15000;
+                MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,"Mage Armor +30");
+                break;
+            case "haste":
+                spells.hasteReady = PowerTick+360;
+                spells.hasteUntil = PowerTick+1200;
+                Invalidate();
+                MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,"Haste");
+                break;
+            default:
+                if (id=="ray") spells.rayReady = PowerTick+360;
+                else spells.boltReady = PowerTick+360;
+                LaunchSpell(target,rank);
+                break;
+        }
+        return true;
+    }
+
+    void LaunchSpell(Pawn target,int rank)
+    {
+        bool ray = rank >= 2;
+        var def = DefDatabase<ThingDef>.GetNamed("RimDND_FireBolt");
+        int damage = SpellDamage(ray), count = ray ? rank+1 : 1;
+        var origin = Caster.DrawPos;
+        var direction = (target.DrawPos-origin).normalized;
+        var spread = new UnityEngine.Vector3(-direction.z,0f,direction.x)*0.27f;
+        for (int i=0;i<count;i++)
+        {
+            var bolt = (ArcaneBolt)GenSpawn.Spawn(def,Caster.Position,Caster.Map);
+            bolt.CastDamage = damage;
+            bolt.Launch(Caster, origin+spread*(i%3-1)*(ray?1:0),target,target,ProjectileHitFlags.All,false,null,null);
+        }
+        if (target.HostileTo(Caster)) MarkCombat();
+        MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,ray?"Scorching Ray":"Fire Bolt");
+    }
+}

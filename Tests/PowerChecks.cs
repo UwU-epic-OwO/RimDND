@@ -13,10 +13,13 @@ public sealed partial class OriginComp
     internal void ProbeHeroes(Action<bool,string> check)
     {
         var original = build;
+        var charges = usedCharges;
+        var oldDue=longDue;
         var ready = heroReady;
         var until = heroUntil;
         try
         {
+            usedCharges=null;
             heroReady = heroUntil = null;
             foreach (var c in new[]{PathClass.Fighter,PathClass.Paladin,PathClass.Cleric,PathClass.Rogue})
             {
@@ -51,6 +54,8 @@ public sealed partial class OriginComp
         }
         finally
         {
+            usedCharges=charges;
+            longDue=oldDue;
             build = original;
             heroReady = ready;
             heroUntil = until;

@@ -66,13 +66,18 @@ public sealed partial class OriginComp
                     !labels.Add(cmd.defaultLabel) || cmd.defaultLabel is "Choose class" or "Level up")
                     throw new InvalidOperationException($"Invalid or duplicate command for {context}: {gizmo}");
             }
+            var commands=Actions().ToArray();
+            if(commands.Any(a=>a.Use==null || string.IsNullOrWhiteSpace(a.Name) || string.IsNullOrWhiteSpace(a.Id) ||
+                !labels.Contains(a.Kind.ToString())) || commands.Select(a=>a.Id).Distinct().Count()!=commands.Length)
+                throw new InvalidOperationException($"Missing tray, duplicate or invalid ability in {context}");
+            labels=commands.Select(a=>a.Name).ToHashSet();
             foreach (var path in HeroClasses)
             {
                 bool unlocked = build.Rank(path) >= HeroUnlock(path) && HeroAvailable(path,build.Subclass(path));
                 if (labels.Contains(HeroName(path)) != unlocked)
                     throw new InvalidOperationException($"{context}: incorrect availability of {HeroName(path)}");
             }
-            if (labels.Contains("Action Surge") != (Fighter >= 2) || labels.Contains("Fire Bolt") != (Wizard >= 1))
+            if (labels.Contains("Action Surge") != (Fighter >= 2) || labels.Contains("Fire Bolt") != (ArcaneRank >= 1))
                 throw new InvalidOperationException($"Incorrect Fighter or Wizard commands for {context}");
         }
 

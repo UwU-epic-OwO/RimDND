@@ -125,13 +125,13 @@ public sealed partial class ClassWindow : Window
     internal enum Gift { Style, Surge, Champion, Bolt, Armor, Recovery, Evocation, Ray, Training }
     static readonly (int icon,string name,string text)[] cards={
         (FeatureArt.Style,"Fighting Style","Choose a permanent weapon or defense bonus. Archery also applies to firearms."),
-        (FeatureArt.Surge,"Action Surge","For 10 seconds, gain 50% work speed and reduce aiming time and attack cooldowns by 35%. Recharges in 6 hours."),
+        (FeatureArt.Surge,"Action Surge","Make an immediate adjacent melee attack during recovery. One use per short rest, two at Fighter 17. 6s cooldown."),
         (FeatureArt.Champion,"Champion","Gain 10% melee damage. This multiplies with Strength and Dueling."),
-        (FeatureArt.Bolt,"Fire Bolt","Free cantrip. Deal 10 flame damage plus your Intelligence modifier. Shares a 5 second cooldown with Scorching Ray. Allies can burn."),
+        (FeatureArt.Bolt,"Fire Bolt","Free cantrip. Flame damage scales with your casting ability. 6s cooldown. Allies can burn."),
         (FeatureArt.Armor,"Mage Armor","Spend 1 slot to block 30 ranged damage for 6 hours. Ordinary armor is allowed. A shield belt suspends the barrier."),
         (FeatureArt.Recovery,"Arcane Recovery","Restore one spent spell slot once per rest. Four hours of sleep refill spent slots."),
         (FeatureArt.Evocation,"Evocation","Add 2 damage to each spell hit, including each of the three bolts from Scorching Ray."),
-        (FeatureArt.Ray,"Scorching Ray","Spend 2 slots to launch three bolts for 11 flame damage each. Shares Fire Bolt’s cooldown. Allies can burn."),
+        (FeatureArt.Ray,"Scorching Ray","Spend one rank 2 slot for three bolts. Each higher slot rank adds one bolt. Allies can burn."),
         (FeatureArt.Training,"Training","Choose a new proficiency at starting rank 1 or rank 3 in each later class. "+Scaling)
     };
     internal void ChooseSubclass(string name)

@@ -99,7 +99,10 @@ public sealed partial class GameProbe : GameComponent
                         Check(b.Scores[0]==b.Base[0]+Math.Min(3,b.Child[0]+b.Adult[0])+2,"reloaded ability allocation");
                         Report("Complete");UnityEngine.Application.Quit();return;
                     }
-                    Check(comp.Fighter==2 && comp.Wizard==3 && comp.Slots==3 && comp.Surging,"saved levels and powers");
+                    Check(comp.Fighter==2 && comp.Wizard==3 && comp.Slots==5 && comp.Surging,"saved levels and powers");
+                    Check(comp.AutoPaused && comp.Mode("shield")==AutoMode.Balanced && !comp.Reserve("shield"),"saved Auto pause, policy and reserve");
+                    comp.AutoPaused=false;
+                    subject.drafter.Drafted=true;
                     Check(comp.Build.FighterTraining=="Athletics" && comp.Build.WizardTraining=="Scholarship","saved training");
                     var shot=new DamageInfo(DamageDefOf.Bullet,38);
                     comp.PostPreApplyDamage(ref shot,out bool blocked);
@@ -107,11 +110,11 @@ public sealed partial class GameProbe : GameComponent
                     spellTarget=Find.CurrentMap.mapPawns.FreeColonists.Where(x=>x!=subject && !x.Dead)
                         .OrderBy(x=>x.Position.DistanceTo(subject.Position)).First(x=>comp.TryCast(true,x));
                     initialHealth=spellTarget.health.summaryHealth.SummaryHealthPercent;
-                    Check(comp.Slots==1 && !comp.TryCast(false,spellTarget),"three projectiles, shared cooldown");
-                    var recovery=subject.GetGizmos().OfType<Command_Action>().First(g=>g.defaultLabel=="Arcane Recovery");
-                    recovery.action();
-                    recovery.action();
-                    Check(comp.Slots==2,"recovery once per rest");
+                    Check(comp.Slots==4 && !comp.TryCast(false,spellTarget),"rank two cast reservation blocks concurrent cast");
+                    var recovery=comp.SpellActions().First(a=>a.Id=="recovery");
+                    recovery.Use();
+                    recovery.Use();
+                    Check(comp.Slots==5,"recovery once per rest");
                     comp.MarkCombat();
                     Find.TickManager.CurTimeSpeed=TimeSpeed.Superfast;
                     startTick=GenTicks.TicksGame;
@@ -241,7 +244,10 @@ public sealed partial class GameProbe : GameComponent
                     planner.Select(PathClass.Wizard);
                     Check(planner.Confirm(),"secondary training");
                     Check(new ClassWindow(c).Selected==PathClass.Wizard,"continue to rank 4");
-                    Check(c.TryArmor() && !c.TryArmor() && c.Slots==3,"armor cost");
+                    c.ProbeSpells(Check);
+                    c.ProbeTray(Check);
+                    Check(c.ProbeArmor() && !c.TryArmor() && c.Slots==5,"armor cost");
+                    c.SetMode("shield",AutoMode.Balanced);c.SetReserve("shield",false);c.AutoPaused=true;
                     float labor=subject.GetStatValue(StatDefOf.WorkSpeedGlobal);
                     Check(c.TrySurge() && !c.TrySurge() && subject.GetStatValue(StatDefOf.WorkSpeedGlobal)>labor,"surge cooldown and work");
                     Report(c.Build.Pack()+" "+c.PowerSummary);
@@ -250,8 +256,9 @@ public sealed partial class GameProbe : GameComponent
                     CheckHeroes(subject,Check);
                     c.ProbeAllPaths(Check);
                 }
-                if(frames==116) InspectPaneUtility.OpenTab(typeof(AttributeTab));
+                if(frames==116)subject.GetComp<OriginComp>().ShowTray(TrayKind.Spells);
                 if(frames==126) Shot("Powers");
+                if(frames==129)Find.WindowStack.WindowOfType<CombatTray>()?.Close();
                 if(frames==132) Find.WindowStack.Add(sample=new ClassWindow.WizardPreview());
                 if(frames==142) Shot("WizardLevel");
                 if(frames==146){
@@ -321,7 +328,18 @@ public sealed partial class GameProbe : GameComponent
                 planner=new ClassWindow(c);Find.WindowStack.Add(planner);
             }
             if(!reload && frames==256) Shot("Level20");
-            if(!reload && frames==260)subject.GetComp<OriginComp>().ProbeCombat(Check);
+            if(!reload && frames>=260){
+                var c=subject.GetComp<OriginComp>();
+                if(frames==260){planner.Close();subject.drafter.Drafted=true;c.TrayBuild(Check);c.ShowTray(TrayKind.Martial);}
+                if(frames==269)Shot("MartialTray");
+                if(frames==271)c.ShowTray(TrayKind.Spells,true);
+                if(frames==278)Shot("SpellTray");
+                if(frames==281){c.ShowTray(TrayKind.Reactions,true);Find.WindowStack.WindowOfType<CombatTray>().EditPolicy("shield");}
+                if(frames==289)Shot("ReactionTray");
+                if(frames==291)c.ShowTray(TrayKind.Spells);
+                if(frames==298)Shot("QuickSpells");
+                if(frames==301){Find.WindowStack.WindowOfType<CombatTray>()?.Close();c.ProbeMartial(Check);c.ProbeCombat(Check);}
+            }
             if(reload && frames>12 && GenTicks.TicksGame-startTick>=750)
             {
                 Check(!subject.GetComp<OriginComp>().Surging,"surge expires");
@@ -331,9 +349,9 @@ public sealed partial class GameProbe : GameComponent
                 Check(spellTarget.Dead || spellTarget.health.summaryHealth.SummaryHealthPercent<initialHealth,"friendly fire reduced health");
                 frames=3000;
             }
-            if(frames>=(reload ? 2500 : 265))
+            if(frames>=(reload ? 2500 : 308))
             {
-                foreach(var msg in Log.Messages.Where(m=>m.type==LogMessageType.Error)) Report("Error "+msg.text);
+                foreach(var msg in Log.Messages.Where(m=>m.type==LogMessageType.Error).Take(10)) Report("Error "+msg.text.Substring(0,Math.Min(500,msg.text.Length)));
                 Report("Complete");UnityEngine.Application.Quit();
             }
         }
