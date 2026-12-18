@@ -5,7 +5,7 @@ namespace RimDND;
 // Coordinates are in a 64-unit square with the origin at the top left.
 internal sealed class DivineArt
 {
-    internal const int Count=33;
+    internal const int Count=39;
     static readonly Texture2D[] cache=new Texture2D[Count];
     const int N=128;
     const int Ink=0x191632,Gold=0xffbd46,Light=0xfff8cc,Bronze=0xbd5925,Mint=0x68ffcd,
@@ -103,6 +103,7 @@ internal sealed class DivineArt
         if(i>=13) hue=i switch
         {
             18=>Ruby,19 or 26=>Violet,17 or 21 or 23 or 25=>Bronze,
+            34 or 35 or 36=>Violet,37=>Ruby,38=>0x676922,
             16 or 20 or 27=>Gold,_=>Teal
         };
         for(int y=0;y<N;y++)
@@ -346,6 +347,61 @@ internal sealed class DivineArt
                 Shape(Mint,32,13,45,34,43,42,32,48,21,42,19,34);
                 Shape(Teal,32,13,45,34,43,42,32,48);
                 Cross(32,34,9,Light);
+                break;
+            case 33: // Chill touch
+                Shape(Sky,23,60,25,48,8,30,10,24,21,31,16,12,21,9,28,28,
+                    28,5,34,4,35,27,41,8,46,11,42,30,51,18,55,22,47,41,38,49,40,60);
+                Shape(Teal,23,33,42,31,35,46,29,46);
+                Star(32,37,13);
+                Star(13,44,7,Mint);
+                Star(51,48,8,Mint);
+                break;
+            case 34: // False life
+                Ring(32,32,26,3,Mint);
+                Shape(Ink,32,55,10,33,10,19,21,10,32,17,43,10,54,19,54,33);
+                Shape(Mint,32,49,15,31,15,21,22,16,32,23,42,16,49,21,49,31);
+                Shape(Teal,32,23,42,16,49,21,49,31,32,49,37,34,29,34);
+                Shape(Ink,7,29,23,29,29,23,34,36,38,29,57,29,57,33,41,33,34,44,28,31,25,33,7,33);
+                break;
+            case 35: // Ray of enfeeblement
+                Shape(Mint,5,19,17,6,44,37);
+                Shape(Light,8,15,13,10,44,37);
+                Shape(Violet,5,29,28,36,21,39);
+                Shape(Violet,27,6,36,26,31,21);
+                Shape(Ink,31,16,53,16,53,33,63,33,42,60,19,33,31,33);
+                Shape(Rose,36,20,48,20,48,37,55,37,42,53,28,37,36,37);
+                Star(34,31,10);
+                break;
+            case 36: // Animate dead
+                Shape(Teal,14,44,5,23,16,30,14,8,24,18,32,2,40,18,50,8,48,30,59,23,50,44);
+                Ring(32,31,17,17,Light);
+                Shape(Light,21,39,43,39,41,53,23,53);
+                for(int x=29;x<=35;x+=6)
+                    Shape(Ink,x-1,47,x+1,47,x+1,54,x-1,54);
+                for(int x=24;x<=40;x+=16)
+                {
+                    Ring(x,33,6,6,Ink);
+                    Ring(x,33,3,3,Mint);
+                }
+                Shape(Ink,32,36,36,43,28,43);
+                break;
+            case 37: // Vampiric touch
+                Shape(Ruby,9,14,32,8,55,14,49,28,15,28);
+                Shape(Ink,11,18,32,14,53,18,46,31,18,31);
+                Shape(Light,13,18,26,16,20,40);
+                Shape(Light,51,18,38,16,44,40);
+                Shape(Rose,32,25,43,45,41,54,32,59,23,54,21,45);
+                Shape(Light,31,37,28,49,25,46);
+                break;
+            case 38: // Blight
+                Shape(Gold,7,59,15,37,13,25,24,16,25,24,34,10,55,6,53,24,
+                    44,28,52,30,45,43,30,49,32,41,19,49);
+                Shape(Bronze,7,59,55,6,53,24,44,28,52,30,45,43,30,49,32,41,19,49);
+                Shape(Ink,10,56,25,34,23,25,29,31,47,14,36,30,45,34,32,34);
+                Ring(41,20,5,5,Ink);
+                Ring(39,41,4,4,Ink);
+                Star(12,16,8,Mint);
+                Star(52,47,7,Mint);
                 break;
             case 27: // Spiritual weapon
                 Ring(39,24,20,3,Sky);

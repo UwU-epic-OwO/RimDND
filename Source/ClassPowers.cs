@@ -31,6 +31,7 @@ public sealed partial class OriginComp
         get
         {
             var parts = new List<string>();
+            if(GraveSummary is string status && status.Length>0)parts.Add(status);
             if (Fighter >= 2)
                 parts.Add(surgeUntil > PowerTick ? "Surge active " + Remaining(surgeUntil) :
                     surgeReady > PowerTick ? "Surge in " + Remaining(surgeReady) : $"Surge {Charges("surge",SurgeMax)}/{SurgeMax}");

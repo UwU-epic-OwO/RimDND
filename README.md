@@ -12,6 +12,21 @@ Clerics and arcane casters have a **Spellbook** in Attributes and at the top of 
 
 [Character controls](Screenshots/CharacterHub.png) · [Spellbook](Screenshots/LiveSpellbook.png) · [Mage Armor, Shield and Haste](Screenshots/Magic.png)
 
+## Wizard necromancy
+
+[Death spellbook](Screenshots/Necromancy.png)
+
+Learn advanced spells in **Spellbook** and cast manually from **Spells**. Wizard and Cleric levels can both unlock the same Gentle Repose page.
+
+| Wizard level | Spells |
+|---|---|
+| 1 | Chill Touch deals 8 burn damage at touch range and suppresses RimRealms wound healing for 6 seconds. False Life absorbs 16 damage for up to 30 seconds. |
+| 3 | Ray of Enfeeblement halves an enemy’s direct melee damage for 12 seconds. Gentle Repose protects a body for ten colony days. |
+| 5 | Animate Dead binds a sentry for one colony day. Vampiric Touch deals 24 burn damage and heals recoverable wounds for half the damage dealt. |
+| 7 | Blight deals 44 burn damage to a flesh target within 18 cells. |
+
+**Animate Dead** takes three seconds at touch range. Choose an exposed humanlike corpse or skeleton. The stationary sentry strikes the nearest visible hostile within six cells for 18 cut damage about every four seconds. It requires its caster on the map. The binding ends when the caster dies or leaves the faction. The original body and its implants remain intact. Ordinary decay continues.
+
 ## Cleric magic
 
 [Cleric spellbook and resurrection tiers](Screenshots/ClericReturns.png) · [Inline ability points](Screenshots/SpendPoints.png)
@@ -53,9 +68,9 @@ These are RimWorld adaptations. Disease treatment follows the [2014 Basic Rules]
 
 ### Bringing allies back
 
-Select **Spellbook → Revive** to compare the four tiers. Cast manually from **Spells** on an exposed same-faction corpse in sight. Bodies in graves or being carried must be placed on the map first. These prayers spend a shared spell slot. They require no serum. A failed eligibility check at release refunds the reservation.
+Select **Spellbook → Death** to compare the four tiers. Cast manually from **Spells** on an exposed same-faction corpse in sight. Bodies in graves or being carried must be placed on the map first. These prayers spend a shared spell slot. They require no serum. A failed eligibility check at release refunds the reservation.
 
-**Gentle Repose** is a rank 2 touch spell in **Revive**. A fresh or rotting corpse stays at its current decay level for ten colony days. Time spent preserved does not count toward any revival deadline. Recasting refreshes the duration. Refrigeration alone still counts against the deadline. Preservation never reverses existing decay or resets an expired window. Check the corpse inspector for remaining time and effective age. This Core implementation does not block other mods or DLC from reanimating a body.
+**Gentle Repose** is a rank 2 touch spell in **Death**. A fresh or rotting corpse stays at its current decay level for ten colony days. Time spent preserved does not count toward any revival deadline. Recasting refreshes the duration. Refrigeration alone still counts against the deadline. Preservation never reverses existing decay or resets an expired window. Check the corpse inspector for remaining time and effective age. Gentle Repose blocks Animate Dead, dismisses an existing sentry and protects against Anomaly deadlife dust. A ward applied during the three-second cast cancels animation without spending the slot. Voluntary resurrection remains available. Other mods that bypass the vanilla shambler check may still reanimate the body.
 
 | Spell | Cleric level | Cast | Eligible body |
 |---|---|---|---|
@@ -68,7 +83,7 @@ The first two require viable organs and preserve amputations. The last two can r
 
 ### Battle and colony prayers
 
-The book groups spells under **All**, **Support**, **Combat** and **Revive**. Each domain gets one exclusive spell alongside the 29 common Cleric spells. Additional prayers are manual.
+The book groups spells under **All**, **Support**, **Combat** and **Death**. Each domain gets one exclusive spell alongside the 29 common Cleric spells. Additional prayers are manual.
 
 | Cleric level | Spell | Effect |
 |---|---|---|

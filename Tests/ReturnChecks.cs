@@ -88,6 +88,7 @@ public sealed partial class OriginComp
                 body.timeOfDeath=PowerTick;
             }
             check(BeginReturn(id,rank,body) && ReleaseSpell() && !p.Dead && p.Spawned && SlotsLeft(rank)==left-1,"Revived "+id);
+            check(!set.hediffs.Any(h=>h is ReposeWard),"No ward after "+id);
             check(set.PartIsMissing(hand) && set.hediffs.Contains(implant) && set.hediffs.Contains(heart) && set.PartIsMissing(arms[1])==(rank<7)
                 && RegrowthPart(p)==(rank<7?arms[1]:null),"Preserve bionic heart and arm "+id);
             p.DeSpawn();
@@ -98,9 +99,11 @@ public sealed partial class OriginComp
     {
         var pawn=spells?.body?.InnerPawn;
         check(spells.body.GetComp<ReposeComp>().ActiveAt(PowerTick),"Preservation saved on corpse");
+        if(ModsConfig.AnomalyActive)check(pawn.health.hediffSet.hediffs.Any(h=>h is ReposeWard),"Reloaded ward");
         check(CastingSpell && spells.cast=="trueReturn" && pawn?.Dead==true && SlotsLeft(9)==0,
             "Saved body and rank nine reservation");
         check(ReleaseSpell() && !pawn.Dead && pawn.Spawned && SlotsLeft(9)==0 && spells.used[9]==1,
             "Reloaded True Resurrection pays once");
+        check(!pawn.health.hediffSet.hediffs.Any(h=>h is ReposeWard),"No ward after reloaded return");
     }
 }

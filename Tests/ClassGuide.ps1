@@ -222,6 +222,10 @@ foreach ($path in $paths) {
                 if ($variant -and $rank -eq [Math]::Max(3,$unlock)) { $row.Add($variant) }
             }
             $arcane = !$sub -and $path -in 'Wizard','Sorcerer'
+            if (!$sub -and $path -eq 'Wizard' -and $rank -in 1,3,5,7) {
+                $names = @{1='Chill Touch and False Life';3='Ray of Enfeeblement and Gentle Repose';5='Animate Dead and Vampiric Touch';7='Blight'}
+                $row.Add("[$($names[$rank])](README.md#wizard-necromancy)")
+            }
             $thirdCaster = $sub -in 'Eldritch Knight','Arcane Trickster'
             if (($arcane -and $rank -eq 1) -or ($thirdCaster -and $rank -eq 3)) {
                 $row.Add('[Fire Bolt, Mage Armor and Shield](#spellcasting)')

@@ -38,6 +38,7 @@ public sealed partial class OriginComp
     {
         ExposeDefeat();
         ExposeDivine();
+        ExposeGrave();
         string saved = Scribe.mode==LoadSaveMode.Saving && build?.Level>0 ? build.Pack() : null;
         Scribe_Values.Look(ref saved,"rimDndClass");
         if(Scribe.mode==LoadSaveMode.LoadingVars) build=saved==null ? null : Progression.Unpack(saved);
@@ -61,9 +62,9 @@ public sealed partial class OriginComp
     }
     internal bool Advance(PathClass path,string training,string style,string subclass="",string choice="")
     {
-        int prior=ArcaneRank, divine=DivineRank;
+        int prior=ArcaneRank, divine=DivineRank, wizard=WizardRank;
         if(!CanAdvance || !Build.Take(path,training,style,subclass,choice)) return false;
-        UnlockPages(prior,divine);
+        UnlockPages(prior,divine,wizard);
         Invalidate();
         return true;
     }
@@ -77,6 +78,8 @@ public sealed partial class OriginComp
     {
         absorbed=false;
         Contact(dinfo.Instigator as Pawn);
+        GraveDamage(ref dinfo,ref absorbed);
+        if(absorbed)return;
         PrayerDamage(ref dinfo,ref absorbed);
         if(absorbed)return;
         HeroDamage(ref dinfo,ref absorbed);

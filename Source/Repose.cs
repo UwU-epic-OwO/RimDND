@@ -6,7 +6,7 @@ namespace RimDND;
 
 // Wrap only vanilla rot ticks. Never serialize a magical change to disabled.
 // A corpse can be buried, moved off-map or frozen without losing its own clock.
-public sealed class ReposeComp : ThingComp
+public sealed partial class ReposeComp : ThingComp
 {
     internal const int Duration=10*60000;
     int start,end,banked;
@@ -17,20 +17,29 @@ public sealed class ReposeComp : ThingComp
         banked=Elapsed(now);
         start=now;
         end=now+Duration;
+        master=null;
+        SyncWard();
     }
     public override void PostExposeData(){
+        Scribe_References.Look(ref master,"rdSentryMaster");
+        Scribe_Values.Look(ref until,"rdSentryEnd");
+        Scribe_Values.Look(ref nextStrike,"rdStrike");
         Scribe_Values.Look(ref start,"rdReposeStart");
         Scribe_Values.Look(ref end,"rdReposeEnd");
         Scribe_Values.Look(ref banked,"rdReposeBank");
     }
     public override string CompInspectStringExtra(){
         int now=GenTicks.TicksGame;
+        if(Bound)return $"Animate Dead · {(until-now)/2500f:0.#} h left · 6 cell reach";
         if(end==0)return null;
         int age=Math.Max(0,now-((Corpse)parent).timeOfDeath-Elapsed(now));
         string clock=age<=3600?$"{age/60f:0.#}s":$"{age/60000f:0.###} days";
         return (ActiveAt(now)?$"Gentle Repose · {(end-now)/2500f:0.#} h left\n":"")+"Resurrection age · "+clock;
     }
     void Hold(){
+        if(master!=null)TickSentry();
+        if(end==0 && until==0)return;
+        SyncWard();
         if(!ActiveAt(GenTicks.TicksGame))return;
         var rot=parent.GetComp<CompRottable>();
         if(rot==null || rot.disabled)return;

@@ -279,9 +279,10 @@ public sealed partial class GameProbe : GameComponent
                     planner.Select(PathClass.Wizard);
                     Check(planner.Confirm(),"secondary training");
                     Check(new ClassWindow(c).Selected==PathClass.Wizard,"continue to rank 4");
-                    Check(c.NewPages==1 && !c.Prepared("ray") && !c.Prepared("ray3"),"Ray awaits learning");
+                    Check(c.NewPages==3 && !c.Prepared("ray") && !c.Prepared("ray3"),"Ray awaits learning");
                     Check(c.ChangePage(3) && c.Learned(3) && c.Prepared("ray3"),"Learn all ray ranks");
                     Check(c.ChangePage(3) && !c.Actions().Any(a=>a.Id=="ray") && c.ChangePage(3),"Unprepare and restore Ray");
+                    foreach(var id in new[]{"repose","enfeeble"})Check(c.ChangePage(Array.FindIndex(OriginComp.Pages,x=>x.id==id)),"Learn "+id);
                     c.themeOverride=1;
                     c.ProbeSpells(Check);
                     c.ProbeTray(Check);
@@ -386,7 +387,7 @@ public sealed partial class GameProbe : GameComponent
                     Check(sound!=null && !sound.sustain && !sound.isUndefined && sound.subSounds.Count>0,"Core sound "+cue);
                 }
                 if(frames==260){((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
-                    c.ProbeRestoration(Check);c.ProbeLimbs(Check);c.ProbeReturns(Check);c.ProbePrayers(Check);
+                    c.ProbeRestoration(Check);c.ProbeLimbs(Check);c.ProbeReturns(Check);c.ProbePrayers(Check);c.ProbeNecro(Check);
                     subject.drafter.Drafted=true;c.TrayBuild(Check);c.ShowTray(TrayKind.Martial);}
                 if(frames==269)Shot("MartialTray");
                 if(frames==271)c.ShowTray(TrayKind.Spells,true);
@@ -397,6 +398,8 @@ public sealed partial class GameProbe : GameComponent
                 if(frames==298)Shot("QuickSpells");
                 if(frames==301){Find.WindowStack.WindowOfType<CombatTray>()?.Close();c.OpenBook();}
                 if(frames==303)Shot("LiveSpellbook");
+                if(frames==304){Messages.Clear();CharacterSheet.ShowReturns(subject);}
+                if(frames==305)Shot("Necromancy");
 
                 if(frames==307){
                     CharacterSheet.Open(subject,SheetPage.Scores);

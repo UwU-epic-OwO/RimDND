@@ -49,18 +49,28 @@ public sealed partial class OriginComp
         ("food", "Create Food and Water", 3, 129, "Conjuration", "Creates ordinary perishable food. Core RimWorld has no separate thirst need."),
         ("repose", "Gentle Repose", 2, 130, "Necromancy", "Preserves time left on revival spells. Renew for another 10 days. Cannot reverse decay or reopen an expired window."),
         ("greater", "Greater Restoration", 5, 131, "Abjuration", "Press Tab while aiming to choose a condition. Restoring a bad back leaves the pawn’s biological age unchanged."),
-        ("antidote", "Protection from Poison", 2, 132, "Abjuration", "Toxic fallout continues. Shelter and protective clothing still help.")
+        ("antidote", "Protection from Poison", 2, 132, "Abjuration", "Toxic fallout continues. Shelter and protective clothing still help."),
+        ("chill","Chill Touch",0,133,"Necromancy","Doctors can still tend wounds. Natural recovery continues."),
+        ("falseLife","False Life",1,134,"Necromancy","A temporary reserve. Does not mend existing wounds."),
+        ("enfeeble","Ray of Enfeeblement",2,135,"Necromancy","Ranged attacks and explosions retain their strength."),
+        ("animate","Animate Dead",3,136,"Necromancy","Bind an unburied humanlike corpse or skeleton. Gentle Repose prevents or ends the binding. The body remains available for revival."),
+        ("drain","Vampiric Touch",3,137,"Necromancy","Each cast delivers one strike. Only recoverable injuries can close."),
+        ("blight","Blight",4,138,"Necromancy","Desiccates living tissue. Ineffective against mechanoids.")
     };
     internal int DivineRank=>Math.Min(9,((build?.Rank(PathClass.Cleric)??0)+1)/2);
     internal bool HasBook=>Active && (ArcaneRank>0 || DivineRank>0);
     internal static string DomainFor(string id)=>id switch{
         "lifePrayer"=>"Life","flare"=>"Light","mirror"=>"Trickery","weapon"=>"War",_=>null
     };
-    internal bool InBook(int i)=>i<ArcanePages?ArcaneRank>0:
-        DivineRank>0 && (DomainFor(Pages[i].id) is not string domain || build.Subclass(PathClass.Cleric)==domain);
+    internal static bool GraveSpell(string id)=>id is "animate" or "chill" or "falseLife" or "enfeeble" or "drain" or "blight";
+    int WizardRank=>Math.Min(9,(Wizard+1)/2);
+    static int PageRank(int i,int arcane,int divine,int wizard)=>i<ArcanePages?arcane:
+        Pages[i].id=="repose"?Math.Max(wizard,divine):GraveSpell(Pages[i].id)?wizard:divine;
+    internal bool InBook(int i)=>PageRank(i,ArcaneRank,DivineRank,WizardRank)>0 &&
+        (DomainFor(Pages[i].id) is not string domain || build.Subclass(PathClass.Cleric)==domain);
     internal int NewPages=>toLearn?.Count??0;
     internal string BookLabel=>NewPages==0?"Spellbook":$"Spellbook +{NewPages}";
-    internal bool AvailablePage(int i)=>HasBook && InBook(i) && Pages[i].rank<=(i>=ArcanePages?DivineRank:ArcaneRank);
+    internal bool AvailablePage(int i)=>HasBook && InBook(i) && Pages[i].rank<=PageRank(i,ArcaneRank,DivineRank,WizardRank);
     internal bool Learned(int i)=>AvailablePage(i) && toLearn?.Contains(Pages[i].id)!=true;
     internal bool Prepared(string id)
     {
@@ -80,10 +90,10 @@ public sealed partial class OriginComp
             if((stored&(1<<i))!=0)(unprepared??=new()).Add(legacy[i]);
         }
     }
-    void UnlockPages(int previous,int divine){
+    void UnlockPages(int previous,int divine,int wizard){
         // The initial kit is ready immediately. Advanced unlocks wait in the book.
         for(int i=0;i<Pages.Length;i++)
-            if(Pages[i].rank>Math.Max(i>=ArcanePages?divine:previous,1) && AvailablePage(i))(toLearn??=new()).Add(Pages[i].id);
+            if(Pages[i].rank>Math.Max(PageRank(i,previous,divine,wizard),1) && AvailablePage(i))(toLearn??=new()).Add(Pages[i].id);
     }
     internal bool ChangePage(int i)
     {
@@ -108,10 +118,10 @@ internal sealed class Spellbook
     readonly int[] all;
     int[] indices;
     int category;
-    static readonly string[] Filters={"All","Support","Combat","Revive"};
+    static readonly string[] Filters={"All","Support","Combat","Death"};
     static int Section(string id)=>id switch{
-        "repose" or "revivify" or "raise" or "resurrect" or "trueReturn"=>3,
-        "sacred" or "inflict" or "guiding" or "silence" or "spirits" or "strike" or "blade" or "sun" or "flare" or "weapon" or "bolt" or "ray"=>2,
+        "animate" or "repose" or "revivify" or "raise" or "resurrect" or "trueReturn"=>3,
+        "chill" or "enfeeble" or "drain" or "blight" or "sacred" or "inflict" or "guiding" or "silence" or "spirits" or "strike" or "blade" or "sun" or "flare" or "weapon" or "bolt" or "ray"=>2,
         _=>1
     };
     internal void Filter(int value){
@@ -155,7 +165,7 @@ internal sealed class Spellbook
             TextLine(new(2,0,left,29),$"{learned} learned   ·   {ready} prepared   ·   {owner.NewPages} new",Style.Muted);
             const float row=62;
             float top=33;
-            if(owner.DivineRank>0){
+            if(owner.DivineRank>0 || owner.Wizard>0){
                 for(int i=0;i<Filters.Length;i++){
                     float width=left/Filters.Length;
                     if(Link(new Rect(i*width,30,width-2,27),Filters[i],category==i))Filter(i);
@@ -187,7 +197,7 @@ internal sealed class Spellbook
             TextLine(new(x,134,rw,26),page.school+"   ·   "+(action?.Count??"Rank "+page.rank),Style.Muted,Mid);
             ClassWindow.OverviewRule(x,165,rw);
             string text=(action?.Description??(page.icon>=100?owner.DivineDescription(page.id):page.id=="haste"?"Double movement and work speed. Halve aim time and attack cooldowns for 20 seconds.":"Fire three flame projectiles at a target within 24 cells."))+"\n\n"+page.detail;
-            if(!unlocked && page.icon>=100)text+="\n\nUnlock at Cleric "+(page.rank*2-1)+".";
+            if(!unlocked && page.icon>=100)text+="\n\nUnlock at "+(page.id=="repose"?"Wizard or Cleric ":OriginComp.GraveSpell(page.id)?"Wizard ":"Cleric ")+(page.rank*2-1)+".";
             else if(!unlocked)text+="\n\nUnlock at Wizard or Sorcerer "+(page.rank==2?"3":"5")+", or Eldritch Knight or Arcane Trickster "+(page.rank==2?"7":"13")+".";
             else if(!owner.Learned(selected))text+="\n\nLearning is free and prepares the spell immediately.";
             else if(action?.CanAuto==true)text+="\n\nUnpreparing hides the spell and pauses Auto. Your settings are kept.";

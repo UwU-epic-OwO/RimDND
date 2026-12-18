@@ -158,9 +158,13 @@ public sealed partial class ClassWindow
                 _=>"Aura of Protection"},reaction);
             if(c==PathClass.Fighter && n==2)Choice(Gift.Surge);
             int tier=SpellTier(c,sub,n);
+            if(c==PathClass.Wizard && tier is >=1 and <=4){
+                var entries=OriginComp.Pages.Where(p=>(OriginComp.GraveSpell(p.id) || p.id=="repose") && Math.Max(p.rank,1)==tier);
+                Add(entries.First().icon,"Necromancy",string.Join(", ",entries.Select(p=>p.name))+(tier==1?". Prepared at level 1.":". Learn and prepare in Spellbook."));
+            }
             if(c==PathClass.Cleric && tier>0){
-                if(tier==1)Add(102,"Divine magic",string.Join(", ",OriginComp.Pages.Where(p=>p.icon>=100 && p.rank<=1).Select(p=>p.name))+". Prepared at level 1.");
-                else foreach(var prayer in OriginComp.Pages.Where(p=>p.icon>=100 && p.rank==tier && OriginComp.DomainFor(p.id)==null))
+                if(tier==1)Add(102,"Divine magic",string.Join(", ",OriginComp.Pages.Where(p=>p.icon>=100 && !OriginComp.GraveSpell(p.id) && p.rank<=1).Select(p=>p.name))+". Prepared at level 1.");
+                else foreach(var prayer in OriginComp.Pages.Where(p=>p.icon>=100 && !OriginComp.GraveSpell(p.id) && p.rank==tier && OriginComp.DomainFor(p.id)==null))
                     Add(prayer.icon,prayer.name,prayer.detail+" Learn and prepare in Spellbook.");
             }
             if(c==PathClass.Wizard && n==2)Choice(Gift.Recovery);

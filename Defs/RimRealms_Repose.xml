@@ -1,0 +1,12 @@
+<Defs>
+  <HediffDef>
+    <defName>RimRealms_ReposeWard</defName>
+    <label>ward against reanimation</label>
+    <description>Prevents deadlife dust from animating this body.</description>
+    <hediffClass>RimDND.ReposeWard</hediffClass>
+    <isBad>false</isBad>
+    <scenarioCanAdd>false</scenarioCanAdd>
+    <everCurableByItem>false</everCurableByItem>
+    <forceRemoveOnResurrection>true</forceRemoveOnResurrection>
+  </HediffDef>
+</Defs>

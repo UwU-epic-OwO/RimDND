@@ -144,6 +144,15 @@ public sealed partial class OriginComp
         if(regenerationTicks>0)Stamp(p+new Vector3(-.42f,0,.44f),StatusInk.Speed,.37f,.54f);
     }
 
+    internal static void DrawSentry(Vector3 p){
+        p.y=AltitudeLayer.MoteOverheadLow.AltitudeFor();
+        float spin=GenTicks.TicksGame%360;
+        Stamp(p,StatusInk.Sigil,1.85f,1.85f,spin);
+        for(int i=0;i<3;i++){
+            float angle=spin*2+120*i;
+            Stamp(p+Vector3Utility.FromAngleFlat(angle)*.59f,StatusInk.Sickle,.36f,.82f,angle+35);
+        }
+    }
     static void Stamp(Vector3 pos, Material ink, float width, float height, float angle=0f)
     {
         var transform = Matrix4x4.TRS(pos, Quaternion.AngleAxis(angle, Vector3.up), new Vector3(width,1f,height));
@@ -154,6 +163,8 @@ public sealed partial class OriginComp
     static class StatusInk
     {
         internal static readonly Material Armor = Bake(new Color(.56f,.27f,1f), Ward),
+            Sigil = Bake(new Color(.54f,.23f,1f),Seal),
+            Sickle = Bake(new Color(.29f,1f,.78f),Blade),
             Sword = Bake(new Color(1f,.82f,.38f), Blade),
             Shield = Bake(new Color(.08f,.76f,1f), Bubble),
             Halo = Bake(new Color(1f,.61f,.12f), Seal),

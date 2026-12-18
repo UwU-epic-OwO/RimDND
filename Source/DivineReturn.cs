@@ -8,14 +8,15 @@ namespace RimDND;
 
 public sealed partial class OriginComp
 {
-    static bool ReturnSpell(string id)=>id is "repose" or "revivify" or "raise" or "resurrect" or "trueReturn";
+    static bool ReturnSpell(string id)=>id is "animate" or "repose" or "revivify" or "raise" or "resurrect" or "trueReturn";
     static string ReturnDescription(string id)=> (id switch {
-        "repose"=>"Keep a fresh or rotting body from decaying for 10 colony days. Touch.",
+        "animate"=>"Raise a stationary sentry for one colony day. Strikes a visible enemy within 6 cells for 18 cut damage every 4s. Touch.",
+        "repose"=>"Prevent animation and deadlife dust conversion. Keep a fresh or rotting body from decaying for 10 colony days. Touch.",
         "revivify"=>"Fresh body within 60s. Requires viable organs. Range 6 cells.",
         "raise"=>"Fresh body up to 10 days old. Requires viable organs. Touch.",
         "resurrect"=>"Fresh or rotting body up to 60 days old. Restore missing natural parts. Touch.",
         _=>"Any age, including skeletons. Restore missing natural parts. Touch."
-    })+" Target an unburied ally. Time limits apply at release.";
+    })+(id is "animate" or "repose"?" Target an exposed body.":" Target an unburied ally. Time limits apply at release.");
     static bool WithinReturnWindow(string id,int age,RotStage stage)=>age>=0 && id switch{
         "revivify"=>age<=3600 && stage==RotStage.Fresh,
         "raise"=>age<=600000 && stage==RotStage.Fresh,
@@ -28,10 +29,12 @@ public sealed partial class OriginComp
         if(body==null || body is UnnaturalCorpse || !body.Spawned || body.Map!=Caster.Map ||
             body.Position.Fogged(body.Map) || body.InnerPawn is not Pawn p || p.Discarded || !p.Dead ||
             p.Corpse!=body || !p.RaceProps.IsFlesh || !RimDndMod.Included(p) ||
-            p.Faction!=Caster.Faction || p.HostileTo(Caster))return false;
+            id is not ("animate" or "repose") && (p.Faction!=Caster.Faction || p.HostileTo(Caster)))return false;
         var repose=body.GetComp<ReposeComp>();
-        if(id=="repose"){
-            if(repose==null || body.GetRotStage()==RotStage.Dessicated)return false;
+        if(id=="animate"){
+            if(!p.RaceProps.Humanlike || p.IsMutant || repose==null || repose.ActiveAt(PowerTick) || repose.Bound)return false;
+        }else if(id=="repose"){
+            if(repose==null || !repose.Bound && body.GetRotStage()==RotStage.Dessicated)return false;
         }else if(!WithinReturnWindow(id,PowerTick-body.timeOfDeath-(repose?.Elapsed(PowerTick)??0),body.GetRotStage()))return false;
         return body.Position==Caster.Position ||
             Caster.Position.InHorDistOf(body.Position,id=="revivify"?6f:1.5f) &&
@@ -81,7 +84,7 @@ public sealed partial class OriginComp
     bool BeginReturn(string id,int rank,Corpse body)
     {
         if(!ReturnSpell(id) || CastProblem(id,rank)!=null || !ReturnTarget(id,body))return false;
-        if(id!="repose" && !ReturnPlan(body.InnerPawn,rank>=7,out _)){
+        if(id is not ("repose" or "animate") && !ReturnPlan(body.InnerPawn,rank>=7,out _)){
             MoteMaker.ThrowText(body.DrawPos,body.Map,"Cannot safely revive this body");
             return false;
         }
@@ -99,13 +102,15 @@ public sealed partial class OriginComp
         if(CastProblem(id,rank,true)!=null || !ReturnTarget(id,body)){
             CancelCast();return false;
         }
-        if(id=="repose"){
+        if(id is "repose" or "animate"){
             CancelCast(true);
-            body.GetComp<ReposeComp>().Preserve(PowerTick);
+            var magic=body.GetComp<ReposeComp>();
+            if(id=="animate")magic.Bind(Caster);
+            else magic.Preserve(PowerTick);
             PaySlot(rank);
             (divineReady??=new())[id]=PowerTick+360;
             CombatFeedback.Play(BattleCue.Grace,body.DrawPos,body.Map,true);
-            MoteMaker.ThrowText(body.DrawPos,body.Map,"Gentle Repose · 10 days");
+            MoteMaker.ThrowText(body.DrawPos,body.Map,id=="animate"?"Animate Dead · 1 day":"Gentle Repose · 10 days");
             return true;
         }
         if(!ReturnPlan(body.InnerPawn,rank>=7,out var restore)){

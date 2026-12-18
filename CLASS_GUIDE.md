@@ -831,13 +831,13 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 1 | [Fire Bolt, Mage Armor and Shield](#spellcasting)<br>Reserved · **Ritual Adept** · Ritual casting from a spellbook. |
+| 1 | [Chill Touch and False Life](README.md#wizard-necromancy)<br>[Fire Bolt, Mage Armor and Shield](#spellcasting)<br>Reserved · **Ritual Adept** · Ritual casting from a spellbook. |
 | 2 | **Arcane Recovery** (active). Once per long rest restore one spent slot, highest eligible first. Maximum slot rank is half Wizard rank rounded up, capped at 5.<br>**Scholar** · Extract more research from each session. Research Speed +15% |
-| 3 | **Choose a subclass** · Abjuration, Divination, Evocation, Illusion<br>[Scorching Ray](#spellcasting) |
+| 3 | **Choose a subclass** · Abjuration, Divination, Evocation, Illusion<br>[Ray of Enfeeblement and Gentle Repose](README.md#wizard-necromancy)<br>[Scorching Ray](#spellcasting) |
 | 4 | **Ability improvement** · +2 points |
-| 5 | [Haste](#spellcasting)<br>Reserved · **Memorize Spell** · Change a prepared spell after study. |
+| 5 | [Animate Dead and Vampiric Touch](README.md#wizard-necromancy)<br>[Haste](#spellcasting)<br>Reserved · **Memorize Spell** · Change a prepared spell after study. |
 | 6 | No new base feature. Check your subclass below. |
-| 7 | No new base feature. Check your subclass below. |
+| 7 | [Blight](README.md#wizard-necromancy) |
 | 8 | **Ability improvement** · +2 points |
 | 9 | No new base feature. Check your subclass below. |
 | 10 | No new base feature. Check your subclass below. |

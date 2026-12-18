@@ -58,6 +58,7 @@ public sealed partial class OriginComp
     internal string DivineDescription(string id)
     {
         if(ReturnSpell(id))return ReturnDescription(id);
+        if(GraveSpell(id))return GraveDescription(id);
         if(CombatPrayerDescription(id) is string prayer)return prayer+" 6s cooldown.";
         string effect=id switch{
             "sacred"=>$"Strike a hostile or ordered wild animal for {SacredPower} burn damage.",
@@ -77,12 +78,12 @@ public sealed partial class OriginComp
     string DivineProblem(string id,int rank,bool releasing,bool automatic)
     {
         int i=DivineIndex(id);
-        if(!AvailablePage(i) || Pages[i].rank!=rank || !Prepared(id))return "Prepare this Cleric spell first";
+        if(!AvailablePage(i) || Pages[i].rank!=rank || !Prepared(id))return "Prepare this spell first";
         if(!releasing && CastingSpell)return "Already casting";
         if(!releasing && Caster.stances.FullBodyBusy && !(automatic && WeaponRecovery))return "Busy with another action";
         if(divineReady!=null && divineReady.TryGetValue(id,out int end) && end>PowerTick)return "Ready in "+Remaining(end);
         if(rank>0 && Capacity(rank)<=(spells?.used[rank]??0))return $"Requires a rank {rank} slot";
-        return (id is "sacred" or "guiding" or "inflict" or "strike" or "sun" or "flare" or "blade" or "weapon" or "spirits") && Caster.WorkTagIsDisabled(WorkTags.Violent)?"Incapable of violence":null;
+        return (id is "sacred" or "guiding" or "inflict" or "strike" or "sun" or "flare" or "blade" or "weapon" or "spirits" || GraveSpell(id) && id!="falseLife") && Caster.WorkTagIsDisabled(WorkTags.Violent)?"Incapable of violence":null;
     }
     bool Friendly(Pawn p)=>p!=null && p.Spawned && !p.Dead && p.Map==Caster.Map && p.Faction==Caster.Faction &&
         !p.HostileTo(Caster) && p.RaceProps.IsFlesh && RimDndMod.Included(p) && !p.Position.Fogged(p.Map);
@@ -102,6 +103,7 @@ public sealed partial class OriginComp
     }
     bool DivineTarget(string id,Pawn p,bool automatic)
     {
+        if(GraveSpell(id))return !automatic && id!="animate" && GraveTarget(id,p);
         if(CombatPrayerDescription(id)!=null)return !automatic && CombatPrayerTarget(id,p);
         if(id=="sacred")return AutoTarget(p) && (!automatic || p.Position.InHorDistOf(Caster.Position,8*(int)Mode(id)));
         return Friendly(p) && InSight(Caster,p,Reach(id)) && Eligible(id,p) &&
@@ -114,11 +116,11 @@ public sealed partial class OriginComp
             var page=Pages[i];
             string id=page.id;
             int rank=page.rank;
-            bool self=id is "food" or "mirror" or "spirits" or "blade" or "weapon";
+            bool self=id is "falseLife" or "food" or "mirror" or "spirits" or "blade" or "weapon";
             yield return new CombatAction{
                 Id=id,Name=page.name,Rank=rank,Kind=TrayKind.Spells,Icon=page.icon,
                 Count=(rank==0?"Free":$"R{rank}  {SlotsLeft(rank)}/{Capacity(rank)}")+$" · {Warmup(id)/60f:0.##}s cast",
-                Description=DivineDescription(id),Disabled=CastProblem(id,rank)??(self && !CombatPrayerTarget(id,Caster)?"Already active":null),
+                Description=DivineDescription(id),Disabled=CastProblem(id,rank)??(self && !DivineTarget(id,Caster,false)?"Already active":null),
                 CanAuto=AutomaticPrayer(id),CanReserve=rank>0 && AutomaticPrayer(id),
                 Policy=id=="sacred"?SpellPolicy:"Downed or critical / also bleeding or below 70% / any eligible injury. Drafted allies and civilians are eligible.",
                 Use=()=>{
@@ -169,10 +171,11 @@ public sealed partial class OriginComp
         CancelCast(valid);
         if(!valid)return false;
         bool combat=CombatPrayerDescription(id)!=null;
+        if(GraveSpell(id) && !ResolveGrave(id,target))return false;
         if(combat && !ResolveCombatPrayer(id,target))return false;
         PaySlot(rank);
         (divineReady??=new())[id]=PowerTick+360;
-        if(combat)return true;
+        if(combat || GraveSpell(id))return true;
         if(id=="sacred"){
             CombatFeedback.Play(BattleCue.Grace,target.DrawPos,target.Map,true);
             target.TakeDamage(new DamageInfo(DamageDefOf.Burn,SacredPower,.3f,-1,Caster));

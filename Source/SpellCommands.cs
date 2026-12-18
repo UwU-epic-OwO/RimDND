@@ -139,7 +139,7 @@ public sealed partial class OriginComp
                 Id="cancelCast", Name="Cancel cast", Kind=TrayKind.Spells, Icon=FeatureArt.Book, CanAuto=false,
                 Count=CastName+" · "+Remaining(spells.release), Description="Stop casting and release the reserved slot.", Use=()=>CancelCast()
             };
-        if(DivineRank>0)foreach(var entry in DivineActions())yield return entry;
+        if(DivineRank>0 || Wizard>0)foreach(var entry in DivineActions())yield return entry;
         if(ArcaneRank==0)yield break;
         if (Hasted)
             yield return new CombatAction {
