@@ -117,13 +117,32 @@ public sealed partial class ClassWindow
                 Add(BranchIcon(c,sub),sub==""?"Subclass":sub,sub==""?"Choose one of four subclasses at rank 3.":$"{c} specialization. "+variant);
             }
             if(c==PathClass.Fighter && n==1)Choice(Gift.Style);
-            if(n==(c==order[1]?1:3))Choice(Gift.Training);
-            if(n is 5 or 9 or 13 or 17)
-                Add(FeatureArt.Training,"Training ×"+(1+n/4),"Add another copy of this class's base training bonuses. Training percentages add together across all classes.");
+            int grant=c==order[1]?1:3;
+            string proficiency=Build.Training(c);
+            if(proficiency=="" && c==path && hasClass)proficiency=training;
+            bool exhausted=proficiency=="" && (Build.Rank(c)>=grant || Build.AvailableTrainings(c).Length==0);
+            if(n==grant)
+            {
+                if(exhausted)Add(FeatureArt.Training,"Training complete","All proficiencies offered by this class were already learned. No duplicate bonus.");
+                else Choice(Gift.Training);
+            }
+            if(n is 5 or 9 or 13 or 17 && !exhausted)
+            {
+                int trainingTier=Progression.Tier(n);
+                bool expert=Build.IsExpert(proficiency) || (!earned && proficiency!="" && Decision?.Expertise==true && pick==proficiency);
+                string detail=proficiency==""?Scaling:proficiency+(expert?"   ·   Expertise":"")+"\n"+Describe(proficiency,trainingTier*(expert?2:1));
+                Add(FeatureArt.Training,"Training tier "+trainingTier,detail+"\nReplaces the previous tier.");
+            }
             var decision=ClassCatalog.PickAt(c,n,sub);
             if(decision!=null){
                 string selection=earned?Build.Pick(i):i==Next && path==c?pick:"";
-                if(selection=="")Add(29,decision.Title,"Choose one of "+string.Join(", ",decision.Options)+".");
+                if(decision.Expertise)
+                {
+                    bool none=earned || (i==Next && hasClass && Decision==null && !Build.NeedsTraining(c));
+                    if(selection!="")Add(29,"Expertise",selection+"   ·   "+ExpertiseText(selection));
+                    else Add(29,decision.Title,none?"No eligible proficiency at this rank. Expertise cannot stack.":"Double one trained proficiency, including its future tier increases. Each proficiency can gain expertise once.");
+                }
+                else if(selection=="")Add(29,decision.Title,"Choose one of "+string.Join(", ",decision.Options)+".");
                 else Add(29,selection,Stats(ClassCatalog.Choice(selection)));
             }
             if(Progression.ASI(c,n))Add(FeatureArt.ASI,"ASI +2","Bank two points. Spend them on the Attributes page, up to a score of 20.");

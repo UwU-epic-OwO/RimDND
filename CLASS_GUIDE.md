@@ -4,7 +4,7 @@
 
 ## Reading the tables
 
-Choose a class for a colonist to start at level 1 for free. Each new level costs 600 XP plus 90 for every level after the first already earned. Work earns 2 XP per qualifying check and combat earns 5, up to 240 XP per day. The character cap is 20 across all classes.
+Choose a class for a colonist to start at level 1 for free. The character cap is 20 across all classes. Each level spends the XP shown under Cost. Any extra XP stays in the bank.
 
 A **rank** counts levels in one class. Fighter 5 / Wizard 3 is character level 8. Read both class tables to those ranks and add the chosen subclass rows. Choose a subclass at rank 3. For each **choose one** entry, only the selected option applies.
 
@@ -13,11 +13,38 @@ A **rank** counts levels in one class. Fighter 5 / Wizard 3 is character level 8
 - Class bonuses multiply the named RimWorld stats. A −10% cooldown shortens the delay. Two separate +10% bonuses give ×1.21. Normal stat limits still apply.
 - Extra Attack divides both melee and ranged cooldowns. Only the highest divisor applies. Ability points can raise a score to 20 outside Neutral mode.
 
-## Training
+## Experience
 
-Choose training at rank 1 of your first class and rank 3 of each later class. The bonus rises to 2×, 3×, 4× and 5× at ranks 5, 9, 13 and 17 in the granting class. Training bonuses to the same stat add together before applying the multiplier.
+Qualifying work earns 20 XP per check up to 2000 XP a day. Recent combat earns 50 XP per check without a daily cap. Defeating an enemy also awards shared XP based on the enemy’s combat power and class level.
 
-| Training | Bonus per tier |
+When an enemy goes down or dies, classed colonists below the level cap who exchanged blows with that enemy on the same map in the past in-game hour split the reward. An enemy pays out only once. Prisoners and player pawns give no defeat XP.
+
+For example, an unclassed enemy with 40 combat power is worth 200 XP. Two eligible colonists each earn 100 XP. At class level 2 the same enemy is worth 450 XP in total.
+
+The totals follow the [2024 character advancement table](https://www.dndbeyond.com/sources/dnd/br-2024/creating-a-character). Older saves keep their earned levels and progress toward the next level.
+
+| Level | Cost | Total XP | Level | Cost | Total XP |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 0 | 0 | 11 | 21,000 | 85,000 |
+| 2 | 300 | 300 | 12 | 15,000 | 100,000 |
+| 3 | 600 | 900 | 13 | 20,000 | 120,000 |
+| 4 | 1,800 | 2,700 | 14 | 20,000 | 140,000 |
+| 5 | 3,800 | 6,500 | 15 | 25,000 | 165,000 |
+| 6 | 7,500 | 14,000 | 16 | 30,000 | 195,000 |
+| 7 | 9,000 | 23,000 | 17 | 30,000 | 225,000 |
+| 8 | 11,000 | 34,000 | 18 | 40,000 | 265,000 |
+| 9 | 14,000 | 48,000 | 19 | 40,000 | 305,000 |
+| 10 | 16,000 | 64,000 | 20 | 50,000 | 355,000 |
+
+## Proficiency and expertise
+
+Choose one proficiency at rank 1 of your first class and rank 3 of each later class. If you already know every proficiency offered, skip the choice. The bonus rises to 2×, 3×, 4× and 5× at ranks 5, 9, 13 and 17 in the class that granted it. Training bonuses to the same stat add together before applying the multiplier.
+
+**Expertise** doubles one known proficiency, including one just learned. You can take expertise in each proficiency once. If no eligible option remains, that choice is skipped. For example, a Fighter who chose Athletics gains +10% carrying capacity from it at rank 5. Taking Rogue 1 and choosing Athletics expertise raises that bonus to +20%. Later changes still follow Fighter rank.
+
+When loading an older save, duplicate training changes to an available proficiency and old expertise choices move to eligible proficiencies.
+
+| Proficiency | Bonus per tier |
 |---|---|
 | Animal Handling | Tame Animal Chance +3%, Train Animal Chance +3% |
 | Arcana | Hacking Speed +4%, Drug Synthesis Speed +4% |
@@ -33,7 +60,7 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 
 ## Barbarian
 
-**Training** · Athletics · Field Engineering · Scouting · Animal Handling
+**Proficiencies** · Athletics · Field Engineering · Scouting · Animal Handling
 
 | Rank | Features and effects |
 |---:|---|
@@ -41,19 +68,19 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 | 2 | **Danger Sense** · Spring fewer traps and recover sooner from stagger. Pawn Trap Spring Chance -20%, Stagger Duration Factor -10%<br>**Reckless Attack** · Trade greater exposure to damage for heavier strikes. Melee Damage Factor +18%, Incoming Damage Factor +5% |
 | 3 | **Choose a subclass** · Berserker, Wild Heart, World Tree, Zealot<br>**Primal Knowledge** · Mine faster and forage more food on the road. Mining Speed +20%, Foraged Nutrition Per Day +25% |
 | 4 | **Ability improvement** · +2 points |
-| 5 | Training ×2<br>**Extra Attack** · cooldowns ÷2<br>**Fast Movement** · Cross open ground faster. Move Speed +12% |
+| 5 | Proficiency ×2<br>**Extra Attack** · cooldowns ÷2<br>**Fast Movement** · Cross open ground faster. Move Speed +12% |
 | 6 | No new base feature. Check your subclass below. |
 | 7 | **Feral Instinct** · Shake off impacts sooner. Stagger Duration Factor -20%<br>**Instinctive Pounce** · Close gaps and follow up swings sooner. Move Speed +8%, Melee Cooldown Factor -6% |
 | 8 | **Ability improvement** · +2 points |
-| 9 | Training ×3<br>**Brutal Strike** · Deliver heavier melee blows. Melee Damage Factor +20% |
+| 9 | Proficiency ×3<br>**Brutal Strike** · Deliver heavier melee blows. Melee Damage Factor +20% |
 | 10 | No new base feature. Check your subclass below. |
 | 11 | **Relentless Rage** · Tolerate more pain and mend wounds faster. Pain Shock Threshold +20%, Injury Healing Factor +25% |
 | 12 | **Ability improvement** · +2 points |
-| 13 | Training ×4<br>**Improved Brutal Strike** · Recover sooner between heavy swings. Melee Cooldown Factor -12% |
+| 13 | Proficiency ×4<br>**Improved Brutal Strike** · Recover sooner between heavy swings. Melee Cooldown Factor -12% |
 | 14 | No new base feature. Check your subclass below. |
 | 15 | **Persistent Rage** · Regain rest faster and take less damage. Rest Rate Multiplier +25%, Incoming Damage Factor -10% |
 | 16 | **Ability improvement** · +2 points |
-| 17 | Training ×5<br>**Crushing Strike** · Drive greater force through melee attacks. Melee Damage Factor +25% |
+| 17 | Proficiency ×5<br>**Crushing Strike** · Drive greater force through melee attacks. Melee Damage Factor +25% |
 | 18 | **Indomitable Might** · Carry heavier loads and cut through rock faster. Carrying Capacity +50%, Mining Speed +45% |
 | 19 | Reserved · Epic feat |
 | 20 | **Primal Champion** · Hit harder, take less damage and heal faster. Melee Damage Factor +40%, Incoming Damage Factor -18%, Injury Healing Factor +50% |
@@ -96,27 +123,27 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 
 ## Bard
 
-**Training** · Diplomacy · Performance · Medicine · Investigation
+**Proficiencies** · Diplomacy · Performance · Medicine · Investigation
 
 | Rank | Features and effects |
 |---:|---|
 | 1 | **Bardic Inspiration** (active). Inspire another classed colonist in sight within 12 cells. Improve work speed and melee and shooting accuracy by 11–30%. Lasts 32–70s. Recharges in 4 hours.<br>Reserved · Tier 1 slots |
-| 2 | **Expertise** · choose one<br>• Oratory · Negotiation Ability +12%, Social Impact +12%<br>• History · Reading Speed +20%, Research Speed +12%<br>• Animal Calls · Tame Animal Chance +15%, Train Animal Chance +15%<br>**Jack of All Trades** · Work faster across tasks. Work Speed Global +5% |
+| 2 | **Expertise** · Double one known proficiency that lacks expertise, if available.<br>**Jack of All Trades** · Work faster across tasks. Work Speed Global +5% |
 | 3 | **Choose a subclass** · Dance, Glamour, Lore, Valor<br>Reserved · Tier 2 slots |
 | 4 | **Ability improvement** · +2 points |
-| 5 | Training ×2<br>**Font of Inspiration** · Regain rest faster. Rest Rate Multiplier +20%<br>Reserved · Tier 3 slots |
+| 5 | Proficiency ×2<br>**Font of Inspiration** · Regain rest faster. Rest Rate Multiplier +20%<br>Reserved · Tier 3 slots |
 | 6 | No new base feature. Check your subclass below. |
 | 7 | **Countercharm** · Lower the mental break threshold. Mental Break Threshold -15%<br>Reserved · Tier 4 slots |
 | 8 | **Ability improvement** · +2 points |
-| 9 | Training ×3<br>**Expertise** · choose one<br>• Diplomatic Service · Negotiation Ability +15%, Arrest Success Chance +20%<br>• Field Medicine · Medical Tend Quality +15%, Medical Operation Speed +25%<br>• Apprenticeship · Global Learning Factor +15%, General Labor Speed +15%<br>Reserved · Tier 5 slots |
+| 9 | Proficiency ×3<br>**Expertise** · Double one known proficiency that lacks expertise, if available.<br>Reserved · Tier 5 slots |
 | 10 | Reserved · **Magical Secrets** · Learn magic from other classes. |
 | 11 | Reserved · Tier 6 slots |
 | 12 | **Ability improvement** · +2 points |
-| 13 | Training ×4<br>Reserved · Tier 7 slots |
+| 13 | Proficiency ×4<br>Reserved · Tier 7 slots |
 | 14 | No new base feature. Check your subclass below. |
 | 15 | Reserved · Tier 8 slots |
 | 16 | **Ability improvement** · +2 points |
-| 17 | Training ×5<br>Reserved · Tier 9 slots |
+| 17 | Proficiency ×5<br>Reserved · Tier 9 slots |
 | 18 | **Superior Inspiration** · Learn faster and recover rest faster. Global Learning Factor +20%, Rest Rate Multiplier +20% |
 | 19 | Reserved · Epic feat |
 | 20 | Reserved · **Words of Creation** · Extend the reach of life and death magic. |
@@ -155,7 +182,7 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 
 ## Cleric
 
-**Training** · Diplomacy · Performance · Medicine · Investigation
+**Proficiencies** · Diplomacy · Performance · Medicine · Investigation
 
 | Rank | Features and effects |
 |---:|---|
@@ -163,19 +190,19 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 | 2 | **Channel Divinity** (active). Heal up to 4–13 injury damage per same-faction pawn in sight within 5 cells, including yourself. Recharges in 12 hours. |
 | 3 | **Choose a subclass** · Life, Light, Trickery, War<br>Reserved · Tier 2 slots |
 | 4 | **Ability improvement** · +2 points |
-| 5 | Training ×2<br>**Sear Undead** · Strike harder in melee. Melee Damage Factor +15%<br>Reserved · Tier 3 slots |
+| 5 | Proficiency ×2<br>**Sear Undead** · Strike harder in melee. Melee Damage Factor +15%<br>Reserved · Tier 3 slots |
 | 6 | No new base feature. Check your subclass below. |
 | 7 | **Blessed Strikes** · Shorten melee cooldown and aim time. Melee Cooldown Factor -10%, Aiming Delay Factor -8%<br>Reserved · Tier 4 slots |
 | 8 | **Ability improvement** · +2 points |
-| 9 | Training ×3<br>Reserved · Tier 5 slots |
+| 9 | Proficiency ×3<br>Reserved · Tier 5 slots |
 | 10 | Reserved · **Divine Intervention** · Invoke a cleric spell through divine aid. |
 | 11 | Reserved · Tier 6 slots |
 | 12 | **Ability improvement** · +2 points |
-| 13 | Training ×4<br>Reserved · Tier 7 slots |
+| 13 | Proficiency ×4<br>Reserved · Tier 7 slots |
 | 14 | **Improved Blessed Strikes** · Increase melee damage and shorten ranged cooldown. Melee Damage Factor +18%, Ranged Cooldown Factor -12% |
 | 15 | Reserved · Tier 8 slots |
 | 16 | **Ability improvement** · +2 points |
-| 17 | Training ×5<br>Reserved · Tier 9 slots |
+| 17 | Proficiency ×5<br>Reserved · Tier 9 slots |
 | 18 | No new base feature. Check your subclass below. |
 | 19 | Reserved · Epic feat |
 | 20 | Reserved · **Greater Divine Intervention** · Extend divine aid to wish magic. |
@@ -214,7 +241,7 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 
 ## Druid
 
-**Training** · Animal Handling · Survival · Medicine · Scouting
+**Proficiencies** · Animal Handling · Survival · Medicine · Scouting
 
 | Rank | Features and effects |
 |---:|---|
@@ -222,19 +249,19 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 | 2 | **Wild Shape** (active). Assume a bear's aspect. Gain 40% melee damage and 20% movement speed. Take 15% less attack damage. Appearance and equipment stay unchanged. Lasts 32–50s. Recharges in 6 hours.<br>Reserved · **Wild Companion** · Summon a familiar using druid magic. |
 | 3 | **Choose a subclass** · Land, Moon, Sea, Stars<br>Reserved · Tier 2 slots |
 | 4 | **Ability improvement** · +2 points |
-| 5 | Training ×2<br>Reserved · **Wild Resurgence** · Exchange spell slots and Wild Shape uses.<br>Reserved · Tier 3 slots |
+| 5 | Proficiency ×2<br>Reserved · **Wild Resurgence** · Exchange spell slots and Wild Shape uses.<br>Reserved · Tier 3 slots |
 | 6 | No new base feature. Check your subclass below. |
 | 7 | **Elemental Fury** · Strike harder and shorten aim time. Melee Damage Factor +14%, Aiming Delay Factor -8%<br>Reserved · Tier 4 slots |
 | 8 | **Ability improvement** · +2 points |
-| 9 | Training ×3<br>Reserved · Tier 5 slots |
+| 9 | Proficiency ×3<br>Reserved · Tier 5 slots |
 | 10 | No new base feature. Check your subclass below. |
 | 11 | Reserved · Tier 6 slots |
 | 12 | **Ability improvement** · +2 points |
-| 13 | Training ×4<br>Reserved · Tier 7 slots |
+| 13 | Proficiency ×4<br>Reserved · Tier 7 slots |
 | 14 | No new base feature. Check your subclass below. |
 | 15 | **Improved Elemental Fury** · Shorten both attack cooldowns. Melee Cooldown Factor -14%, Ranged Cooldown Factor -14%<br>Reserved · Tier 8 slots |
 | 16 | **Ability improvement** · +2 points |
-| 17 | Training ×5<br>Reserved · Tier 9 slots |
+| 17 | Proficiency ×5<br>Reserved · Tier 9 slots |
 | 18 | Reserved · **Beast Spells** · Cast magic while transformed. |
 | 19 | Reserved · Epic feat |
 | 20 | **Archdruid** · Reduce damage and fatigue while accelerating work. Incoming Damage Factor -15%, Rest Fall Rate Factor -20%, Work Speed Global +15% |
@@ -277,7 +304,7 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 
 ## Fighter
 
-**Training** · Athletics · Field Engineering · Scouting · Animal Handling
+**Proficiencies** · Athletics · Field Engineering · Scouting · Animal Handling
 
 | Rank | Features and effects |
 |---:|---|
@@ -285,19 +312,19 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 | 2 | **Action Surge** (active). For 10 seconds, aim time and attack cooldowns drop 35% and work speed rises 50%. Recharges in 6 hours.<br>**Tactical Mind** · Learn drills faster and put them to work on the production line. Global Learning Factor +10%, General Labor Speed +10% |
 | 3 | **Choose a subclass** · Champion, Battle Master, Eldritch Knight, Psi Warrior |
 | 4 | **Ability improvement** · +2 points |
-| 5 | Training ×2<br>**Extra Attack** · cooldowns ÷2<br>**Tactical Shift** · Move faster and recover sooner from staggering blows. Move Speed +8%, Stagger Duration Factor -10% |
+| 5 | Proficiency ×2<br>**Extra Attack** · cooldowns ÷2<br>**Tactical Shift** · Move faster and recover sooner from staggering blows. Move Speed +8%, Stagger Duration Factor -10% |
 | 6 | **Ability improvement** · +2 points |
 | 7 | No new base feature. Check your subclass below. |
 | 8 | **Ability improvement** · +2 points |
-| 9 | Training ×3<br>**Indomitable** · Take less damage and stay upright through greater pain. Incoming Damage Factor -8%, Pain Shock Threshold +10%<br>**Tactical Master** · Recover sooner between swings and bursts. Melee Cooldown Factor -8%, Ranged Cooldown Factor -8% |
+| 9 | Proficiency ×3<br>**Indomitable** · Take less damage and stay upright through greater pain. Incoming Damage Factor -8%, Pain Shock Threshold +10%<br>**Tactical Master** · Recover sooner between swings and bursts. Melee Cooldown Factor -8%, Ranged Cooldown Factor -8% |
 | 10 | No new base feature. Check your subclass below. |
 | 11 | **Extra Attack** · cooldowns ÷3 |
 | 12 | **Ability improvement** · +2 points |
-| 13 | Training ×4<br>**Studied Attacks** · Read openings for stronger blows and shorter aim times. Melee Damage Factor +18%, Aiming Delay Factor -15% |
+| 13 | Proficiency ×4<br>**Studied Attacks** · Read openings for stronger blows and shorter aim times. Melee Damage Factor +18%, Aiming Delay Factor -15% |
 | 14 | **Ability improvement** · +2 points |
 | 15 | No new base feature. Check your subclass below. |
 | 16 | **Ability improvement** · +2 points |
-| 17 | Training ×5<br>**Unbroken Guard** · Absorb punishment with less damage and shorter staggers. Incoming Damage Factor -10%, Stagger Duration Factor -20% |
+| 17 | Proficiency ×5<br>**Unbroken Guard** · Absorb punishment with less damage and shorter staggers. Incoming Damage Factor -10%, Stagger Duration Factor -20% |
 | 18 | No new base feature. Check your subclass below. |
 | 19 | Reserved · Epic feat |
 | 20 | **Extra Attack** · cooldowns ÷4 |
@@ -346,7 +373,7 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 
 ## Monk
 
-**Training** · Scouting · Investigation · Athletics · Field Engineering
+**Proficiencies** · Scouting · Investigation · Athletics · Field Engineering
 
 | Rank | Features and effects |
 |---:|---|
@@ -354,19 +381,19 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 | 2 | **Flurry of Blows** (active). Reduce melee cooldown by 45% and increase melee hit chance by 15%. Lasts 5–11s. Recharges in 2 hours.<br>**Unarmored Movement** · Move faster in any outfit. Move Speed +10%<br>**Uncanny Metabolism** · Recover rest and heal wounds faster. Rest Rate Multiplier +15%, Injury Healing Factor +15% |
 | 3 | **Choose a subclass** · Warrior of Mercy, Warrior of Shadow, Warrior of the Elements, Warrior of the Open Hand<br>**Automatic** · Deflect Attacks blocks up to 8 damage from a physical hit every 6 seconds. |
 | 4 | **Ability improvement** · +2 points<br>**Slow Fall** · Find footing sooner after a staggering hit. Stagger Duration Factor -25% |
-| 5 | Training ×2<br>**Extra Attack** · cooldowns ÷2<br>**Stunning Strike** · Drive harder blows into vulnerable spots. Melee Damage Factor +15% |
+| 5 | Proficiency ×2<br>**Extra Attack** · cooldowns ÷2<br>**Stunning Strike** · Drive harder blows into vulnerable spots. Melee Damage Factor +15% |
 | 6 | **Empowered Strikes** · Add force to each melee strike. Melee Damage Factor +12% |
 | 7 | **Evasion** · Spring fewer traps and take less damage. Pawn Trap Spring Chance -25%, Incoming Damage Factor -5% |
 | 8 | **Ability improvement** · +2 points |
-| 9 | Training ×3<br>**Acrobatic Movement** · Cover difficult journeys faster. Move Speed +12% |
+| 9 | Proficiency ×3<br>**Acrobatic Movement** · Cover difficult journeys faster. Move Speed +12% |
 | 10 | **Heightened Focus** · Shorten the pause between melee attacks. Melee Cooldown Factor -10%<br>**Self-Restoration** · Heal wounds and gain immunity faster. Injury Healing Factor +30%, Immunity Gain Speed +25% |
 | 11 | No new base feature. Check your subclass below. |
 | 12 | **Ability improvement** · +2 points |
-| 13 | Training ×4<br>**Deflect Energy** · Reduce damage from incoming hits. Incoming Damage Factor -10% |
+| 13 | Proficiency ×4<br>**Deflect Energy** · Reduce damage from incoming hits. Incoming Damage Factor -10% |
 | 14 | **Disciplined Survivor** · Stay upright through pain and shorten staggers. Pain Shock Threshold +15%, Stagger Duration Factor -20% |
 | 15 | **Perfect Focus** · Follow up swings and acquire ranged targets faster. Melee Cooldown Factor -10%, Aiming Delay Factor -12% |
 | 16 | **Ability improvement** · +2 points |
-| 17 | Training ×5 |
+| 17 | Proficiency ×5 |
 | 18 | **Superior Defense** · Turn aside a larger share of incoming damage. Incoming Damage Factor -15% |
 | 19 | Reserved · Epic feat |
 | 20 | **Body and Mind** · Hit harder, move faster and learn faster. Melee Damage Factor +35%, Move Speed +20%, Global Learning Factor +50% |
@@ -409,7 +436,7 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 
 ## Paladin
 
-**Training** · Diplomacy · Performance · Medicine · Investigation
+**Proficiencies** · Diplomacy · Performance · Medicine · Investigation
 
 | Rank | Features and effects |
 |---:|---|
@@ -417,19 +444,19 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 | 2 | **Fighting Style** · choose one<br>• Defense · Incoming Damage Factor -5%<br>• Dueling · Melee Damage Factor +10%<br>• Interception · Stagger Duration Factor -20%, Pain Shock Threshold +8%<br>Reserved · **Paladin's Smite** · Channel divine magic through a melee hit. |
 | 3 | **Choose a subclass** · Oath of Devotion, Oath of Glory, Oath of the Ancients, Oath of Vengeance<br>**Channel Divinity** · Build immunity faster and make a stronger impression. Immunity Gain Speed +15%, Social Impact +15% |
 | 4 | **Ability improvement** · +2 points |
-| 5 | Training ×2<br>**Extra Attack** · cooldowns ÷2<br>Reserved · **Faithful Steed** · Summon a mount.<br>Reserved · Tier 2 slots |
+| 5 | Proficiency ×2<br>**Extra Attack** · cooldowns ÷2<br>Reserved · **Faithful Steed** · Summon a mount.<br>Reserved · Tier 2 slots |
 | 6 | **Automatic** · Other colony pawns within 6 cells take 10% less attack damage. Multiple paladin auras do not stack.<br>**Aura of Protection** · Reduce the paladin's own incoming damage. Incoming Damage Factor -10% |
 | 7 | No new base feature. Check your subclass below. |
 | 8 | **Ability improvement** · +2 points |
-| 9 | Training ×3<br>**Abjure Foes** · Regain balance sooner and hit harder. Stagger Duration Factor -20%, Melee Damage Factor +10%<br>Reserved · Tier 3 slots |
+| 9 | Proficiency ×3<br>**Abjure Foes** · Regain balance sooner and hit harder. Stagger Duration Factor -20%, Melee Damage Factor +10%<br>Reserved · Tier 3 slots |
 | 10 | **Aura of Courage** · Raise the paladin's own pain tolerance. Pain Shock Threshold +15% |
 | 11 | **Radiant Strikes** · Add force to every melee strike. Melee Damage Factor +22% |
 | 12 | **Ability improvement** · +2 points |
-| 13 | Training ×4<br>Reserved · Tier 4 slots |
+| 13 | Proficiency ×4<br>Reserved · Tier 4 slots |
 | 14 | **Restoring Touch** · Improve tend quality and perform operations faster. Medical Tend Quality +18%, Medical Operation Speed +25% |
 | 15 | No new base feature. Check your subclass below. |
 | 16 | **Ability improvement** · +2 points |
-| 17 | Training ×5<br>Reserved · Tier 5 slots |
+| 17 | Proficiency ×5<br>Reserved · Tier 5 slots |
 | 18 | **Automatic** · Aura of Protection reaches other colony pawns within 12 cells.<br>**Aura Expansion** · Further reduce personal damage taken and gain immunity faster. Incoming Damage Factor -12%, Immunity Gain Speed +30% |
 | 19 | Reserved · Epic feat |
 | 20 | No new base feature. Check your subclass below. |
@@ -472,7 +499,7 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 
 ## Ranger
 
-**Training** · Animal Handling · Survival · Medicine · Scouting
+**Proficiencies** · Animal Handling · Survival · Medicine · Scouting
 
 | Rank | Features and effects |
 |---:|---|
@@ -480,19 +507,19 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 | 2 | **Fighting Style** · choose one<br>• Archery · Aiming Delay Factor -10%<br>• Two-Weapon Fighting · Melee Cooldown Factor -10%<br>• Defense · Incoming Damage Factor -5%<br>**Deft Explorer** · Forage more on the road and spring fewer traps. Foraged Nutrition Per Day +25%, Pawn Trap Spring Chance -12% |
 | 3 | **Choose a subclass** · Beast Master, Fey Wanderer, Gloom Stalker, Hunter |
 | 4 | **Ability improvement** · +2 points |
-| 5 | Training ×2<br>**Extra Attack** · cooldowns ÷2<br>Reserved · Tier 2 slots |
+| 5 | Proficiency ×2<br>**Extra Attack** · cooldowns ÷2<br>Reserved · Tier 2 slots |
 | 6 | **Roving** · Cover more ground on foot. Move Speed +15% |
 | 7 | No new base feature. Check your subclass below. |
 | 8 | **Ability improvement** · +2 points |
-| 9 | Training ×3<br>**Expertise** · choose one<br>• Beast Lore · Hunting Stealth +30%, Tame Animal Chance +20%<br>• Trailcraft · Foraged Nutrition Per Day +40%, Pawn Trap Spring Chance -25%<br>• Woodcraft · Plant Work Speed +25%, Construction Speed +20%<br>Reserved · Tier 3 slots |
+| 9 | Proficiency ×3<br>**Expertise** · Double one known proficiency that lacks expertise, if available.<br>Reserved · Tier 3 slots |
 | 10 | **Tireless** (active). Restore 30–40% of your rest bar. Recharges in 12 hours.<br>**Tireless** · Regain rest faster and shorten staggers. Rest Rate Multiplier +25%, Stagger Duration Factor -20% |
 | 11 | No new base feature. Check your subclass below. |
 | 12 | **Ability improvement** · +2 points |
-| 13 | Training ×4<br>**Relentless Hunter** · Recover sooner after bursts and hit harder in melee. Ranged Cooldown Factor -12%, Melee Damage Factor +15%<br>Reserved · Tier 4 slots |
+| 13 | Proficiency ×4<br>**Relentless Hunter** · Recover sooner after bursts and hit harder in melee. Ranged Cooldown Factor -12%, Melee Damage Factor +15%<br>Reserved · Tier 4 slots |
 | 14 | **Nature's Veil** · Hunt more quietly and take less damage. Hunting Stealth +35%, Incoming Damage Factor -10% |
 | 15 | No new base feature. Check your subclass below. |
 | 16 | **Ability improvement** · +2 points |
-| 17 | Training ×5<br>**Precise Hunter** · Aim sooner and recover faster between swings. Aiming Delay Factor -18%, Melee Cooldown Factor -12%<br>Reserved · Tier 5 slots |
+| 17 | Proficiency ×5<br>**Precise Hunter** · Aim sooner and recover faster between swings. Aiming Delay Factor -18%, Melee Cooldown Factor -12%<br>Reserved · Tier 5 slots |
 | 18 | **Feral Senses** · Spring fewer traps and move faster. Pawn Trap Spring Chance -30%, Move Speed +12% |
 | 19 | Reserved · Epic feat |
 | 20 | **Foe Slayer** · Strike harder and shorten recovery between bursts. Melee Damage Factor +38%, Ranged Cooldown Factor -20% |
@@ -536,27 +563,27 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 
 ## Rogue
 
-**Training** · Scouting · Investigation · Athletics · Field Engineering
+**Proficiencies** · Scouting · Investigation · Athletics · Field Engineering
 
 | Rank | Features and effects |
 |---:|---|
-| 1 | **Expertise** · choose one<br>• Tinkering · General Labor Speed +12%, Hacking Speed +20%<br>• Stealth · Hunting Stealth +25%, Filth Rate -25%<br>• Deception · Negotiation Ability +12%, Social Impact +12%<br>**Thieves' Cant** · Make a stronger impression in conversation. Social Impact +12%<br>**Weapon Mastery** · Ready the next swing or aimed shot sooner. Melee Cooldown Factor -5%, Aiming Delay Factor -5%<br>**Sneak Attack** · Exploit openings for greater average melee damage. Melee Damage Factor +10% |
+| 1 | **Expertise** · Double one known proficiency that lacks expertise, if available.<br>**Thieves' Cant** · Make a stronger impression in conversation. Social Impact +12%<br>**Weapon Mastery** · Ready the next swing or aimed shot sooner. Melee Cooldown Factor -5%, Aiming Delay Factor -5%<br>**Sneak Attack** · Exploit openings for greater average melee damage. Melee Damage Factor +10% |
 | 2 | **Cunning Action** (active). Move 50% faster and take 25% less damage from ranged attacks. Lasts 6–15s. Recharges in 2 hours. |
 | 3 | **Choose a subclass** · Thief, Assassin, Arcane Trickster, Soulknife<br>**Steady Aim** · Spend less time lining up shots. Aiming Delay Factor -12% |
 | 4 | **Ability improvement** · +2 points |
-| 5 | Training ×2<br>**Cunning Strike** · Strike harder in close combat. Melee Damage Factor +15%<br>**Uncanny Dodge** · Take less damage from incoming hits. Incoming Damage Factor -10% |
-| 6 | **Expanded Expertise** · choose one<br>• Infiltration · Hunting Stealth +25%, Pawn Trap Spring Chance -15%<br>• Precise Hands · Medical Operation Speed +25%, Drug Synthesis Speed +25%<br>• Interrogation · Arrest Success Chance +25%, Social Impact +15% |
+| 5 | Proficiency ×2<br>**Cunning Strike** · Strike harder in close combat. Melee Damage Factor +15%<br>**Uncanny Dodge** · Take less damage from incoming hits. Incoming Damage Factor -10% |
+| 6 | **Expanded Expertise** · Double one known proficiency that lacks expertise, if available. |
 | 7 | **Evasion** · Reduce incoming damage and spring fewer traps. Incoming Damage Factor -7%, Pawn Trap Spring Chance -20%<br>**Reliable Talent** · Learn faster and finish general labor sooner. General Labor Speed +20%, Global Learning Factor +20% |
 | 8 | **Ability improvement** · +2 points |
-| 9 | Training ×3 |
+| 9 | Proficiency ×3 |
 | 10 | **Ability improvement** · +2 points |
 | 11 | **Improved Cunning Strike** · Hit harder and shorten the pause between bursts. Melee Damage Factor +18%, Ranged Cooldown Factor -10% |
 | 12 | **Ability improvement** · +2 points |
-| 13 | Training ×4 |
+| 13 | Proficiency ×4 |
 | 14 | **Devious Strikes** · Recover from swings and aim shots faster. Melee Cooldown Factor -12%, Aiming Delay Factor -12% |
 | 15 | **Slippery Mind** · Shorten staggers and withstand greater pain. Stagger Duration Factor -25%, Pain Shock Threshold +15% |
 | 16 | **Ability improvement** · +2 points |
-| 17 | Training ×5 |
+| 17 | Proficiency ×5 |
 | 18 | **Elusive** · Move faster and take less damage. Move Speed +15%, Incoming Damage Factor -15% |
 | 19 | Reserved · Epic feat |
 | 20 | **Stroke of Luck** · Strike harder and fire successive bursts sooner. Melee Damage Factor +35%, Ranged Cooldown Factor -18% |
@@ -601,7 +628,7 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 
 ## Sorcerer
 
-**Training** · Scholarship · Arcana · Medicine · Investigation
+**Proficiencies** · Scholarship · Arcana · Medicine · Investigation
 
 | Rank | Features and effects |
 |---:|---|
@@ -609,19 +636,19 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 | 2 | Reserved · **Font of Magic** · Exchange sorcery points and spell slots.<br>Reserved · **Metamagic** · Modify spells with sorcery points. |
 | 3 | **Choose a subclass** · Aberrant, Clockwork, Draconic, Wild Magic<br>Reserved · Tier 2 slots |
 | 4 | **Ability improvement** · +2 points |
-| 5 | Training ×2<br>Reserved · **Sorcerous Restoration** · Regain sorcery points on a short rest.<br>Reserved · Tier 3 slots |
+| 5 | Proficiency ×2<br>Reserved · **Sorcerous Restoration** · Regain sorcery points on a short rest.<br>Reserved · Tier 3 slots |
 | 6 | No new base feature. Check your subclass below. |
 | 7 | Reserved · **Sorcery Incarnate** · Combine multiple Metamagic options.<br>Reserved · Tier 4 slots |
 | 8 | **Ability improvement** · +2 points |
-| 9 | Training ×3<br>Reserved · Tier 5 slots |
+| 9 | Proficiency ×3<br>Reserved · Tier 5 slots |
 | 10 | Reserved · **Additional Metamagic** · Learn two more ways to modify spells. |
 | 11 | Reserved · Tier 6 slots |
 | 12 | **Ability improvement** · +2 points |
-| 13 | Training ×4<br>Reserved · Tier 7 slots |
+| 13 | Proficiency ×4<br>Reserved · Tier 7 slots |
 | 14 | No new base feature. Check your subclass below. |
 | 15 | Reserved · Tier 8 slots |
 | 16 | **Ability improvement** · +2 points |
-| 17 | Training ×5<br>Reserved · **Additional Metamagic** · Expand the available Metamagic options.<br>Reserved · Tier 9 slots |
+| 17 | Proficiency ×5<br>Reserved · **Additional Metamagic** · Expand the available Metamagic options.<br>Reserved · Tier 9 slots |
 | 18 | No new base feature. Check your subclass below. |
 | 19 | Reserved · Epic feat |
 | 20 | Reserved · **Arcane Apotheosis** · Waive a Metamagic cost during Innate Sorcery. |
@@ -664,7 +691,7 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 
 ## Warlock
 
-**Training** · Scholarship · Arcana · Medicine · Investigation
+**Proficiencies** · Scholarship · Arcana · Medicine · Investigation
 
 | Rank | Features and effects |
 |---:|---|
@@ -672,19 +699,19 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 | 2 | **Field Invocations** · choose one<br>• Devil's Sight · Hunting Stealth +15%, Pawn Trap Spring Chance -10%<br>• Eldritch Mind · Mental Break Threshold -10%, Global Learning Factor +8%<br>• Fiendish Vigor · Pain Shock Threshold +8%, Injury Healing Factor +15%<br>Reserved · **Magical Cunning** · Recover spent Pact Magic slots through a short ritual. |
 | 3 | **Choose a subclass** · Archfey, Celestial, Fiend, Great Old One<br>Reserved · Tier 2 slots |
 | 4 | **Ability improvement** · +2 points |
-| 5 | Training ×2<br>**Further Invocations** · choose one<br>• Eldritch Might · Carrying Capacity +15%, Melee Damage Factor +12%<br>• Otherworldly Leap · Move Speed +10%, Stagger Duration Factor -20%<br>• Gaze of Two Minds · Aiming Delay Factor -10%, Ranged Cooldown Factor -8%<br>Reserved · Tier 3 slots |
+| 5 | Proficiency ×2<br>**Further Invocations** · choose one<br>• Eldritch Might · Carrying Capacity +15%, Melee Damage Factor +12%<br>• Otherworldly Leap · Move Speed +10%, Stagger Duration Factor -20%<br>• Gaze of Two Minds · Aiming Delay Factor -10%, Ranged Cooldown Factor -8%<br>Reserved · Tier 3 slots |
 | 6 | No new base feature. Check your subclass below. |
 | 7 | **Eldritch Insight** · choose one<br>• Lessons of the First Ones · Global Learning Factor +12%<br>• Anatomical Insight · Medical Tend Quality +12%, Medical Surgery Success Chance +6%<br>Reserved · Tier 4 slots |
 | 8 | **Ability improvement** · +2 points |
-| 9 | Training ×3<br>**Invocations of Insight** · choose one<br>• Patron's Counsel · Research Speed +18%, Negotiation Ability +15%<br>• Witch Sight · Pawn Trap Spring Chance -30%, Aiming Delay Factor -15%<br>• Ancient Secrets · Hacking Speed +30%, Drug Synthesis Speed +25%<br>Reserved · **Contact Patron** · Use divination magic to consult the patron directly.<br>Reserved · Tier 5 slots |
+| 9 | Proficiency ×3<br>**Invocations of Insight** · choose one<br>• Patron's Counsel · Research Speed +18%, Negotiation Ability +15%<br>• Witch Sight · Pawn Trap Spring Chance -30%, Aiming Delay Factor -15%<br>• Ancient Secrets · Hacking Speed +30%, Drug Synthesis Speed +25%<br>Reserved · **Contact Patron** · Use divination magic to consult the patron directly.<br>Reserved · Tier 5 slots |
 | 10 | No new base feature. Check your subclass below. |
 | 11 | Reserved · **Mystic Arcanum VI** · Gain a sixth-circle spell. |
 | 12 | **Ability improvement** · +2 points<br>**Deepened Invocations** · choose one<br>• Unceasing Assault · Melee Cooldown Factor -10%, Ranged Cooldown Factor -10%<br>• Lifedrinker · Melee Damage Factor +18%, Injury Healing Factor +25% |
-| 13 | Training ×4<br>Reserved · **Mystic Arcanum VII** · Gain a seventh-circle spell. |
+| 13 | Proficiency ×4<br>Reserved · **Mystic Arcanum VII** · Gain a seventh-circle spell. |
 | 14 | No new base feature. Check your subclass below. |
 | 15 | **Protective Invocations** · choose one<br>• Eldritch Armor · Incoming Damage Factor -10%, Rest Fall Rate Factor -12%<br>• Deathless Flesh · Immunity Gain Speed +30%, Injury Healing Factor +35%<br>Reserved · **Mystic Arcanum VIII** · Gain an eighth-circle spell. |
 | 16 | **Ability improvement** · +2 points |
-| 17 | Training ×5<br>Reserved · **Mystic Arcanum IX** · Gain a ninth-circle spell. |
+| 17 | Proficiency ×5<br>Reserved · **Mystic Arcanum IX** · Gain a ninth-circle spell. |
 | 18 | **Final Invocation** · choose one<br>• Unyielding Will · Pain Shock Threshold +18%, Stagger Duration Factor -30%<br>• Devouring Blade · Melee Damage Factor +22%, Melee Cooldown Factor -14%<br>• Eternal Vigil · Rest Rate Multiplier +35%, Mental Break Threshold -18% |
 | 19 | Reserved · Epic feat |
 | 20 | Reserved · **Eldritch Master** · Restore more pact slots with Magical Cunning. |
@@ -727,7 +754,7 @@ Choose training at rank 1 of your first class and rank 3 of each later class. Th
 
 ## Wizard
 
-**Training** · Scholarship · Arcana · Medicine · Investigation
+**Proficiencies** · Scholarship · Arcana · Medicine · Investigation
 
 Starter slots equal Wizard rank + 1. Refill after four hours of sleep or 24 hours from first use. Offensive spells share a five-second cooldown, require line of sight within 24 cells and can hit allies or start fires.
 
@@ -737,19 +764,19 @@ Starter slots equal Wizard rank + 1. Refill after four hours of sleep or 24 hour
 | 2 | **Arcane Recovery** (active). Recover 1 slot once per rest cycle.<br>**Scholar** · Extract more research from each session. Research Speed +15% |
 | 3 | **Choose a subclass** · Abjuration, Divination, Evocation, Illusion<br>**Scorching Ray** (active). Spend 2 slots for three shots dealing 9 flame damage each.<br>Reserved · Tier 2 slots |
 | 4 | **Ability improvement** · +2 points |
-| 5 | Training ×2<br>Reserved · **Memorize Spell** · Change a prepared spell after study.<br>Reserved · Tier 3 slots |
+| 5 | Proficiency ×2<br>Reserved · **Memorize Spell** · Change a prepared spell after study.<br>Reserved · Tier 3 slots |
 | 6 | No new base feature. Check your subclass below. |
 | 7 | Reserved · Tier 4 slots |
 | 8 | **Ability improvement** · +2 points |
-| 9 | Training ×3<br>Reserved · Tier 5 slots |
+| 9 | Proficiency ×3<br>Reserved · Tier 5 slots |
 | 10 | No new base feature. Check your subclass below. |
 | 11 | Reserved · Tier 6 slots |
 | 12 | **Ability improvement** · +2 points |
-| 13 | Training ×4<br>Reserved · Tier 7 slots |
+| 13 | Proficiency ×4<br>Reserved · Tier 7 slots |
 | 14 | No new base feature. Check your subclass below. |
 | 15 | Reserved · Tier 8 slots |
 | 16 | **Ability improvement** · +2 points |
-| 17 | Training ×5<br>Reserved · Tier 9 slots |
+| 17 | Proficiency ×5<br>Reserved · Tier 9 slots |
 | 18 | Reserved · **Spell Mastery** · Cast selected low-level spells without spending slots. |
 | 19 | Reserved · Epic feat |
 | 20 | Reserved · **Signature Spells** · Keep two chosen spells ready for free casts. |

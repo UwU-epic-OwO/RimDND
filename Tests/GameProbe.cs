@@ -155,6 +155,15 @@ public sealed partial class GameProbe : GameComponent
                     planner.Inspect(1,ClassWindow.Gift.Armor);
                 }
                 if(frames==54) Shot("Wizard");
+                if(frames==55){
+                    planner.Select(PathClass.Rogue);
+                    planner.Choose(ClassWindow.Gift.Training,"Scouting");
+                    planner.PickFeature("Medicine");
+                    Check(!planner.Ready,"expertise requires known proficiency");
+                    planner.PickFeature("Scouting");
+                    Check(planner.Ready,"expertise accepts pending training");
+                }
+                if(frames==60) Shot("Expertise");
                 if(frames==62)
                 {
                     planner.Close();
@@ -165,10 +174,14 @@ public sealed partial class GameProbe : GameComponent
                     planner.Select(PathClass.Fighter);
                     Check(planner.Confirm() && c.Build.Style=="Dueling" && c.Build.FighterTraining=="Athletics","draft retained and confirmed");
                     Check(c.Read().Pack()==scores && subject.GetStatValue(StatDefOf.CarryingCapacity)>before,"unchanged origin and applied training");
-                    c.Award(GenTicks.TicksGame,300);
-                    Check(c.Build.XP==240,"daily cap");
-                    c.Award(GenTicks.TicksGame-120000,2);
-                    c.Build.XP=6000;
+                    c.Award(GenTicks.TicksGame,3000);
+                    Check(c.Build.XP==2000,"work cap");
+                    c.Award(GenTicks.TicksGame,3500,true);
+                    Check(c.Build.XP==5500 && c.Today==2000,"combat bypasses work cap");
+                    c.Award(GenTicks.TicksGame+60000,20);
+                    Check(c.Today==0 && c.Build.XP==5520,"work day reset");
+                    c.Award(GenTicks.TicksGame,20);
+                    c.Build.XP=7500;
                     var single=new ClassWindow(c);
                     Check(!single.PickingClass && single.Ready && single.ForecastAt(20)==PathClass.Fighter,"continue single class without picker");
                     Check(c.Advance(PathClass.Wizard,"","") && c.Advance(PathClass.Fighter,"","") &&
@@ -280,7 +293,7 @@ public sealed partial class GameProbe : GameComponent
             {
                 sample.Close();
                 var c=subject.GetComp<OriginComp>();
-                c.Build.XP=60000;
+                c.Build.XP=17000;
                 Check(c.Advance(PathClass.Fighter,"","","Battle Master",ClassCatalog.PickAt(PathClass.Fighter,3,"Battle Master").Options[1]),"second subclass");
                 Check(c.Advance(PathClass.Fighter,"","") && c.Build.Points==2,"real ASI");
                 allocation=new SpendPoints(c);
@@ -296,15 +309,19 @@ public sealed partial class GameProbe : GameComponent
                 overview=new ClassOverview(c);Find.WindowStack.Add(overview);
             }
             if(!reload && frames==244)Shot("ClassOverview");
-            if(!reload && frames==248){
+            if(!reload && frames==245)overview.ShowProficiencies();
+            if(!reload && frames==248)Shot("Proficiencies");
+            if(!reload && frames==250){
                 overview.Close();
                 var c=subject.GetComp<OriginComp>();
                 GameDataSaveLoader.SaveGame("AdvancedCheck");
+                c.Build.XP=355000;
                 for(int i=5;i<=17;i++) Check(c.Advance(PathClass.Fighter,"",""),"Fighter "+i);
                 Check(c.Capped && !c.Advance(PathClass.Fighter,"",""),"level 20 cap");
                 planner=new ClassWindow(c);Find.WindowStack.Add(planner);
             }
             if(!reload && frames==256) Shot("Level20");
+            if(!reload && frames==260)subject.GetComp<OriginComp>().ProbeCombat(Check);
             if(reload && frames>12 && GenTicks.TicksGame-startTick>=750)
             {
                 Check(!subject.GetComp<OriginComp>().Surging,"surge expires");

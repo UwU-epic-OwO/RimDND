@@ -1,0 +1,69 @@
+using System;
+using System.Collections.Generic;
+using RimWorld;
+using Verse;
+
+namespace RimDND;
+
+public sealed partial class OriginComp
+{
+    const int CreditWindow=2500;
+    // Only allocate on an opponent who actually exchanges blows with a classed colonist.
+    Dictionary<int,int> contacts;
+    bool paidDefeat;
+    int combatToday;
+    string lastReward;
+    internal string XpSummary =>
+        $"Work today   {Today} / {Experience.WorkCap} XP   ·   +{Experience.Work} per work check\n"+
+        $"Combat today   {(xpDay==GenTicks.TicksGame/60000?combatToday:0)} XP   ·   No daily limit\n"+
+        $"+{Experience.Combat} per combat check. Defeat XP is shared by recent opponents.\n"+
+        $"Character XP   {(long)Experience.Total(Build.Level)+Build.XP:N0} / 355,000"+
+        (lastReward==null?"":"\nLast defeat   "+lastReward);
+
+    void ExposeDefeat()
+    {
+        Scribe_Values.Look(ref paidDefeat,"rimDndDefeated");
+        if(Scribe.mode!=LoadSaveMode.Saving || contacts?.Count>0)
+            Scribe_Collections.Look(ref contacts,"rimDndContacts",LookMode.Value,LookMode.Value);
+    }
+    void Remember(OriginComp participant)
+    {
+        if(paidDefeat || Caster.Downed || Caster.Dead || Caster.IsPrisoner || !Caster.Spawned ||
+            participant==null || !participant.Active || participant.Capped || !participant.CanAdvance) return;
+        (contacts??=new())[participant.Caster.thingIDNumber]=GenTicks.TicksGame;
+    }
+    void Contact(Pawn attacker)
+    {
+        if(attacker==null || !attacker.HostileTo(Caster))return;
+        var other=attacker.GetComp<OriginComp>();
+        Remember(other);
+        other?.Remember(this);
+        if(Active)MarkCombat();
+        if(other?.Active==true)other.MarkCombat();
+    }
+    public override void Notify_Downed()=>PayDefeat(Caster.MapHeld);
+    public override void Notify_Killed(Map map,DamageInfo? dinfo)=>PayDefeat(map);
+    void PayDefeat(Map map)
+    {
+        if(paidDefeat || contacts==null || map==null || Caster.IsPrisoner || Caster.Faction==Faction.OfPlayer)return;
+        int tick=GenTicks.TicksGame;
+        var party=new List<OriginComp>();
+        foreach(var pawn in map.mapPawns.FreeColonists)
+            if(contacts.TryGetValue(pawn.thingIDNumber,out int last) && tick-last<=CreditWindow &&
+                pawn.GetComp<OriginComp>() is OriginComp hero && hero.Active && hero.CanAdvance && !hero.Capped)
+                party.Add(hero);
+        contacts=null;
+        if(party.Count==0)return;
+        paidDefeat=true;
+        int level=Active?build.Level:0;
+        float power=Caster.kindDef.combatPower;
+        int pool=Experience.Defeat(power,level);
+        string info=Caster.kindDef.label+"   ·   CR "+Experience.Rating(power,level)+"   ·   "+pool+" XP / "+party.Count;
+        for(int i=0;i<party.Count;i++)
+        {
+            int share=pool/party.Count+(i<pool%party.Count?1:0);
+            party[i].Award(tick,share,true);
+            party[i].lastReward=info+"   (+"+share+")";
+        }
+    }
+}

@@ -12,7 +12,7 @@ function Get-GuideHelper($file,$start,$end) {
     if ($first -lt 0 -or $last -le $first) { throw "Cannot locate $start in $file" }
     $code.Substring($first,$last-$first).Replace('internal static','public static')
 }
-$catalog = foreach ($file in 'ClassCatalog','MagicClasses','Martial','ClassDecisions') {
+$catalog = foreach ($file in 'Experience','ClassCatalog','MagicClasses','Martial','ClassDecisions') {
     (Read-GuideSource $file).Split('namespace RimDND;',[StringSplitOptions]::None)[1]
 }
 $domain = @"
@@ -65,7 +65,7 @@ Write-GuideLine ($links -join ' · ')
 Write-GuideLine
 Write-GuideLine '## Reading the tables'
 Write-GuideLine
-Write-GuideLine 'Choose a class for a colonist to start at level 1 for free. Each new level costs 600 XP plus 90 for every level after the first already earned. Work earns 2 XP per qualifying check and combat earns 5, up to 240 XP per day. The character cap is 20 across all classes.'
+Write-GuideLine 'Choose a class for a colonist to start at level 1 for free. The character cap is 20 across all classes. Each level spends the XP shown under Cost. Any extra XP stays in the bank.'
 Write-GuideLine
 Write-GuideLine 'A **rank** counts levels in one class. Fighter 5 / Wizard 3 is character level 8. Read both class tables to those ranks and add the chosen subclass rows. Choose a subclass at rank 3. For each **choose one** entry, only the selected option applies.'
 Write-GuideLine
@@ -74,11 +74,39 @@ Write-GuideLine '- **Reserved** entries have no effect. Ranked spell slots and e
 Write-GuideLine '- Class bonuses multiply the named RimWorld stats. A −10% cooldown shortens the delay. Two separate +10% bonuses give ×1.21. Normal stat limits still apply.'
 Write-GuideLine '- Extra Attack divides both melee and ranged cooldowns. Only the highest divisor applies. Ability points can raise a score to 20 outside Neutral mode.'
 Write-GuideLine
-Write-GuideLine '## Training'
+Write-GuideLine '## Experience'
 Write-GuideLine
-Write-GuideLine 'Choose training at rank 1 of your first class and rank 3 of each later class. The bonus rises to 2×, 3×, 4× and 5× at ranks 5, 9, 13 and 17 in the granting class. Training bonuses to the same stat add together before applying the multiplier.'
+Write-GuideLine "Qualifying work earns $([RimDND.Experience]::Work) XP per check up to $([RimDND.Experience]::WorkCap) XP a day. Recent combat earns $([RimDND.Experience]::Combat) XP per check without a daily cap. Defeating an enemy also awards shared XP based on the enemy’s combat power and class level."
 Write-GuideLine
-Write-GuideLine '| Training | Bonus per tier |'
+Write-GuideLine 'When an enemy goes down or dies, classed colonists below the level cap who exchanged blows with that enemy on the same map in the past in-game hour split the reward. An enemy pays out only once. Prisoners and player pawns give no defeat XP.'
+Write-GuideLine
+$pool = [RimDND.Experience]::Defeat(40,0)
+Write-GuideLine "For example, an unclassed enemy with 40 combat power is worth $pool XP. Two eligible colonists each earn $($pool/2) XP. At class level 2 the same enemy is worth $([RimDND.Experience]::Defeat(40,2)) XP in total."
+Write-GuideLine
+Write-GuideLine 'The totals follow the [2024 character advancement table](https://www.dndbeyond.com/sources/dnd/br-2024/creating-a-character). Older saves keep their earned levels and progress toward the next level.'
+Write-GuideLine
+Write-GuideLine '| Level | Cost | Total XP | Level | Cost | Total XP |'
+Write-GuideLine '|---:|---:|---:|---:|---:|---:|'
+foreach ($level in 1..10) {
+    $columns = foreach ($targetLevel in $level,($level+10)) {
+        $cost = [RimDND.Experience]::Cost($targetLevel-1)
+        $total = [RimDND.Experience]::Total($targetLevel)
+        $targetLevel
+        $cost.ToString('N0',[CultureInfo]::InvariantCulture)
+        $total.ToString('N0',[CultureInfo]::InvariantCulture)
+    }
+    Write-GuideLine "| $($columns -join ' | ') |"
+}
+Write-GuideLine
+Write-GuideLine '## Proficiency and expertise'
+Write-GuideLine
+Write-GuideLine 'Choose one proficiency at rank 1 of your first class and rank 3 of each later class. If you already know every proficiency offered, skip the choice. The bonus rises to 2×, 3×, 4× and 5× at ranks 5, 9, 13 and 17 in the class that granted it. Training bonuses to the same stat add together before applying the multiplier.'
+Write-GuideLine
+Write-GuideLine '**Expertise** doubles one known proficiency, including one just learned. You can take expertise in each proficiency once. If no eligible option remains, that choice is skipped. For example, a Fighter who chose Athletics gains +10% carrying capacity from it at rank 5. Taking Rogue 1 and choosing Athletics expertise raises that bonus to +20%. Later changes still follow Fighter rank.'
+Write-GuideLine
+Write-GuideLine 'When loading an older save, duplicate training changes to an available proficiency and old expertise choices move to eligible proficiencies.'
+Write-GuideLine
+Write-GuideLine '| Proficiency | Bonus per tier |'
 Write-GuideLine '|---|---|'
 $trainingNames = $paths | ForEach-Object { [RimDND.Progression]::Trainings($_) } | Sort-Object -Unique
 foreach ($name in $trainingNames) { Write-GuideLine "| $name | $(Format-GuideLabel ([RimDND.Progression]::Describe($name))) |" }
@@ -88,7 +116,7 @@ foreach ($path in $paths) {
     Write-GuideLine
     Write-GuideLine "## $path"
     Write-GuideLine
-    Write-GuideLine "**Training** · $([RimDND.Progression]::Trainings($path) -join ' · ')"
+    Write-GuideLine "**Proficiencies** · $([RimDND.Progression]::Trainings($path) -join ' · ')"
     if ($path -eq 'Wizard') {
         Write-GuideLine
         Write-GuideLine 'Starter slots equal Wizard rank + 1. Refill after four hours of sleep or 24 hours from first use. Offensive spells share a five-second cooldown, require line of sight within 24 cells and can hit allies or start fires.'
@@ -112,7 +140,7 @@ foreach ($path in $paths) {
                 if ($rank -eq 3) { $row.Add("**Choose a subclass** · $($options -join ', ')") }
                 if ([RimDND.Progression]::ASI($path,$rank)) { $row.Add('**Ability improvement** · +2 points') }
                 if ($rank -eq 19) { $row.Add('Reserved · Epic feat') }
-                if ($rank -in 5,9,13,17) { $row.Add("Training ×$(1+($rank-1)/4)") }
+                if ($rank -in 5,9,13,17) { $row.Add("Proficiency ×$(1+($rank-1)/4)") }
                 if ($path -eq 'Fighter') {
                     if ($rank -eq 1) {
                         $row.Add('**Fighting Style** · choose one')
@@ -150,7 +178,11 @@ foreach ($path in $paths) {
             $decision = [RimDND.ClassCatalog]::PickAt($path,$rank,$sub)
             if ($decision -and $decision.Subclass -ceq $sub) {
                 $decisionCount++
-                $row.Add("**$($decision.Title)** · choose one")
+                if ($decision.Expertise) {
+                    $row.Add("**$($decision.Title)** · Double one known proficiency that lacks expertise, if available.")
+                } else {
+                    $row.Add("**$($decision.Title)** · choose one")
+                }
                 foreach ($name in $decision.Options) {
                     $choice = [RimDND.ClassCatalog]::Choice($name)
                     $row.Add("• $name · $(Format-GuideStats $choice)")

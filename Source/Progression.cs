@@ -28,7 +28,7 @@ namespace RimDND
         public string FighterTraining=>Training(PathClass.Fighter);
         public string WizardTraining=>Training(PathClass.Wizard);
         public int XP {get;set;}
-        public int Cost=>Level==0?0:600+90*(Level-1);
+        public int Cost=>Experience.Cost(Level);
         public int Points {get;private set;}
         public int Spent(int i)=>spent[i];
         public static readonly string[] Styles={"Archery","Dueling","Defense"};
@@ -42,17 +42,31 @@ namespace RimDND
             Ranger or Druid=>nature, Bard or Paladin or Cleric=>social, _=>scholarly
         };
         public bool CanTake(PathClass path)=>Level<20 && (uint)path<12;
-        public bool NeedsTraining(PathClass path)=>CanTake(path) && (Level==0 || Rank(path)==2 && Training(path)=="");
+        public string[] AvailableTrainings(PathClass path)=>Trainings(path).Except(trainingByClass).ToArray();
+        public bool NeedsTraining(PathClass path)=>CanTake(path) && (Level==0 || Rank(path)==2 && Training(path)=="")
+            && AvailableTrainings(path).Length>0;
+        public bool IsExpert(string name)=>!string.IsNullOrEmpty(name) && trainingByClass.Contains(name) && picks.Contains(name);
+        public string[] ExpertiseOptions(string pendingTraining="")=>Classes.Select(Training)
+            .Concat(new[]{pendingTraining}).Where(s=>!string.IsNullOrEmpty(s) && bonuses.ContainsKey(s) && !Styles.Contains(s))
+            .Except(picks).ToArray();
+        public ClassCatalog.DecisionDef NextDecision(PathClass path,string subclass="",string pendingTraining="")
+        {
+            if(!CanTake(path))return null;
+            var d=ClassCatalog.PickAt(path,Rank(path)+1,Rank(path)==2?subclass:Subclass(path));
+            if(d==null || !d.Expertise)return d;
+            var names=ExpertiseOptions(NeedsTraining(path) && AvailableTrainings(path).Contains(pendingTraining)?pendingTraining:"");
+            return names.Length==0?null:new ClassCatalog.DecisionDef{Title=d.Title,Subclass="",Options=names,Expertise=true};
+        }
         public static bool ASI(PathClass path,int n)=>n is 4 or 8 or 12 or 16 ||
             path==PathClass.Fighter && n is 6 or 14 || path==Rogue && n==10;
         public bool Take(PathClass path,string training,string style,string subclass="",string choice=null)
         {
             if(!CanTake(path) || XP<Cost) return false;
             int n=Rank(path)+1;
-            if(NeedsTraining(path)?!Trainings(path).Contains(training):training!="")return false;
+            if(NeedsTraining(path)?!AvailableTrainings(path).Contains(training):training!="")return false;
             if(path==PathClass.Fighter && n==1?!Styles.Contains(style):style!="")return false;
             if(n==3?!ClassCatalog.Options(path).Contains(subclass):subclass!="")return false;
-            var decision=ClassCatalog.PickAt(path,n,n==3?subclass:Subclass(path));
+            var decision=NextDecision(path,subclass,training);
             choice??=decision?.Options[0]??"";
             if(decision==null?choice!="":!decision.Options.Contains(choice))return false;
             picks.Add(choice);
@@ -79,7 +93,7 @@ namespace RimDND
             Points-=total;
             return true;
         }
-        public string Pack()=>string.Join("|","2",XP,string.Join(",",levels.Select(v=>(int)v)),Style,
+        public string Pack()=>string.Join("|","3",XP,string.Join(",",levels.Select(v=>(int)v)),Style,
             string.Join(",",trainingByClass),string.Join(",",specialties),string.Join(",",picks),string.Join(",",spent));
 
         public static Progression Unpack(string packed)
@@ -88,7 +102,8 @@ namespace RimDND
             if(string.IsNullOrEmpty(packed))return b;
             var f=packed.Split('|');
             bool legacy=f[0]=="1";
-            if((legacy?f.Length!=6:f[0]!="2"||f.Length!=8)||!int.TryParse(f[1],out var bank)||bank<0)return b;
+            bool migrate=f[0]=="2" || legacy;
+            if((legacy?f.Length!=6:!migrate && f[0]!="3" || f.Length!=8)||!int.TryParse(f[1],out var bank)||bank<0)return b;
             var order=legacy?f[2].Select(ch=>ch=='F'?"0":ch=='W'?"1":"?").ToArray():f[2]==""?Array.Empty<string>():f[2].Split(',');
             var trainings=legacy?new[]{f[4],f[5]}:f[4].Split(',');
             var subs=legacy?new[]{"Champion","Evocation"}:f[5].Split(',');
@@ -99,8 +114,15 @@ namespace RimDND
                 if(!int.TryParse(key,out var id)||(uint)id>=trainings.Length)return new Progression();
                 var c=(PathClass)id;
                 b.XP=b.Cost;
-                if(!b.Take(c,b.NeedsTraining(c)?trainings[id]:"",id==0&&b.Fighter==0?f[3]:"",
-                    b.Rank(c)==2?subs[id]:"",legacy?"":picked[b.Level]))return new Progression();
+                string training=b.NeedsTraining(c)?trainings[id]:"";
+                string sub=b.Rank(c)==2?subs[id]:"";
+                string choice=legacy?"":picked[b.Level];
+                // Older saves could stack identical proficiencies and used unrelated stat picks for expertise.
+                if(migrate && training!="" && b.trainingByClass.Contains(training))
+                    training=b.AvailableTrainings(c).FirstOrDefault()??"";
+                if(migrate && ClassCatalog.PickAt(c,b.Rank(c)+1,sub)?.Expertise==true)
+                    choice=b.NextDecision(c,sub,training)?.Options.FirstOrDefault()??"";
+                if(!b.Take(c,training,id==0&&b.Fighter==0?f[3]:"",sub,choice))return new Progression();
             }
             if(!legacy){
                 var values=f[7].Split(',');
@@ -110,7 +132,7 @@ namespace RimDND
                     b.spent[i]=v;b.Points-=v;
                 }
             }
-            b.XP=bank;
+            b.XP=migrate?Experience.Migrate(b.Level,bank):bank;
             return b;
         }
         private static readonly Dictionary<string, Dictionary<string, int>> bonuses =
@@ -132,22 +154,17 @@ namespace RimDND
             { "Performance", new() { {"SocialImpact", 6}, {"GlobalLearningFactor", 3} } }
         };
 
-        public static string Describe(string choice)
+        public static int Tier(int rank)=>rank<=0?0:1+(rank-1)/4;
+        public int Multiplier(PathClass path)=>Tier(Rank(path))*(IsExpert(Training(path))?2:1);
+        public static string Describe(string choice,int multiplier=1)
         {
             Dictionary<string, int> entries;
             if (string.IsNullOrEmpty(choice) || !bonuses.TryGetValue(choice, out entries)) return "";
             var parts = new List<string>();
             foreach (var entry in entries)
-                parts.Add(entry.Key + " " + entry.Value.ToString("+0;-0;0") + "%");
+                parts.Add(entry.Key + " " + (entry.Value*multiplier).ToString("+0;-0;0") + "%");
             return string.Join(", ", parts);
         }
-
-        private static int Bonus(string choice, string stat)
-        {
-            int amount;
-            return choice != "" && bonuses[choice].TryGetValue(stat, out amount) ? amount : 0;
-        }
-
 
         public int Attacks=>Fighter>=20?4:Fighter>=11?3:Classes.Any(c=>ClassCatalog.ExtraAt(c,Subclass(c))<=Rank(c))?2:1;
         void Refresh()
@@ -158,12 +175,13 @@ namespace RimDND
             foreach(var c in Classes){
                 int n=Rank(c);
                 if(Training(c)!="")foreach(var bonus in bonuses[Training(c)])
-                    training[bonus.Key]=training.GetValueOrDefault(bonus.Key)+bonus.Value*(1+(n-1)/4);
+                    training[bonus.Key]=training.GetValueOrDefault(bonus.Key)+bonus.Value*Multiplier(c);
                 foreach(var f in ClassCatalog.For(c,Subclass(c)))if(f.Rank<=n)
                     foreach(var bonus in f.Changes) Apply(bonus.Key,bonus.Value);
             }
             foreach(var pair in training)Apply(pair.Key,pair.Value);
-            foreach(var pick in picks)if(pick!="")foreach(var pair in ClassCatalog.Choice(pick).Changes)Apply(pair.Key,pair.Value);
+            foreach(var pick in picks)if(pick!="" && !IsExpert(pick))
+                foreach(var pair in ClassCatalog.Choice(pick).Changes)Apply(pair.Key,pair.Value);
             if(Style!="")foreach(var pair in bonuses[Style])Apply(pair.Key,pair.Value);
             foreach(string key in new[]{"MeleeCooldownFactor","RangedCooldownFactor"}) factors[key]=Factor(key)/Attacks;
         }

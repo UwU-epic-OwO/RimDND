@@ -41,10 +41,7 @@ public static partial class ClassCatalog
         Option("Escape the Horde", "Move faster and cut stagger time.", "MoveSpeed", 12, "StaggerDurationFactor", -25);
         Decision(Ranger, 7, "Hunter", "Defensive Tactics", "Defensive Tactics", "Multiattack Defense", "Escape the Horde");
 
-        Option("Beast Lore", "Approach prey quietly and tame animals more easily.", "HuntingStealth", 30, "TameAnimalChance", 20);
-        Option("Trailcraft", "Forage more and avoid more traps.", "ForagedNutritionPerDay", 40, "PawnTrapSpringChance", -25);
-        Option("Woodcraft", "Harvest plants and build shelters faster.", "PlantWorkSpeed", 25, "ConstructionSpeed", 20);
-        Decision(Ranger, 9, "", "Expertise", "Expertise", "Beast Lore", "Trailcraft", "Woodcraft");
+        Expertise(Ranger, 9);
 
         Option("Dueling", "Hit harder with any melee weapon.", "MeleeDamageFactor", 10);
         Option("Interception", "Resist stagger and tolerate more pain.", "StaggerDurationFactor", -20, "PainShockThreshold", 8);
@@ -58,25 +55,13 @@ public static partial class ClassCatalog
         Option("Warden", "Carry heavier loads and resist incoming damage.", "CarryingCapacity", 15, "IncomingDamageFactor", -6);
         Decision(Druid, 1, "", "Primal Order", "Primal Order", "Magician", "Warden");
 
-        Option("Oratory", "Negotiate more effectively and carry more weight in conversation.", "NegotiationAbility", 12, "SocialImpact", 12);
-        Option("History", "Read and research faster.", "ReadingSpeed", 20, "ResearchSpeed", 12);
-        Option("Animal Calls", "Tame and train animals more reliably.", "TameAnimalChance", 15, "TrainAnimalChance", 15);
-        Decision(Bard, 2, "", "Expertise", "Expertise", "Oratory", "History", "Animal Calls");
+        Expertise(Bard, 2);
 
-        Option("Diplomatic Service", "Improve negotiation and arrest success.", "NegotiationAbility", 15, "ArrestSuccessChance", 20);
-        Option("Field Medicine", "Improve tend quality and shorten operations.", "MedicalTendQuality", 15, "MedicalOperationSpeed", 25);
-        Option("Apprenticeship", "Learn faster and finish general labor sooner.", "GlobalLearningFactor", 15, "GeneralLaborSpeed", 15);
-        Decision(Bard, 9, "", "Expertise", "Expertise", "Diplomatic Service", "Field Medicine", "Apprenticeship");
+        Expertise(Bard, 9);
 
-        Option("Tinkering", "Complete general labor and hack systems faster.", "GeneralLaborSpeed", 12, "HackingSpeed", 20);
-        Option("Stealth", "Stalk prey quietly and leave less dirt.", "HuntingStealth", 25, "FilthRate", -25);
-        Option("Deception", "Negotiate more effectively and influence others.", "NegotiationAbility", 12, "SocialImpact", 12);
-        Decision(Rogue, 1, "", "Expertise", "Expertise", "Tinkering", "Stealth", "Deception");
+        Expertise(Rogue, 1);
 
-        Option("Infiltration", "Approach prey quietly and avoid more traps.", "HuntingStealth", 25, "PawnTrapSpringChance", -15);
-        Option("Precise Hands", "Finish surgery and synthesize drugs faster.", "MedicalOperationSpeed", 25, "DrugSynthesisSpeed", 25);
-        Option("Interrogation", "Improve arrest success and social impact.", "ArrestSuccessChance", 25, "SocialImpact", 15);
-        Decision(Rogue, 6, "", "Expanded Expertise", "Expanded Expertise", "Infiltration", "Precise Hands", "Interrogation");
+        Expertise(Rogue, 6, "Expanded Expertise");
 
         Option("Pact of the Tome", "Read faster and exert more social influence.", "ReadingSpeed", 15, "SocialImpact", 10);
         Option("Pact of the Blade", "Deliver heavier melee hits and recover sooner.", "MeleeDamageFactor", 10, "MeleeCooldownFactor", -5);

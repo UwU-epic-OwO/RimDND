@@ -65,7 +65,7 @@ public sealed partial class ClassWindow
         TextAt(right-24,44,76,38,Build.Level.ToString(),Light,Mid,true);
         TextAt(right+60,30,250,34,"Character level",Gold,TextAnchor.MiddleLeft,true);
         TextAt(right+60,63,248,25,comp.Capped?"Available ranks complete":entered==0?"First level is free":$"{Build.XP} XP banked   ·   {Build.Cost} to advance",Light);
-        TooltipHandler.TipRegion(new Rect(right-24,25,320,76),$"Today   {comp.Today} / 240 XP    ·    Work +2    Combat +5\n"+comp.PowerSummary);
+        TooltipHandler.TipRegion(new Rect(right-24,25,320,76),comp.XpSummary+"\n"+comp.PowerSummary);
         if(Prefs.DevMode && Pick(new Rect(rect.width/2-84,57,168,35),"DEV   Wizard preview",true))
             Find.WindowStack.Add(new WizardPreview());
         Rule(42,105,rect.width-84);
@@ -121,14 +121,15 @@ public sealed partial class ClassWindow
             _=>comp.Capped?"Class history":"Level rewards"};
         TextAt(12,y+7,w-18,34,title,Gold,TextAnchor.MiddleLeft,true);
         string subtitle=selecting ? (step==Step.Future?"Forecast only. No XP is spent.":entered==0?"Pick your first rank.":"Choose the class to advance.") :
-            step==Step.Review ? (comp.Capped?"No more ranks available.":"Granted automatically with this level.") : "Choose one permanent bonus.";
+            step==Step.Review ? (comp.Capped?"No more ranks available.":"Granted automatically with this level.") :
+            step==Step.Training?"Choose a new proficiency.":step==Step.Feature && Decision.Expertise?"Double one trained proficiency.":"Choose one permanent bonus.";
         TextAt(13,y+41,w-18,25,subtitle,Theme.Muted);
         y+=73;
         float foot=selecting ? (hasClass||step==Step.Future ? 49:0) : comp.Capped?0:NeedsSubclass&&Decision!=null&&Build.NeedsTraining(path)?136:103;
         float height=Math.Max(65,h-y-foot);
-        string[] options=step==Step.Feature?Decision.Options:step==Step.Subclass?ClassCatalog.Options(path):step==Step.Style ? Progression.Styles : step==Step.Training ? Progression.Trainings(path) : Array.Empty<string>();
+        string[] options=step==Step.Feature?Decision.Options:step==Step.Subclass?ClassCatalog.Options(path):step==Step.Style ? Progression.Styles : step==Step.Training ? Build.AvailableTrainings(path) : Array.Empty<string>();
         int count=selecting?RowNames.Length+(step==Step.Future?1:0) : step==Step.Review ? (comp.Capped?Build.Classes.Count():catalog[(int)path].cells[Rank].Count) : options.Length;
-        float itemH=selecting?108:step==Step.Subclass?116:step==Step.Feature?112:step==Step.Review?144:80;
+        float itemH=selecting?108:step==Step.Subclass?116:step==Step.Feature?126:step==Step.Review?144:step==Step.Training?144:80;
         Widgets.BeginScrollView(new Rect(0,y,w,height),ref listScroll,new Rect(0,0,w-18,count*itemH));
         try
         {
@@ -137,6 +138,10 @@ public sealed partial class ClassWindow
                 var r=new Rect(1,j*itemH,w-20,itemH);
                 if(selecting) ClassItem(r,j);
                 else if(step==Step.Review) Reward(r,j);
+                else if(step==Step.Feature && Decision.Expertise){
+                    string name=options[j];
+                    if(Item(r,29,name,ExpertiseText(name),pick==name,true)){PickFeature(name);break;}
+                }
                 else if(step==Step.Feature){
                     var opt=ClassCatalog.Choice(options[j]);
                     if(Item(r,PassiveIcon(opt,path),opt.Name,Stats(opt),pick==opt.Name,true)){PickFeature(opt.Name);break;}
@@ -155,7 +160,8 @@ public sealed partial class ClassWindow
                 {
                     var g=step==Step.Style?Gift.Style:Gift.Training;
                     string value=options[j];
-                    if(Item(r,-1,value,Describe(value),Selection(Next,g)==value,true))
+                    string description=Describe(value)+(g==Gift.Training?"\n"+Scaling:"");
+                    if(Item(r,-1,value,description,Selection(Next,g)==value,true))
                     {
                         Choose(g,value);Inspect(Next,g);
                         break;

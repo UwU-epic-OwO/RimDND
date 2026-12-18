@@ -24,9 +24,15 @@ public static partial class ClassCatalog
     {
         public string Title,Subclass;
         public string[] Options;
+        public bool Expertise;
     }
     static readonly Dictionary<(PathClass,int),DecisionDef> decisions=new();
     static readonly Dictionary<string,Feature> choices=new();
+    static void Expertise(PathClass c,int rank,string title="Expertise")
+    {
+        Decision(c,rank,"",title,title);
+        decisions[(c,rank)].Expertise=true;
+    }
     static void Decision(PathClass c,int rank,string sub,string replaces,string title,params string[] names)
     {
         if(replaces!="")features[c].RemoveAll(f=>f.Rank==rank && f.Subclass==sub && f.Name==replaces);

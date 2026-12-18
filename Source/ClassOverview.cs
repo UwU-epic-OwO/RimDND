@@ -11,6 +11,9 @@ internal sealed class ClassOverview : Window
     readonly OriginComp comp;
     readonly PathClass[] classes;
     readonly ClassWindow.PathRow[] rows;
+    readonly ClassWindow.PathRow proficiencies;
+    bool showProficiencies;
+    internal void ShowProficiencies(){showProficiencies=true;featureScroll=Vector2.zero;}
     int selected;
     Vector2 classScroll, featureScroll;
     static readonly Color Gold=new(1f,.82f,.51f), Light=new(.94f,.94f,.89f), Bronze=new(.62f,.48f,.30f,.7f);
@@ -29,6 +32,23 @@ internal sealed class ClassOverview : Window
         classes=Build.Classes.ToArray();
         var planner=new ClassWindow(comp);
         rows=classes.Select(planner.CreateRow).ToArray();
+        proficiencies=new ClassWindow.PathRow("Proficiencies",1);
+        var known=classes.Where(c=>Build.Training(c)!="").ToArray();
+        foreach(var c in known)
+        {
+            string name=Build.Training(c);
+            int tier=Progression.Tier(Build.Rank(c));
+            string state=$"{c}   ·   Tier {tier}"+(Build.IsExpert(name)?"   ·   Expertise ×2":"");
+            string detail=planner.Describe(name,Build.Multiplier(c));
+            if(tier<5)detail+=$"\nAt {c} {tier*4+1}   ·   "+planner.Describe(name,(tier+1)*(Build.IsExpert(name)?2:1));
+            proficiencies.Add(1,16+(int)c,name,detail,state,Gold);
+        }
+        var all=Enum.GetValues(typeof(PathClass)).Cast<PathClass>().ToArray();
+        foreach(string name in all.SelectMany(Progression.Trainings).Distinct().Except(known.Select(Build.Training)))
+        {
+            string teachers=string.Join(", ",all.Where(c=>Progression.Trainings(c).Contains(name)));
+            proficiencies.Add(1,FeatureArt.Training,name,planner.Describe(name)+"\n"+teachers,"Untrained   ·   Tier 1 preview",Theme.Muted);
+        }
     }
 
     static void Line(Rect rect,string value,Color color,bool big=false,TextAnchor anchor=TextAnchor.MiddleLeft)
@@ -74,7 +94,11 @@ internal sealed class ClassOverview : Window
 
             Widgets.DrawBoxSolid(new Rect(x,113,width,1),Bronze);
             Line(new(x,121,left,36),"Classes",Gold,true);
-            Line(new(x+left+24,121,width-left-24,36),classes[selected]+"   /   Class features",Gold,true);
+            if(Widgets.ButtonText(new Rect(x+left-149,123,141,33),"Proficiencies"))
+            {
+                ShowProficiencies();
+            }
+            Line(new(x+left+24,121,width-left-24,36),showProficiencies?"Proficiencies":classes[selected]+"   /   Class features",Gold,true);
             ClassList(new Rect(x,164,left,foot-176));
             Features(new Rect(x+left+24,164,width-left-24,foot-176));
             Widgets.DrawBoxSolid(new Rect(x,foot-5,width,1),Bronze);
@@ -103,14 +127,14 @@ internal sealed class ClassOverview : Window
                 var c=classes[i];
                 var row=new Rect(0,i*stride,w,stride-4);
                 Widgets.DrawHighlightIfMouseover(row);
-                if(selected==i) Widgets.DrawBoxSolid(new Rect(0,row.y+12,2,70),Gold);
+                if(!showProficiencies && selected==i) Widgets.DrawBoxSolid(new Rect(0,row.y+12,2,70),Gold);
                 float icon=Math.Min(65,w*.22f), start=icon+15;
                 ClassArt.Draw((int)c,7,row.center.y-icon/2,icon,1f);
                 Line(new(start,row.y+4,w-start,32),c+"   "+Build.Rank(c),selected==i?Gold:Light,true);
                 string subclass=Build.Subclass(c), training=Build.Training(c);
                 Line(new(start,row.y+38,w-start,24),string.IsNullOrEmpty(subclass)?"No subclass":subclass,Light);
-                Line(new(start,row.y+63,w-start,24),string.IsNullOrEmpty(training)?"No training":"Training · "+training,Theme.Muted);
-                if(Widgets.ButtonInvisible(row)){selected=i;featureScroll=Vector2.zero;}
+                Line(new(start,row.y+63,w-start,24),string.IsNullOrEmpty(training)?"No training":(Build.IsExpert(training)?"Expert · ":"Training · ")+training,Theme.Muted);
+                if(Widgets.ButtonInvisible(row)){selected=i;featureScroll=Vector2.zero;showProficiencies=false;}
             }
             if(h>0)
             {
@@ -125,8 +149,8 @@ internal sealed class ClassOverview : Window
 
     void Features(Rect view)
     {
-        var row=rows[selected];
-        int ranks=Build.Rank(classes[selected]);
+        var row=showProficiencies?proficiencies:rows[selected];
+        int ranks=showProficiencies?1:Build.Rank(classes[selected]);
         float w=view.width-18, textWidth=w-70;
         float Layout(bool draw)
         {
@@ -136,8 +160,12 @@ internal sealed class ClassOverview : Window
                 if(row.cells[rank].Count==0) continue;
                 if(draw)
                 {
-                    Line(new(4,y,90,28),"Level "+rank,Gold);
-                    Widgets.DrawBoxSolid(new Rect(85,y+14,w-88,1),Bronze);
+                    if(showProficiencies)Line(new(4,y,w-8,28),"Trained first   ·   Bonuses increase at class ranks 5, 9, 13 and 17.",Theme.Muted);
+                    else
+                    {
+                        Line(new(4,y,90,28),"Level "+rank,Gold);
+                        Widgets.DrawBoxSolid(new Rect(85,y+14,w-88,1),Bronze);
+                    }
                 }
                 y+=31;
                 foreach(var item in row.cells[rank])

@@ -10,11 +10,19 @@ Select a free humanlike colonist on a map and use **Choose class**. The first le
 - Click a named feature to inspect its effects. **Compare classes** shows independent ranks. Click future classes on the timeline to test a different route. Predictions do not spend XP. Grey reserved features have no effect.
 - Training bonuses grow at ranks 5, 9, 13 and 17. Extra Attack divides melee and ranged cooldowns by the best unlocked multiplier. Multiple classes granting Extra Attack do not multiply it again.
 - Spend two points per ASI on the Attributes page, up to 20 per ability. ASIs occur at class ranks 4, 8, 12 and 16, plus Fighter 6 and 14 and Rogue 10. Rank 19 leaves the epic feat open. Feats, ranked spell slots and spell-only features are deferred. Some caster branches have little or no immediate benefit.
-- Every 250 ticks of qualifying work grants 2 XP, or 5 XP for recent hostile combat instead. Daily cap is 240. Each level after the first costs 600 plus 90 per previous paid level. Level 20 takes 26,790 XP, about 149 days at 180 XP/day. In developer mode use **DEV +level XP** for accelerated testing.
+- Every 250 ticks, qualifying work grants 20 XP up to 2,000 per day. Recent hostile combat grants 50 XP instead, without a daily limit. Defeat XP is also uncapped. Hover the level crest for daily totals and the latest split. The [advancement table](CLASS_GUIDE.md#experience) reaches level 20 at 355,000 XP. In developer mode use **DEV +level XP** for accelerated testing.
 - Active powers appear as pawn commands. Wild Shape applies a temporary bear combat profile while keeping the pawn's race and graphics. Most passive features translate directly into vanilla stat modifiers. Enemy classes are outside this release.
 - The original Wizard playtest still has Fire Bolt, Mage Armor and Scorching Ray. Fire spells can hit allies and ignite targets. Ordinary armor works with Mage Armor. A shield belt suspends it. Wizard charges remain a single pool.
 
 [First class](Screenshots/ChooseClass.png) · [Subclass](Screenshots/Subclass.png) · [Maneuver](Screenshots/Maneuver.png) · [Spend points](Screenshots/SpendPoints.png) · [Overview](Screenshots/ClassOverview.png) · [Level 20](Screenshots/Level20.png) · [Compare classes](Screenshots/ClassPaths.png)
+
+## Proficiencies and expertise
+
+Open **Overview → Proficiencies** to review all eleven proficiencies, their sources, live bonuses and next tier. Each can be learned once. The class that taught it sets its tier. Rogue 1 and 6, Bard 2 and 9, and Ranger 9 can double one existing proficiency, including future increases. If every known proficiency is already expert, the opportunity passes without another bonus. A first-level Rogue can upgrade the training selected on the same level.
+
+Older saves retain levels, banked full levels and fractional progress to the next level. Legacy duplicate training is replaced by the first unused option for that class where possible. Old expertise picks convert to the first eligible learned proficiency. Keep a backup before migrating.
+
+[Proficiencies](Screenshots/Proficiencies.png) · [Expertise](Screenshots/Expertise.png) · [XP and Cassandra estimates](DESIGN.md#combat-xp-and-cassandra-classic)
 
 ## Wizard interface preview
 

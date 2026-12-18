@@ -36,6 +36,7 @@ public sealed partial class OriginComp
     internal int Today => GenTicks.TicksGame/60000==xpDay ? xpToday : 0;
     void ExposeClass()
     {
+        ExposeDefeat();
         string saved = Scribe.mode==LoadSaveMode.Saving && build?.Level>0 ? build.Pack() : null;
         Scribe_Values.Look(ref saved,"rimDndClass");
         if(Scribe.mode==LoadSaveMode.LoadingVars) build=saved==null ? null : Progression.Unpack(saved);
@@ -43,6 +44,8 @@ public sealed partial class OriginComp
         {
             Scribe_Values.Look(ref xpDay,"rimDndDay",-1);
             Scribe_Values.Look(ref xpToday,"rimDndToday");
+            Scribe_Values.Look(ref combatToday,"rimDndCombatToday");
+            if(Scribe.mode==LoadSaveMode.LoadingVars && saved!=null && !saved.StartsWith("3|"))xpToday=Math.Min(Experience.WorkCap,xpToday*10);
             Scribe_Values.Look(ref recentCombat,"rimDndCombat",-1000);
             ExposePowers();
             ExposeHeroes();
@@ -63,9 +66,9 @@ public sealed partial class OriginComp
     public override void PostPreApplyDamage(ref DamageInfo dinfo, out bool absorbed)
     {
         absorbed=false;
+        Contact(dinfo.Instigator as Pawn);
         HeroDamage(ref dinfo,ref absorbed);
         if(absorbed || !Active) return;
-        if(dinfo.Instigator is Pawn attacker && attacker.HostileTo(Caster)) MarkCombat();
         Absorb(ref dinfo,out absorbed);
     }
     public override void CompTickInterval(int delta)
@@ -84,17 +87,17 @@ public sealed partial class OriginComp
         var job=Caster.CurJob;
         bool working=job?.workGiverDef?.workType!=null || job?.def==JobDefOf.Rescue ||
             job?.def==JobDefOf.TendPatient || job?.def==JobDefOf.HaulToCell || job?.def==JobDefOf.HaulToContainer;
-        if(working || fighting) Award(tick,fighting?5:2);
+        if(working || fighting) Award(tick,fighting?Experience.Combat:Experience.Work,fighting);
         if(fighting) recentCombat=-1000;
     }
-    internal void Award(int tick,int amount)
+    internal void Award(int tick,int amount,bool combat=false)
     {
-        if(xpDay!=tick/60000){xpDay=tick/60000;xpToday=0;}
-        int delta=Math.Min(amount,240-xpToday);
+        if(xpDay!=tick/60000){xpDay=tick/60000;xpToday=combatToday=0;}
+        int delta=combat?amount:Math.Min(amount,Experience.WorkCap-xpToday);
         if(delta<=0 || Capped) return;
         bool wasReady=Earned;
-        xpToday+=delta;
-        Build.XP+=delta;
+        if(combat)combatToday+=delta; else xpToday+=delta;
+        Build.XP=(int)Math.Min(int.MaxValue,(long)Build.XP+delta);
         if(!wasReady && Earned)
             Messages.Message(Caster.LabelShortCap+" can gain a class level.",Caster,MessageTypeDefOf.PositiveEvent,false);
     }

@@ -32,7 +32,7 @@ public sealed partial class OriginComp
         void TakeRank(PathClass path,string option,int index)
         {
             int rank = build.Rank(path)+1;
-            var choices = Progression.Trainings(path);
+            var choices = build.AvailableTrainings(path);
             string training = build.NeedsTraining(path) ? choices[index % choices.Length] : "";
             string style = path == PathClass.Fighter && rank == 1 ? Progression.Styles[index % Progression.Styles.Length] : "";
             if (!build.Take(path,training,style,rank == 3 ? option : ""))
@@ -86,7 +86,7 @@ public sealed partial class OriginComp
                 int index = 0;
                 foreach (string option in ClassCatalog.Options(path))
                 {
-                    build = new Progression { XP = 50000 };
+                    build = new Progression { XP = 355000 };
                     for (int i=0; i<20; i++) TakeRank(path,option,index);
                     if (build.Subclass(path) != option || build.Rank(path) != 20)
                         throw new InvalidOperationException($"Wrong specialization for {path} {option}");
@@ -97,7 +97,7 @@ public sealed partial class OriginComp
             }
             check(count == 48,"48 subclasses at level 20 with live stats and commands");
 
-            build = new Progression { XP = 50000 };
+            build = new Progression { XP = 355000 };
             foreach (var path in paths) TakeRank(path,"",0);
             foreach (var path in paths.Take(8)) TakeRank(path,"",0);
             Inspect("12-class build");

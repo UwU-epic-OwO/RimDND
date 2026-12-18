@@ -6,6 +6,16 @@ Proposed design for RimWorld 1.7.5041. All balance numbers are starting points f
 
 The [live rules](README.md#class-progression) and [class guide](CLASS_GUIDE.md) cover the twelve classes and 48 subclasses. The first level is free. The shared cap is 20. Existing abilities, skills and passions stay intact. The following notes record earlier design proposals and future plans. Where they differ, the live guide takes precedence.
 
+## Combat XP and Cassandra Classic
+
+The [RimWorld raid budget](https://rimworldwiki.com/wiki/Raid_points) depends on colony wealth, pawns, difficulty, time and adaptation. Enemy composition, raid type and faction can change the result. Pay for each hostile pawn defeated, once on downing or death. Use its pawn kind combat power even outside raids. An enemy that escapes before being downed gives no defeat award. Turrets and traps alone generate no recipient. Recent direct combatants share equally, with any remainder distributed one point at a time. The participation window is 2,500 ticks. This first version does not track support actions.
+
+[Experience.cs](Source/Experience.cs) maps combat power to a custom CR band and uses the [2024 monster XP table](https://www.dndbeyond.com/sources/dnd/br-2024/how-to-use-a-monster). For example, 30–39 is CR 1/2, 40–59 is CR 1, 60–79 is CR 2, 80–99 is CR 3 and 100–139 is CR 4. Each pair of class levels, rounded up, adds one band up to CR 30. This is a tuning assumption. The future raid generator can call RaidCost to budget at least the adjusted band minimum. No enemy classes are assigned and no storyteller budgets are modified in this build.
+
+Core 1.7 Storytellers.xml schedules Cassandra home ThreatBig events after day 11 in 4.6 days on and 6 off, with 1–2 incidents and 1.9 days minimum spacing. The intro, quests and small threats are excluded from this estimate. Assume 1.5 major threats per 10.6 days, 70% leading to a fight for this pawn. Illustrative constant encounters spend 1,950 points on thirty 65-power pirates. Twenty defeated yield 9,000 XP. With three participants sharing each defeat, plus ten combat checks, that gives 3,500 XP per fighter. At 90 work checks a day, 1,800 daily work XP plus combat reaches 355,000 in about 167 days. Work alone at the daily maximum takes 178 days. The standard curve makes early levels fast, with level 3 reachable on the first day.
+
+Run ./Tests/Pacing.ps1 for this estimate or vary -RaidPoints, -Power, -EnemyLevel, -Defeated, -Party, -CombatFraction, -CombatChecks and -WorkChecks. These are model inputs. Actual raid sizes evolve during a run and participation varies per enemy.
+
 ## First playable story
 
 Inspect a visiting doctor, a raider and a wild bear before any has a class. Recruit the doctor. Their Wisdom and Medicine skill explain why Cleric looks promising. Choose Cleric at level 1, rescue a wounded shooter with Healing Word, then finish treating the wound with medicine. Take Fighter next for a fighting style. Preview what delaying Cleric 3 costs. Save during a raid, reload and finish the fight with the same injuries, spell slots and build.
@@ -174,7 +184,7 @@ Ordinary people remain close to vanilla. High-level classes deliberately outgrow
 
 - Choose a first class for eligible colonists using their existing attributes. Keep builds through recruitment changes and caravans. No DLC required as a design goal.
 - Modifier = floor((score − 10) / 2). Normal advancement cap 20. Show before/after values in the builder.
-- Earn personal XP from meaningful work and hostile encounters. Prototype one progress award per active interval with a daily cap, no kill credit bonus. Include tending, rescue and support. Exclude idle time and repeated orders. Tune for level 3 within roughly one quadrum of regular activity. Use developer level grants for testing.
+- Work, combat participation and shared defeat credit follow the current [experience rules](CLASS_GUIDE.md#experience).
 - Level cap 20 across classes. Each level advances one class. Start with unrestricted multiclassing. A class gains its subclass at class level 3 and feat or ability improvement at class level 4. Grant duplicate features only once unless explicitly stackable.
 - Total level sets proficiency (+2/3/4/5/6 at 1/5/9/13/17). Reserve numerical proficiency for spell difficulty and trained magical saves. Use d20 only for magical saves without a suitable vanilla resolution. Ordinary shooting, melee and labor retain their own resolution. Roll once per hostile effect when needed, e.g. d20 + relevant defense modifier against 8 + casting modifier + proficiency. Show the result in the combat log. Avoid a second accuracy check for a projectile that already had to hit.
 

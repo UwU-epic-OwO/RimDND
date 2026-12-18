@@ -38,7 +38,7 @@ public sealed partial class ClassWindow : Window
     enum Step { Class, Feature, Subclass, Style, Training, Review, Future }
     Step step;
     readonly string[] featurePicks=Enumerable.Repeat("",playable.Length).ToArray();
-    ClassCatalog.DecisionDef Decision=>ClassCatalog.PickAt(path,Rank,Branch(path));
+    ClassCatalog.DecisionDef Decision=>Build.NextDecision(path,Branch(path),training);
     string pick=>Decision!=null?featurePicks[(int)path]:"";
     internal void PickFeature(string value)
     {
@@ -46,7 +46,7 @@ public sealed partial class ClassWindow : Window
         featurePicks[(int)path]=value;
         RefreshRows();
         inspection=Next;
-        selectedGift=Math.Max(0,catalog[(int)path].cells[Rank].FindIndex(t=>t.title==value));
+        selectedGift=Math.Max(0,catalog[(int)path].cells[Rank].FindIndex(t=>Decision.Expertise ? t.icon==29 : t.title==value));
         if(Build.NeedsTraining(path)&&training=="")SetStep(Step.Training);
     }
     bool hasClass;
@@ -118,7 +118,7 @@ public sealed partial class ClassWindow : Window
         (FeatureArt.Recovery,"Arcane Recovery","Restore one spent spell slot once per rest. Four hours of sleep refill spent slots."),
         (FeatureArt.Evocation,"Evocation","Add 2 damage to each spell hit, including each of the three bolts from Scorching Ray."),
         (FeatureArt.Ray,"Scorching Ray","Spend 2 slots to launch three bolts for 11 flame damage each. Shares Fire Bolt’s cooldown. Allies can burn."),
-        (FeatureArt.Training,"Training","Choose one permanent set of stat bonuses. Your first class grants training at rank 1 and your second at rank 3.")
+        (FeatureArt.Training,"Training","Choose a new proficiency at starting rank 1 or rank 3 in each later class. "+Scaling)
     };
     internal void ChooseSubclass(string name)
     {
@@ -155,7 +155,15 @@ public sealed partial class ClassWindow : Window
             selections[0]=value;
             if(Build.NeedsTraining(path) && training=="") SetStep(Step.Training);
         }
-        if(gift==Gift.Training && Build.NeedsTraining(path) && Progression.Trainings(path).Contains(value)) selections[1+(int)path]=value;
+        if(gift==Gift.Training && Build.NeedsTraining(path) && Build.AvailableTrainings(path).Contains(value))
+        {
+            selections[1+(int)path]=value;
+            if(Decision?.Expertise==true && !Decision.Options.Contains(pick))
+            {
+                featurePicks[(int)path]="";
+                SetStep(Step.Feature);
+            }
+        }
         RefreshRows();
     }
     internal bool Ready=>hasClass && step!=Step.Class && step!=Step.Future && !Comparing && !comp.Capped && comp.Earned && Missing==0;
@@ -171,7 +179,9 @@ public sealed partial class ClassWindow : Window
     string Description(int i,Gift g)
     {
         string s=Selection(i,g);
-        return s=="" ? cards[(int)g].text : s+"\n"+Describe(s);
+        if(s=="")return cards[(int)g].text;
+        if(g==Gift.Training)return s+"\n"+Describe(s,Build.IsExpert(s)?2:1)+"\n"+Scaling;
+        return s+"\n"+Describe(s);
     }
     static void TextAt(float x,float y,float w,float h,string s,Color color,TextAnchor anchor=TextAnchor.MiddleLeft,bool big=false)
     {
@@ -203,9 +213,17 @@ public sealed partial class ClassWindow : Window
         }
         finally { Text.Font=font;Text.Anchor=anchor;GUI.color=color;Text.WordWrap=wrap; }
     }
-    string Describe(string name)
+    const string Scaling="×2 at class rank 5, ×3 at 9, ×4 at 13, ×5 at 17.";
+    string ExpertiseText(string name)
     {
-        string text=Progression.Describe(name);
+        var owner=Build.Classes.FirstOrDefault(c=>Build.Training(c)==name);
+        if(Build.Training(owner)!=name)owner=path;
+        int tier=Progression.Tier(Math.Max(1,Build.Rank(owner)));
+        return $"{owner} tier {tier}   ·   Double this proficiency.\n"+Describe(name,2*tier);
+    }
+    internal string Describe(string name,int multiplier=1)
+    {
+        string text=Progression.Describe(name,multiplier);
         foreach(var stat in Registry.Affected)
             if(text.Contains(stat.defName)) text=text.Replace(stat.defName,stat.LabelCap.ToString()+
                 (stat.Worker.IsDisabledFor(pawn) ? " (disabled)" : ""));
