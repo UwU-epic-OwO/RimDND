@@ -21,9 +21,32 @@ internal static class ProbeStartup
 public sealed class GameProbe : GameComponent
 {
     int frames;
+    AttributeTab sheet;
+    void Capture()
+    {
+        int frame = ++frames;
+        if (frame == 15)
+        {
+            Find.TickManager.Pause();
+            var p = Find.CurrentMap.mapPawns.FreeColonists.OrderByDescending(x =>
+                x.skills.skills.Count(s=>!s.TotallyDisabled)).First();
+            Find.Selector.Select(p);
+            sheet = (AttributeTab)InspectPaneUtility.OpenTab(typeof(AttributeTab));
+        }
+        if (frame == 36 || frame == 56 || frame == 76)
+        {
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            typeof(AttributeTab).GetField("page",flags).SetValue(sheet,frame==36 ? 1 : frame==56 ? 2 : 0);
+            if (frame==76) typeof(AttributeTab).GetField("index",flags).SetValue(sheet,1);
+        }
+        string name = frame switch { 30=>"Strength",50=>"Origins",70=>"Skills",90=>"Dexterity",_=>null };
+        if(name!=null) UnityEngine.ScreenCapture.CaptureScreenshot(Path.Combine(GenFilePaths.SaveDataFolderPath,name+".png"));
+        if(frame==155) UnityEngine.Application.Quit();
+    }
     public GameProbe(Game game) {}
     public override void GameComponentUpdate()
     {
+        if (GenCommandLine.CommandLineArgPassed("rimdndscreens")) { Capture(); return; }
         if (!GenCommandLine.CommandLineArgPassed("rimdndprobe") || ++frames > 160 || frames%40!=0) return;
         string file = Path.Combine(GenFilePaths.SaveDataFolderPath,"probe.txt");
         try
