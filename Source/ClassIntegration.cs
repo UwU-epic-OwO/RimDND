@@ -18,7 +18,7 @@ public sealed partial class OriginComp
     internal bool Capped => build?.Level>=20;
     internal bool Earned => !Capped && Build.XP>=Build.Cost;
     internal string ClassLabel => !Active?"Unclassed":string.Join(" / ",Build.Classes.Select(c=>$"{c} {Build.Rank(c)}"));
-    internal void OpenOverview()=>Find.WindowStack.Add(new ClassOverview(this));
+    internal void OpenOverview()=>CharacterSheet.Open(Caster,SheetPage.Features);
     internal bool TrySpend(int[] increments)
     {
         if(!CanAdvance || !Active || RimDndMod.Settings.mode==WorldMode.Neutral || Read() is not Block b ||

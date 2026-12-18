@@ -12,11 +12,14 @@ public sealed class Options : ModSettings
 {
     public WorldMode mode;
     public SheetTheme theme;
+    public bool autoTemplates=true,normalizeAnimals;
     public string excluded = "";
     public override void ExposeData()
     {
         Scribe_Values.Look(ref mode, "mode", WorldMode.Living);
         Scribe_Values.Look(ref theme, "sheetTheme", SheetTheme.Moonrise);
+        Scribe_Values.Look(ref autoTemplates,"autoTemplates",true);
+        Scribe_Values.Look(ref normalizeAnimals,"normalizeAnimals");
         Scribe_Values.Look(ref excluded, "excluded", "");
     }
 }
@@ -45,10 +48,13 @@ public sealed class RimDndMod : Mod
         Refresh();
         foreach (var stat in Registry.Affected) stat.Worker.TryClearCache();
     }
+    Vector2 settingsScroll;
     public override void DoSettingsWindowContents(Rect rect)
     {
         var menu = new Listing_Standard();
-        menu.Begin(rect);
+        var content=new Rect(0,0,rect.width-20,Math.Max(rect.height,520));
+        Widgets.BeginScrollView(rect,ref settingsScroll,content);
+        menu.Begin(content);
         menu.Label("Character sheet theme");
         foreach (SheetTheme theme in Enum.GetValues<SheetTheme>())
             if (menu.RadioButton(theme.ToString(),Settings.theme==theme)) Settings.theme=theme;
@@ -62,11 +68,16 @@ public sealed class RimDndMod : Mod
         if (menu.RadioButton("Classes only   •   Only classed pawns receive attributes. Use Choose class to enroll.", Settings.mode == WorldMode.ClassesOnly))
             Settings.mode = WorldMode.ClassesOnly;
         menu.GapLine();
+        menu.CheckboxLabeled("Infer missing animal templates and backstory bonuses",ref Settings.autoTemplates,
+            "Uses loaded race stats and backstory skills, including those from mods. Existing rolls are preserved.");
+        menu.CheckboxLabeled("Normalize animal effects against the human score curve",ref Settings.normalizeAnimals,
+            "Off compares individual scores with the species template. On applies the human curve and removes the typical species bonus. Both keep a typical animal at its original stats.");
         menu.Label("Exclude races by ThingDef name, separated by commas (e.g. Human, Bear_Grizzly)");
         Settings.excluded = menu.TextEntry(Settings.excluded);
         menu.Gap();
         menu.Label("Changes apply when settings close. Switching modes preserves previously generated attributes.");
         menu.End();
+        Widgets.EndScrollView();
     }
 }
 
@@ -116,7 +127,7 @@ public sealed class AttributePart : StatPart
         if (request.Thing is not Pawn p || RimDndMod.Settings?.mode == WorldMode.Neutral) return false;
         var data = p.GetComp<OriginComp>()?.Read();
         if (data == null) return false;
-        change = effect.Value(data.Scores, data.Baseline);
+        change = data.Value(effect);
         return Math.Abs(change - (effect.Offset ? 0 : 1)) > 0.000001;
     }
     public override void TransformValue(StatRequest req, ref float val)

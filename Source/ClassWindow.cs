@@ -74,7 +74,7 @@ public sealed partial class ClassWindow : Window
         comp=owner; pawn=(Pawn)owner.parent; entered=Build.Level;
         var data=owner.Read();
         hasScores=data!=null;
-        conFactor=hasScores?Effects.All["IncomingDamageFactor"].Value(data.Scores,data.Baseline):1;
+        conFactor=hasScores?data.Value(Effects.All["IncomingDamageFactor"]):1;
         forcePause=true; doCloseX=true; closeOnAccept=false; absorbInputAroundWindow=true;
         var last=entered==0 ? PathClass.Fighter : Build.ClassAt(entered);
         if(entered>0 && Build.CanTake(last)) Select(last);

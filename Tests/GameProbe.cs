@@ -58,15 +58,42 @@ public sealed partial class GameProbe : GameComponent
                     System.Reflection.BindingFlags.Instance).SetValue(sheet,1);
             }
         }
+        if(frame==130 && Find.Selector.SingleSelectedThing is Pawn animalPawn && animalPawn.RaceProps.Animal)
+            typeof(AttributeTab).GetField("page",System.Reflection.BindingFlags.NonPublic |
+                System.Reflection.BindingFlags.Instance).SetValue(sheet,1);
+        if(frame==139 && Find.Selector.SingleSelectedThing is Pawn selected && selected.RaceProps.Animal){
+            RimDndMod.Settings.normalizeAnimals=true;
+            typeof(AttributeTab).GetField("page",System.Reflection.BindingFlags.NonPublic |
+                System.Reflection.BindingFlags.Instance).SetValue(sheet,0);
+        }
         string name = frame switch { 30=>"Strength",50=>"Origins",70=>"AllEffects",90=>"Dexterity",
-            110=>"Classic",135 when Find.Selector.SingleSelectedThing is Pawn p && p.RaceProps.Animal=>"Animal",_=>null };
+            110=>"Classic",148=>"AnimalCurve",135 when Find.Selector.SingleSelectedThing is Pawn p && p.RaceProps.Animal=>"Animal",_=>null };
         if(name!=null) UnityEngine.ScreenCapture.CaptureScreenshot(Path.Combine(GenFilePaths.SaveDataFolderPath,name+".png"));
-        if(frame==155) UnityEngine.Application.Quit();
+        if(frame==155){
+            ((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
+            Find.Selector.ClearSelection();
+            var pawns=Find.CurrentMap.mapPawns.FreeColonistsSpawned.ToArray();
+            var center=GenRadial.RadialCellsAround(pawns[0].Position,45,false)
+                .First(cell=>new[]{-4,0,4}.All(dx=>{
+                    var pos=cell+new IntVec3(dx,0,0);
+                    return pos.InBounds(Find.CurrentMap) && pos.Standable(Find.CurrentMap) && !pos.Fogged(Find.CurrentMap) &&
+                        !pos.GetThingList(Find.CurrentMap).Any() && pos.DistanceTo(pawns[0].Position)>13;
+                }));
+            pawns[0].GetComp<OriginComp>().ShowStatusSamples();
+            for(int i=0;i<Math.Min(3,pawns.Length);i++){
+                pawns[i].Position=center+new IntVec3(i*4-4,0,0);
+                pawns[i].Notify_Teleported();
+                pawns[i].Rotation=Rot4.South;
+            }
+            Find.CameraDriver.SetRootPosAndSize(center.ToVector3Shifted(),9f);
+            Find.TickManager.CurTimeSpeed=TimeSpeed.Normal;
+        }
+        if(frame==205)UnityEngine.ScreenCapture.CaptureScreenshot(Path.Combine(GenFilePaths.SaveDataFolderPath,"Magic.png"));
+        if(frame==213)UnityEngine.Application.Quit();
     }
     public GameProbe(Game game) {}
     ClassWindow planner;
     SpendPoints allocation;
-    ClassOverview overview;
     ClassWindow.WizardPreview sample;
     Pawn subject;
     Pawn spellTarget;
@@ -313,8 +340,8 @@ public sealed partial class GameProbe : GameComponent
                 c.Build.XP=17000;
                 Check(c.Advance(PathClass.Fighter,"","","Battle Master",ClassCatalog.PickAt(PathClass.Fighter,3,"Battle Master").Options[1]),"second subclass");
                 Check(c.Advance(PathClass.Fighter,"","") && c.Build.Points==2,"real ASI");
-                allocation=new SpendPoints(c);
-                Find.WindowStack.Add(allocation);
+                CharacterSheet.Open(subject,SheetPage.Improve);
+                allocation=CharacterSheet.Draft(subject);
                 allocation.Adjust(0,1);allocation.Adjust(0,1);
             }
             if(!reload && frames==232)Shot("SpendPoints");
@@ -322,14 +349,16 @@ public sealed partial class GameProbe : GameComponent
                 var c=subject.GetComp<OriginComp>();
                 int before=c.Read().Scores[0];
                 Check(allocation.Apply() && c.Read().Scores[0]==before+2 && c.Build.Points==0,"live ability increase");
-                allocation.Close();
-                overview=new ClassOverview(c);Find.WindowStack.Add(overview);
+                c.OpenOverview();
             }
+            if(!reload && frames==239)CharacterSheet.Open(subject,SheetPage.Origins);
+            if(!reload && frames==241)Shot("HeroOrigins");
+            if(!reload && frames==242)CharacterSheet.Open(subject,SheetPage.Features);
             if(!reload && frames==244)Shot("ClassOverview");
-            if(!reload && frames==245)overview.ShowProficiencies();
+            if(!reload && frames==245)subject.GetComp<OriginComp>().OpenProficiencies();
             if(!reload && frames==248)Shot("Proficiencies");
             if(!reload && frames==250){
-                overview.Close();
+                ((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
                 var c=subject.GetComp<OriginComp>();
                 GameDataSaveLoader.SaveGame("AdvancedCheck");
                 c.Build.XP=355000;
@@ -353,10 +382,10 @@ public sealed partial class GameProbe : GameComponent
                 if(frames==291)c.ShowTray(TrayKind.Spells);
                 if(frames==298)Shot("QuickSpells");
                 if(frames==301){Find.WindowStack.WindowOfType<CombatTray>()?.Close();c.OpenBook();}
-                if(frames==306)Shot("LiveSpellbook");
+                if(frames==303)Shot("LiveSpellbook");
+
                 if(frames==307){
-                    Find.WindowStack.WindowOfType<Spellbook>().Close();
-                    InspectPaneUtility.OpenTab(typeof(AttributeTab));
+                    CharacterSheet.Open(subject,SheetPage.Scores);
                 }
                 if(frames==312)Shot("CharacterHub");
                 if(frames==313){

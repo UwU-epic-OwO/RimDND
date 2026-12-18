@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace RimDND
@@ -90,7 +91,28 @@ namespace RimDND
                 }
                 else if (second < 0 || weights[i] > weights[second]) second = i;
             }
-            return first < 0 ? new int[6] : Bonus(first, second < 0 ? first : second);
+            if (first >= 0) return Bonus(first, second < 0 ? first : second);
+            // No recognizable skill gains. Distribute two distinct bonuses consistently.
+            return Bonus(start, (start + 1 + (int)(Hash(defName) / 6 % 5)) % 6);
+        }
+
+        public static int[] InferSpecies(double size, double health, double speed,
+            bool predator, string training, double petness)
+        {
+            // Adult race defaults only. Compress the wide body-size range into playable scores.
+            int Score(double value, int min, int max) =>
+                (int)Math.Round(Math.Clamp(double.IsFinite(value) ? value : 10, min, max));
+            double scale = Math.Sqrt(Math.Max(0, size));
+            int intellect = training == "Advanced" ? 4 : training == "Intermediate" ? 3 : 2;
+            return new[]
+            {
+                Score(11 * scale + (predator ? 2 : 0), 2, 24),
+                Score(11 + 2 * (speed - 4) + 3 * (1 - scale), 5, 18),
+                Score(7 + 5 * Math.Sqrt(Math.Max(0, health)), 7, 20),
+                intellect,
+                9 + intellect + (predator ? 2 : 0),
+                Score(5 + 6 * petness, 5, 12)
+            };
         }
 
         // Keep shared profiles private. Callers receive an independent snapshot.

@@ -12,7 +12,7 @@ public sealed partial class ClassWindow
     internal static void OverviewWash(Rect r,Color color)=>Wash(r,color);
 }
 
-internal sealed class ClassOverview : Window
+internal sealed class ClassOverview
 {
     readonly OriginComp comp;
     readonly PathClass[] classes;
@@ -20,22 +20,14 @@ internal sealed class ClassOverview : Window
     readonly ClassWindow.PathRow proficiencies;
     readonly double baseResistance;
     bool showProficiencies;
-    internal void ShowProficiencies(){showProficiencies=true;featureScroll=Vector2.zero;}
     int selected;
     Vector2 classScroll, featureScroll;
     static readonly Color Gold=new(1f,.82f,.51f), Light=new(.94f,.94f,.89f);
     Progression Build=>comp.Build;
     SheetStyle Theme=>comp.PawnStyle;
-    public override Vector2 InitialSize=>new(Math.Min(1070,UI.screenWidth-24),Math.Min(720,UI.screenHeight-24));
-    protected override float Margin=>0;
-
     internal ClassOverview(OriginComp comp)
     {
         this.comp=comp;
-        forcePause=true;
-        doCloseX=true;
-        closeOnAccept=false;
-        absorbInputAroundWindow=true;
         classes=Build.Classes.ToArray();
         var planner=new ClassWindow(comp);
         baseResistance=planner.BaseResistance(Build.HitPoints);
@@ -74,67 +66,17 @@ internal sealed class ClassOverview : Window
         GUI.color=Color.white;
     }
 
-    bool Link(Rect rect,string label,bool active=false)
+    internal void Draw(Rect area,bool training)
     {
-        bool hover=Mouse.IsOver(rect);
-        if(hover || active)ClassWindow.OverviewWash(rect,Theme.Selected);
-        ClassWindow.OverviewRule(rect.x,rect.yMax-2,rect.width);
-        Line(rect,label,active || hover?Gold:Light,false,TextAnchor.MiddleCenter);
-        return Widgets.ButtonInvisible(rect);
-    }
-
-    public override void DoWindowContents(Rect rect)
-    {
-        if(classes.Length==0 || !comp.Active || comp.parent is not Pawn pawn){Close();return;}
-        var font=Text.Font;
-        var anchor=Text.Anchor;
-        var color=GUI.color;
-        bool wrap=Text.WordWrap;
-        try
-        {
-            GUI.color=Color.white;
-            Theme.Paint(rect.size);
-            const float x=44;
-            float width=rect.width-2*x, left=Math.Min(338,width*.36f), foot=rect.height-88;
-            GUI.DrawTexture(new Rect(x,33,74,74),PortraitsCache.Get(pawn,new Vector2(110,110),Rot4.South,cameraZoom:1.5f));
-            Line(new(x+86,34,width-449,38),pawn.LabelShortCap.ToString(),Gold,true);
-            Line(new(x+86,73,width-449,27),Build.Level==20?"Level 20   ·   Maximum level":
-                $"Level {Build.Level}   ·   {Build.XP} / {Build.Cost} XP",Theme.Muted);
-            comp.ThemeButton(new Rect(x+width-350,48,150,39));
-            bool spend=comp.CanAdvance && Build.Points>0 && RimDndMod.Settings.mode!=WorldMode.Neutral;
-            string points=Build.Points==1?"1 ability point":Build.Points+" ability points";
-            if(spend)
-            {
-                if(Link(new Rect(x+width-193,48,193,39),"Spend "+points))
-                    Find.WindowStack.Add(new SpendPoints(comp));
-            }
-            else Line(new(x+width-191,47,191,39),points+" banked",Theme.Muted,false,TextAnchor.MiddleRight);
-
-            ClassWindow.OverviewRule(x,113,width);
-            if(Link(new Rect(x,121,left-147,36),"Classes",!showProficiencies)){showProficiencies=false;featureScroll=Vector2.zero;}
-            if(Link(new Rect(x+left-141,121,141,36),"Proficiencies",showProficiencies))
-            {
-                ShowProficiencies();
-            }
-            Line(new(x+left+24,121,width-left-24,36),showProficiencies?"Proficiencies":classes[selected]+"   /   Class features",Gold,true);
-            var resistance=new Rect(x,164,left,57);
-            FeatureArt.Draw(FeatureArt.Armor,x+2,169,44);
-            Line(new(x+54,164,left-54,29),"Base damage resistance",Light);
-            Line(new(x+54,189,left-54,30),$"{baseResistance:0.##%}",Gold,true);
-            TooltipHandler.TipRegion(resistance,"Constitution and class levels together. Armor, other class features and temporary effects apply separately. Negative resistance increases damage taken.");
-            ClassWindow.OverviewRule(x,221,left);
-            ClassList(new Rect(x,227,left,foot-239));
-            Features(new Rect(x+left+24,164,width-left-24,foot-176));
-            ClassWindow.OverviewRule(x,foot-5,width);
-            if(comp.CanAdvance && Link(new Rect(x,foot+9,176,37),"Class planner  ›"))
-            {
-                Close();
-                comp.OpenPlanner();
-            }
-            if(comp.HasBook && Link(new Rect(x+201,foot+9,152,37),comp.BookLabel))comp.OpenBook();
-            if(Link(new Rect(x+width-120,foot+9,120,37),"Close")) Close();
-        }
-        finally {Text.Font=font; Text.Anchor=anchor; Text.WordWrap=wrap; GUI.color=color;}
+        if(showProficiencies!=training){showProficiencies=training;featureScroll=Vector2.zero;}
+        Text.WordWrap=true;
+        if(training){Features(area);return;}
+        float left=Math.Min(320,area.width*.36f);
+        Line(new(area.x+4,area.y,left,30),$"Base resistance   {baseResistance:0.##%}",Gold);
+        TooltipHandler.TipRegion(new Rect(area.x,area.y,left,30),"Constitution and class levels combined, before armor and other effects.");
+        ClassWindow.OverviewRule(area.x,area.y+33,left);
+        ClassList(new Rect(area.x,area.y+39,left,area.height-39));
+        Features(new Rect(area.x+left+20,area.y,area.width-left-20,area.height));
     }
 
     void ClassList(Rect view)
@@ -195,6 +137,10 @@ internal sealed class ClassOverview : Window
                 foreach(var item in row.cells[rank])
                 {
                     string description=item.description??"";
+                    if(description.StartsWith(item.title+"\n",StringComparison.Ordinal))
+                        description=description.Substring(item.title.Length+1);
+                    if(!showProficiencies && description.IndexOf("\n×2 at character level",StringComparison.Ordinal) is int end && end>0)
+                        description=description.Substring(0,end);
                     float h=Text.CalcHeight(description,textWidth)+6;
                     if(draw && y+h+62>=featureScroll.y && y<=featureScroll.y+view.height)
                     {

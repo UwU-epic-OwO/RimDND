@@ -49,6 +49,12 @@ namespace RimDND
             if (stepped) { score -= score & 1; start -= start & 1; }
             return Effects.Minor(score) - Effects.Minor(start);
         }
+        public double Normalized(int[] scores, int[] baseline)
+        {
+            double individual = Value(scores, null);
+            double expected = Value(baseline, null);
+            return Offset ? individual - expected : individual / expected;
+        }
         public double Value(int[] scores, int[] baseline)
         {
             if (!modifierBased)

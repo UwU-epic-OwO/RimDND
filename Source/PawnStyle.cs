@@ -25,9 +25,5 @@ public sealed partial class OriginComp
             options.Add(new FloatMenuOption(theme.ToString(),()=>themeOverride=(int)theme));
         Find.WindowStack.Add(new FloatMenu(options));
     }
-    internal void OpenProficiencies(){
-        var view=new ClassOverview(this);
-        view.ShowProficiencies();
-        Find.WindowStack.Add(view);
-    }
+    internal void OpenProficiencies()=>CharacterSheet.Open(Caster,SheetPage.Training);
 }

@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using RimWorld;
 using Verse;
 
@@ -14,6 +12,13 @@ public sealed class Block
     public int[] Base = Tens, Scores = Tens, Baseline = Tens;
     public int[] Child = new int[6], Adult = new int[6];
     public string ChildId, AdultId;
+    public double Value(Effect effect, int[] scores = null)
+    {
+        scores ??= Scores;
+        return Kind == "Species" && RimDndMod.Settings?.normalizeAnimals == true
+            ? effect.Normalized(scores, Baseline)
+            : effect.Value(scores, Baseline);
+    }
     public void Combine()
     {
         Scores = new int[6];
@@ -64,10 +69,11 @@ public sealed partial class OriginComp : ThingComp
         var story = pawn.story;
         var child = story?.Childhood;
         var adult = story?.Adulthood;
-        if (origin == null)
+        if (origin == null || (origin.Kind == "Unmapped species" &&
+            RimDndMod.Settings.autoTemplates && OriginTemplates.HasSpecies(pawn.def)))
         {
             string seed = "v1|" + Current.Game?.World?.info?.seedString + "|" + pawn.thingIDNumber;
-            int[] template = Origins.Species(pawn.def.defName);
+            int[] template = OriginTemplates.Species(pawn.def);
             if (pawn.RaceProps.Humanlike)
                 origin = new Block { Kind = "Natural", Base = Origins.Roll(seed) };
             else if (template != null)
@@ -83,23 +89,15 @@ public sealed partial class OriginComp : ThingComp
             if ((origin.ChildId ?? "") != (child?.defName ?? ""))
             {
                 origin.ChildId = child?.defName;
-                origin.Child = Bonus(child);
+                origin.Child = OriginTemplates.Bonus(child);
             }
             if ((origin.AdultId ?? "") != (adult?.defName ?? ""))
             {
                 origin.AdultId = adult?.defName;
-                origin.Adult = Bonus(adult);
+                origin.Adult = OriginTemplates.Bonus(adult);
             }
             ApplySpent(origin);
         }
         return origin;
-    }
-    static int[] Bonus(BackstoryDef story)
-    {
-        var gains = new Dictionary<string,int>();
-        if (story?.skillGains != null)
-            foreach(var gain in story.skillGains)
-                if (gain.skill != null) gains[gain.skill.defName] = gain.amount;
-        return Origins.Background(story?.defName, gains);
     }
 }

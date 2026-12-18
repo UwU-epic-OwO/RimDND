@@ -6,7 +6,7 @@ using Verse;
 
 namespace RimDND;
 
-internal sealed class SpendPoints : Window
+internal sealed class SpendPoints
 {
     readonly OriginComp comp;
     readonly int[] pending=new int[6];
@@ -15,18 +15,10 @@ internal sealed class SpendPoints : Window
     static readonly Color Gold=new(.99f,.82f,.51f), Green=new(.51f,.88f,.65f);
     const TextAnchor Mid=TextAnchor.MiddleCenter, Right=TextAnchor.MiddleRight;
     internal int Remaining=>comp.Build.Points-pending.Sum();
-    public override Vector2 InitialSize=>new(Math.Min(UI.screenWidth-24,1030),Math.Min(UI.screenHeight-24,596));
-    protected override float Margin=>0;
-
     internal SpendPoints(OriginComp c)
     {
         comp=c;
-        forcePause=true;
-        doCloseX=true;
-        absorbInputAroundWindow=true;
-        closeOnAccept=false;
     }
-
     bool Available=>comp.CanAdvance && RimDndMod.Settings.mode!=WorldMode.Neutral;
 
     internal void Adjust(int i,int delta)
@@ -58,40 +50,32 @@ internal sealed class SpendPoints : Window
 
     static bool Button(Rect r,string title,bool enabled)
     {
-        if(enabled) return Widgets.ButtonText(r,title);
+        if(enabled){
+            if(Mouse.IsOver(r))ClassWindow.OverviewWash(r,new Color(.35f,.3f,.12f,.8f));
+            Label(r,title,Gold,Mid,title.Length==1);
+            return Widgets.ButtonInvisible(r);
+        }
         Label(r,title,Color.gray,Mid);
         return false;
     }
 
-    public override void DoWindowContents(Rect rect)
-    {
-        if(!Available || comp.Read() is not Block b){Close();return;}
+    internal bool Draw(Rect area){
+        if(!Available || comp.Read() is not Block b)return true;
         var pawn=(Pawn)comp.parent;
         var theme=comp.PawnStyle;
-        var font=Text.Font;
-        var anchor=Text.Anchor;
-        var color=GUI.color;
-        bool wrap=Text.WordWrap;
-        try
-        {
-            GUI.color=Color.white;
-            Text.WordWrap=false;
-            theme.Paint(rect.size);
-            const float x=40;
-            float w=rect.width-2*x, left=Math.Min(430,w*.49f);
-            float foot=rect.height-84, stride=(foot-147)/6;
-            Label(new(x,32,w-180,40),"Improve abilities   /   "+pawn.LabelShortCap,Gold,TextAnchor.MiddleLeft,true);
-            Label(new(x+w-176,32,176,40),Remaining==1?"1 point left":Remaining+" points left",Gold,Right,true);
-            Widgets.DrawBoxSolid(new Rect(x,78,w,1),Gold);
+        Widgets.BeginGroup(area);
+        try{
+            const float x=0;
+            float w=area.width,left=Math.Min(430,w*.49f),foot=area.height-40,stride=(foot-65)/6;
             float score=x+left-235;
-            Label(new(x+6,88,100,30),"Ability",theme.Muted);
-            Label(new(score,88,80,30),"Score",theme.Muted,Mid);
-            Label(new(score+80,88,60,30),"Mod",theme.Muted,Mid);
+            Label(new(x+6,0,100,30),"Ability",theme.Muted);
+            Label(new(score,0,80,30),"Score",theme.Muted,Mid);
+            Label(new(score+80,0,60,30),"Mod",theme.Muted,Mid);
             int[] after=b.Scores.Select((s,i)=>s+pending[i]).ToArray();
             for(int i=0;i<6;i++)
             {
-                Rect row=new(x,120+i*stride,left,stride-4);
-                Widgets.DrawBoxSolid(row,i==selected?theme.Selected:theme.Row);
+                Rect row=new(x,32+i*stride,left,stride-4);
+                if(i==selected || Mouse.IsOver(row))ClassWindow.OverviewWash(row,theme.Selected);
                 float y=row.center.y;
                 AbilityMarks.Draw(i,x+6,y-13,26,Gold);
                 Label(new(x+38,row.y,score-x-38,row.height),left<380?((Ability)i).ToString():AttributeTab.Names[i],Color.white);
@@ -105,15 +89,15 @@ internal sealed class SpendPoints : Window
             Label(new(x,foot-30,left,26),"Maximum 20   ·   Save unused points for later.",theme.Muted);
             float panel=x+left+24;
             float width=w-left-24;
-            Label(new(panel,86,width,32),AttributeTab.Names[selected]+"   /   Ability effects",Gold);
-            Preview(new Rect(panel,120,width,foot-151),theme,pawn,b,after);
+            Label(new(panel,0,width,32),AttributeTab.Names[selected]+"   /   Ability effects",Gold);
+            Preview(new Rect(panel,32,width,foot-63),theme,pawn,b,after);
             Label(new(panel,foot-30,width,26),"Before equipment, other bonuses and stat limits.",theme.Muted);
             int used=pending.Sum();
             if(Button(new(x,foot,130,38),"Reset draft",used>0)) Array.Clear(pending,0,6);
-            if(Widgets.ButtonText(new Rect(x+w-332,foot,120,38),"Cancel")) Close();
-            if(Button(new(x+w-200,foot,200,38),used==1?"Apply 1 point":$"Apply {used} points",used>0) && Apply()) Close();
-        }
-        finally { Text.Font=font; Text.Anchor=anchor; GUI.color=color; Text.WordWrap=wrap; }
+            Label(new(140,foot,w-480,36),Remaining+" points left",theme.Muted,Mid);
+            if(Button(new Rect(x+w-332,foot,120,38),"Cancel",true)) return true;
+            return Button(new(x+w-200,foot,200,38),used==1?"Apply 1 point":$"Apply {used} points",used>0) && Apply();
+        }finally{Widgets.EndGroup();}
     }
 
     void Preview(Rect view,SheetStyle theme,Pawn pawn,Block b,int[] after)
@@ -137,9 +121,9 @@ internal sealed class SpendPoints : Window
                     if(effect.Major!=major) continue;
                     Rect line=new(0,y,w,32);
                     bool disabled=pair.Value.Worker.IsDisabledFor(pawn);
-                    string before=disabled?"Disabled":effect.Format(effect.Value(b.Scores,b.Baseline));
-                    string next=disabled?"—":effect.Format(effect.Value(after,b.Baseline));
-                    Widgets.DrawBoxSolid(line,theme.Row);
+                    string before=disabled?"Disabled":effect.Format(b.Value(effect));
+                    string next=disabled?"—":effect.Format(b.Value(effect,after));
+                    if(Mouse.IsOver(line))ClassWindow.OverviewWash(line,theme.Row);
                     Label(new(4,y,w-188,32),pair.Value.LabelCap.ToString(),disabled?theme.Muted:Color.white);
                     Label(new(w-184,y,88,32),before,theme.Muted,Right);
                     Label(new(w-92,y,88,32),next,disabled || before==next?theme.Muted:Green,Right);

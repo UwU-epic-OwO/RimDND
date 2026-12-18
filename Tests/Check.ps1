@@ -25,6 +25,7 @@ foreach ($key in $stats.Keys) {
     foreach($i in 1..30){
         $v=[int[]](@($i)*6)
         Assert-Number ($e.Value($v,$v)) ([int](!$e.Offset))
+        Assert-Number ($e.Normalized($v,$v)) ([int](!$e.Offset))
         $change=$e.Value($v,$null)
         Assert-RimDnd ([double]::IsFinite($change) -and ($e.Offset -or $change -gt 0)) "Invalid $key at $i"
         if ($e.Major -and ($i%2 -eq 1) -and $i -gt 1){Assert-Number $change ($e.Value([int[]](@($i-1)*6),$null))}
@@ -52,6 +53,21 @@ $b.Combine()
 Assert-Number $b.Scores[3] ($b.Base[3]+3)
 Assert-RimDnd ([RimDND.Block]::Unpack($b.Pack()).Pack() -eq $b.Pack()) 'Origin round trip failed'
 Assert-RimDnd (([RimDND.Origins]::Roll('stable') -join ',') -eq ($b.Base -join ',')) 'Unstable generation'
+$gains=[Collections.Generic.Dictionary[string,int]]::new()
+$gains['Social']=5
+$gains['Crafting']=3
+$gains['Mining']=-7
+Assert-RimDnd (([RimDND.Origins]::Background('ModStory',$gains) -join ',') -eq '0,1,0,0,0,1') 'Story inference failed'
+Assert-RimDnd (([RimDND.Origins]::Background('Teacher20',$gains) -join ',') -eq '0,0,0,1,0,1') 'Authored story lost priority'
+$gains.Clear()
+Assert-Number (([RimDND.Origins]::Background('ModStory',$gains) | Measure-Object -Sum).Sum) 2
+$animal=[RimDND.Origins]::InferSpecies(1,1,5,$true,'Advanced',0.5)
+Assert-RimDnd (($animal -join ',') -eq '13,13,12,4,15,8') 'Race inference failed'
+$bear=[RimDND.Origins]::Species('Bear_Grizzly')
+$strong=$bear.Clone()
+$strong[0]=20
+Assert-Number ($stats['MeleeDamageFactor'].Normalized($strong,$bear)) (2/1.72)
+Assert-Number ($stats['MeleeDamageFactor'].Value($strong,$bear)) 1.28
 $count=0
 foreach ($file in Get-ChildItem "$GameDir\Data\Core\Defs\ThingDefs_Races\Races_Animal*.xml"){
     foreach($def in ([xml](Get-Content $file -Raw)).Defs.ThingDef){

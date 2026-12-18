@@ -48,10 +48,10 @@ public sealed partial class OriginComp
         trayKinds=null;
         return true;
     }
-    internal void OpenBook(){if(HasBook && CanAdvance)Find.WindowStack.Add(new Spellbook(this));}
+    internal void OpenBook(){if(HasBook && CanAdvance)CharacterSheet.Open(Caster,SheetPage.Book);}
 }
 
-internal sealed class Spellbook : Window
+internal sealed class Spellbook
 {
     readonly OriginComp owner;
     SheetStyle Style=>owner.PawnStyle;
@@ -59,10 +59,8 @@ internal sealed class Spellbook : Window
     const TextAnchor Mid=TextAnchor.MiddleCenter;
     internal int selected;
     Vector2 scroll;
-    public override Vector2 InitialSize=>new(Math.Min(UI.screenWidth-24,990),Math.Min(UI.screenHeight-24,638));
-    protected override float Margin=>0;
     internal Spellbook(OriginComp c){
-        owner=c;forcePause=true;doCloseX=true;closeOnAccept=false;absorbInputAroundWindow=true;
+        owner=c;
         selected=-1;
         for(int i=0;i<OriginComp.Pages.Length;i++)if(c.AvailablePage(i)&&!c.Learned(i)){selected=i;break;}
         if(selected<0)selected=0;
@@ -81,29 +79,22 @@ internal sealed class Spellbook : Window
         TextLine(r,text,active||hot?Gold:Light,Mid);
         return Widgets.ButtonInvisible(r);
     }
-    public override void DoWindowContents(Rect rect){
-        if(!owner.HasBook || !owner.CanAdvance){Close();return;}
-        var font=Text.Font;var anchor=Text.Anchor;var color=GUI.color;bool wrap=Text.WordWrap;
+    internal void Draw(Rect area)
+    {
+        Widgets.BeginGroup(area);
         try{
-            GUI.color=Color.white;Text.WordWrap=false;Style.Paint(rect.size);
-            float w=rect.width-92,foot=rect.height-86,left=Math.Min(324,w*.37f);
-            float x=46+left+30,rw=w-left-30;
-            ClassWindow.OverviewWash(new Rect(-95,10,rect.width+190,100),new Color(.01f,.02f,.04f,.78f));
-            FeatureArt.Draw(FeatureArt.Book,44,35,62);
-            TextLine(new(120,29,w-258,40),owner.parent.LabelShortCap+"   /   Spellbook",Gold,TextAnchor.MiddleLeft,true);
-            TextLine(new(120,68,w-251,27),owner.SlotSummary,Style.Muted);
-            owner.ThemeButton(new(46+w-156,46,156,36));
-            ClassWindow.OverviewRule(46,107,w);
+            float w=area.width,foot=area.height,left=Math.Min(304,w*.36f);
+            float x=left+26,rw=w-x;
             int learned=0,ready=0;
             for(int i=0;i<OriginComp.Pages.Length;i++)if(owner.Learned(i)){
                 learned++;if(owner.Prepared(OriginComp.Pages[i].id))ready++;
             }
-            TextLine(new(46,115,left,32),$"{learned} learned   ·   {ready} prepared   ·   {owner.NewPages} new",Style.Muted);
-            float row=Math.Min(76,(foot-155)/OriginComp.Pages.Length);
+            TextLine(new(2,0,left,29),$"{learned} learned   ·   {ready} prepared   ·   {owner.NewPages} new",Style.Muted);
+            float row=Math.Min(78,(foot-35)/OriginComp.Pages.Length);
             for(int i=0;i<OriginComp.Pages.Length;i++){
                 var entry=OriginComp.Pages[i];
                 bool known=owner.Learned(i),open=owner.AvailablePage(i),on=owner.Prepared(entry.id);
-                var r=new Rect(46,149+i*row,left,row-3);
+                var r=new Rect(0,33+i*row,left,row-3);
                 if(i==selected||Mouse.IsOver(r))ClassWindow.OverviewWash(r,i==selected?Style.Selected:Style.Row);
                 float size=Math.Min(49,r.height-7);
                 FeatureArt.Draw(entry.icon,r.x+6,r.center.y-size/2,size,open?1f:.48f);
@@ -115,14 +106,15 @@ internal sealed class Spellbook : Window
             var page=OriginComp.Pages[selected];
             var action=owner.SpellActions().FirstOrDefault(a=>a.Id==page.id);
             bool unlocked=owner.AvailablePage(selected);
-            FeatureArt.Draw(page.icon,x+rw/2-40,122,80);
-            TextLine(new(x,204,rw,40),page.name,Gold,Mid,true);
-            TextLine(new(x,244,rw,26),page.school+"   ·   "+(action?.Count??"Rank "+page.rank),Style.Muted,Mid);
-            ClassWindow.OverviewRule(x,278,rw);
+            TextLine(new(x,0,rw,29),owner.SlotSummary,Style.Muted,Mid);
+            FeatureArt.Draw(page.icon,x+rw/2-34,32,68);
+            TextLine(new(x,100,rw,34),page.name,Gold,Mid,true);
+            TextLine(new(x,134,rw,26),page.school+"   ·   "+(action?.Count??"Rank "+page.rank),Style.Muted,Mid);
+            ClassWindow.OverviewRule(x,165,rw);
             string text=(action?.Description??(page.id=="haste"?"Double movement and work speed. Halve aim time and attack cooldowns for 20 seconds.":"Fire three flame projectiles at a target within 24 cells."))+"\n\n"+page.detail;
             if(!unlocked)text+="\n\nUnlock at Wizard or Sorcerer "+(page.rank==2?"3":"5")+", or Eldritch Knight or Arcane Trickster "+(page.rank==2?"7":"13")+".";
             else text+="\n\n"+(owner.Learned(selected)?"Unpreparing removes all ranks from combat and automation. Your Auto settings are kept.":"Learning is free and prepares the spell immediately.");
-            var view=new Rect(x,292,rw,Math.Max(40,foot-349));
+            var view=new Rect(x,175,rw,Math.Max(40,foot-227));
             Text.WordWrap=true;
             Widgets.BeginScrollView(view,ref scroll,new Rect(0,0,rw-19,Text.CalcHeight(text,rw-20)+5));
             try{GUI.color=Light;Widgets.Label(new Rect(0,0,rw-20,1000),text);}
@@ -132,10 +124,6 @@ internal sealed class Spellbook : Window
             if(unlocked && !owner.CastingSpell){
                 if(Link(control,label,true))owner.ChangePage(selected);
             }else TextLine(control,unlocked?"Finish casting first":"Requires a higher class rank",Style.Muted,Mid);
-            ClassWindow.OverviewRule(46,foot,w);
-            if(Link(new(46,foot+9,165,36),"Class planner")){Close();Find.WindowStack.WindowOfType<ClassOverview>()?.Close();owner.OpenPlanner();}
-            if(Link(new(230,foot+9,135,36),"Overview")){Close();if(Find.WindowStack.WindowOfType<ClassOverview>()==null)owner.OpenOverview();}
-            if(Link(new(46+w-125,foot+9,125,36),"Done"))Close();
-        }finally{Text.WordWrap=wrap;Text.Font=font;Text.Anchor=anchor;GUI.color=color;}
+        }finally{Widgets.EndGroup();}
     }
 }

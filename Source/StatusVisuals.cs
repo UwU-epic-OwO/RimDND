@@ -7,18 +7,6 @@ namespace RimDND;
 
 public sealed partial class OriginComp
 {
-    // Kept separate so loading the comp on a worker never creates Unity resources.
-    static class StatusInk
-    {
-        static Material Ink(float r, float g, float b, float a = .85f) =>
-            SolidColorMaterials.SimpleSolidColorMaterial(new Color(r,g,b,a));
-
-        internal static readonly Material Armor = Ink(.60f,.44f,1f,.72f),
-            Shield = Ink(.32f,.89f,1f), Light = Ink(.91f,1f,1f),
-            Speed = Ink(.35f,1f,.72f), Rage = Ink(1f,.24f,.09f),
-            Gold = Ink(1f,.81f,.31f), Halo = Ink(1f,.75f,.26f,.52f);
-    }
-
     bool ProjectsAura => build?.Rank(C.Paladin) >= 6 && Caster.IsFreeColonist && Ready;
     bool ProjectsGuidance => guidedUntil > PowerTick && WarCleric && Ready;
 
@@ -47,9 +35,18 @@ public sealed partial class OriginComp
     public override void PostDrawExtraSelectionOverlays()
     {
         if (ProjectsAura && VisibleStatus)
-            GenDraw.DrawRadiusRing(Caster.Position, build.Rank(C.Paladin) >= 18 ? 12f : 6f);
+            DrawReach(build.Rank(C.Paladin) >= 18 ? 12f : 6f);
         if (ProjectsGuidance && VisibleStatus)
-            GenDraw.DrawRadiusRing(Caster.Position, 9f);
+            DrawReach(9f);
+    }
+
+    void DrawReach(float radius)
+    {
+        Vector3 center = Caster.Position.ToVector3Shifted();
+        center.y = AltitudeLayer.MoteLow.AltitudeFor();
+        int count = Mathf.RoundToInt(radius * 6f);
+        for (int i=0; i<count; i++)
+            Stamp(center + Vector3Utility.FromAngleFlat(360f*i/count)*radius, StatusInk.Gold, .18f, .23f);
     }
 
     public override void PostDraw()
@@ -74,77 +71,117 @@ public sealed partial class OriginComp
         float pulse = Mathf.Sin(t * 3f);
         if (aura)
         {
-            p.y = AltitudeLayer.MoteLow.AltitudeFor();
-            p.z -= .22f;
-            for (int i = 0; i < 4; i++)
-            {
-                float a = t + i * Mathf.PI * .5f;
-                StatusArc(p, .77f, .46f, a, 1.32f, 5, StatusInk.Halo, .045f);
-                StatusArc(p, .77f, .46f, a, .2f, 1, StatusInk.Gold, .065f);
-            }
-            p.z += .22f;
+            var feet = p;
+            feet.y = AltitudeLayer.MoteLow.AltitudeFor();
+            feet.z -= .28f;
+            Stamp(feet, StatusInk.Halo, 1.94f + pulse*.04f, 1.03f);
         }
         p.y = AltitudeLayer.MoteOverheadLow.AltitudeFor();
         if (Armored && !HasShield)
-        {
-            // Amethyst facets leave a gap over the face and below the feet.
-            for (int i = 0; i < 2; i++)
-            {
-                float a = i * Mathf.PI;
-                StatusArc(p, .51f, .61f, a - 1.05f, 2.1f, 4, StatusInk.Armor, .079f);
-                StatusArc(p, .55f, .65f, a - .24f, .48f, 2, StatusInk.Light, .028f);
-            }
-        }
+            Stamp(p, StatusInk.Armor, 1.44f + pulse*.04f, 1.62f, pulse*4f);
         if (Shielded)
         {
-            float r = .68f + .018f * pulse;
-            StatusArc(p,r,r,0f,2f*Mathf.PI,24,StatusInk.Shield,.046f);
-            for (int i = 0; i < 3; i++)
-                StatusArc(p, r+.045f, r+.045f, t*2 + i*2.0944f, .45f, 3, StatusInk.Light, .04f);
+            float d = 1.74f + pulse*.035f;
+            Stamp(p, StatusInk.Shield, d, d, t*Mathf.Rad2Deg);
         }
-        if (impaired) StatusChevrons(p,t,StatusInk.Rage,true);
-        if (Hasted) StatusChevrons(p, t, StatusInk.Speed, false);
-        if (boon) StatusSpark(p + new Vector3(.38f,0,.43f+.055f*pulse), StatusInk.Gold, .14f);
-        if (Raging)
-            for (int i = 0; i < 6; i++)
+        if (boon)
+            Stamp(p + new Vector3(.4f,0,.44f+.05f*pulse), StatusInk.Gold, .32f, .4f);
+        if (impaired)
+            for (int i=0; i<3; i++)
             {
-                float age = Mathf.Repeat(t * 1.4323945f + i * .37f, 1f);
-                float side = i % 2 == 0 ? -1f : 1f;
-                Vector3 basePoint = p + new Vector3(side*(.34f+.1f*Mathf.Sin(i+age*4f)),0,age*.84f-.47f);
-                Vector3 tip = basePoint + new Vector3(side*.06f,0,.17f);
-                GenDraw.DrawLineBetween(basePoint, tip, StatusInk.Rage, .08f*(1f-age));
-                GenDraw.DrawLineBetween(basePoint, Vector3.Lerp(basePoint,tip,.45f), StatusInk.Gold, .036f*(1f-age));
+                float a = 3f*t + i*2.094395f;
+                Stamp(p + new Vector3(.34f*Mathf.Cos(a),0,.58f+.09f*Mathf.Sin(a)),
+                    StatusInk.Daze, .21f, .24f, 18f*pulse);
+            }
+        if (Hasted || Raging)
+            for (int i=0; i<6; i++)
+            {
+                float age = Mathf.Repeat(t*(9f/(2f*Mathf.PI)) + i*.37f, 1f);
+                float side = i%2==0 ? -1f : 1f;
+                float scale = Mathf.Sin(age*Mathf.PI);
+                var pos = p + new Vector3(side*(.42f+.07f*Mathf.Sin(i+age*4f)),0,age*.85f-.47f);
+                if (Raging) Stamp(pos, StatusInk.Rage, .22f*scale, .52f*scale, side*12f);
+                if (Hasted) Stamp(pos + new Vector3(side*.13f,0,-.18f), StatusInk.Speed,
+                    .1f*scale, .51f*scale, -side*32f);
             }
     }
 
-    // A negative status can reuse the glyph with downward motion and its own ink.
-    static void StatusChevrons(Vector3 p, float phase, Material ink, bool downward)
+    static void Stamp(Vector3 pos, Material ink, float width, float height, float angle=0f)
     {
-        float sign = downward ? -1f : 1f;
-        for (int i = 0; i < 2; i++)
+        var transform = Matrix4x4.TRS(pos, Quaternion.AngleAxis(angle, Vector3.up), new Vector3(width,1f,height));
+        GenDraw.DrawMeshNowOrLater(MeshPool.plane10, transform, ink, false, null);
+    }
+
+    // First used on the draw thread. Each spell shares one translucent sprite across all pawns.
+    static class StatusInk
+    {
+        internal static readonly Material Armor = Bake(new Color(.56f,.27f,1f), Ward),
+            Shield = Bake(new Color(.08f,.76f,1f), Bubble),
+            Halo = Bake(new Color(1f,.61f,.12f), Seal),
+            Gold = Bake(new Color(1f,.72f,.13f), Star,64),
+            Daze = Bake(new Color(1f,.33f,.65f), Star,64),
+            Rage = Bake(new Color(1f,.21f,.025f), Ember,64),
+            Speed = Bake(new Color(.14f,1f,.64f), Star,64);
+
+        static Material Bake(Color tint, System.Func<float,float,float> field, int n=128)
         {
-            Vector3 tip = p + new Vector3(-.42f,0,sign*(i*.18f-.23f+.09f*Mathf.Sin(phase*6f)));
-            for (int side = -1; side <= 1; side += 2)
-                GenDraw.DrawLineBetween(tip, tip + new Vector3(side*.14f,0,-sign*.105f), ink, .062f);
+            var tex = new Texture2D(n,n,TextureFormat.RGBA32,false);
+            var pixels = new Color[n*n];
+            for (int j=0; j<n; j++)
+                for (int i=0; i<n; i++)
+                {
+                    float light = field((2*i+1f)/n-1f,(2*j+1f)/n-1f);
+                    var c = Color.Lerp(tint,Color.white,Mathf.Clamp01(light-.52f)*.88f);
+                    c.a = Mathf.Clamp01(light);
+                    pixels[j*n+i] = c;
+                }
+            tex.SetPixels(pixels);
+            tex.Apply(false,true);
+            return MaterialPool.MatFrom(tex, ShaderDatabase.Transparent, Color.white);
         }
-    }
 
-    static void StatusSpark(Vector3 p, Material ink, float size)
-    {
-        Vector3 h = new Vector3(size*.72f,0,0), v = new Vector3(0,0,size);
-        GenDraw.DrawLineBetween(p-h,p+h,ink,.048f);
-        GenDraw.DrawLineBetween(p-v,p+v,ink,.048f);
-    }
-
-    static void StatusArc(Vector3 p, float rx, float rz, float start, float sweep, int count, Material ink, float width)
-    {
-        Vector3 last = p + new Vector3(rx*Mathf.Cos(start),0,rz*Mathf.Sin(start));
-        for (int i = 1; i <= count; i++)
+        static float Glow(float distance, float width)
         {
-            float a = start + i*sweep/count;
-            Vector3 next = p + new Vector3(rx*Mathf.Cos(a),0,rz*Mathf.Sin(a));
-            GenDraw.DrawLineBetween(last,next,ink,width);
-            last = next;
+            float u = distance/width;
+            return 1f/(1f+u*u);
+        }
+
+        static float Star(float x,float y) =>
+            .42f*Glow(x*x+y*y,.14f) + 1.36f*Mathf.Max(0f,1f-Mathf.Abs(x*y)*12f-x*x-y*y);
+
+        static float Ember(float x,float y) =>
+            1.62f*Mathf.Max(0f,1f-x*x*(2f+y)-y*y);
+
+        static float Ward(float x,float y)
+        {
+            x = Mathf.Abs(x);
+            float r = Mathf.Sqrt(x*x+y*y);
+            float taper = Mathf.Clamp01((x-.18f)*1.7f);
+            float d = r-.746f;
+            float jewel = Mathf.Abs(x-.788f)+Mathf.Abs(y)*.57f;
+            return taper*(.52f*Glow(d,.102f)+.84f*Glow(d,.023f*taper+.001f)
+                +.38f*Glow(d+.095f*taper,.014f)) + 1.24f*Glow(jewel-.066f,.02f)
+                +.6f*Glow(jewel,.05f);
+        }
+
+        static float Bubble(float x,float y)
+        {
+            float r = Mathf.Sqrt(x*x+y*y);
+            float d = r-.786f;
+            float glint = Mathf.Pow(Mathf.Abs(x*.8f+y*.6f),8f);
+            return .54f*Glow(d,.085f)+.52f*Glow(d,.018f)
+                +4.6f*glint*Glow(d+.043f,.028f)
+                +(d<0f ? .12f*r : 0f);
+        }
+
+        static float Seal(float x,float y)
+        {
+            float r = Mathf.Sqrt(x*x+y*y);
+            float a = Mathf.Atan2(y,x);
+            // Twelve hollow lozenges set between two fine concentric bands.
+            float rune = Mathf.Abs(r-.73f)+.12f*Mathf.Abs(Mathf.Sin(a*6f));
+            return .27f*Glow(r-.72f,.18f)+.53f*Glow(r-.832f,.019f)
+                +.42f*Glow(r-.632f,.015f)+.97f*Glow(rune-.066f,.02f);
         }
     }
 }
