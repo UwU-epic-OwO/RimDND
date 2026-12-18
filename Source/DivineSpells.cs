@@ -53,6 +53,7 @@ public sealed partial class OriginComp
         +Effects.Mod(Read()?.Scores[4]??10));
     static int Radius(string id)=>id switch{"bless"=>5,"massWord" or "massCure"=>6,"holyAura"=>9,"massHeal"=>16,_=>0};
     static int Limit(string id)=>id switch{"bless"=>3,"massWord" or "massCure"=>6,_=>int.MaxValue};
+    static DamageDef RadiantDamage=>DefDatabase<DamageDef>.GetNamed("Beam");
     static float Reach(string id)=>id switch{"cure" or "regenerate" or "deathWard" or "antidote" or "restore" or "greater"=>1.5f,"spare"=>6,"sacred"=>24,_=>18};
     static bool AutomaticPrayer(string id)=>id is "word" or "cure" or "spare" or "heal" or "sacred";
     internal string DivineDescription(string id)
@@ -61,7 +62,7 @@ public sealed partial class OriginComp
         if(GraveSpell(id))return GraveDescription(id);
         if(CombatPrayerDescription(id) is string prayer)return prayer+" 6s cooldown.";
         string effect=id switch{
-            "sacred"=>$"Strike a hostile or ordered wild animal for {SacredPower} burn damage.",
+            "sacred"=>$"Strike a hostile or ordered wild animal for {SacredPower} radiant beam damage.",
             "bless"=>"+3 melee and shooting ratings for 30s on up to three allies.",
             "restore"=>"Cure one common infection, disease, poisoning, blindness or hearing loss.",
             "greater"=>"Remove one natural scar, chronic ailment, hypothermia or heatstroke.",
@@ -178,7 +179,7 @@ public sealed partial class OriginComp
         if(combat || GraveSpell(id))return true;
         if(id=="sacred"){
             CombatFeedback.Play(BattleCue.Grace,target.DrawPos,target.Map,true);
-            target.TakeDamage(new DamageInfo(DamageDefOf.Burn,SacredPower,.3f,-1,Caster));
+            target.TakeDamage(new DamageInfo(RadiantDamage,SacredPower,.3f,-1,Caster));
             return true;
         }
         var recipients=Radius(id)==0?new[]{target}:Caster.Map.mapPawns.SpawnedPawnsInFaction(Caster.Faction)

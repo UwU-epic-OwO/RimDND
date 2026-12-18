@@ -10,7 +10,7 @@ public sealed partial class OriginComp
 {
     static bool ReturnSpell(string id)=>id is "animate" or "repose" or "revivify" or "raise" or "resurrect" or "trueReturn";
     static string ReturnDescription(string id)=> (id switch {
-        "animate"=>"Raise a stationary sentry for one colony day. Strikes a visible enemy within 6 cells for 18 cut damage every 4s. Touch.",
+        "animate"=>"Raise a servant for one colony day. It hauls and cleans. Draft it to fight or order it to equip gear. Touch.",
         "repose"=>"Prevent animation and deadlife dust conversion. Keep a fresh or rotting body from decaying for 10 colony days. Touch.",
         "revivify"=>"Fresh body within 60s. Requires viable organs. Range 6 cells.",
         "raise"=>"Fresh body up to 10 days old. Requires viable organs. Touch.",
@@ -105,7 +105,7 @@ public sealed partial class OriginComp
         if(id is "repose" or "animate"){
             CancelCast(true);
             var magic=body.GetComp<ReposeComp>();
-            if(id=="animate")magic.Bind(Caster);
+            if(id=="animate"){if(!magic.Bind(Caster))return false;}
             else magic.Preserve(PowerTick);
             PaySlot(rank);
             (divineReady??=new())[id]=PowerTick+360;
@@ -135,6 +135,7 @@ public sealed partial class OriginComp
             }
         }
         if(!revived)return false;
+        ApparelCare.ClearTaint(p);
         PaySlot(rank);
         (divineReady??=new())[id]=PowerTick+360;
         if(p.Spawned){

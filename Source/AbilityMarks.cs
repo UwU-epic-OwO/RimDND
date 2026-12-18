@@ -27,7 +27,8 @@ internal static class AbilityMarks
     static Texture2D Make(params int[][] paths)
     {
         const int n=64;
-        var t=new Texture2D(n,n,TextureFormat.RGBA32,false);
+        var t=new Texture2D(n,n,TextureFormat.RGBA32,true)
+            {wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Trilinear};
         var colors=new Color[n*n];
         for(int y=0;y<n;y++)
         for(int x=0;x<n;x++)
@@ -43,16 +44,19 @@ internal static class AbilityMarks
                 py-=dy*f;
                 alpha=Math.Max(alpha,Math.Clamp(2.9f-2*MathF.Sqrt(px*px+py*py),0,1));
             }
-            colors[(n-1-y)*n+x]=new Color(1,1,1,alpha);
+            float shade=(x+y)/(2f*n);
+            colors[(n-1-y)*n+x]=new Color(1,1-.18f*shade,1-.36f*shade,alpha);
         }
         t.SetPixels(colors);
-        t.Apply(false,true);
+        t.Apply(true,true);
         return t;
     }
     internal static void Draw(int index,float x,float y,float size,Color tint)
     {
+        var old=GUI.color;
+        IconFinish.Inset(ref x,ref y,ref size);
         GUI.color=tint;
         GUI.DrawTexture(new Rect(x,y,size,size),Icons[index]);
-        GUI.color=Color.white;
+        GUI.color=old;
     }
 }

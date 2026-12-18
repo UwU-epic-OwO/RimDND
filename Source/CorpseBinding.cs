@@ -18,13 +18,29 @@ public sealed class ReposeWard : Hediff_DeathRefusal
 public sealed partial class ReposeComp
 {
     Pawn master;
-    int until,nextStrike;
-    internal bool Bound=>master!=null && !master.Destroyed && !master.Dead && master.Faction==Faction.OfPlayer && until>GenTicks.TicksGame;
-    internal void Bind(Pawn caster){
+    int until;
+    internal SummonedPawn Servant;
+    internal bool Bound=>Servant!=null && !Servant.Destroyed && !Servant.Dead && master!=null && !master.Destroyed && !master.Dead && master.Faction==Faction.OfPlayer && until>GenTicks.TicksGame;
+    internal bool Bind(Pawn caster){
+        var body=(Corpse)parent;
+        int expiry=GenTicks.TicksGame+60000;
+        Servant=SummonedPawn.Raise(caster,body,expiry);
+        if(Servant==null)return false;
         master=caster;
-        until=GenTicks.TicksGame+60000;
-        nextStrike=GenTicks.TicksGame;
+        until=expiry;
         SyncWard();
+        return true;
+    }
+    internal void Unbind(){
+        var old=Servant;
+        master=null;
+        Servant=null;
+        until=0;
+        old?.Dissolve();
+        SyncWard();
+    }
+    public override void PostDestroy(DestroyMode mode,Map previousMap){
+        if(master!=null)Unbind();
     }
     public override void PostSpawnSetup(bool respawningAfterLoad){
         if(end!=0 || until!=0)SyncWard();
@@ -33,34 +49,14 @@ public sealed partial class ReposeComp
         // No dust off-map. A Death Refusal effecter would require a live map.
         if(end!=0 || until!=0)SyncWard(true);
     }
+    public override void PostDraw(){
+        if(Bound && parent.Spawned && !parent.Position.Fogged(parent.Map))OriginComp.DrawBinding(parent.DrawPos);
+    }
     void SyncWard(bool removing=false){
         if(parent is not Corpse body || body.InnerPawn is not Pawn p || !p.Dead)return;
         var current=p.health.hediffSet.GetFirstHediff<Hediff_DeathRefusal>();
         if(!removing && body.Spawned && ModsConfig.AnomalyActive && (ActiveAt(GenTicks.TicksGame) || Bound)){
             if(current==null)p.health.AddHediff(DefDatabase<HediffDef>.GetNamed("RimRealms_ReposeWard"));
         }else if(current is ReposeWard)p.health.RemoveHediff(current);
-    }
-    public override void PostDraw(){
-        if(Bound && parent.Spawned && !parent.Position.Fogged(parent.Map))OriginComp.DrawSentry(parent.DrawPos);
-    }
-    public override void PostDrawExtraSelectionOverlays(){
-        if(Bound && parent.Spawned)GenDraw.DrawRadiusRing(parent.Position,6);
-    }
-    void TickSentry(){
-        if(!Bound){master=null;return;}
-        if(!parent.Spawned || !master.Spawned || master.Map!=parent.Map || GenTicks.TicksGame<nextStrike)return;
-        nextStrike=GenTicks.TicksGame+240;
-        Pawn victim=null;
-        int nearest=37;
-        foreach(var p in parent.Map.mapPawns.AllPawnsSpawned){
-            int distance=p.Position.DistanceToSquared(parent.Position);
-            if(distance>=nearest || p.Downed || p.Dead || !p.HostileTo(master) || p.Position.Fogged(parent.Map) ||
-               !GenSight.LineOfSight(parent.Position,p.Position,parent.Map,true))continue;
-            nearest=distance;
-            victim=p;
-        }
-        if(victim==null)return;
-        CombatFeedback.Play(BattleCue.Impact,victim.DrawPos,parent.Map,false);
-        victim.TakeDamage(new DamageInfo(DamageDefOf.Cut,18,.25f,-1,master));
     }
 }

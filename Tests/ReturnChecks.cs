@@ -23,6 +23,8 @@ public sealed partial class OriginComp
             var p=PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist,Faction.OfPlayer,map.Tile);
             p.health.Reset();
             GenSpawn.Spawn(p,cell,map);
+            var coat=(Apparel)ThingMaker.MakeThing(ThingDefOf.Apparel_Parka,ThingDefOf.Cloth);
+            p.apparel.Wear(coat);
             var set=p.health.hediffSet;
             var arms=p.RaceProps.body.AllParts.Where(x=>x.def==BodyPartDefOf.Arm).ToArray();
             var hand=arms[0].parts.First(x=>x.def.defName=="Hand");
@@ -35,6 +37,7 @@ public sealed partial class OriginComp
             }
             if(!p.Dead)p.Kill(null);
             var body=p.Corpse;
+            check(coat.WornByCorpse,"Death taints the worn coat before "+id);
             if(rank==7){
                 check(p.health.hediffSet.GetBrain()==null && !ReturnPlan(p,false,out _),"Lesser returns reject a missing brain");
                 body.TryGetComp<CompRottable>().RotProgress=body.TryGetComp<CompRottable>().PropsRot.daysToRotStart*60000+60;
@@ -81,13 +84,17 @@ public sealed partial class OriginComp
             }
             CancelCast();
             check(p.Dead && SlotsLeft(rank)==left,"Cancel "+id);
+            check(coat.WornByCorpse,"Cancellation preserves taint for "+id);
             if(id=="revivify"){
                 check(BeginReturn(id,rank,body),"Reserve expiring body");
                 body.timeOfDeath=PowerTick-3601;
                 check(!ReleaseSpell() && SlotsLeft(rank)==left && p.Dead,"Expired corpse refund");
+                check(coat.WornByCorpse,"Expired revival leaves apparel tainted");
                 body.timeOfDeath=PowerTick;
             }
             check(BeginReturn(id,rank,body) && ReleaseSpell() && !p.Dead && p.Spawned && SlotsLeft(rank)==left-1,"Revived "+id);
+            check(p.apparel.WornApparel.Contains(coat) && p.apparel.WornApparel.All(item=>!item.WornByCorpse),
+                "Revival cleans worn apparel for "+id);
             check(!set.hediffs.Any(h=>h is ReposeWard),"No ward after "+id);
             check(set.PartIsMissing(hand) && set.hediffs.Contains(implant) && set.hediffs.Contains(heart) && set.PartIsMissing(arms[1])==(rank<7)
                 && RegrowthPart(p)==(rank<7?arms[1]:null),"Preserve bionic heart and arm "+id);

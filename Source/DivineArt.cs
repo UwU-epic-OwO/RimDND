@@ -3,22 +3,20 @@ using UnityEngine;
 namespace RimDND;
 
 // Coordinates are in a 64-unit square with the origin at the top left.
+[Verse.StaticConstructorOnStartup]
 internal sealed class DivineArt
 {
     internal const int Count=39;
     static readonly Texture2D[] cache=new Texture2D[Count];
     const int N=128;
-    const int Ink=0x191632,Gold=0xffbd46,Light=0xfff8cc,Bronze=0xbd5925,Mint=0x68ffcd,
-        Teal=0x068580,Rose=0xff6682,Ruby=0xaf204f,Sky=0x79dfff,Violet=0x8751df;
+    const int Ink=0x18151e,Gold=0xe8b96b,Light=0xfff5d6,Bronze=0xa46234,Mint=0xa2e1bf,
+        Teal=0x37857d,Rose=0xe48779,Ruby=0x9e3949,Sky=0x97cfe3,Violet=0x9276ba,Flame=0xd85c32;
     readonly Color32[] pixels=new Color32[N*N];
 
     internal static void Draw(int i,float x,float y,float size,float brightness)
     {
         if(!cache[i]) cache[i]=new DivineArt().Paint(i);
-        var old=GUI.color;
-        GUI.color=new Color(brightness,brightness,brightness);
-        GUI.DrawTexture(new Rect(x,y,size,size),cache[i]);
-        GUI.color=old;
+        IconFinish.Draw(cache[i],new Rect(0,0,1,1),x,y,size,brightness);
     }
 
     static Color32 Dye(int rgb,byte alpha=255)=>new((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,alpha);
@@ -124,7 +122,7 @@ internal sealed class DivineArt
                     40,40,33,54,27,36,24,41,4,41);
                 break;
             case 1:
-                Shape(0xff5822,31,61,15,53,9,39,17,18,20,31,31,17,36,2,44,16,42,32,52,22,55,41,47,54);
+                Shape(Flame,31,61,15,53,9,39,17,18,20,31,31,17,36,2,44,16,42,32,52,22,55,41,47,54);
                 Shape(Gold,32,60,17,46,19,35,24,40,36,17,41,43,49,34,46,50);
                 Star(32,43,16);
                 break;
@@ -259,7 +257,7 @@ internal sealed class DivineArt
                 Star(32,42,12);
                 break;
             case 21: // Flame strike
-                Shape(0xff5321,18,4,46,4,43,38,59,25,51,48,32,61,13,48,5,25,21,38);
+                Shape(Flame,18,4,46,4,43,38,59,25,51,48,32,61,13,48,5,25,21,38);
                 Shape(Gold,23,4,41,4,38,46,52,39,32,59,12,39,26,46);
                 Shape(Light,28,4,36,4,32,54);
                 Star(32,45,16);
@@ -413,8 +411,23 @@ internal sealed class DivineArt
                 Star(40,25,13);
                 break;
         }
+        // A fine bevel along the lit edge of each inset, with a deeper lower rim.
+        var shaded=(Color32[])pixels.Clone();
+        for(int row=1;row<N-1;row++)
+        for(int col=1;col<N-1;col++)
+        {
+            int p=row*N+col;
+            var c=pixels[p];
+            if(c.a==0) continue;
+            var light=pixels[p+N-1];
+            var dark=pixels[p-N+1];
+            if(light.a==0 || light.g+30<c.g)
+                shaded[p]=new Color32((byte)((c.r*2+255)/3),(byte)((c.g*2+245)/3),(byte)((c.b*2+209)/3),c.a);
+            else if(dark.a==0 || dark.g+30<c.g)
+                shaded[p]=new Color32((byte)(c.r*3/4),(byte)(c.g*3/4),(byte)(c.b*3/4),c.a);
+        }
         var texture=new Texture2D(N,N,TextureFormat.RGBA32,true){wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Trilinear};
-        texture.SetPixels32(pixels);
+        texture.SetPixels32(shaded);
         texture.Apply(true,true);
         return texture;
     }

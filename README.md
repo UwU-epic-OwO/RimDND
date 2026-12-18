@@ -14,18 +14,22 @@ Clerics and arcane casters have a **Spellbook** in Attributes and at the top of 
 
 ## Wizard necromancy
 
-[Death spellbook](Screenshots/Necromancy.png)
+[Death spellbook](Screenshots/Necromancy.png) · [Summoned worker](Screenshots/Servant.png)
 
 Learn advanced spells in **Spellbook** and cast manually from **Spells**. Wizard and Cleric levels can both unlock the same Gentle Repose page.
 
 | Wizard level | Spells |
 |---|---|
-| 1 | Chill Touch deals 8 burn damage at touch range and suppresses RimRealms wound healing for 6 seconds. False Life absorbs 16 damage for up to 30 seconds. |
+| 1 | Chill Touch deals 8 necrotic damage at touch range and suppresses RimRealms wound healing for 6 seconds. False Life absorbs 16 damage for up to 30 seconds. |
 | 3 | Ray of Enfeeblement halves an enemy’s direct melee damage for 12 seconds. Gentle Repose protects a body for ten colony days. |
-| 5 | Animate Dead binds a sentry for one colony day. Vampiric Touch deals 24 burn damage and heals recoverable wounds for half the damage dealt. |
-| 7 | Blight deals 44 burn damage to a flesh target within 18 cells. |
+| 5 | Animate Dead binds a mobile servant for one colony day. Vampiric Touch deals 24 necrotic damage and heals recoverable wounds for half the damage dealt. |
+| 7 | Blight deals 44 necrotic damage to a flesh target within 18 cells. |
 
-**Animate Dead** takes three seconds at touch range. Choose an exposed humanlike corpse or skeleton. The stationary sentry strikes the nearest visible hostile within six cells for 18 cut damage about every four seconds. It requires its caster on the map. The binding ends when the caster dies or leaves the faction. The original body and its implants remain intact. Ordinary decay continues.
+**Animate Dead** takes three seconds at touch range. Choose an exposed humanlike corpse or skeleton. The body remains where it is, with all implants and apparel intact. It still decays and normal corpse reactions still apply to it. A separate thrall appears for one colony day. It hauls to stockpiles and cleans the home area. Draft it to fight, select **Equip gear** to give it a weapon or clothing from the ground, or use **Dismiss** to end the binding. The spell also ends if the master dies or leaves the player faction, the body is destroyed or revived, or Gentle Repose is cast on it.
+
+A thrall has no mood or hunger. With Anomaly inactive, it uses guest status under the Ancients internally to stay out of Core’s free-colonist count. It dissolves when defeated, leaving no new corpse, funeral obligation or colonist death. It drops its gear in place. Clean apparel stays clean and tainted gear stays tainted. Successful Cleric revival clears taint from apparel still worn by the returning pawn. Loose equipment is unaffected.
+
+**Damage types** use existing RimWorld injuries where they fit. Radiant attacks use beam wounds and heat armor. Necrotic attacks bypass armor and cause nonbleeding wounds that can be tended and healed. The new damage type applies to Chill Touch, Vampiric Touch, Blight and Inflict Wounds.
 
 ## Cleric magic
 
@@ -38,7 +42,7 @@ Healing uses natural injuries, starting with the worst. Add the Wisdom modifier 
 | Cleric level | Spell | Effect |
 |---|---|---|
 | 1 | Spare the Dying | Free. Tend eligible bleeding injuries within 6 cells. |
-| 1 | Sacred Flame | Free. Focused burn damage within 24 cells, scaling at character levels 5, 11 and 17. |
+| 1 | Sacred Flame | Free. Focused radiant beam damage within 24 cells, scaling at character levels 5, 11 and 17. |
 | 1 | Healing Word / Cure Wounds | Heal 5 / 9 injury damage. |
 | 1 | Bless | Three allies gain +3 shooting and melee ratings for 30 seconds. |
 | 3 | Lesser Restoration | Touch to cure one eligible acute condition. |
@@ -70,7 +74,7 @@ These are RimWorld adaptations. Disease treatment follows the [2014 Basic Rules]
 
 Select **Spellbook → Death** to compare the four tiers. Cast manually from **Spells** on an exposed same-faction corpse in sight. Bodies in graves or being carried must be placed on the map first. These prayers spend a shared spell slot. They require no serum. A failed eligibility check at release refunds the reservation.
 
-**Gentle Repose** is a rank 2 touch spell in **Death**. A fresh or rotting corpse stays at its current decay level for ten colony days. Time spent preserved does not count toward any revival deadline. Recasting refreshes the duration. Refrigeration alone still counts against the deadline. Preservation never reverses existing decay or resets an expired window. Check the corpse inspector for remaining time and effective age. Gentle Repose blocks Animate Dead, dismisses an existing sentry and protects against Anomaly deadlife dust. A ward applied during the three-second cast cancels animation without spending the slot. Voluntary resurrection remains available. Other mods that bypass the vanilla shambler check may still reanimate the body.
+**Gentle Repose** is a rank 2 touch spell in **Death**. A fresh or rotting corpse stays at its current decay level for ten colony days. Time spent preserved does not count toward any revival deadline. Recasting refreshes the duration. Refrigeration alone still counts against the deadline. Preservation never reverses existing decay or resets an expired window. Check the corpse inspector for remaining time and effective age. Gentle Repose blocks Animate Dead, dismisses an existing servant and protects against Anomaly deadlife dust. A ward applied during the three-second cast cancels animation without spending the slot. Voluntary resurrection remains available. Other mods that bypass the vanilla shambler check may still reanimate the body.
 
 | Spell | Cleric level | Cast | Eligible body |
 |---|---|---|---|
@@ -88,18 +92,18 @@ The book groups spells under **All**, **Support**, **Combat** and **Death**. Eac
 | Cleric level | Spell | Effect |
 |---|---|---|
 | 1 | Guidance | Touch a worker for +25% global work speed for one colony hour. |
-| 1 | Guiding Bolt | 18 burn damage. The next direct hit within 10 seconds deals 50% extra. |
-| 1 | Inflict Wounds | 28 burn damage at touch range with 200% penetration. |
+| 1 | Guiding Bolt | 18 radiant beam damage. The next direct hit within 10 seconds deals 50% extra. |
+| 1 | Inflict Wounds | 28 necrotic damage at touch range, bypassing armor. |
 | 3 | Silence | Interrupt nearby enemy RimRealms casts and prevent new casts for 12 seconds. |
 | 3, Life | Prayer of Healing | Heal 11 plus Wisdom modifier and Life bonus on up to six allies. |
-| 3, Light | Scorching Light | 22 burn damage in a three-cell radius. |
+| 3, Light | Scorching Light | 22 radiant beam damage in a three-cell radius. |
 | 3, Trickery | Mirror Image | Three images each intercept one direct hit. Lasts 20 seconds. |
 | 3, War | Spiritual Weapon | Strike the nearest enemy within eight cells each second for ten seconds. |
 | 5 | Spirit Guardians | Burn nearby enemies for 5 damage per second for ten seconds. |
 | 5 | Create Food and Water | Place three ordinary simple meals near the caster. |
 | 9 | Flame Strike | 36 burn damage in a four-cell radius. |
 | 11 | Blade Barrier | A moving barrier cuts nearby enemies for 12 damage per second for ten seconds. |
-| 15 | Sunburst | 54 burn damage and three seconds of stun in an eight-cell radius. |
+| 15 | Sunburst | 54 radiant beam damage and three seconds of stun in an eight-cell radius. |
 
 ## Combat trays
 

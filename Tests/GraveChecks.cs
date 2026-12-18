@@ -17,6 +17,14 @@ public sealed partial class OriginComp
             try {
                 GenSpawn.Spawn(victim,cell,map);
                 var foe=victim.GetComp<OriginComp>();
+                if(id=="chill"){
+                    // A random spell hit can destroy a small part and leave no injury to inspect.
+                    var woundDef=DefDatabase<HediffDef>.GetNamed("RimRealms_Withering");
+                    victim.TakeDamage(new DamageInfo(NecroticDamage,2,0,-1,Caster,victim.RaceProps.body.corePart));
+                    check(NecroticDamage.armorCategory==null &&
+                        victim.health.hediffSet.GetFirstHediffOfDef(woundDef) is Hediff_Injury injury && SafeInjury(injury),
+                        "Necrotic damage bypasses armor and causes a healable necrotic wound");
+                }
                 check(GraveTarget(id,victim) && !GraveTarget(id,Caster),"Hostile targeting "+id);
                 check(ResolveGrave(id,victim),"Resolve "+id);
                 if(id=="chill" && !victim.Dead){

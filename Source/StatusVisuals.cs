@@ -144,7 +144,7 @@ public sealed partial class OriginComp
         if(regenerationTicks>0)Stamp(p+new Vector3(-.42f,0,.44f),StatusInk.Speed,.37f,.54f);
     }
 
-    internal static void DrawSentry(Vector3 p){
+    internal static void DrawBinding(Vector3 p){
         p.y=AltitudeLayer.MoteOverheadLow.AltitudeFor();
         float spin=GenTicks.TicksGame%360;
         Stamp(p,StatusInk.Sigil,1.85f,1.85f,spin);
@@ -160,6 +160,7 @@ public sealed partial class OriginComp
     }
 
     // First used on the draw thread. Each spell shares one translucent sprite across all pawns.
+    [StaticConstructorOnStartup]
     static class StatusInk
     {
         internal static readonly Material Armor = Bake(new Color(.56f,.27f,1f), Ward),

@@ -28,7 +28,7 @@ public sealed class RimDndMod : Mod
 {
     internal static Options Settings;
     static readonly HashSet<string> Exclusions = new(StringComparer.OrdinalIgnoreCase);
-    internal static bool Included(Pawn p) => !Exclusions.Contains(p.def.defName);
+    internal static bool Included(Pawn p) => p is not SummonedPawn && !Exclusions.Contains(p.def.defName);
     internal static bool Enabled(Pawn p) => Included(p) && (Settings?.mode != WorldMode.ClassesOnly ||
         p.GetComp<OriginComp>()?.Build.Level > 0);
     public RimDndMod(ModContentPack content) : base(content)

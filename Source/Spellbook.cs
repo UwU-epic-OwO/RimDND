@@ -50,12 +50,12 @@ public sealed partial class OriginComp
         ("repose", "Gentle Repose", 2, 130, "Necromancy", "Preserves time left on revival spells. Renew for another 10 days. Cannot reverse decay or reopen an expired window."),
         ("greater", "Greater Restoration", 5, 131, "Abjuration", "Press Tab while aiming to choose a condition. Restoring a bad back leaves the pawn’s biological age unchanged."),
         ("antidote", "Protection from Poison", 2, 132, "Abjuration", "Toxic fallout continues. Shelter and protective clothing still help."),
-        ("chill","Chill Touch",0,133,"Necromancy","Doctors can still tend wounds. Natural recovery continues."),
+        ("chill","Chill Touch",0,133,"Necromancy","Necrotic wounds bypass armor. Doctors can still tend wounds. Natural recovery continues."),
         ("falseLife","False Life",1,134,"Necromancy","A temporary reserve. Does not mend existing wounds."),
         ("enfeeble","Ray of Enfeeblement",2,135,"Necromancy","Ranged attacks and explosions retain their strength."),
-        ("animate","Animate Dead",3,136,"Necromancy","Bind an unburied humanlike corpse or skeleton. Gentle Repose prevents or ends the binding. The body remains available for revival."),
-        ("drain","Vampiric Touch",3,137,"Necromancy","Each cast delivers one strike. Only recoverable injuries can close."),
-        ("blight","Blight",4,138,"Necromancy","Desiccates living tissue. Ineffective against mechanoids.")
+        ("animate","Animate Dead",3,136,"Necromancy","Bind a humanlike corpse or skeleton. The original body stays available for revival. Gentle Repose ends the binding. Gear drops when the servant dissolves."),
+        ("drain","Vampiric Touch",3,137,"Necromancy","Each cast delivers one armor-bypassing strike. Only recoverable injuries can close."),
+        ("blight","Blight",4,138,"Necromancy","Withers living tissue through armor. Ineffective against mechanoids.")
     };
     internal int DivineRank=>Math.Min(9,((build?.Rank(PathClass.Cleric)??0)+1)/2);
     internal bool HasBook=>Active && (ArcaneRank>0 || DivineRank>0);

@@ -61,17 +61,7 @@ public sealed partial class ClassWindow
             return enabled && Widgets.ButtonInvisible(r);
         }
         void Title(float x,float y,float w,string label)=>TextAt(x,y,w,34,label,Gold,TextAnchor.MiddleLeft,true);
-        static Texture2D spellAtlas;
-        static void Art(int icon,float x,float y,float size)
-        {
-            if(icon>=0) FeatureArt.Draw(icon,x,y,size);
-            else
-            {
-                int id=-1-icon;
-                var atlas=spellAtlas??=ContentFinder<Texture2D>.Get("RimDND/Spells");
-                GUI.DrawTextureWithTexCoords(new Rect(x,y,size,size),atlas,new Rect((id%4)*.25f+.003f,(3-id/4)*.25f+.004f,.244f,.243f));
-            }
-        }
+        static void Art(int icon,float x,float y,float size)=>FeatureArt.Draw(icon,x,y,size);
         bool Row(float x,float y,float width,float height,int icon,string label,string text,bool active)
         {
             var r=new Rect(x,y,width,height);

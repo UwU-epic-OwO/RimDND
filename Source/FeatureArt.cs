@@ -9,7 +9,8 @@ internal static class FeatureArt
 {
     internal const int Style=0, Surge=1, Champion=2, Bolt=3, Armor=4, Recovery=5, Evocation=6,
         Ray=7, Training=8, ASI=9, Attack=10, Slot=11, Fireball=12, Haste=13, Book=14, Level=15;
-    internal static readonly Texture2D Atlas=ContentFinder<Texture2D>.Get("RimDND/Features");
+    internal static readonly Texture2D Atlas=IconFinish.Atlas("Features");
+    static Texture2D spells;
     // Hand-set UV bounds exclude neighbouring silhouettes and stray glow.
     static readonly Rect[] uv={
         Cell(30,10,310,315), Cell(370,19,600,318), Cell(620,37,932,299), Cell(944,15,1245,304),
@@ -23,9 +24,13 @@ internal static class FeatureArt
     {
         if(id>=100 && id<100+DivineArt.Count){DivineArt.Draw(id-100,x,y,size,brightness);return;}
         if(id>=16){ClassArt.Draw(id-16,x,y,size,brightness);return;}
-        var old=GUI.color;
-        GUI.color=new Color(brightness,brightness,brightness,1);
-        GUI.DrawTextureWithTexCoords(new Rect(x,y,size,size),Atlas,uv[id]);
-        GUI.color=old;
+        if(id<0)
+        {
+            int i=-1-id;
+            var cell=new Rect((i%4)*.25f+.003f,(3-i/4)*.25f+.004f,.244f,.243f);
+            IconFinish.Draw(spells??=IconFinish.Atlas("Spells"),cell,x,y,size,brightness);
+            return;
+        }
+        IconFinish.Draw(Atlas,uv[id],x,y,size,brightness);
     }
 }

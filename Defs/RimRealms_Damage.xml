@@ -1,0 +1,35 @@
+<Defs>
+  <DamageDef>
+    <defName>RimRealms_Necrotic</defName>
+    <label>necrotic</label>
+    <workerClass>DamageWorker_AddInjury</workerClass>
+    <hediff>RimRealms_Withering</hediff>
+    <deathMessage>{0} has succumbed to necrotic magic.</deathMessage>
+    <externalViolence>true</externalViolence>
+    <armorCategory />
+    <hasForcefulImpact>false</hasForcefulImpact>
+    <makesBlood>false</makesBlood>
+    <canUseDeflectMetalEffect>false</canUseDeflectMetalEffect>
+  </DamageDef>
+
+  <HediffDef ParentName="InjuryBase">
+    <defName>RimRealms_Withering</defName>
+    <label>necrotic wound</label>
+    <labelNoun>a necrotic wound</labelNoun>
+    <description>Necrotic magic has left this part brittle and discolored. The wound can heal with time and care.</description>
+    <comps>
+      <li Class="HediffCompProperties_TendDuration">
+        <labelTendedWell>treated</labelTendedWell>
+        <labelTendedWellInner>treated</labelTendedWellInner>
+        <labelSolidTendedWell>treated</labelSolidTendedWell>
+      </li>
+    </comps>
+    <injuryProps>
+      <painPerSeverity>0.01875</painPerSeverity>
+      <bleedRate>0</bleedRate>
+      <canMerge>true</canMerge>
+      <destroyedLabel>Withered away</destroyedLabel>
+      <destroyedOutLabel>Withered away</destroyedOutLabel>
+    </injuryProps>
+  </HediffDef>
+</Defs>

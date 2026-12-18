@@ -128,7 +128,7 @@ public sealed partial class OriginComp
             check(build.Take(PathClass.Cleric,"",""),"Add cleric to wizard");
             SetMode("sacred",AutoMode.Eager);
             check(AutoDivine() && spells.cast=="sacred" && ReleaseSpell() && Caster.stances.curStance==recovery &&
-                (animal.Dead || animal.health.hediffSet.hediffs.Any(h=>h.def.defName=="Burn")),
+                (animal.Dead || animal.health.hediffSet.hediffs.Any(h=>h.def==RadiantDamage.hediff || h is Hediff_MissingPart)),
                 "Sacred Flame on ordered wildlife during weapon recovery");
         }
         finally

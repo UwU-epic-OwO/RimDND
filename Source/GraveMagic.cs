@@ -7,6 +7,7 @@ namespace RimDND;
 
 public sealed partial class OriginComp
 {
+    static DamageDef NecroticDamage => DefDatabase<DamageDef>.GetNamed("RimRealms_Necrotic");
     int chillEnd, enfeebleEnd, falseLifeEnd;
     float falseLifePool;
     internal bool HealingBlocked => chillEnd>PowerTick;
@@ -33,11 +34,11 @@ public sealed partial class OriginComp
     }
 
     string GraveDescription(string id) => id switch {
-        "chill" => "Deal 8 burn damage and block RimRealms wound healing for 6s. Touch.",
+        "chill" => "Deal 8 necrotic damage and block RimRealms wound healing for 6s. Touch.",
         "falseLife" => "Absorb up to 16 damage over 30s. Self only. Does not stack.",
         "enfeeble" => "Halve one enemy’s direct physical melee damage for 12s. Range 18 cells.",
-        "drain" => "Deal 24 burn damage to a flesh target and heal your wounds for half the damage dealt. Touch.",
-        "blight" => "Deal 44 burn damage to one flesh target. Range 18 cells.",
+        "drain" => "Deal 24 necrotic damage to a flesh target and heal your wounds for half the damage dealt. Touch.",
+        "blight" => "Deal 44 necrotic damage to one flesh target. Range 18 cells.",
         _ => null
     };
 
@@ -68,16 +69,16 @@ public sealed partial class OriginComp
                 break;
             case "chill":
                 target.GetComp<OriginComp>().chillEnd=PowerTick+360;
-                PrayerHit(target,DamageDefOf.Burn,8);
+                PrayerHit(target,NecroticDamage,8);
                 break;
             case "drain":
                 CombatFeedback.Play(BattleCue.Impact,target.DrawPos,target.Map,false);
-                var result=target.TakeDamage(new DamageInfo(DamageDefOf.Burn,24,.3f,-1,Caster));
+                var result=target.TakeDamage(new DamageInfo(NecroticDamage,24,0f,-1,Caster));
                 int amount=(int)(result.totalDamageDealt/2);
                 if(amount>0 && Caster.Spawned && !Caster.Dead)HealWounds(Caster,amount);
                 break;
             case "blight":
-                PrayerHit(target,DamageDefOf.Burn,44);
+                PrayerHit(target,NecroticDamage,44);
                 break;
             default:return false;
         }

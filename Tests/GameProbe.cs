@@ -121,6 +121,17 @@ public sealed partial class GameProbe : GameComponent
                 if(reload)
                 {
                     Report(comp.Build.Pack()+" "+comp.PowerSummary);
+                    if(comp.Wizard==7 && comp.Build.Level==7){
+                        var unit=Find.CurrentMap.mapPawns.AllPawnsSpawned.OfType<SummonedPawn>().Single();
+                        Check(!unit.Map.mapPawns.FreeColonists.Contains(unit),"No duplicate census entry");
+                        Check(unit.IsPlayerControlled && unit.equipment.Primary!=null && unit.apparel.WornApparel.Any(),"Saved summon with gear");
+                        Check(Find.CurrentMap.listerThings.ThingsInGroup(ThingRequestGroup.Corpse).OfType<Corpse>().Any(b=>b.GetComp<ReposeComp>()?.Servant==unit),"Saved body link");
+                        Find.Selector.ClearSelection();
+                        Find.Selector.Select(unit);
+                        Find.CameraDriver.SetRootPosAndSize(unit.DrawPos,11f);
+                        Find.TickManager.CurTimeSpeed=TimeSpeed.Fast;
+                        return;
+                    }
                     if(comp.Build.Rank(PathClass.Cleric)==17){
                         comp.ProbeReloadReturn(Check);
                         Report("Complete");UnityEngine.Application.Quit();return;
@@ -160,6 +171,22 @@ public sealed partial class GameProbe : GameComponent
                     planner=new ClassWindow(comp);
                     Find.WindowStack.Add(planner);
                 }
+            }
+            if(reload && subject?.GetComp<OriginComp>()?.Wizard==7){
+                if(frames==90)Shot("Servant");
+                if(frames==120){
+                    var worker=Find.CurrentMap.mapPawns.AllPawnsSpawned.OfType<SummonedPawn>().Single();
+                    Report("Active job "+worker.CurJobDef);
+                    worker.drafter.Drafted=true;
+                    var dest=GenRadial.RadialCellsAround(worker.Position,6,false).Reverse().First(c=>c.Standable(worker.Map) && !c.Fogged(worker.Map) && GenSight.LineOfSight(worker.Position,c,worker.Map,true));
+                    Check(worker.jobs.TryTakeOrderedJob(JobMaker.MakeJob(JobDefOf.Goto,dest)),"Drafted movement");
+                }
+                if(frames==220){
+                    var unit=Find.CurrentMap.mapPawns.AllPawnsSpawned.OfType<SummonedPawn>().Single();
+                    Check(unit.Spawned && !unit.Destroyed,"Survives game ticks · "+unit.CurJobDef);
+                    Report("Complete");UnityEngine.Application.Quit();
+                }
+                return;
             }
             if(!reload)
             {

@@ -27,15 +27,15 @@ public sealed partial class OriginComp
     string CombatPrayerDescription(string id) => id switch {
         "guidance" => "Increase global work speed by 25% for one colony hour. Touch.",
         "food" => "Place three simple meals near the caster.",
-        "guiding" => "Deal 18 burn damage. The next direct hit within 10s deals 50% extra damage. Range 24 cells.",
-        "inflict" => "Deal 28 burn damage with 200% penetration. Touch.",
+        "guiding" => "Deal 18 radiant beam damage. The next direct hit within 10s deals 50% extra damage. Range 24 cells.",
+        "inflict" => "Deal 28 armor-bypassing necrotic damage. Touch.",
         "silence" => "Interrupt RimRealms spells and prevent casting for 12s on enemies within 4 cells of the target. Range 18 cells.",
-        "spirits" => "Guardians follow you, burning enemies within 4 cells for 5 damage each second for 10s.",
+        "spirits" => "Guardians follow you, striking enemies with radiant light within 4 cells for 5 damage each second for 10s.",
         "strike" => "Deal 36 burn damage to enemies within 4 cells of the target. Range 24 cells.",
         "blade" => "A moving blade barrier cuts enemies within 3 cells of you for 12 damage each second for 10s.",
-        "sun" => "Deal 54 burn damage and stun enemies for 3s within 8 cells of the target. Range 24 cells.",
+        "sun" => "Deal 54 radiant beam damage and stun enemies for 3s within 8 cells of the target. Range 24 cells.",
         "lifePrayer" => $"Heal up to {MendAmount("lifePrayer")} injury damage each on six allies within 6 cells of a wounded ally. Range 18 cells.",
-        "flare" => "Deal 22 burn damage to enemies within 3 cells of the target. Range 18 cells.",
+        "flare" => "Deal 22 radiant beam damage to enemies within 3 cells of the target. Range 18 cells.",
         "mirror" => "Create three images of yourself for 20s. Each absorbs one direct hit.",
         "weapon" => "Summon a weapon that strikes the nearest enemy within 8 cells of you for 7 blunt damage each second for 10s.",
         _ => null
@@ -100,7 +100,7 @@ public sealed partial class OriginComp
                 if(single)break;
             }
         }
-        Pulse(ref spiritsLeft,4,DamageDefOf.Burn,5);
+        Pulse(ref spiritsLeft,4,RadiantDamage,5);
         Pulse(ref bladesLeft,3,DamageDefOf.Cut,12);
         Pulse(ref weaponLeft,8,DamageDefOf.Blunt,7,true);
     }
@@ -130,9 +130,9 @@ public sealed partial class OriginComp
                     .OrderByDescending(a=>a==p).ThenByDescending(MendPriority).Take(6).ToArray())
                     if(HealWounds(ally,MendAmount("lifePrayer")))CombatFeedback.Play(BattleCue.Heal,ally.DrawPos,ally.Map,false);
                 return true;
-            case "inflict": PrayerHit(p,DamageDefOf.Burn,28,2f); return true;
+            case "inflict": PrayerHit(p,NecroticDamage,28,0f); return true;
             case "guiding":
-                PrayerHit(p,DamageDefOf.Burn,18);
+                PrayerHit(p,RadiantDamage,18);
                 if(!p.Dead && p.GetComp<OriginComp>() is OriginComp marked)marked.guideEnd=PowerTick+600;
                 return true;
         }
@@ -145,7 +145,7 @@ public sealed partial class OriginComp
                 MoteMaker.ThrowText(enemy.DrawPos,enemy.Map,"Silenced");
             }else{
                 if(id=="sun")enemy.stances.stunner.StunFor(180,Caster);
-                PrayerHit(enemy,DamageDefOf.Burn,id=="sun"?54:id=="strike"?36:22);
+                PrayerHit(enemy,id=="strike"?DamageDefOf.Burn:RadiantDamage,id=="sun"?54:id=="strike"?36:22);
             }
         }
         return true;

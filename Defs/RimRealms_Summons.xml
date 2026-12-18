@@ -1,0 +1,89 @@
+<Defs>
+  <ThingDef ParentName="Human">
+    <defName>RimRealms_BoundDead</defName>
+    <label>bound dead</label>
+    <description>A temporary servant animated by a wizard. It dissolves when its binding ends.</description>
+    <thingClass>RimDND.SummonedPawn</thingClass>
+    <statBases>
+      <MarketValue>0</MarketValue>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>100</ComfyTemperatureMax>
+      <ToxicResistance>1</ToxicResistance>
+    </statBases>
+  </ThingDef>
+  <PawnKindDef ParentName="BasePlayerPawnKind">
+    <defName>RimRealms_BoundDead</defName>
+    <label>bound dead</label>
+    <race>RimRealms_BoundDead</race>
+    <isFighter>true</isFighter>
+    <initialResistanceRange>0~0</initialResistanceRange>
+    <humanPregnancyChance>0</humanPregnancyChance>
+  </PawnKindDef>
+  <HediffDef>
+    <defName>RimRealms_Binding</defName>
+    <label>arcane binding</label>
+    <description>This temporary body is sustained by a spell.</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <scenarioCanAdd>false</scenarioCanAdd>
+    <stages><li><painFactor>0</painFactor></li></stages>
+  </HediffDef>
+  <MutantDef>
+    <defName>RimRealms_BoundDead</defName>
+    <label>bound dead</label>
+    <description>A spirit bound to a corpse. Draft for combat or leave it to haul and clean.</description>
+    <hediff>RimRealms_Binding</hediff>
+    <consideredSubhuman>true</consideredSubhuman>
+    <canBeDrafted>true</canBeDrafted>
+    <canOpenDoors>true</canOpenDoors>
+    <canTravelInCaravan>false</canTravelInCaravan>
+    <canOwnCaravan>false</canOwnCaravan>
+    <canBleed>false</canBleed>
+    <disableNeeds>true</disableNeeds>
+    <disableApparel>false</disableApparel>
+    <preventsMentalBreaks>true</preventsMentalBreaks>
+    <disableAging>true</disableAging>
+    <disableOwnership>true</disableOwnership>
+    <disablesIdeo>true</disablesIdeo>
+    <disableTitles>true</disableTitles>
+    <disablePolicies>true</disablePolicies>
+    <incapableOfSocialInteractions>true</incapableOfSocialInteractions>
+    <preventIllnesses>true</preventIllnesses>
+    <isImmuneToInfections>true</isImmuneToInfections>
+    <breathesAir>false</breathesAir>
+    <skinColorOverride>(0.42,0.55,0.48)</skinColorOverride>
+    <showJobReport>true</showJobReport>
+    <thinkTree>RimRealms_Summon</thinkTree>
+    <thinkTreeConstant>RimRealms_SummonConstant</thinkTreeConstant>
+    <whitelistedFloatMenuProviders>
+      <li>FloatMenuOptionProvider_DraftedMove</li>
+      <li>FloatMenuOptionProvider_DraftedAttack</li>
+      <li>FloatMenuOptionProvider_Wear</li>
+      <li>FloatMenuOptionProvider_Equip</li>
+      <li>FloatMenuOptionProvider_DropEquipment</li>
+    </whitelistedFloatMenuProviders>
+  </MutantDef>
+  <ThinkTreeDef>
+    <defName>RimRealms_SummonConstant</defName>
+    <thinkRoot Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="ThinkNode_Subtree"><treeDef>BurningResponse</treeDef></li>
+      </subNodes>
+    </thinkRoot>
+  </ThinkTreeDef>
+  <ThinkTreeDef>
+    <defName>RimRealms_Summon</defName>
+    <thinkRoot Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="ThinkNode_Subtree"><treeDef>Downed</treeDef></li>
+        <li Class="ThinkNode_QueuedJob" />
+        <li Class="ThinkNode_Tagger">
+          <tagToGive>DraftedOrder</tagToGive>
+          <subNodes><li Class="JobGiver_Orders"/></subNodes>
+        </li>
+        <li Class="JobGiver_Work"/>
+        <li Class="JobGiver_Idle"/>
+      </subNodes>
+    </thinkRoot>
+  </ThinkTreeDef>
+</Defs>
