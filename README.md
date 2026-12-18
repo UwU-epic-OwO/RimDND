@@ -11,7 +11,8 @@ Select a free humanlike colonist on a map and use **Choose class**. The first le
 | Fighter | Archery, Dueling or Defense | Action Surge | Champion grants 10% more melee damage |
 | Wizard | Fire Bolt and Mage Armor | Arcane Recovery | Evocation adds 2 damage per spell hit and unlocks Scorching Ray |
 
-- The planner opens on the last class you advanced while it still has ranks available. The 20-level track expands the six playable levels into columns. Click a feature icon to inspect its effect, or use the + in another class row to try a different order. Green indicates earned levels and gold marks the next level.
+- The planner opens on the last class you advanced while it still has ranks available. The 20-level track expands the six playable levels into columns. Click a feature icon to inspect its effect, or use the + in another class row to try a different order. Green indicates earned features, gold marks the next level and grey shows predicted gains. The forecast continues the selected class to rank 3 before filling the other class unless you edit the order.
+- Open **Class paths** to compare ranks 1–20 independently for each class. Click an icon to see its effects and when the current plan would earn it. Class ranks above 3 show **unavailable design proposals**. Dots indicate undecided ranks. The preview preserves your choices. Use **Back to build** to resume leveling.
 - Pick one option in each required row. Hover to compare bonuses and click to change your choice. Switching classes preserves your draft until the window closes. Automatic gains and spell unlocks require no selection. Only the next level is committed.
 - Each class currently stops at rank 3. A second class grants training at its own third level. You can bank XP while waiting for more ranks in a single class.
 - Every 250 game ticks, a colonist performing a work assignment, hauling, rescuing or tending earns 2 XP. Recent hostile combat earns 5 XP instead. The daily limit is 240. Leveling spends 600 times the current character level. For a quick playtest enable developer mode and use **DEV +level XP** in the planner.
@@ -20,7 +21,7 @@ Select a free humanlike colonist on a map and use **Choose class**. The first le
 - Mage Armor costs one slot and absorbs 30 ranged damage for six colony hours. Ordinary armor is allowed. A shield belt suspends the barrier. Arcane Recovery restores one spent slot once per rest cycle. Wizards have 2, 3 or 4 slots. Spent slots refill after four accumulated hours asleep on a map or one day from first use on the next map update.
 - This build uses one pool of spell charges. Spell preparation, ranked slots, feats, additional classes, enemy progression and advanced levels remain future work. No new class is assigned automatically.
 
-[Fighter](Screenshots/Fighter.png) · [Wizard](Screenshots/Wizard.png) · [Multiclass planner](Screenshots/Multiclass.png) · [Automatic gains](Screenshots/Automatic.png) · [Pawn commands](Screenshots/Powers.png)
+[Fighter](Screenshots/Fighter.png) · [Wizard](Screenshots/Wizard.png) · [Multiclass planner](Screenshots/Multiclass.png) · [Class paths](Screenshots/ClassPaths.png) · [Automatic gains](Screenshots/Automatic.png) · [Pawn commands](Screenshots/Powers.png)
 
 ## Attributes
 

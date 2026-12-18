@@ -7,7 +7,7 @@ using Verse;
 namespace RimDND;
 
 // Only the next level can commit. Later cells are a disposable, editable forecast.
-public sealed class ClassWindow : Window
+public sealed partial class ClassWindow : Window
 {
     readonly OriginComp comp;
     readonly Pawn pawn;
@@ -29,7 +29,11 @@ public sealed class ClassWindow : Window
         Fighter ? SheetTheme.Ember : SheetTheme.Moonrise);
     public override Vector2 InitialSize=>new(Math.Min(1060,UI.screenWidth-24),Math.Min(676,UI.screenHeight-24));
     protected override float Margin=>0;
-    Vector2 scroll;
+    Vector2 scroll, classScroll;
+    static readonly PathClass[] playable=Enum.GetValues(typeof(PathClass)).Cast<PathClass>().ToArray();
+    int firstTab;
+    internal string[] RowNames=playable.Select(c=>c.ToString()).ToArray();
+    internal float ClassOffset { get=>classScroll.y; set=>classScroll.y=value; }
     public ClassWindow(OriginComp owner)
     {
         comp=owner; pawn=(Pawn)owner.parent; entered=Build.Level;
@@ -40,6 +44,8 @@ public sealed class ClassWindow : Window
     internal void Select(PathClass proposed)
     {
         path=proposed;
+        firstTab=Math.Clamp(firstTab,Math.Max(0,(int)path-1),(int)path);
+        classScroll.y=34*firstTab;
         inspection=0;
         Forecast();
     }
@@ -87,7 +93,7 @@ public sealed class ClassWindow : Window
         if(gift==Gift.Style && StyleNeeded && Progression.Styles.Contains(value)) selections[0]=value;
         if(gift==Gift.Training && Build.NeedsTraining(path) && Progression.Trainings(path).Contains(value)) selections[1+(int)path]=value;
     }
-    internal bool Ready=>!comp.Capped && comp.Earned && Missing==0;
+    internal bool Ready=>!Comparing && !comp.Capped && comp.Earned && Missing==0;
     internal bool Confirm()=>Ready && comp.Advance(path,training,style);
     string Selection(int i,Gift g)
     {
@@ -137,15 +143,25 @@ public sealed class ClassWindow : Window
             TextAt(rect.width-358,62,303,26,status,Light,Right);
             float visible=rect.height-190;
             var box=new Rect(34,110,w,visible);
+            float y=rect.height-70;
+            if(Comparing)
+            {
+                Widgets.BeginGroup(box);
+                try { DrawPaths(w,visible); } finally { Widgets.EndGroup(); }
+                Fill(34,y-3,w,43,Dark);
+                TextAt(48,y,w-245,36,"Preview only. Your level choices are preserved.",Light);
+                if(Pick(new Rect(rect.width-236,y,198,36),"Back to build",true)) ReturnToBuild();
+                return;
+            }
             Widgets.BeginScrollView(box,ref scroll,new Rect(0,0,w-18,BodyHeight));
             try { DrawBody(w-18); } finally { Widgets.EndScrollView(); }
-            float y=rect.height-70;
             Fill(34,y-3,w,43,Dark);
             if(Pick(new Rect(40,y,100,36),comp.Capped?"Close":"Cancel",false)) Close();
             if(Prefs.DevMode && !comp.Earned && !comp.Capped &&
-                Pick(new Rect(150,y,132,36),"DEV  +level XP",false,"Grant only the XP needed for one level."))
+                Pick(new Rect(286,y,132,36),"DEV  +level XP",false,"Grant only the XP needed for one level."))
                 Build.XP=Build.Cost;
-            TextAt(286,y,w-502,36,comp.Capped ? "All six available levels earned" :
+            if(Pick(new Rect(150,y,132,36),"Class paths",false,"Compare future unlocks for every class.")) ViewPaths();
+            TextAt(Prefs.DevMode && !comp.Earned ? 422 : 286,y,Math.Max(0,w-(Prefs.DevMode && !comp.Earned ? 638:502)),36,comp.Capped ? "All six available levels earned" :
                 Missing>0 ? $"{Missing} choice{(Missing==1?"":"s")} remaining" : comp.Earned ? "Confirm one level. This choice is permanent." : "Gain XP from work and combat.",Light,Right);
             if(!comp.Capped && Pick(new Rect(rect.width-236,y,198,36),comp.Earned ? $"Take {path} {Rank}" :
                 (Build.Cost-Build.XP)+" XP needed",Ready,"",Ready) && Confirm()) Close();
@@ -158,12 +174,18 @@ public sealed class ClassWindow : Window
     void DrawBody(float w)
     {
         Fill(0,0,w,BodyHeight,Dark);
-        float half=(w-28)/2;
-        for(int j=0;j<2;j++)
+        float inset=playable.Length>2 ? 42 : 0;
+        if(inset>0)
+        {
+            if(Pick(new Rect(8,6,38,38),"<",false,"Previous classes",firstTab>0)) firstTab--;
+            if(Pick(new Rect(w-46,6,38,38),">",false,"More classes",firstTab+2<playable.Length)) firstTab++;
+        }
+        float half=(w-28-2*inset)/2;
+        for(int j=firstTab;j<Math.Min(firstTab+2,playable.Length);j++)
         {
             var c=(PathClass)j;
             int n=(j==0 ? Build.Fighter : Build.Wizard)+1;
-            var r=new Rect(10+j*(half+8),6,half,38);
+            var r=new Rect(10+inset+(j-firstTab)*(half+8),6,half,38);
             string label=n>3 ? $"{c} 3   ·   Complete" : $"{c} {n}     /     "+string.Join("   +   ",grants[j*3+n-1].Select(g=>cards[(int)g].name));
             if(Pick(r,label,c==path,"",Build.CanTake(c))) Select(c);
         }
@@ -215,45 +237,60 @@ public sealed class ClassWindow : Window
     }
     void DrawGrid(float w)
     {
-        float start=96,cell=(w-start)/6;
-        string[] labels={"Level","Fighter","Wizard","Training","Slots"};
-        for(int row=0;row<5;row++) TextAt(14,54+row*34,81,32,labels[row],Theme.Muted);
+        float start=96,cell=(w-start-(RowNames.Length>2 ? 18:0))/6;
+        TextAt(14,54,81,32,"Level",Theme.Muted);
+        TextAt(14,156,81,32,"Training",Theme.Muted);
+        TextAt(14,190,81,32,"Slots",Theme.Muted);
+        Color Tint(int i)=>i<=Build.Level ? Green : i==Next ? Gold : Dim;
         int wizard=0;
         for(int i=1;i<=6;i++)
         {
             float x=start+(i-1)*cell;
-            bool earned=i<=Build.Level;
-            Color tint=earned ? Green : i==Next ? Gold : Theme.Muted;
+            Color tint=Tint(i);
             Fill(x,54,cell-3,168,i==Next ? Theme.Selected : Theme.Row);
             TextAt(x,54,cell-3,30,i.ToString(),tint,Mid);
             if(order[i]==PathClass.Wizard) wizard++;
-            for(int j=0;j<2;j++)
-            {
-                var c=(PathClass)j;
-                float y=88+j*34;
-                if(c==order[i])
-                {
-                    var list=Features(i);
-                    float size=Math.Min(32,(cell-4)/list.Length);
-                    for(int k=0;k<list.Length;k++)
-                        Badge(i,list[k],x+(cell-3-size*list.Length)/2+k*size,y,size,tint);
-                }
-                else if(!earned && (i==Next ? Build.CanTake(c) : order.Take(i).Skip(1).Count(v=>v==c)<3))
-                {
-                    var r=new Rect(x,y,cell-3,32);
-                    Widgets.DrawHighlightIfMouseover(r);
-                    TextAt(x,y,cell-3,32,"+",Dim,Mid);
-                    TooltipHandler.TipRegion(r,i==Next ? $"Select {c}" : $"Forecast {c} at level {i}");
-                    if(Widgets.ButtonInvisible(r))
-                    {
-                        if(i==Next) Select(c);
-                        else { choices[i]=c; Forecast(); inspection=0; }
-                    }
-                }
-            }
             if(TrainingAt(i)) Badge(i,Gift.Training,x+(cell-35)/2,156,32,tint);
             TextAt(x,190,cell-3,30,wizard==0?"—":(wizard+1).ToString(),tint,Mid);
         }
+        // Scroll only class rows. Character levels, training and slots stay aligned.
+        Widgets.BeginScrollView(new Rect(0,88,w,68),ref classScroll,new Rect(0,0,w-18,RowNames.Length*34));
+        try
+        {
+            for(int j=0;j<RowNames.Length;j++)
+            {
+                float y=j*34;
+                var c=(PathClass)j;
+                TextAt(14,y,81,32,RowNames[j],Theme.Muted);
+                if(j>=playable.Length) continue;
+                for(int i=1;i<=6;i++)
+                {
+                    bool earned=i<=Build.Level;
+                    float x=start+(i-1)*cell;
+                    Color tint=Tint(i);
+                    if(c==order[i])
+                    {
+                        var list=Features(i);
+                        float size=Math.Min(32,(cell-4)/list.Length);
+                        for(int k=0;k<list.Length;k++)
+                            Badge(i,list[k],x+(cell-3-size*list.Length)/2+k*size,y,size,tint);
+                    }
+                    else if(!earned && (i==Next ? Build.CanTake(c) : order.Take(i).Skip(1).Count(v=>v==c)<3))
+                    {
+                        var r=new Rect(x,y,cell-3,32);
+                        Widgets.DrawHighlightIfMouseover(r);
+                        TextAt(x,y,cell-3,32,"+",Dim,Mid);
+                        TooltipHandler.TipRegion(r,i==Next ? $"Select {c}" : $"Forecast {c} at level {i}");
+                        if(Widgets.ButtonInvisible(r))
+                        {
+                            if(i==Next) Select(c);
+                            else { choices[i]=c; Forecast(); inspection=0; }
+                        }
+                    }
+                }
+            }
+        }
+        finally { Widgets.EndScrollView(); }
         TextAt(14,224,80,30,"Progress",Theme.Muted);
         float unit=(w-start)/20;
         for(int i=1;i<=20;i++)
@@ -269,7 +306,12 @@ public sealed class ClassWindow : Window
                 TooltipHandler.TipRegion(r,$"Inspect {order[i]} {rank[i]}");
                 if(Widgets.ButtonInvisible(r)) Inspect(i,Features(i)[0]);
             }
-            else TooltipHandler.TipRegion(r,"Levels 7–20 are not playable yet.");
+            else
+            {
+                Widgets.DrawHighlightIfMouseover(r);
+                TooltipHandler.TipRegion(r,"Open class paths to see proposed milestones. These levels are not playable yet.");
+                if(Widgets.ButtonInvisible(r)) ViewPaths(requestedRank:i);
+            }
         }
     }
     void Badge(int level,Gift g,float x,float y,float size,Color tint)

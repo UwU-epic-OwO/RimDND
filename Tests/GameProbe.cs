@@ -158,7 +158,40 @@ public sealed class GameProbe : GameComponent
                     planner.Inspect(5,ClassWindow.Gift.Ray);
                 }
                 if(frames==80) Shot("Multiclass");
-                if(frames==86)
+                if(frames==84){
+                    planner.ViewPaths();
+                    Check(!planner.Confirm(),"path preview blocks confirmation");
+                    planner.Highlight(1,5,1);
+                }
+                if(frames==92) Shot("ClassPaths");
+                if(frames==96){
+                    string[] names={"Fighter","Wizard","Barbarian","Bard","Cleric","Druid","Monk","Paladin","Ranger","Rogue","Sorcerer","Warlock"};
+                    var rows=names.Select((name,j)=>{
+                        var row=new ClassWindow.PathRow(name,j<8 ? 2:1);
+                        for(int n=1;n<=20;n++){
+                            row.Add(n,(n+j)%12,"Layout sample","Synthetic data for testing scrolling and clipping only.","Test preview",n<=row.earned ? UnityEngine.Color.green : UnityEngine.Color.gray);
+                            if(n==3 || n==5) row.Add(n,3,"Second sample","Multiple rewards","Test preview",UnityEngine.Color.gray);
+                        }
+                        return row;
+                    }).ToArray();
+                    planner.ViewPaths(rows);
+                    planner.RowNames=names;
+                    planner.ScrollPaths(2000);
+                    planner.Highlight(11,20,0);
+                }
+                if(frames==105){
+                    Check(planner.PathOffset>0,"12 classes scrolled");
+                    Shot("ManyClasses");
+                }
+                if(frames==107){
+                    planner.ReturnToBuild();
+                    planner.ClassOffset=340;
+                }
+                if(frames==112){
+                    Check(planner.ClassOffset==340,"compact grid reaches last two rows");
+                    Shot("CompactStress");
+                }
+                if(frames==115)
                 {
                     planner.Close();
                     var c=subject.GetComp<OriginComp>();
@@ -171,8 +204,8 @@ public sealed class GameProbe : GameComponent
                     Report("Commands: "+string.Join(", ",subject.GetGizmos().OfType<Command>().Select(g=>g.defaultLabel)));
                     GameDataSaveLoader.SaveGame("ClassCheck");
                 }
-                if(frames==94) InspectPaneUtility.OpenTab(typeof(AttributeTab));
-                if(frames==109) Shot("Powers");
+                if(frames==116) InspectPaneUtility.OpenTab(typeof(AttributeTab));
+                if(frames==126) Shot("Powers");
             }
             if(reload && frames>12 && GenTicks.TicksGame-startTick>=750)
             {
