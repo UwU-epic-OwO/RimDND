@@ -14,14 +14,29 @@ Clerics and arcane casters have a **Spellbook** in Attributes and at the top of 
 
 ## Casting and rituals
 
-Open **Spells** on a drafted or undrafted caster. For a manual order outside reach or line of sight, the pawn walks to a reachable casting position. Another order cancels the approach. The pawn checks the target again before starting and at release. Auto-casting never starts a chase.
+Open **Spells** on a drafted or undrafted caster. For a manual pawn or corpse order outside reach or line of sight, the pawn walks to a reachable casting position. Another order cancels the approach. The pawn checks the target again before starting and at release. Auto-casting never starts a chase.
 
 * **V** requires at least 25% Talking. **S** requires at least 25% Manipulation. The lower required capacity sets casting speed, up to 150%. Healing Word, Mass Healing Word and Prayer of Healing only require speech. At 50% Talking, a verbal spell takes twice as long. Losing a required capacity interrupts the cast.
 * **M** uses reachable, permitted, unreserved colony stockpiles and shelves on the same map. One gold covers ten silver. Greater Restoration costs 100 silver, Revivify 300, Raise Dead 500, Resurrection 1,000 and True Resurrection 25,000. Successful casts consume those amounts. Bless and Holy Aura require reusable foci represented by 5 and 1,000 silver of stored value respectively. No currency is spent on them. Unpriced materials and copper are ignored.
-* **Rituals** take ten seconds at normal capacity and spend no slot. Right-click Gentle Repose or Silence for their ritual versions. Left-click for a fast cast using a slot. Wizard 1 gets Unseen Servant as a ritual. One servant per caster hauls and cleans indefinitely. It cannot fight or equip gear. Select it and choose Dismiss to release it.
+* **Rituals** take ten seconds at normal capacity and spend no slot. Right-click Gentle Repose or Silence for their ritual versions. Left-click for a fast cast using a slot. Wizard 1 gets Unseen Servant as a ritual. One servant per caster fights fires, handles basic tasks, hauls and cleans indefinitely. It cannot fight or equip gear. Select it and choose Dismiss to release it.
 * **Targets** for manual medical spells include eligible living creatures of any faction. Secondary healing targets and automatic triage remain in your faction. Healing can get an enemy back on their feet. Spare the Dying tends bleeding without closing wounds. Buffs and resurrection stay faction-restricted. Fire Bolt and Scorching Ray allow deliberate friendly fire. Targeted offensive prayers and necromancy require a hostile or explicitly attacked wild animal.
 
 The [typed resistance and immunity checklist](Design/TypedResistance.md) tracks the class-feature pass after spell damage families are implemented.
+
+## Wizard conjuration
+
+[Conjuration in the spellbook](Screenshots/Conjuration.png)
+
+Combine School, Rank, Class and Action to narrow the book. Each menu shows choices that match the other filters. Shared spells appear under each applicable class, and optional rituals appear under both Regular and Ritual. Clear filters restores the full list. The combat tray keeps its slot rank controls.
+
+| Wizard level | What becomes available |
+| --- | --- |
+| 1 | **Find Familiar** consumes 10 silver in a slot-free ritual. One persistent spirit cat follows the Wizard and grants +10% Sight within five cells. It can coexist with **Unseen Servant**. **Grease** slows movement for 15 seconds. |
+| 3 | **Misty Step** jumps up to 12 cells in sight. **Web** slows movement by 90%. **Cloud of Daggers** cuts everyone in a small area each second. |
+| 7 | **Dimension Door** moves the caster alone up to 36 cells through walls to explored ground. **Black Tentacles** slows and crushes targets. |
+| 9 | **Cloudkill** inflicts toxic buildup on flesh and drifts away from the caster until obstructed. Toxic resistance reduces exposure. |
+
+Choose ground within range directly. These spells never walk the caster into a hazard. Teleports require an empty landing at release. Area spells affect allies, animals and the caster. Walls block their pulses. One concentration field can be active per caster, sharing concentration with Haste. Use **End** in the tray to clear it early. Each caster can maintain one Grease slick independently.
 
 ## Wizard necromancy
 
@@ -36,7 +51,7 @@ Learn advanced spells in **Spellbook** and cast manually from **Spells**. Wizard
 | 5 | Animate Dead binds a mobile servant for one colony day. Vampiric Touch deals 24 necrotic damage and heals recoverable wounds for half the damage dealt. |
 | 7 | Blight deals 44 necrotic damage to a flesh target within 18 cells. |
 
-**Animate Dead** takes three seconds at touch range. Choose an exposed humanlike corpse or skeleton. The body remains where it is, with all implants and apparel intact. It still decays and normal corpse reactions still apply to it. A separate thrall appears for one colony day. It hauls to stockpiles and cleans the home area. Draft it to fight, select **Equip gear** to give it a weapon or clothing from the ground, or use **Dismiss** to end the binding. The spell also ends if the master dies or leaves the player faction, the body is destroyed or revived, or Gentle Repose is cast on it.
+**Animate Dead** takes three seconds at touch range. Choose an exposed humanlike corpse or skeleton. The body remains where it is, with all implants and apparel intact. It still decays and normal corpse reactions still apply to it. A separate thrall appears for one colony day. It shares the [servant work priorities](Design/SummonWork.md), including firefighting and basic tasks. Draft it to fight, select **Equip gear** to give it a weapon or clothing from the ground, or use **Dismiss** to end the binding. The spell also ends if the master dies or leaves the player faction, the body is destroyed or revived, or Gentle Repose is cast on it.
 
 A thrall has no mood or hunger. With Anomaly inactive, it uses guest status under the Ancients internally to stay out of Core’s free-colonist count. It dissolves when defeated, leaving no new corpse, funeral obligation or colonist death. It drops its gear in place. Clean apparel stays clean and tainted gear stays tainted. Successful Cleric revival clears taint from apparel still worn by the returning pawn. Loose equipment is unaffected.
 

@@ -10,6 +10,7 @@ public sealed partial class OriginComp
 {
     static int SilverCost(string id) => id switch {
         "bless" => 5,
+        "familiar" => 10,
         "greater" => 100,
         "revivify" => 300,
         "raise" => 500,

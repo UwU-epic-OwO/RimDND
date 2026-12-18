@@ -1,0 +1,41 @@
+# Summon work
+
+Thralls and unseen servants share priorities on spawn and reload. RimWorld's
+`JobGiver_Work` chooses the actual job, including reservations, designations,
+reachability and individual work giver restrictions.
+
+| Priority | Work | Examples |
+| --- | --- | --- |
+| 1 | Firefighter | Put out home area fires |
+| 2 | BasicWorker | Flick switches, open designated containers, release prisoners |
+| 3 | Hauling | Move goods and supply buildings |
+| 4 | Cleaning | Remove filth |
+
+The default includes loaded work types tagged `AllWork` with no relevant skills.
+Mods using the same metadata also qualify. `ManualDumb` alone misses basic
+tasks and firefighting. Patient and bed rest lack `AllWork`. The human Biotech
+age table allows basic work, hauling and cleaning at three. Firefighting opens
+at seven alongside skilled work such as cooking, so age alone cannot separate
+the two. A simple job filed under a skilled category stays outside this profile.
+
+## Future specialists
+
+Add a work extension to a new woodland creature's PawnKindDef to enable these
+additional jobs at priority 2.
+
+```xml
+<modExtensions>
+  <li Class="RimDND.SummonWork">
+    <specialties>
+      <li>Growing</li>
+      <li>PlantCutting</li>
+    </specialties>
+  </li>
+</modExtensions>
+```
+
+A future devil could list `Art` and `Warden`. These are work type names.
+Artistic and Social are the corresponding skills. Set skill levels during
+generation and allow social interactions in the devil's mutant definition.
+The extension only assigns priorities. It cannot override disabled work,
+grant abilities, or supply a new summon lifecycle.

@@ -19,6 +19,7 @@ public sealed partial class OriginComp
     void ExposeDivine()
     {
         ExposeMending();
+        ExposeFields();
         Scribe_Values.Look(ref poisonWardEnd,"rdPoisonWard");
         ExposePrayers();
         Scribe_Values.Look(ref blessEnd,"rdBless");
@@ -30,6 +31,7 @@ public sealed partial class OriginComp
     void TickDivine(int delta)
     {
         TickMending(delta);
+        TickFields();
         if(poisonWardEnd!=0 && poisonWardEnd<=PowerTick){
             poisonWardEnd=0;
             StatDefOf.ToxicResistance.Worker.ClearCacheForThing(Caster);
@@ -58,7 +60,9 @@ public sealed partial class OriginComp
     static bool AutomaticPrayer(string id)=>id is "word" or "cure" or "spare" or "heal" or "sacred";
     internal string DivineDescription(string id)
     {
-        if(id=="unseen")return "Ritual · Conjure a tireless helper for hauling and cleaning. No spell slot. Dismiss from the servant’s controls.";
+        if(GroundSpell(id))return GroundDescription(id);
+        if(id=="familiar")return "Ritual · A spirit cat follows you and grants +10% Sight within five cells. No spell slot.";
+        if(id=="unseen")return "Ritual · A helper fights fires, handles basic tasks, hauls and cleans. No spell slot. Dismiss from the servant’s controls.";
         if(ReturnSpell(id))return ReturnDescription(id);
         if(GraveSpell(id))return GraveDescription(id);
         if(CombatPrayerDescription(id) is string prayer)return prayer+" 6s cooldown.";
@@ -84,10 +88,11 @@ public sealed partial class OriginComp
         if(!releasing && CastingSpell)return "Already casting";
         if(!releasing && Caster.stances.FullBodyBusy && !(automatic && WeaponRecovery))return "Busy with another action";
         if(divineReady!=null && divineReady.TryGetValue(id,out int end) && end>PowerTick)return "Ready in "+Remaining(end);
+        if(id=="familiar" && HasFamiliar)return "Already bonded";
         if(id=="unseen" && HasServant)return "Already serving this Wizard";
         if(MaterialProblem(id) is string shortfall)return shortfall;
         if(rank>0 && !Ritual(id,rank) && Capacity(rank)<=(spells?.used[rank]??0))return $"Requires a rank {rank} slot";
-        return (id is "sacred" or "guiding" or "inflict" or "strike" or "sun" or "flare" or "blade" or "weapon" or "spirits" || GraveSpell(id) && id!="falseLife") && Caster.WorkTagIsDisabled(WorkTags.Violent)?"Incapable of violence":null;
+        return (id is "daggers" or "tentacles" or "cloudkill" or "sacred" or "guiding" or "inflict" or "strike" or "sun" or "flare" or "blade" or "weapon" or "spirits" || GraveSpell(id) && id!="falseLife") && Caster.WorkTagIsDisabled(WorkTags.Violent)?"Incapable of violence":null;
     }
     bool Friendly(Pawn p)=>p!=null && p.Spawned && !p.Dead && p.Map==Caster.Map && p.Faction==Caster.Faction &&
         !p.HostileTo(Caster) && p.RaceProps.IsFlesh && RimDndMod.Included(p) && !p.Position.Fogged(p.Map);
@@ -107,6 +112,7 @@ public sealed partial class OriginComp
     }
     bool DivineTarget(string id,Pawn p,bool automatic)=>DivineCandidate(id,p,automatic) && InCastPosition(id,p);
     void AimPrayer(string id,int rank){
+        if(GroundSpell(id)){AimGround(id,rank);return;}
         if(ReturnSpell(id)){AimReturn(id,rank);return;}
         if(id is "restore" or "greater"){AimRemedy(id,rank);return;}
         Find.Targeter.BeginTargeting(new TargetingParameters{
@@ -120,19 +126,20 @@ public sealed partial class OriginComp
             var page=Pages[i];
             string id=page.id;
             int rank=page.rank;
-            if(id=="unseen" && HasServant){
+            if(id=="unseen" && HasServant || id=="familiar" && HasFamiliar){
+                Thing helper=id=="unseen"?unseenServant:familiar;
                 yield return new CombatAction{
                     Id=id,Name=page.name,Rank=rank,Kind=TrayKind.Spells,Icon=page.icon,CanAuto=false,
-                    Count="Active · Locate",Description="Select your servant to inspect its work or dismiss it.",
-                    Disabled=unseenServant.Spawned?null:"Away from the map",
-                    Use=()=>{if(HasServant && unseenServant.Spawned)CameraJumper.TryJumpAndSelect(unseenServant);}
+                    Count="Active · Locate",Description="Select your companion to inspect or dismiss it.",
+                    Disabled=helper.Spawned?null:"Away from the map",
+                    Use=()=>{if(helper.Spawned)CameraJumper.TryJumpAndSelect(helper);}
                 };
                 continue;
             }
-            bool self=id is "unseen" or "falseLife" or "food" or "mirror" or "spirits" or "blade" or "weapon";
+            bool self=id is "familiar" or "unseen" or "falseLife" or "food" or "mirror" or "spirits" or "blade" or "weapon";
             yield return new CombatAction{
                 Id=id,Name=page.name,Rank=rank,Kind=TrayKind.Spells,Icon=page.icon,
-                Count=(id=="unseen"?"Ritual":rank==0?"Free":$"R{rank}  {SlotsLeft(rank)}/{Capacity(rank)}")+$" · {Warmup(id,rank)/60f:0.##}s · "+Components(id),
+                Count=(Ritual(id,rank)?"Ritual":rank==0?"Free":$"R{rank}  {SlotsLeft(rank)}/{Capacity(rank)}")+$" · {Warmup(id,rank)/60f:0.##}s · "+Components(id),
                 Description=DivineDescription(id),Disabled=CastProblem(id,rank)??(self && !DivineTarget(id,Caster,false)?"Already active":null),
                 CanAuto=AutomaticPrayer(id),CanReserve=rank>0 && AutomaticPrayer(id),
                 Policy=id=="sacred"?SpellPolicy:"Downed or critical / also bleeding or below 70% / any eligible injury. Drafted allies and civilians are eligible.",
@@ -183,6 +190,11 @@ public sealed partial class OriginComp
         CancelCast(valid);
         if(!valid)return false;
         if(id=="unseen")return SummonServant();
+        if(id=="familiar"){
+            if(!SummonFamiliar())return false;
+            PayMaterial(id);
+            return true;
+        }
         bool combat=CombatPrayerDescription(id)!=null;
         if(GraveSpell(id) && !ResolveGrave(id,target))return false;
         if(combat && !ResolveCombatPrayer(id,target))return false;

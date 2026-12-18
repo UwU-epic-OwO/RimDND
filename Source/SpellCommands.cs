@@ -141,6 +141,13 @@ public sealed partial class OriginComp
             };
         if(DivineRank>0 || Wizard>0)foreach(var entry in DivineActions())yield return entry;
         if(ArcaneRank==0)yield break;
+        if(focusField!=null){
+            var field=Pages[DivineIndex(focusField.id)];
+            yield return new CombatAction{
+                Id="endField",Name="End "+field.name,Kind=TrayKind.Spells,Icon=field.icon,CanAuto=false,
+                Count=Remaining(focusField.end),Description="Release concentration and clear the field. The spent slot stays spent.",Use=EndConcentration
+            };
+        }
         if (Hasted)
             yield return new CombatAction {
                 Id="endHaste", Name="End Haste", Kind=TrayKind.Spells, Icon=FeatureArt.Haste, CanAuto=false,

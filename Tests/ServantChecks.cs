@@ -12,8 +12,13 @@ public sealed partial class OriginComp
         check(!HasServant && BeginSpell("unseen",1,Caster) && ReleaseSpell() && HasServant,"Conjure unseen servant");
         var helper=unseenServant;
         check(helper.Spawned && helper.Map==Caster.Map && !helper.IsColonist && helper.needs.mood==null,"Servant outside colony census");
-        check(helper.workSettings.WorkIsActive(WorkTypeDefOf.Hauling) &&
-              helper.workSettings.WorkIsActive(WorkTypeDefOf.Cleaning),"Servant hauling and cleaning priorities");
+        foreach(var name in new[]{"Firefighter","BasicWorker","Hauling","Cleaning"}){
+            var work=DefDatabase<WorkTypeDef>.GetNamed(name);
+            check(!helper.WorkTypeIsDisabled(work) && helper.workSettings.WorkIsActive(work),"Servant enables "+name);
+        }
+        foreach(var work in DefDatabase<WorkTypeDef>.AllDefsListForReading)
+            if(!work.relevantSkills.NullOrEmpty() || work.defName is "Patient" or "PatientBedRest")
+                check(!helper.workSettings.WorkIsActive(work),"Servant skips "+work.defName);
         check(!helper.Drafted && helper.WorkTagIsDisabled(WorkTags.Violent) &&
               helper.GetGizmos().Single() is Command_Action {defaultLabel:"Dismiss"},"Peaceful servant controls");
         check(!BeginSpell("unseen",1,Caster) && !SummonServant() && unseenServant==helper && SlotsLeft(1)==left,"One servant, no slot cost");

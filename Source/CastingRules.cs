@@ -8,9 +8,9 @@ public sealed partial class OriginComp
 {
     // All spells currently in the book have a verbal component.
     const float ComponentMinimum=.25f;
-    static bool NeedsHands(string id)=>id is not ("word" or "massWord" or "lifePrayer");
-    static bool OptionalRitual(string id)=>id is "repose" or "silence";
-    static bool Ritual(string id,int rank)=>id=="unseen" || rank==0 && OptionalRitual(id);
+    static bool NeedsHands(string id)=>id is not ("word" or "massWord" or "lifePrayer" or "misty" or "door");
+    internal static bool OptionalRitual(string id)=>id is "repose" or "silence";
+    internal static bool Ritual(string id,int rank)=>id is "unseen" or "familiar" || rank==0 && OptionalRitual(id);
     internal static string Components(string id){
         string result=NeedsHands(id)?"V · S":"V";
         int cost=SilverCost(id);
@@ -67,6 +67,7 @@ public sealed partial class OriginComp
         (p.HostileTo(Caster) || p==OrderedTarget() && p.Faction==null && p.RaceProps.Animal);
     bool DivineCandidate(string id,Pawn p,bool automatic){
         if(!VisiblePawn(p))return false;
+        if(id=="familiar")return !automatic && p==Caster && !HasFamiliar;
         if(id=="unseen")return !automatic && p==Caster && !HasServant;
         if(GraveSpell(id))return !automatic && id!="animate" && GraveCandidate(id,p);
         if(CombatPrayerDescription(id)!=null)return !automatic && PrayerCandidate(id,p);

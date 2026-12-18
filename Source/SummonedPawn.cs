@@ -55,12 +55,7 @@ public sealed class SummonedPawn : Pawn
     {
         base.SpawnSetup(map,respawningAfterLoad);
         if(!Peaceful)drafter??=new Pawn_DraftController(this);
-        workSettings??=new Pawn_WorkSettings(this);
-        workSettings.EnableAndInitializeIfNotAlreadyInitialized();
-        foreach(var work in DefDatabase<WorkTypeDef>.AllDefsListForReading){
-            int priority=work==WorkTypeDefOf.Hauling?1:work==WorkTypeDefOf.Cleaning?2:0;
-            if(!WorkTypeIsDisabled(work))workSettings.SetPriority(work,priority);
-        }
+        SummonWork.Apply(this);
     }
 
     public override void ExposeData(){
@@ -70,7 +65,7 @@ public sealed class SummonedPawn : Pawn
         Scribe_Values.Look(ref expires,"rrExpires");
     }
     public override string GetInspectString()=>Peaceful
-        ? base.GetInspectString()+$"\nUnseen Servant · {summoner?.LabelShort} · Hauls and cleans"
+        ? base.GetInspectString()+$"\nUnseen Servant · {summoner?.LabelShort} · Firefighting, basic tasks, hauling and cleaning"
         : base.GetInspectString()+$"\nAnimate Dead · {Math.Max(0,expires-GenTicks.TicksGame)/2500f:0.#} h left";
     protected override void TickInterval(int delta){
         bool lost=Peaceful
@@ -122,7 +117,7 @@ public sealed class SummonedPawn : Pawn
         }
         // Pawn.GetGizmos also requests a DLC-specific entity codex entry.
         yield return new Command_Toggle{
-            defaultLabel=Drafted?"Undraft":"Draft",defaultDesc="Take direct control or resume hauling and cleaning.",
+            defaultLabel=Drafted?"Undraft":"Draft",defaultDesc="Take direct control or resume firefighting, basic tasks, hauling and cleaning.",
             icon=FeatureArt.Atlas,iconTexCoords=FeatureArt.UV(FeatureArt.Attack),
             hotKey=KeyBindingDefOf.Command_ColonistDraft,isActive=()=>Drafted,
             toggleAction=()=>drafter.Drafted=!Drafted

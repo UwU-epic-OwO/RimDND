@@ -31,7 +31,7 @@
   <MutantDef Name="RRBoundMutant">
     <defName>RimRealms_BoundDead</defName>
     <label>bound dead</label>
-    <description>A spirit bound to a corpse. Draft for combat or leave it to haul and clean.</description>
+    <description>A spirit bound to a corpse. Draft for combat or leave it to fight fires, perform basic tasks, haul and clean.</description>
     <hediff>RimRealms_Binding</hediff>
     <consideredSubhuman>true</consideredSubhuman>
     <canBeDrafted>true</canBeDrafted>
@@ -66,7 +66,7 @@
   <ThingDef ParentName="RRBoundBody">
     <defName>RimRealms_UnseenServant</defName>
     <label>unseen servant</label>
-    <description>A faint outline of magical force that hauls and cleans for its caster.</description>
+    <description>A faint outline of magical force that fights fires, performs basic tasks, hauls and cleans for its caster.</description>
     <tools Inherit="False" />
   </ThingDef>
   <PawnKindDef ParentName="BasePlayerPawnKind">

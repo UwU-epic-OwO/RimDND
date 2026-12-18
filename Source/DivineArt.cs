@@ -6,7 +6,7 @@ namespace RimDND;
 [Verse.StaticConstructorOnStartup]
 internal sealed class DivineArt
 {
-    internal const int Count=40;
+    internal const int Count=48;
     static readonly Texture2D[] cache=new Texture2D[Count];
     const int N=128;
     const int Ink=0x18151e,Gold=0xe8b96b,Light=0xfff5d6,Bronze=0xa46234,Mint=0xa2e1bf,
@@ -411,6 +411,101 @@ internal sealed class DivineArt
                 Star(13,20,9,Sky);
                 Star(43,29,12,Light);
                 Star(48,48,7,Mint);
+                break;
+            case 40: // Find Familiar
+                Ring(32,31,26,2,Violet);
+                Shape(Bronze,9,5,24,16,40,16,55,5,53,40,32,55,11,40);
+                Shape(Gold,13,12,24,19,40,19,51,12,49,38,32,51,15,38);
+                foreach(int eye in new[]{22,42})
+                {
+                    Ring(eye,29,10,10,Light);
+                    Ring(eye,29,7,7,Ink);
+                    Ring(eye-2,27,2,2,Mint);
+                }
+                Shape(Ink,28,36,36,36,32,40);
+                foreach(int y in new[]{36,41}){
+                    Shape(Light,22,y,3,y-3,3,y-1,22,y+2);
+                    Shape(Light,42,y,61,y-3,61,y-1,42,y+2);
+                }
+                Star(32,11,7,Mint);
+                break;
+            case 41: // Grease
+                Shape(Bronze,3,46,14,39,45,39,61,47,52,55,20,58,5,53);
+                Shape(Gold,5,46,14,40,44,40,57,46,44,51,19,53);
+                Shape(Ink,14,46,32,42,49,46,32,49);
+                Shape(Gold,30,4,44,28,42,37,36,42,25,42,18,35,18,27);
+                Shape(Light,29,13,25,30,27,36,21,32,21,27);
+                Ring(49,20,5,5,Gold);
+                break;
+            case 42: // Misty Step
+                Shape(Violet,3,43,30,37,17,49,48,39,29,55,7,58,17,47);
+                Shape(Sky,4,32,30,26,39,15,33,31);
+                Ring(45,14,8,8,Light);
+                Shape(Sky,37,22,50,24,46,34,49,45,32,45,27,34);
+                Shape(Light,37,22,42,23,34,37,27,34);
+                Shape(Mint,12,58,31,42,60,35,37,48);
+                Star(19,16,9);
+                Star(50,51,8,Sky);
+                break;
+            case 43: // Web
+                for(int sign=-1;sign<=1;sign+=2)
+                {
+                    int X(int d)=>32+sign*d;
+                    Shape(Light,32,35,X(28),7,X(27),4,32,30);
+                    Shape(Light,32,30,X(28),57,X(27),60,32,35);
+                    foreach(int r in new[]{12,24})
+                    {
+                        Shape(Sky,32,32-r,X(r-4),36-r,X(r),32,X(r-4),28+r,32,32+r,
+                            32,29+r,X(r-7),25+r,X(r-3),32,X(r-7),39-r,32,35-r);
+                    }
+                }
+                Shape(Light,30,3,34,3,34,61,30,61);
+                Shape(Light,3,30,61,30,61,34,3,34);
+                Star(32,32,9);
+                break;
+            case 44: // Cloud of Daggers
+                Ring(32,32,24,3,Violet);
+                foreach(int blade in new[]{16,32,48})
+                {
+                    int y=blade==32?4:12;
+                    Shape(Gold,blade-2,y,blade+2,y,blade+2,y+10,blade+7,y+10,
+                        blade+7,y+14,blade-7,y+14,blade-7,y+10,blade-2,y+10);
+                    Shape(Sky,blade-5,y+14,blade+5,y+14,blade+5,y+30,blade,y+44,blade-5,y+30);
+                    Shape(Light,blade-5,y+14,blade,y+14,blade,y+44,blade-5,y+30);
+                }
+                Star(32,55,6,Gold);
+                break;
+            case 45: // Dimension Door
+                Ring(32,25,20,5,Violet);
+                Shape(Violet,12,25,17,25,17,53,47,53,47,25,52,25,52,58,12,58);
+                Shape(Sky,17,23,36,11,36,48,17,54);
+                Shape(Teal,20,25,33,17,33,46,20,50);
+                Ring(29,34,3,3,Gold);
+                Star(47,21,11);
+                Shape(Light,37,53,47,53,61,60,24,60);
+                break;
+            case 46: // Black Tentacles
+                Shape(Violet,4,56,13,45,4,28,9,17,19,14,12,24,24,39,24,56);
+                Shape(Violet,34,56,43,34,56,28,53,17,61,24,60,34,51,42,49,56);
+                Shape(Mint,17,57,28,36,21,20,26,7,40,4,48,12,46,22,39,24,43,14,
+                    34,12,31,20,42,35,40,57);
+                Shape(Ink,21,57,31,36,24,20,28,9,39,6,46,13,44,20,45,14,
+                    39,9,32,10,28,20,39,36,37,57);
+                Ring(33,48,3,3,Violet);
+                Ring(34,39,2,2,Violet);
+                break;
+            case 47: // Cloudkill
+                Ring(17,33,14,14,Teal);
+                Ring(46,36,15,15,Teal);
+                Ring(33,24,19,19,Mint);
+                Shape(Mint,17,30,47,30,44,43,41,44,41,55,23,55,23,44,18,41);
+                Ring(25,30,6,6,Ink);
+                Ring(41,30,6,6,Ink);
+                Shape(Ink,33,35,37,42,29,42);
+                Shape(Ink,28,47,31,47,31,56,28,56);
+                Shape(Ink,34,47,37,47,37,56,34,56);
+                Ring(10,13,4,4,Mint);
+                Ring(54,10,3,3,Teal);
                 break;
             case 27: // Spiritual weapon
                 Ring(39,24,20,3,Sky);

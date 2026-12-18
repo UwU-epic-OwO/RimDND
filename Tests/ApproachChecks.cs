@@ -7,6 +7,7 @@ namespace RimDND;
 
 public sealed partial class OriginComp
 {
+    internal bool WebActive=>focusField?.id=="web";
     internal void ProbeApproach(Action<bool,string> check)
     {
         var map=Caster.Map;
@@ -28,11 +29,17 @@ public sealed partial class OriginComp
             Caster.jobs.StopAll();
             check(!Approaching && !CastingSpell && spells.boltReady==0,"Override clears pending approach");
             Caster.drafter.Drafted=false;
+            check(SummonFamiliar(),"Familiar before journey");
+            var webCenter=GenRadial.RadialCellsAround(origin,14,false).First(c=>!origin.InHorDistOf(c,8) && GroundTarget("web",c));
+            check(BeginGround("web",2,webCenter) && ReleaseSpell(),"Web before journey");
             check(OrderCast("bolt",0,beast) && Approaching,"Undrafted approach");
             check(SummonServant(),"Summon before journey save");
             beast.stances.stunner.StunFor(900,Caster);
             GameDataSaveLoader.SaveGame("JourneyCheck");
             unseenServant.Dissolve();
+            familiar.Destroy();
+            EndConcentration();
+            divineReady=null;
             beast.Position=near;
             beast.Notify_Teleported();
             for(int i=0;i<4 && Approaching && !CastingSpell;i++)Caster.jobs.curDriver.DriverTick();

@@ -33,7 +33,7 @@ Most charge-based actions have separate six-second cooldowns. Reactions share a 
 
 ## Spellcasting
 
-Wizard 1 can call one persistent **Unseen Servant** to haul and clean. Right-click Gentle Repose or Silence to cast as a ritual. See [casting and rituals](README.md#casting-and-rituals) for component costs, target restrictions and walking into range.
+Wizard 1 can call one persistent **Unseen Servant** to fight fires, handle basic tasks, haul and clean. Right-click Gentle Repose or Silence to cast as a ritual. See [casting and rituals](README.md#casting-and-rituals) for component costs, target restrictions and walking into range.
 
 Clerics start with three cantrips and five rank 1 spells. Learn higher prayers every odd Cleric level through 17, including a domain prayer, Gentle Repose and poison protection at 3, Greater Restoration at 9 and four tiers of resurrection starting at 5. See [Cleric magic](README.md#cleric-magic) for the full progression, ranges and healing rules.
 
@@ -833,15 +833,15 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 1 | [Chill Touch and False Life](README.md#wizard-necromancy)<br>[Fire Bolt, Mage Armor and Shield](#spellcasting)<br>**Ritual Adept** (active). Unseen Servant hauls and cleans indefinitely. Cast rituals without a spell slot. |
+| 1 | [Chill Touch and False Life](README.md#wizard-necromancy)<br>[Find Familiar, Unseen Servant and Grease](README.md#wizard-conjuration)<br>[Fire Bolt, Mage Armor and Shield](#spellcasting)<br>**Ritual Adept** (active). Unseen Servant hauls and cleans indefinitely. Cast rituals without a spell slot. |
 | 2 | **Arcane Recovery** (active). Once per long rest restore one spent slot, highest eligible first. Maximum slot rank is half Wizard rank rounded up, capped at 5.<br>**Scholar** · Extract more research from each session. Research Speed +15% |
-| 3 | **Choose a subclass** · Abjuration, Divination, Evocation, Illusion<br>[Ray of Enfeeblement and Gentle Repose](README.md#wizard-necromancy)<br>[Scorching Ray](#spellcasting) |
+| 3 | **Choose a subclass** · Abjuration, Divination, Evocation, Illusion<br>[Ray of Enfeeblement and Gentle Repose](README.md#wizard-necromancy)<br>[Misty Step, Web and Cloud of Daggers](README.md#wizard-conjuration)<br>[Scorching Ray](#spellcasting) |
 | 4 | **Ability improvement** · +2 points |
 | 5 | [Animate Dead and Vampiric Touch](README.md#wizard-necromancy)<br>[Haste](#spellcasting)<br>Reserved · **Memorize Spell** · Change a prepared spell after study. |
 | 6 | No new base feature. Check your subclass below. |
-| 7 | [Blight](README.md#wizard-necromancy) |
+| 7 | [Blight](README.md#wizard-necromancy)<br>[Dimension Door and Black Tentacles](README.md#wizard-conjuration) |
 | 8 | **Ability improvement** · +2 points |
-| 9 | No new base feature. Check your subclass below. |
+| 9 | [Cloudkill](README.md#wizard-conjuration) |
 | 10 | No new base feature. Check your subclass below. |
 | 11 | No new base feature. Check your subclass below. |
 | 12 | **Ability improvement** · +2 points |

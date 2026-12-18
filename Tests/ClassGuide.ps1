@@ -95,7 +95,7 @@ Write-GuideLine '| War Priest | WIS modifier, minimum 1 | All |'
 Write-GuideLine
 Write-GuideLine '## Spellcasting'
 Write-GuideLine ''
-Write-GuideLine 'Wizard 1 can call one persistent **Unseen Servant** to haul and clean. Right-click Gentle Repose or Silence to cast as a ritual. See [casting and rituals](README.md#casting-and-rituals) for component costs, target restrictions and walking into range.'
+Write-GuideLine 'Wizard 1 can call one persistent **Unseen Servant** to fight fires, handle basic tasks, haul and clean. Right-click Gentle Repose or Silence to cast as a ritual. See [casting and rituals](README.md#casting-and-rituals) for component costs, target restrictions and walking into range.'
 Write-GuideLine
 Write-GuideLine 'Clerics start with three cantrips and five rank 1 spells. Learn higher prayers every odd Cleric level through 17, including a domain prayer, Gentle Repose and poison protection at 3, Greater Restoration at 9 and four tiers of resurrection starting at 5. See [Cleric magic](README.md#cleric-magic) for the full progression, ranges and healing rules.'
 Write-GuideLine ''
@@ -227,6 +227,10 @@ foreach ($path in $paths) {
             if (!$sub -and $path -eq 'Wizard' -and $rank -in 1,3,5,7) {
                 $names = @{1='Chill Touch and False Life';3='Ray of Enfeeblement and Gentle Repose';5='Animate Dead and Vampiric Touch';7='Blight'}
                 $row.Add("[$($names[$rank])](README.md#wizard-necromancy)")
+            }
+            if (!$sub -and $path -eq 'Wizard' -and $rank -in 1,3,7,9) {
+                $spatial = @{1='Find Familiar, Unseen Servant and Grease';3='Misty Step, Web and Cloud of Daggers';7='Dimension Door and Black Tentacles';9='Cloudkill'}
+                $row.Add("[$($spatial[$rank])](README.md#wizard-conjuration)")
             }
             $thirdCaster = $sub -in 'Eldritch Knight','Arcane Trickster'
             if (($arcane -and $rank -eq 1) -or ($thirdCaster -and $rank -eq 3)) {

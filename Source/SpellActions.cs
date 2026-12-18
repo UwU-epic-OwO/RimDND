@@ -10,7 +10,9 @@ namespace RimDND;
 public sealed class SpellWarmup : Stance_Busy
 {
     public SpellWarmup() {}
-    public SpellWarmup(int ticks, Pawn focus) : base(ticks+2)
+    // The ledger releases on the first pawn update at or after the deadline.
+    // Leave room for batched updates so the native stance cannot expire first.
+    public SpellWarmup(int ticks, Pawn focus) : base(ticks+30)
     {
         neverAimWeapon = true;
         focusTarg = focus;
@@ -37,6 +39,7 @@ public sealed partial class OriginComp
 
     internal void EndConcentration()
     {
+        focusField=null;
         if (spells == null || spells.hasteUntil == 0) return;
         spells.hasteUntil = 0;
         Invalidate();
@@ -44,6 +47,7 @@ public sealed partial class OriginComp
 
     public override void PostDeSpawn(Map map, DestroyMode mode)
     {
+        greaseField=null;
         ClearMartialMap();
         CancelCast();
         EndConcentration();
@@ -53,7 +57,7 @@ public sealed partial class OriginComp
     public override void PostPostApplyDamage(DamageInfo dinfo, float totalDamageDealt)
     {
         base.PostPostApplyDamage(dinfo,totalDamageDealt);
-        if (!Hasted || totalDamageDealt <= 0) return;
+        if ((!Hasted && focusField==null) || totalDamageDealt <= 0) return;
         int con = Read()?.Scores[2] ?? 10;
         int dc = Math.Max(10,(int)Math.Ceiling(totalDamageDealt/2));
         if (!Ready || Rand.RangeInclusive(1,20) + (int)Math.Floor((con-10)/2d) < dc)
@@ -96,7 +100,7 @@ public sealed partial class OriginComp
     }
 
     static int BaseWarmup(string id) => id switch {
-        "animate"=>180, "chill"=>30, "blight"=>90, "revivify"=>90, "raise"=>240, "resurrect"=>360, "trueReturn"=>480,
+        "misty"=>15, "door" or "tentacles" or "cloudkill"=>90, "animate"=>180, "chill"=>30, "blight"=>90, "revivify"=>90, "raise"=>240, "resurrect"=>360, "trueReturn"=>480,
         "lifePrayer" or "food"=>180, "sun" or "strike"=>120,
         "word" or "massWord"=>15, "cure" or "regenerate"=>90,
         "bolt" or "spare" or "sacred"=>30, "armor"=>45, _=>60
@@ -179,6 +183,7 @@ public sealed partial class OriginComp
         spells.cast = null;
         spells.target = null;
         spells.body = null;
+        spells.destination=IntVec3.Invalid;
         spells.remedy=-1;
         spells.rank = spells.release = 0;
         spells.automatic = spells.hostile = spells.weaving = false;
@@ -190,6 +195,7 @@ public sealed partial class OriginComp
         string id = spells.cast;
         int rank = spells.rank;
         Pawn target = spells.target;
+        if(GroundSpell(id))return ReleaseGround(id,rank);
         if(DivineIndex(id)>=0)return ReleaseDivine(id,rank,target);
         bool valid = CastProblem(id,rank,true)==null &&
             (id is not ("ray" or "bolt") || ValidSpellTarget(target) && target.HostileTo(Caster)==spells.hostile) &&
@@ -208,6 +214,7 @@ public sealed partial class OriginComp
                 MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,$"Mage Armor +{WardCapacity}");
                 break;
             case "haste":
+                EndConcentration();
                 spells.hasteReady = PowerTick+360;
                 spells.hasteUntil = PowerTick+1200;
                 Cue(BattleCue.Haste);

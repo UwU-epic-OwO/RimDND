@@ -163,6 +163,10 @@ public sealed partial class ClassWindow
                 var entries=OriginComp.Pages.Where(p=>(OriginComp.GraveSpell(p.id) || p.id=="repose") && Math.Max(p.rank,1)==tier);
                 Add(entries.First().icon,"Necromancy",string.Join(", ",entries.Select(p=>p.name))+(tier==1?". Prepared at level 1.":". Learn and prepare in Spellbook."));
             }
+            if(c==PathClass.Wizard && tier>0){
+                var conjurations=OriginComp.Pages.Where(p=>p.school=="Conjuration" && OriginComp.WizardOnly(p.id) && p.rank==tier).ToArray();
+                if(conjurations.Length>0)Add(conjurations[0].icon,"Conjuration",string.Join(", ",conjurations.Select(p=>p.name))+(tier==1?". Prepared at level 1.":". Learn and prepare in Spellbook."));
+            }
             if(c==PathClass.Cleric && tier>0){
                 if(tier==1)Add(102,"Divine magic",string.Join(", ",OriginComp.Pages.Where(p=>p.icon>=100 && !OriginComp.WizardOnly(p.id) && p.rank<=1).Select(p=>p.name))+". Prepared at level 1.");
                 else foreach(var prayer in OriginComp.Pages.Where(p=>p.icon>=100 && !OriginComp.WizardOnly(p.id) && p.rank==tier && OriginComp.DomainFor(p.id)==null))

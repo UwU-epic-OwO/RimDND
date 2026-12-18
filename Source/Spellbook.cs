@@ -10,7 +10,7 @@ public sealed partial class OriginComp
 {
     // Store exceptions by stable spell ID. Reordering the book cannot shift preparation.
     HashSet<string> toLearn,unprepared;
-    const int ArcanePages=5;
+    internal const int ArcanePages=5;
     internal static readonly (string id,string name,int rank,int icon,string school,string detail)[] Pages={
         ("bolt","Fire Bolt",0,FeatureArt.Bolt,"Evocation","A free projectile. Gains damage at character levels 5, 11 and 17."),
         ("armor","Mage Armor",1,FeatureArt.Armor,"Abjuration","Clothing and ordinary armor are compatible. The ward ends when its capacity runs out."),
@@ -41,10 +41,10 @@ public sealed partial class OriginComp
         ("strike", "Flame Strike", 5, 121, "Evocation", "Call down a column of light on a cluster of foes."),
         ("blade", "Blade Barrier", 6, 122, "Evocation", "Protect your flanks with a moving ring of blades."),
         ("sun", "Sunburst", 8, 123, "Evocation", "Stun a wave of attackers and give allies time to retreat."),
-        ("lifePrayer", "Prayer of Healing", 2, 124, "Life domain", "A group prayer for wounded allies."),
-        ("flare", "Scorching Light", 2, 125, "Light domain", "Sear a tightly packed group of attackers."),
-        ("mirror", "Mirror Image", 2, 126, "Trickery domain", "Three illusory doubles intercept incoming attacks."),
-        ("weapon", "Spiritual Weapon", 2, 127, "War domain", "A spectral weapon fights alongside you."),
+        ("lifePrayer", "Prayer of Healing", 2, 124, "Abjuration", "A group prayer for wounded allies."),
+        ("flare", "Scorching Light", 2, 125, "Evocation", "Sear a tightly packed group of attackers."),
+        ("mirror", "Mirror Image", 2, 126, "Illusion", "Three illusory doubles intercept incoming attacks."),
+        ("weapon", "Spiritual Weapon", 2, 127, "Evocation", "A spectral weapon fights alongside you."),
         ("guidance", "Guidance", 0, 128, "Divination", "Help an ally finish an urgent job. Does not stack with itself."),
         ("food", "Create Food and Water", 3, 129, "Conjuration", "Creates ordinary perishable food. Core RimWorld has no separate thirst need."),
         ("repose", "Gentle Repose", 2, 130, "Necromancy", "Preserves time left on revival spells. Renew for another 10 days. Cannot reverse decay or reopen an expired window."),
@@ -56,7 +56,15 @@ public sealed partial class OriginComp
         ("animate","Animate Dead",3,136,"Necromancy","Bind a humanlike corpse or skeleton. The original body stays available for revival. Gentle Repose ends the binding. Gear drops when the servant dissolves."),
         ("drain","Vampiric Touch",3,137,"Necromancy","Each cast delivers one armor-bypassing strike. Only recoverable injuries can close."),
         ("blight","Blight",4,138,"Necromancy","Withers living tissue through armor. Ineffective against mechanoids."),
-        ("unseen","Unseen Servant",1,139,"Conjuration","One per Wizard. Persists until dismissed, destroyed or its master dies or leaves the colony. Cannot fight or equip gear.")
+        ("unseen","Unseen Servant",1,139,"Conjuration","One per Wizard. Persists until dismissed, destroyed or its master dies or leaves the colony. Cannot fight or equip gear."),
+        ("familiar","Find Familiar",1,140,"Conjuration","Call one spirit cat. Select the familiar to dismiss it."),
+        ("grease","Grease",1,141,"Conjuration","Slick a choke point. Everyone can slip, including allies."),
+        ("misty","Misty Step",2,142,"Conjuration","Escape melee or cross a gap. Pick a visible, empty landing cell."),
+        ("web","Web",2,143,"Conjuration","Slow a group to a crawl. Allies are also caught in the strands."),
+        ("daggers","Cloud of Daggers",2,144,"Conjuration","Seal a narrow passage with whirling blades. Friendly fire."),
+        ("door","Dimension Door",4,145,"Conjuration","Cross walls to explored ground. Only the caster travels."),
+        ("tentacles","Black Tentacles",4,146,"Conjuration","Crush and entangle everyone within reach. Friendly fire."),
+        ("cloudkill","Cloudkill",5,147,"Conjuration","A poison bank drifts away from you. Toxic resistance protects living targets. Friendly fire.")
     };
     internal int DivineRank=>Math.Min(9,((build?.Rank(PathClass.Cleric)??0)+1)/2);
     internal bool HasBook=>Active && (ArcaneRank>0 || DivineRank>0);
@@ -64,7 +72,7 @@ public sealed partial class OriginComp
         "lifePrayer"=>"Life","flare"=>"Light","mirror"=>"Trickery","weapon"=>"War",_=>null
     };
     internal static bool GraveSpell(string id)=>id is "animate" or "chill" or "falseLife" or "enfeeble" or "drain" or "blight";
-    internal static bool WizardOnly(string id)=>id=="unseen" || GraveSpell(id);
+    internal static bool WizardOnly(string id)=>id is "unseen" or "familiar" || GroundSpell(id) || GraveSpell(id);
     int WizardRank=>Math.Min(9,(Wizard+1)/2);
     static int PageRank(int i,int arcane,int divine,int wizard)=>i<ArcanePages?arcane:
         Pages[i].id=="repose"?Math.Max(wizard,divine):WizardOnly(Pages[i].id)?wizard:divine;
@@ -109,7 +117,7 @@ public sealed partial class OriginComp
     internal void OpenBook(){if(HasBook && CanAdvance)CharacterSheet.Open(Caster,SheetPage.Book);}
 }
 
-internal sealed class Spellbook
+internal sealed partial class Spellbook
 {
     readonly OriginComp owner;
     SheetStyle Style=>owner.PawnStyle;
@@ -119,26 +127,73 @@ internal sealed class Spellbook
     Vector2 scroll,listScroll;
     readonly int[] all;
     int[] indices;
-    int category;
-    static readonly string[] Filters={"All","Support","Combat","Death"};
-    static int Section(string id)=>id switch{
-        "animate" or "repose" or "revivify" or "raise" or "resurrect" or "trueReturn"=>3,
-        "chill" or "enfeeble" or "drain" or "blight" or "sacred" or "inflict" or "guiding" or "silence" or "spirits" or "strike" or "blade" or "sun" or "flare" or "weapon" or "bolt" or "ray"=>2,
-        _=>1
-    };
-    internal void Filter(int value){
-        var entries=value==0?all:all.Where(i=>Section(OriginComp.Pages[i].id)==value).ToArray();
-        if(entries.Length==0)return;
-        indices=entries;category=value;
-        selected=indices[0];listScroll=scroll=Vector2.zero;
+    static readonly string[] Labels={"School","Rank","Class","Action"};
+    readonly string[] filters=new string[Labels.Length];
+    readonly string[][][] tags=new string[OriginComp.Pages.Length][][];
+    IEnumerable<string> Classes(int i){
+        var id=OriginComp.Pages[i].id;
+        bool arcane=i<OriginComp.ArcanePages;
+        if(owner.Wizard>0 && (arcane || id=="repose" || OriginComp.WizardOnly(id)))yield return "Wizard";
+        if(!arcane){
+            if(owner.DivineRank>0 && !OriginComp.WizardOnly(id))yield return "Cleric";
+            yield break;
+        }
+        if(owner.Build.Rank(PathClass.Sorcerer)>0)yield return "Sorcerer";
+        if(owner.Build.Subclass(PathClass.Fighter)=="Eldritch Knight")yield return "Eldritch Knight";
+        if(owner.Build.Subclass(PathClass.Rogue)=="Arcane Trickster")yield return "Arcane Trickster";
+    }
+    static IEnumerable<string> Actions(string id,int rank){
+        if(!OriginComp.Ritual(id,rank))yield return id=="shield"?"Reaction":"Regular";
+        if(OriginComp.OptionalRitual(id) || OriginComp.Ritual(id,rank))yield return "Ritual";
+    }
+    bool Matches(int i,int skip=-1){
+        for(int f=0;f<filters.Length;f++)
+            if(f!=skip && filters[f]!=null && !tags[i][f].Contains(filters[f]))return false;
+        return true;
+    }
+    void Filter(int f,string value){
+        filters[f]=value;
+        indices=all.Where(i=>Matches(i)).ToArray();
+        if(!indices.Contains(selected))selected=indices[0];
+        FocusSelection();
+    }
+    void FocusSelection(){
+        scroll=Vector2.zero;
+        listScroll=new Vector2(0,Math.Max(0,Array.IndexOf(indices,selected)-2)*62);
+    }
+    internal void ShowSchool(string school,string id){
+        Array.Clear(filters,0,filters.Length);
+        Filter(0,all.Any(i=>OriginComp.Pages[i].school==school)?school:null);
+        selected=indices.Where(i=>OriginComp.Pages[i].id==id).DefaultIfEmpty(indices[0]).First();
+        FocusSelection();
+    }
+    void Dropdown(Rect r,int f){
+        bool active=filters[f]!=null;
+        if(active || Mouse.IsOver(r))ClassWindow.OverviewWash(r,Style.Selected);
+        ClassWindow.OverviewRule(r.x,r.yMax-2,r.width);
+        TextLine(new(r.x+5,r.y,r.width-25,r.height),filters[f]??Labels[f],active?Gold:Light);
+        TextLine(new(r.xMax-21,r.y,20,r.height),"▼",Style.Muted,Mid);
+        TooltipHandler.TipRegion(r,Labels[f]+" · "+(filters[f]??"All"));
+        if(!Widgets.ButtonInvisible(r))return;
+        var menu=new List<FloatMenuOption>{new("All",()=>Filter(f,null))};
+        var choices=all.Where(i=>Matches(i,f)).SelectMany(i=>tags[i][f]).Distinct();
+        if(f!=1)choices=choices.OrderBy(s=>s);
+        foreach(var value in choices)menu.Add(new FloatMenuOption(value,()=>Filter(f,value)));
+        Find.WindowStack.Add(new FloatMenu(menu));
     }
     internal Spellbook(OriginComp c){
         owner=c;
-        all=indices=Enumerable.Range(0,OriginComp.Pages.Length).Where(c.InBook).OrderBy(i=>OriginComp.Pages[i].rank).ToArray();
+        all=indices=Enumerable.Range(0,OriginComp.Pages.Length).Where(c.InBook)
+            .OrderBy(i=>OriginComp.Pages[i].rank).ThenBy(i=>OriginComp.Pages[i].name).ToArray();
+        foreach(int i in all){
+            var page=OriginComp.Pages[i];
+            tags[i]=new[]{new[]{page.school},new[]{page.rank==0?"Cantrip":"Rank "+page.rank},
+                Classes(i).ToArray(),Actions(page.id,page.rank).ToArray()};
+        }
         selected=-1;
         for(int i=0;i<OriginComp.Pages.Length;i++)if(c.AvailablePage(i)&&!c.Learned(i)){selected=i;break;}
         if(selected<0)selected=indices[0];
-        listScroll.y=Math.Max(0,Array.IndexOf(indices,selected)-2)*62;
+        FocusSelection();
     }
     static void TextLine(Rect r,string s,Color color,TextAnchor align=TextAnchor.MiddleLeft,bool large=false){
         Text.Font=large?GameFont.Medium:GameFont.Small;Text.Anchor=align;GUI.color=color;
@@ -164,16 +219,19 @@ internal sealed class Spellbook
             for(int i=0;i<OriginComp.Pages.Length;i++)if(owner.Learned(i)){
                 learned++;if(owner.Prepared(OriginComp.Pages[i].id))ready++;
             }
-            TextLine(new(2,0,left,29),$"{learned} learned   ·   {ready} prepared   ·   {owner.NewPages} new",Style.Muted);
-            const float row=62;
-            float top=33;
-            if(owner.DivineRank>0 || owner.Wizard>0){
-                for(int i=0;i<Filters.Length;i++){
-                    float width=left/Filters.Length;
-                    if(Link(new Rect(i*width,30,width-2,27),Filters[i],category==i))Filter(i);
+            if(indices.Length==all.Length && filters.All(f=>f==null))
+                TextLine(new(2,0,left,29),$"{learned} learned   ·   {ready} prepared   ·   {owner.NewPages} new",Style.Muted);
+            else{
+                TextLine(new(2,0,left-94,29),$"{indices.Length} of {all.Length} spells",Style.Muted);
+                if(Link(new(left-94,0,90,27),"Clear filters")){
+                    Array.Clear(filters,0,filters.Length);
+                    Filter(0,null);
                 }
-                top=62;
             }
+            const float row=62;
+            const float top=94;
+            for(int f=0;f<filters.Length;f++)
+                Dropdown(new Rect((f%2)*left/2,30+(f/2)*30,left/2-4,28),f);
             Widgets.BeginScrollView(new Rect(0,top,left,foot-top-1),ref listScroll,new Rect(0,0,left-19,indices.Length*row));
             left-=19;
             try{for(int n=0;n<indices.Length;n++){

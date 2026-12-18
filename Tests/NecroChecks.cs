@@ -16,7 +16,7 @@ public sealed partial class OriginComp
             var path=PathClass.Wizard;
             check(Advance(path,build.NeedsTraining(path)?build.AvailableTrainings(path)[0]:"","",n==3?"Evocation":"",null),"Wizard "+n);
         }
-        check(NewPages==7 && !AvailablePage(DivineIndex("cure")),"Wizard unlocks");
+        check(NewPages==12 && !AvailablePage(DivineIndex("cure")),"Wizard unlocks");
         for(int i=0;i<Pages.Length;i++)if(AvailablePage(i) && !Learned(i))check(ChangePage(i),"Learn "+Pages[i].name);
         check(BeginSpell("falseLife",1,Caster) && ReleaseSpell() && FalseLifeActive && !BeginSpell("falseLife",1,Caster),"Manual False Life");
         falseLifeEnd=PowerTick;
@@ -53,7 +53,8 @@ public sealed partial class OriginComp
         minion.drafter.Drafted=true;
         check(minion.Drafted && minion.CanTakeOrder && minion.GetGizmos().OfType<Command_Action>().Any(g=>g.defaultLabel=="Equip gear"),"Draft and equip commands");
         minion.drafter.Drafted=false;
-        check(minion.workSettings.WorkIsActive(WorkTypeDefOf.Hauling) && minion.workSettings.WorkIsActive(WorkTypeDefOf.Cleaning),"Mobile worker priorities");
+        foreach(var work in new[]{"Firefighter","BasicWorker","Hauling","Cleaning"})
+            check(minion.workSettings.WorkIsActive(DefDatabase<WorkTypeDef>.GetNamed(work)),"Thrall enables "+work);
         var coat=(Apparel)ThingMaker.MakeThing(ThingDefOf.Apparel_Parka,ThingDefOf.Cloth);
         GenPlace.TryPlaceThing(coat,Caster.Position,map,ThingPlaceMode.Near);
         check(minion.OrderGear(coat),"Order servant to wear");

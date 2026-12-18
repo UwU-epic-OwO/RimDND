@@ -14,7 +14,7 @@ public sealed class SpellState : IExposable
     internal float shield;
     internal string cast;
     internal int rank, release;
-    internal IntVec3 origin;
+    internal IntVec3 origin, destination=IntVec3.Invalid;
     internal Pawn target;
     internal Corpse body;
     internal int remedy=-1;
@@ -35,6 +35,7 @@ public sealed class SpellState : IExposable
         Scribe_Values.Look(ref rank,"rank");
         Scribe_Values.Look(ref release,"release");
         Scribe_Values.Look(ref origin,"origin");
+        Scribe_Values.Look(ref destination,"rrDestination",IntVec3.Invalid);
         Scribe_References.Look(ref target,"target");
         Scribe_References.Look(ref body,"body");
         Scribe_Values.Look(ref remedy,"rdRemedy",-1);
