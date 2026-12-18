@@ -58,15 +58,16 @@ public sealed class AttributeTab : ITab
             string[] pages = { "Effects", "Origins", "Skills" };
             for (int i = 0; i < (p.skills == null ? 2 : 3); i++)
             {
-                Rect r = new(w-286+i*91,10,88,30);
+                Rect r = new(w-306+i*91,10,88,30);
                 if (page == i) Widgets.DrawBoxSolid(r,Selected);
                 Widgets.DrawHighlightIfMouseover(r);
                 Label(r.x,r.y,r.width,r.height,pages[i],page == i ? Gold : Muted,TextAnchor.MiddleCenter);
                 if (Widgets.ButtonInvisible(r)) { page=i; scroll=Vector2.zero; }
             }
             Widgets.DrawLineHorizontal(14,48,w-28);
-            Label(17,51,115,26,"ABILITY",Muted,TextAnchor.MiddleLeft,GameFont.Tiny);
-            Label(137,51,90,26,"SCORE    MOD",Muted,TextAnchor.MiddleCenter,GameFont.Tiny);
+            Label(23,51,110,26,"Ability",Muted);
+            Label(135,51,47,26,"Score",Muted,TextAnchor.MiddleCenter);
+            Label(182,51,42,26,"Mod",Muted,TextAnchor.MiddleCenter);
             float stride=(h-94)/6;
             for (int i=0;i<6;i++)
             {
@@ -96,7 +97,9 @@ public sealed class AttributeTab : ITab
         int m=Effects.Mod(score)-Effects.Mod(baseline);
         Label(box.x,box.y,box.width,28, Names[index]+"   /   "+b.Kind+" "+b.Base[index]+
             (b.Kind=="Species" ? "   •   Species base "+baseline : "   •   Background "+Signed(score-b.Base[index])),Gold);
-        Label(box.x,box.y+26,box.width,22,"Combined attribute changes before vanilla limits",Muted);
+        Label(box.x+8,box.y+26,box.width-220,22,"Stat",Muted);
+        Label(box.x+box.width-233,box.y+26,112,22,"Sources",Muted,TextAnchor.MiddleCenter);
+        Label(box.x+box.width-124,box.y+26,98,22,"Combined",Muted,TextAnchor.MiddleRight);
         var list=Registry.Stats.Where(k=>Effects.All[k.Key].Uses(a) &&
             (!pawn.RaceProps.Animal || k.Value.showOnAnimals)).ToList();
         float width=box.width-18;
@@ -107,8 +110,8 @@ public sealed class AttributeTab : ITab
             for (int track=0;track<2;track++)
             {
                 bool major=track==0;
-                string caption=major ? "MAJOR    /    MODIFIER   "+Signed(m) : "MINOR    /    POINT WEIGHT   "+u.ToString("+0.##;-0.##;0");
-                Label(4,y,width-8,30,caption,Gold,TextAnchor.MiddleLeft,GameFont.Tiny);
+                string caption=major ? "Major   /   Modifier "+Signed(m) : "Minor   /   Point weight "+u.ToString("+0.##;-0.##;0");
+                Label(4,y,width-8,30,caption,Gold);
                 y+=30;
                 foreach(var item in list)
                 {
@@ -117,7 +120,8 @@ public sealed class AttributeTab : ITab
                     var r=new Rect(0,y,width,28);
                     Widgets.DrawBoxSolid(r,Ink);
                     Widgets.DrawHighlightIfMouseover(r);
-                    Label(8,y,width-123,28,item.Value.LabelCap.ToString(),Light);
+                    Label(8,y,width-219,28,item.Value.LabelCap.ToString(),Light);
+                    Label(width-215,y,112,28,e.Sources(),Muted,TextAnchor.MiddleCenter);
                     bool disabled=item.Value.Worker.IsDisabledFor(pawn);
                     Label(width-116,y,108,28,disabled ? "Disabled" : e.Format(e.Value(b.Scores,b.Baseline)),disabled ? Muted : Gold,TextAnchor.MiddleRight);
                     TooltipHandler.TipRegion(r,item.Value.LabelCap+"\n"+item.Value.description+"\n\n"+e.Sources()+
@@ -145,8 +149,8 @@ public sealed class AttributeTab : ITab
         float foot=box.y+30+6*stride;
         if (b.Kind=="Natural")
         {
-            Label(box.x,foot,box.width,23,"Childhood    "+(p.story?.Childhood?.TitleFor(p.gender) ?? "—"),Light);
-            Label(box.x,foot+23,box.width,23,"Adulthood    "+(p.story?.Adulthood?.TitleFor(p.gender) ?? "—"),Light);
+            Label(box.x,foot,box.width,23,"Childhood    "+(p.story?.Childhood?.TitleCapFor(p.gender) ?? "—"),Light);
+            Label(box.x,foot+23,box.width,23,"Adulthood    "+(p.story?.Adulthood?.TitleCapFor(p.gender) ?? "—"),Light);
             Label(box.x,foot+46,box.width,23,"Combined background bonus caps at +3 per ability.",Muted);
         }
         else Label(box.x,foot,box.width,24,b.Kind=="Species" ? "Effects use variation from this species’ normal scores." : b.Kind+"   •   No attribute adjustments",Muted);
@@ -154,18 +158,21 @@ public sealed class AttributeTab : ITab
     void SkillsPanel(Rect box,Pawn p)
     {
         float width=box.width-18;
-        Label(box.x,box.y,box.width,26,"Vanilla skills   /   Level and passion",Gold);
-        Widgets.BeginScrollView(new Rect(box.x,box.y+32,box.width,box.height-32),ref scroll,new Rect(0,0,width,p.skills.skills.Count*30));
+        Label(box.x+8,box.y,width-160,26,"Skill",Gold);
+        Label(box.x+width-150,box.y,42,26,"Level",Gold,TextAnchor.MiddleCenter);
+        Label(box.x+width-102,box.y,94,26,"Passion",Gold,TextAnchor.MiddleRight);
+        float stride=Math.Clamp((float)Math.Floor((box.height-32)/Math.Max(1,p.skills.skills.Count)),26,30);
+        Widgets.BeginScrollView(new Rect(box.x,box.y+32,box.width,box.height-32),ref scroll,new Rect(0,0,width,p.skills.skills.Count*stride));
         try
         {
             float y=0;
             foreach(var skill in p.skills.skills)
             {
-                Widgets.DrawBoxSolid(new Rect(0,y,width,28),Ink);
-                Label(8,y,width-160,28,skill.def.LabelCap.ToString(),Light);
-                Label(width-150,y,42,28,skill.TotallyDisabled ? "—" : skill.Level.ToString(),Gold,TextAnchor.MiddleCenter);
-                Label(width-102,y,94,28,skill.TotallyDisabled ? "Disabled" : skill.passion.ToString(),Muted,TextAnchor.MiddleRight);
-                y+=30;
+                Widgets.DrawBoxSolid(new Rect(0,y,width,stride-2),Ink);
+                Label(8,y,width-160,stride,skill.def.LabelCap.ToString(),Light);
+                Label(width-150,y,42,stride,skill.TotallyDisabled ? "—" : skill.Level.ToString(),Gold,TextAnchor.MiddleCenter);
+                Label(width-102,y,94,stride,skill.TotallyDisabled ? "Disabled" : skill.passion.ToString(),Muted,TextAnchor.MiddleRight);
+                y+=stride;
             }
         }
         finally { Widgets.EndScrollView(); }

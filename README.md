@@ -9,6 +9,14 @@ RimWorld 1.7.5041, Core only. Enable **RimDND — Attributes** in Mods, restart,
 
 Humanlike pawns use the same starting distribution regardless of faction. Core animals use species templates and individual variation. Their ordinary stat changes are measured against their own template. Unmapped nonhuman creatures default to neutral. The interface currently uses English labels alongside localized vanilla names.
 
+## In-game screenshots
+
+![Strength and combined effects](Screenshots/Strength.png)
+
+[Dexterity](Screenshots/Dexterity.png) · [Origins](Screenshots/Origins.png) · [Skills](Screenshots/Skills.png)
+
+The development build supports `-rimdndscreens` with a dedicated test profile containing an autostart colony. It pauses the simulation, selects a colonist, captures four PNGs to the profile directory and exits. This flag has no effect in the release build.
+
 ## Build and verify
 
 Use PowerShell and a .NET SDK (8 or newer). Run `./Build.ps1` to compile the release DLL against the local game. Pass `-GameDir` for another install. Run `./Tests/Check.ps1` in a fresh PowerShell 7.6 process for the assembly and definition checks. Use a new process after rebuilding to avoid reusing the previously loaded DLL.
