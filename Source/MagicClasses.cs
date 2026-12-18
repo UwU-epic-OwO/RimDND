@@ -7,7 +7,8 @@ public static partial class ClassCatalog
     static void MagicClasses()
     {
         Subclasses(Wizard, "Abjuration", "Divination", "Evocation", "Illusion");
-        Hold(Wizard, 1, "Ritual Adept", "Ritual casting from a spellbook.");
+        Add(Wizard, 1, "Ritual Adept", "Unseen Servant hauls and cleans indefinitely. Cast rituals without a spell slot.");
+        features[Wizard][^1].Reserved=false;
         Add(Wizard, 2, "Scholar", "Extract more research from each session.", "ResearchSpeed", 15);
         Hold(Wizard, 5, "Memorize Spell", "Change a prepared spell after study.");
         Hold(Wizard, 18, "Spell Mastery", "Cast selected low-level spells without spending slots.");

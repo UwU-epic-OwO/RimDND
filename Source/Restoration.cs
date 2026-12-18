@@ -54,12 +54,12 @@ public sealed partial class OriginComp
         int selected=-1;
         var targets=new TargetingParameters{
             canTargetSelf=true,canTargetPawns=true,canTargetBuildings=false,
-            validator=t=>DivineTarget(id,t.Thing as Pawn,false)
+            validator=t=>ManualTarget(id,t.Thing)
         };
         Find.Targeter.BeginTargeting(targets,t=>{
-            if(t.Thing is Pawn p)BeginSpell(id,rank,p,remedy:p==last?selected:-1);
+            if(t.Thing is Pawn p)OrderCast(id,rank,p,remedy:p==last?selected:-1);
         },t=>{
-            if(t.Thing is not Pawn p || !DivineTarget(id,p,false))return;
+            if(t.Thing is not Pawn p || !ManualTarget(id,p))return;
             var options=Remedies(id,p);
             int i=last==p?Array.FindIndex(options,h=>h.loadID==selected):-1;
             if(i<0)i=0;

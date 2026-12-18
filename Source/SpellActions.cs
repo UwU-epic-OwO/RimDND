@@ -65,6 +65,7 @@ public sealed partial class OriginComp
 
     string ShieldProblem()
     {
+        if(ComponentProblem("shield") is string problem)return problem;
         if (!SpellReady || ArcaneRank < 1) return "Requires an available arcane caster outside Rage";
         if (!Prepared("shield")) return "Shield is not prepared";
         if (Shielded) return $"Blocking {spells.shield:0.#} for {Remaining(spells.shieldUntil)}";
@@ -94,7 +95,7 @@ public sealed partial class OriginComp
         BlockImpact(ref hit,ref absorbed,ref spells.shield);
     }
 
-    static int Warmup(string id) => id switch {
+    static int BaseWarmup(string id) => id switch {
         "animate"=>180, "chill"=>30, "blight"=>90, "revivify"=>90, "raise"=>240, "resurrect"=>360, "trueReturn"=>480,
         "lifePrayer" or "food"=>180, "sun" or "strike"=>120,
         "word" or "massWord"=>15, "cure" or "regenerate"=>90,
@@ -110,7 +111,7 @@ public sealed partial class OriginComp
 
     string CastProblem(string id,int rank,bool releasing=false,bool automatic=false)
     {
-        if (Silenced) return "Silenced · "+Remaining(silenceEnd);
+        if (ComponentProblem(id) is string problem)return problem;
         if (!SpellReady) return Raging ? "Cannot cast while raging" : "Caster unavailable";
         if(DivineIndex(id)>=0)return DivineProblem(id,rank,releasing,automatic);
         if (ArcaneRank < (id=="haste" ? 3 : id=="ray" ? 2 : 1)) return "Class rank too low";
@@ -136,9 +137,9 @@ public sealed partial class OriginComp
     {
         if (CastProblem(id,rank)!=null) return;
         var targets = new TargetingParameters {
-            canTargetPawns=true, canTargetBuildings=false, validator=t=>ValidSpellTarget(t.Thing as Pawn)
+            canTargetPawns=true, canTargetBuildings=false, validator=t=>ManualTarget(id,t.Thing)
         };
-        Find.Targeter.BeginTargeting(targets,t=>BeginSpell(id,rank,t.Thing as Pawn));
+        Find.Targeter.BeginTargeting(targets,t=>OrderCast(id,rank,t.Thing));
     }
     internal bool TryCast(bool ray,Pawn target) => BeginSpell(ray?"ray":"bolt",ray?2:0,target);
     internal bool TryArmor() => BeginSpell("armor",1);
@@ -156,14 +157,14 @@ public sealed partial class OriginComp
         s.remedy=remedy;
         s.cast = id;
         s.rank = rank;
-        s.release = PowerTick+Warmup(id);
+        s.release = PowerTick+Warmup(id,rank);
         s.target = target;
         s.hostile = target != null && target.HostileTo(Caster);
         s.automatic = automatic;
         s.origin = Caster.Position;
         Cue(id is "bolt" or "ray"?BattleCue.Kindle:BattleCue.Focus);
         s.weaving = automatic && target != null && WeaponRecovery;
-        if (!s.weaving) Caster.stances.SetStance(new SpellWarmup(Warmup(id),target??Caster));
+        if (!s.weaving) Caster.stances.SetStance(new SpellWarmup(Warmup(id,rank),target??Caster));
         return true;
     }
 

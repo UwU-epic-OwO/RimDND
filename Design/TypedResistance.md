@@ -1,0 +1,10 @@
+# Typed resistance and immunity
+
+**Scheduled with the spell-dependent class features.** Revisit as a single balance pass when the spell damage families are in place. This work is separate from the permanent hit-die and Constitution calculation.
+
+- [ ] Tag the source, spell and damage family when the effect is created. Preserve these through projectiles, delayed hits, pulses and save/load. A vanilla laser and a radiant spell can both make beam wounds. Only the latter is inherently radiant. Allow explicit mappings for modded damage. Leave unrecognized sources unchanged.
+- [ ] Cover physical damage (bludgeoning, piercing, slashing), acid, cold, fire, force, lightning, necrotic, poison, psychic, radiant and thunder. Distinguish spell resistance from a resistance to every source of an element.
+- [ ] Apply matching immunity first (zero), otherwise matching resistance once (half). Duplicate sources never quarter damage. Scale each component of a mixed hit separately. Apply before finite wards and expensive reactions. Preserve ordinary armor, hit-die resistance and Constitution exactly once.
+- [ ] Audit any secondary buildup, ignition, stun and exposure. Avoid both halving a payload twice and silently granting immunity to unrelated conditions. Protection from Poison already halves remaining vanilla toxic exposure.
+- [ ] Review Rage (currently 25% off all external violence), Wild Heart, draconic Elemental Affinity, Aberrant Psychic Defenses, Fiendish Resilience (currently 14% general reduction), Celestial Radiant Soul, Nature’s Ward, Abjuration Spell Resistance and other spell-dependent features. Replace overlapping stand-ins as each rule is wired. Keep unrelated bonuses. Immunity gain is a disease stat.
+- [ ] List type, source, duration and effective protection together on the sheet. Show general resistance separately. Test single and duplicate effects, immunity over resistance, multiclassing, vanilla and modded weapons, mixed damage, ongoing effects, source death, reloads and unclassified hits.

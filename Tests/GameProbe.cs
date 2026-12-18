@@ -21,6 +21,8 @@ internal static class ProbeStartup
 public sealed partial class GameProbe : GameComponent
 {
     int frames;
+    bool journey;
+    IntVec3 journeyStart;
     AttributeTab sheet;
     void Capture()
     {
@@ -121,6 +123,15 @@ public sealed partial class GameProbe : GameComponent
                 if(reload)
                 {
                     Report(comp.Build.Pack()+" "+comp.PowerSummary);
+                    if(comp.Wizard==7 && comp.Approaching){
+                        Check(!subject.Drafted,"Undrafted caster saved");
+                        journey=true;
+                        journeyStart=subject.Position;
+                        var helper=Find.CurrentMap.mapPawns.AllPawnsSpawned.OfType<SummonedPawn>().Single();
+                        Check(comp.OwnsServant(helper),"Reloaded lasting ritual");
+                        Find.TickManager.CurTimeSpeed=TimeSpeed.Fast;
+                        return;
+                    }
                     if(comp.Wizard==7 && comp.Build.Level==7){
                         var unit=Find.CurrentMap.mapPawns.AllPawnsSpawned.OfType<SummonedPawn>().Single();
                         Check(!unit.Map.mapPawns.FreeColonists.Contains(unit),"No duplicate census entry");
@@ -171,6 +182,15 @@ public sealed partial class GameProbe : GameComponent
                     planner=new ClassWindow(comp);
                     Find.WindowStack.Add(planner);
                 }
+            }
+            if(journey){
+                var c=subject.GetComp<OriginComp>();
+                if(c.Released || frames>600){
+                    Check(c.Released && journeyStart!=subject.Position,"Walk and release after reload");
+                    Check(Find.CurrentMap.mapPawns.AllPawnsSpawned.OfType<SummonedPawn>().Any(c.OwnsServant),"Servant remains active after ticks");
+                    Report("Complete");UnityEngine.Application.Quit();
+                }
+                return;
             }
             if(reload && subject?.GetComp<OriginComp>()?.Wizard==7){
                 if(frames==90)Shot("Servant");
@@ -402,7 +422,7 @@ public sealed partial class GameProbe : GameComponent
             if(!reload && frames==257){
                 planner.Close();subject.drafter.Drafted=true;
                 var c=subject.GetComp<OriginComp>();
-                c.ProbeDivine(Check);
+                c.ProbeMaterial(Check);c.FundTestMagic();c.ProbeDivine(Check);c.ProbeCasting(Check);
                 c.OpenBook();
             }
             if(!reload && frames==258)CharacterSheet.ShowReturns(subject);
@@ -414,7 +434,7 @@ public sealed partial class GameProbe : GameComponent
                     Check(sound!=null && !sound.sustain && !sound.isUndefined && sound.subSounds.Count>0,"Core sound "+cue);
                 }
                 if(frames==260){((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
-                    c.ProbeRestoration(Check);c.ProbeLimbs(Check);c.ProbeReturns(Check);c.ProbePrayers(Check);c.ProbeNecro(Check);
+                    c.ProbeRestoration(Check);c.ProbeLimbs(Check);c.ProbeReturns(Check);c.ProbePrayers(Check);c.ProbeNecro(Check);c.ProbeServant(Check);c.ProbeApproach(Check);
                     subject.drafter.Drafted=true;c.TrayBuild(Check);c.ShowTray(TrayKind.Martial);}
                 if(frames==269)Shot("MartialTray");
                 if(frames==271)c.ShowTray(TrayKind.Spells,true);

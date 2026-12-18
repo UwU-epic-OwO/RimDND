@@ -33,9 +33,13 @@ public sealed partial class OriginComp
             var before=p.GetStatValue(StatDefOf.ToxicResistance);
             check(BeginSpell("antidote",2,p) && ReleaseSpell() && !set.hediffs.Contains(toxic) &&
                 Math.Abs(p.GetStatValue(StatDefOf.ToxicResistance)-(.5f+.5f*before))<.01f,"Ward halves remaining toxin exposure");
+            int Funds()=>Caster.Map.listerThings.ThingsOfDef(ThingDefOf.Silver).Sum(t=>t.stackCount)+
+                10*Caster.Map.listerThings.ThingsOfDef(ThingDefOf.Gold).Sum(t=>t.stackCount);
+            int initial=Funds();
             check(BeginSpell("greater",5,p,remedy:back.loadID) && ReleaseSpell() && !set.hediffs.Contains(back) &&
                 set.hediffs.Contains(cold) && age==p.ageTracker.AgeBiologicalTicks,"Bad back cured without rejuvenation");
             divineReady=null;
+            check(Funds()==initial-100,"Greater Restoration spends exactly once");
             int left=SlotsLeft(5);
             check(BeginSpell("greater",5,p,remedy:cold.loadID),"Target hypothermia");
             p.health.RemoveHediff(cold);
@@ -43,6 +47,7 @@ public sealed partial class OriginComp
             scar.Severity=3;
             scar.TryGetComp<HediffComp_GetsPermanent>().IsPermanent=true;
             check(!ReleaseSpell() && left==SlotsLeft(5) && set.hediffs.Contains(scar),"Resolved condition refunds without redirect");
+            check(Funds()==initial-100,"Failed restoration consumes nothing");
             check(BeginSpell("heal",6,p) && ReleaseSpell() && !set.hediffs.Contains(blood) &&
                 set.hediffs.Contains(scar) && set.hediffs.Contains(bionic),"Heal clears blood loss and preserves scar and hardware");
             check(BeginSpell("greater",5,p) && ReleaseSpell() && !set.hediffs.Contains(scar) &&

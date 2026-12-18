@@ -6,30 +6,45 @@ using Verse.AI;
 
 namespace RimDND;
 
-// Temporary actors share the native player-controlled subhuman path. The
+// Summoned actors share the native player-controlled subhuman path. The
 // original corpse, its implants and its inventory never become the servant.
 public sealed class SummonedPawn : Pawn
 {
     Corpse anchor;
+    Pawn summoner;
+    const string Helper="RimRealms_UnseenServant";
+    bool Peaceful=>def.defName==Helper;
     int expires;
     bool dissolving;
     const string Kind="RimRealms_BoundDead";
 
-    internal static SummonedPawn Raise(Pawn caster,Corpse body,int expiry)
+    static SummonedPawn Create(Pawn caster,Corpse body)
     {
-        var request=new PawnGenerationRequest(PawnKindDef.Named(Kind),caster.Faction,
-            tile:body.Map.Tile,forceGenerateNewPawn:true,canGeneratePawnRelations:false,
-            mustBeCapableOfViolence:true,allowPregnant:false,allowFood:false,allowAddictions:false,
-            fixedBiologicalAge:30,fixedGender:body.InnerPawn.gender,forceNoBackstory:true,
+        var request=new PawnGenerationRequest(PawnKindDef.Named(body==null?Helper:Kind),caster.Faction,
+            tile:caster.Map.Tile,forceGenerateNewPawn:true,canGeneratePawnRelations:false,
+            mustBeCapableOfViolence:body!=null,allowPregnant:false,allowFood:false,allowAddictions:false,
+            fixedBiologicalAge:30,fixedGender:body?.InnerPawn.gender,forceNoBackstory:true,
             forbidAnyTitle:true,forceNoGear:true);
         var pawn=(SummonedPawn)PawnGenerator.GeneratePawn(request);
         pawn.anchor=body;
-        pawn.expires=expiry;
-        pawn.Name=new NameSingle("Thrall "+(pawn.thingIDNumber%1000));
-        MutantUtility.SetPawnAsMutantInstantly(pawn,DefDatabase<MutantDef>.GetNamed(Kind),RotStage.Fresh);
+        if(body==null)pawn.summoner=caster;
+        pawn.Name=new NameSingle((body==null?"Unseen servant ":"Thrall ")+(pawn.thingIDNumber%1000));
+        MutantUtility.SetPawnAsMutantInstantly(pawn,DefDatabase<MutantDef>.GetNamed(body==null?Helper:Kind),RotStage.Fresh);
         // Core only filters subhumans out of its census with Anomaly active.
         // An ancient spirit is on loan, so use guest status on Core maps.
         if(!ModsConfig.AnomalyActive)pawn.guest.SetGuestStatus(Faction.OfAncients);
+        return pawn;
+    }
+
+    internal static SummonedPawn Conjure(Pawn caster,IntVec3 cell){
+        var pawn=Create(caster,null);
+        GenSpawn.Spawn(pawn,cell,caster.Map);
+        return pawn;
+    }
+
+    internal static SummonedPawn Raise(Pawn caster,Corpse body,int expiry){
+        var pawn=Create(caster,body);
+        pawn.expires=expiry;
         pawn.skills.GetSkill(SkillDefOf.Melee).Level=8;
         pawn.skills.GetSkill(SkillDefOf.Shooting).Level=6;
         GenSpawn.Spawn(pawn,body.Position,body.Map);
@@ -39,7 +54,7 @@ public sealed class SummonedPawn : Pawn
     public override void SpawnSetup(Map map,bool respawningAfterLoad)
     {
         base.SpawnSetup(map,respawningAfterLoad);
-        drafter??=new Pawn_DraftController(this);
+        if(!Peaceful)drafter??=new Pawn_DraftController(this);
         workSettings??=new Pawn_WorkSettings(this);
         workSettings.EnableAndInitializeIfNotAlreadyInitialized();
         foreach(var work in DefDatabase<WorkTypeDef>.AllDefsListForReading){
@@ -50,13 +65,20 @@ public sealed class SummonedPawn : Pawn
 
     public override void ExposeData(){
         base.ExposeData();
+        Scribe_References.Look(ref summoner,"rrSummoner");
         Scribe_References.Look(ref anchor,"rrAnchor");
         Scribe_Values.Look(ref expires,"rrExpires");
     }
-    public override string GetInspectString()=>base.GetInspectString()+$"\nAnimate Dead · {Math.Max(0,expires-GenTicks.TicksGame)/2500f:0.#} h left";
+    public override string GetInspectString()=>Peaceful
+        ? base.GetInspectString()+$"\nUnseen Servant · {summoner?.LabelShort} · Hauls and cleans"
+        : base.GetInspectString()+$"\nAnimate Dead · {Math.Max(0,expires-GenTicks.TicksGame)/2500f:0.#} h left";
     protected override void TickInterval(int delta){
-        if(anchor==null || anchor.Destroyed || anchor.GetComp<ReposeComp>() is not {Bound:true} binding ||
-           binding.Servant!=this || GenTicks.TicksGame>=expires || Downed || Faction!=Faction.OfPlayer){
+        bool lost=Peaceful
+            ? summoner==null || summoner.Destroyed || summoner.Dead || summoner.Faction!=Faction.OfPlayer ||
+              summoner.GetComp<OriginComp>()?.OwnsServant(this)!=true
+            : anchor==null || anchor.Destroyed || anchor.GetComp<ReposeComp>() is not {Bound:true} binding ||
+           binding.Servant!=this || GenTicks.TicksGame>=expires;
+        if(lost || Downed || Faction!=Faction.OfPlayer){
             Dissolve();
             return;
         }
@@ -67,6 +89,7 @@ public sealed class SummonedPawn : Pawn
     internal void Dissolve(){
         if(dissolving || Destroyed)return;
         dissolving=true;
+        summoner?.GetComp<OriginComp>()?.ForgetServant(this);
         if(anchor!=null && !anchor.Destroyed && anchor.GetComp<ReposeComp>() is ReposeComp binding && binding.Servant==this)
             binding.Unbind();
         if(MapHeld!=null){
@@ -83,13 +106,20 @@ public sealed class SummonedPawn : Pawn
         Destroy(DestroyMode.Vanish);
     }
 
-    internal bool CanEquip(Thing item)=>item!=null && item.Spawned && item.Map==Map && !item.Position.Fogged(Map) &&
+    internal bool CanEquip(Thing item)=>!Peaceful && item!=null && item.Spawned && item.Map==Map && !item.Position.Fogged(Map) &&
         (item is Apparel ? ApparelUtility.HasPartsToWear(this,item.def) : item.def.IsWeapon && item.def.equipmentType==EquipmentType.Primary) &&
         this.CanReserveAndReach(item,PathEndMode.Touch,Danger.Deadly);
     internal bool OrderGear(Thing item)=>CanEquip(item) && jobs.TryTakeOrderedJob(
         JobMaker.MakeJob(item is Apparel?JobDefOf.Wear:JobDefOf.Equip,item),JobTag.Misc);
     public override IEnumerable<Gizmo> GetGizmos(){
         if(!Spawned || Faction!=Faction.OfPlayer || Downed)yield break;
+        if(Peaceful){
+            yield return new Command_Action{
+                defaultLabel="Dismiss",defaultDesc="Release this servant and drop its cargo here.",
+                icon=FeatureArt.Atlas,iconTexCoords=FeatureArt.UV(FeatureArt.Recovery),action=Dissolve
+            };
+            yield break;
+        }
         // Pawn.GetGizmos also requests a DLC-specific entity codex entry.
         yield return new Command_Toggle{
             defaultLabel=Drafted?"Undraft":"Draft",defaultDesc="Take direct control or resume hauling and cleaning.",

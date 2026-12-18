@@ -34,25 +34,26 @@ public sealed partial class OriginComp
         "strike" => "Deal 36 burn damage to enemies within 4 cells of the target. Range 24 cells.",
         "blade" => "A moving blade barrier cuts enemies within 3 cells of you for 12 damage each second for 10s.",
         "sun" => "Deal 54 radiant beam damage and stun enemies for 3s within 8 cells of the target. Range 24 cells.",
-        "lifePrayer" => $"Heal up to {MendAmount("lifePrayer")} injury damage each on six allies within 6 cells of a wounded ally. Range 18 cells.",
+        "lifePrayer" => $"Heal up to {MendAmount("lifePrayer")} injury damage each on a patient and up to five nearby allies within 6 cells. Range 18 cells.",
         "flare" => "Deal 22 radiant beam damage to enemies within 3 cells of the target. Range 18 cells.",
         "mirror" => "Create three images of yourself for 20s. Each absorbs one direct hit.",
         "weapon" => "Summon a weapon that strikes the nearest enemy within 8 cells of you for 7 blunt damage each second for 10s.",
         _ => null
     };
 
-    bool CombatPrayerTarget(string id,Pawn p) => id switch {
-        "guidance" => Friendly(p) && p.RaceProps.Humanlike && InSight(Caster,p,1.5f) &&
+    bool CombatPrayerTarget(string id,Pawn p) => PrayerCandidate(id,p) && InCastPosition(id,p);
+    bool PrayerCandidate(string id,Pawn p) => id switch {
+        "guidance" => Friendly(p) && p.RaceProps.Humanlike &&
             p.GetComp<OriginComp>() is OriginComp worker && worker.guidanceUntil<=PowerTick,
         "food" => p==Caster,
         "spirits" => p==Caster && spiritsLeft==0,
         "blade" => p==Caster && bladesLeft==0,
         "weapon" => p==Caster && weaponLeft==0,
         "mirror" => p==Caster && (images==0 || imagesEnd<=PowerTick),
-        "lifePrayer" => Friendly(p) && InSight(Caster,p,18) && WorstWound(p)!=null,
-        "inflict" => AutoTarget(p) && InSight(Caster,p,1.5f),
-        "silence" or "flare" => AutoTarget(p) && InSight(Caster,p,18),
-        "guiding" or "strike" or "sun" => AutoTarget(p),
+        "lifePrayer" => Patient(p) && WorstWound(p)!=null,
+        "inflict" => OffensiveCandidate(p),
+        "silence" or "flare" => OffensiveCandidate(p),
+        "guiding" or "strike" or "sun" => OffensiveCandidate(p),
         _ => false
     };
 
@@ -125,8 +126,8 @@ public sealed partial class OriginComp
             case "blade": bladesLeft=600; return true;
             case "weapon": weaponLeft=600; return true;
             case "lifePrayer":
-                foreach(var ally in Caster.Map.mapPawns.SpawnedPawnsInFaction(Caster.Faction)
-                    .Where(a=>Friendly(a) && InSight(p,a,6) && WorstWound(a)!=null)
+                foreach(var ally in Caster.Map.mapPawns.AllPawnsSpawned
+                    .Where(a=>(a==p || Friendly(a)) && InSight(p,a,6) && WorstWound(a)!=null)
                     .OrderByDescending(a=>a==p).ThenByDescending(MendPriority).Take(6).ToArray())
                     if(HealWounds(ally,MendAmount("lifePrayer")))CombatFeedback.Play(BattleCue.Heal,ally.DrawPos,ally.Map,false);
                 return true;

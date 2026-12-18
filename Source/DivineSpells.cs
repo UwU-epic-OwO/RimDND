@@ -58,6 +58,7 @@ public sealed partial class OriginComp
     static bool AutomaticPrayer(string id)=>id is "word" or "cure" or "spare" or "heal" or "sacred";
     internal string DivineDescription(string id)
     {
+        if(id=="unseen")return "Ritual · Conjure a tireless helper for hauling and cleaning. No spell slot. Dismiss from the servant’s controls.";
         if(ReturnSpell(id))return ReturnDescription(id);
         if(GraveSpell(id))return GraveDescription(id);
         if(CombatPrayerDescription(id) is string prayer)return prayer+" 6s cooldown.";
@@ -71,7 +72,7 @@ public sealed partial class OriginComp
             "holyAura"=>"Allies take half damage from external attacks for 30s.",
             _=>MendDescription(id)
         };
-        if(Radius(id)>0)effect+=id is "massCure" or "massWord"?" Up to six allies.":"";
+        if(Radius(id)>0)effect+=id is "massCure" or "massWord"?" Target and up to five allies.":"";
         return effect+(Reach(id)<2?" Touch.":$" Range {Reach(id)} cells.")+
             (Radius(id)>0?$" Radius {Radius(id)} cells.":"")+" 6s cooldown.";
     }
@@ -79,11 +80,13 @@ public sealed partial class OriginComp
     string DivineProblem(string id,int rank,bool releasing,bool automatic)
     {
         int i=DivineIndex(id);
-        if(!AvailablePage(i) || Pages[i].rank!=rank || !Prepared(id))return "Prepare this spell first";
+        if(!AvailablePage(i) || (Pages[i].rank!=rank && !(rank==0 && OptionalRitual(id))) || !Prepared(id))return "Prepare this spell first";
         if(!releasing && CastingSpell)return "Already casting";
         if(!releasing && Caster.stances.FullBodyBusy && !(automatic && WeaponRecovery))return "Busy with another action";
         if(divineReady!=null && divineReady.TryGetValue(id,out int end) && end>PowerTick)return "Ready in "+Remaining(end);
-        if(rank>0 && Capacity(rank)<=(spells?.used[rank]??0))return $"Requires a rank {rank} slot";
+        if(id=="unseen" && HasServant)return "Already serving this Wizard";
+        if(MaterialProblem(id) is string shortfall)return shortfall;
+        if(rank>0 && !Ritual(id,rank) && Capacity(rank)<=(spells?.used[rank]??0))return $"Requires a rank {rank} slot";
         return (id is "sacred" or "guiding" or "inflict" or "strike" or "sun" or "flare" or "blade" or "weapon" or "spirits" || GraveSpell(id) && id!="falseLife") && Caster.WorkTagIsDisabled(WorkTags.Violent)?"Incapable of violence":null;
     }
     bool Friendly(Pawn p)=>p!=null && p.Spawned && !p.Dead && p.Map==Caster.Map && p.Faction==Caster.Faction &&
@@ -102,13 +105,13 @@ public sealed partial class OriginComp
             _=>CanMend(id,p)
         };
     }
-    bool DivineTarget(string id,Pawn p,bool automatic)
-    {
-        if(GraveSpell(id))return !automatic && id!="animate" && GraveTarget(id,p);
-        if(CombatPrayerDescription(id)!=null)return !automatic && CombatPrayerTarget(id,p);
-        if(id=="sacred")return AutoTarget(p) && (!automatic || p.Position.InHorDistOf(Caster.Position,8*(int)Mode(id)));
-        return Friendly(p) && InSight(Caster,p,Reach(id)) && Eligible(id,p) &&
-            (!automatic || MendPriority(p)>=4-(int)Mode(id));
+    bool DivineTarget(string id,Pawn p,bool automatic)=>DivineCandidate(id,p,automatic) && InCastPosition(id,p);
+    void AimPrayer(string id,int rank){
+        if(ReturnSpell(id)){AimReturn(id,rank);return;}
+        if(id is "restore" or "greater"){AimRemedy(id,rank);return;}
+        Find.Targeter.BeginTargeting(new TargetingParameters{
+            canTargetSelf=true,canTargetPawns=true,canTargetBuildings=false,validator=t=>ManualTarget(id,t.Thing)
+        },t=>OrderCast(id,rank,t.Thing));
     }
     IEnumerable<CombatAction> DivineActions()
     {
@@ -117,20 +120,28 @@ public sealed partial class OriginComp
             var page=Pages[i];
             string id=page.id;
             int rank=page.rank;
-            bool self=id is "falseLife" or "food" or "mirror" or "spirits" or "blade" or "weapon";
+            if(id=="unseen" && HasServant){
+                yield return new CombatAction{
+                    Id=id,Name=page.name,Rank=rank,Kind=TrayKind.Spells,Icon=page.icon,CanAuto=false,
+                    Count="Active · Locate",Description="Select your servant to inspect its work or dismiss it.",
+                    Disabled=unseenServant.Spawned?null:"Away from the map",
+                    Use=()=>{if(HasServant && unseenServant.Spawned)CameraJumper.TryJumpAndSelect(unseenServant);}
+                };
+                continue;
+            }
+            bool self=id is "unseen" or "falseLife" or "food" or "mirror" or "spirits" or "blade" or "weapon";
             yield return new CombatAction{
                 Id=id,Name=page.name,Rank=rank,Kind=TrayKind.Spells,Icon=page.icon,
-                Count=(rank==0?"Free":$"R{rank}  {SlotsLeft(rank)}/{Capacity(rank)}")+$" · {Warmup(id)/60f:0.##}s cast",
+                Count=(id=="unseen"?"Ritual":rank==0?"Free":$"R{rank}  {SlotsLeft(rank)}/{Capacity(rank)}")+$" · {Warmup(id,rank)/60f:0.##}s · "+Components(id),
                 Description=DivineDescription(id),Disabled=CastProblem(id,rank)??(self && !DivineTarget(id,Caster,false)?"Already active":null),
                 CanAuto=AutomaticPrayer(id),CanReserve=rank>0 && AutomaticPrayer(id),
                 Policy=id=="sacred"?SpellPolicy:"Downed or critical / also bleeding or below 70% / any eligible injury. Drafted allies and civilians are eligible.",
-                Use=()=>{
-                    if(ReturnSpell(id)){AimReturn(id,rank);return;}
-                    if(id is "restore" or "greater"){AimRemedy(id,rank);return;}
-                    if(self){BeginSpell(id,rank,Caster);return;}
-                    Find.Targeter.BeginTargeting(new TargetingParameters{
-                    canTargetSelf=true,canTargetPawns=true,canTargetBuildings=false,validator=t=>DivineTarget(id,t.Thing as Pawn,false)
-                },t=>BeginSpell(id,rank,t.Thing as Pawn));}
+                RitualCast=OptionalRitual(id)?()=>{
+                    var problem=CastProblem(id,0);
+                    if(problem==null)AimPrayer(id,0);
+                    else Messages.Message(problem,Caster,MessageTypeDefOf.RejectInput,false);
+                }:null,
+                Use=()=>{if(self)BeginSpell(id,rank,Caster);else AimPrayer(id,rank);}
             };
         }
     }
@@ -171,9 +182,11 @@ public sealed partial class OriginComp
         }
         CancelCast(valid);
         if(!valid)return false;
+        if(id=="unseen")return SummonServant();
         bool combat=CombatPrayerDescription(id)!=null;
         if(GraveSpell(id) && !ResolveGrave(id,target))return false;
         if(combat && !ResolveCombatPrayer(id,target))return false;
+        PayMaterial(id);
         PaySlot(rank);
         (divineReady??=new())[id]=PowerTick+360;
         if(combat || GraveSpell(id))return true;
@@ -182,8 +195,8 @@ public sealed partial class OriginComp
             target.TakeDamage(new DamageInfo(RadiantDamage,SacredPower,.3f,-1,Caster));
             return true;
         }
-        var recipients=Radius(id)==0?new[]{target}:Caster.Map.mapPawns.SpawnedPawnsInFaction(Caster.Faction)
-            .Where(p=>Friendly(p) && InSight(target,p,Radius(id)) && InSight(Caster,p,Reach(id)+Radius(id)) && Eligible(id,p))
+        var recipients=Radius(id)==0?new[]{target}:Caster.Map.mapPawns.AllPawnsSpawned
+            .Where(p=>(p==target || Friendly(p)) && InSight(target,p,Radius(id)) && InSight(Caster,p,Reach(id)+Radius(id)) && Eligible(id,p))
             .OrderByDescending(p=>p==target).ThenByDescending(p=>id=="bless"?0:MendPriority(p))
             .ThenBy(p=>p.Position.DistanceToSquared(target.Position)).Take(Limit(id)).ToArray();
         foreach(var p in recipients){

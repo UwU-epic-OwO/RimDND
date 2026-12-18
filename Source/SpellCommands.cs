@@ -86,12 +86,12 @@ public sealed partial class OriginComp
         if (spells?.hasteUntil > 0 && (!Hasted || !Ready)) EndConcentration();
         if (CastingSpell)
         {
-            if (!SpellReady || Caster.Position != spells.origin || !ContinueWarmup() ||
+            if (!SpellReady || ComponentProblem(spells.cast)!=null || Caster.Position != spells.origin || !ContinueWarmup() ||
                 spells.automatic && !Auto(CastId(spells.cast,spells.rank))) CancelCast();
             else if (PowerTick >= spells.release) ReleaseSpell();
             return;
         }
-        if (PowerTick < nextSpellCheck || policies?.Count is not >0 || AutoPaused || !Caster.Drafted) return;
+        if (Approaching || PowerTick < nextSpellCheck || policies?.Count is not >0 || AutoPaused || !Caster.Drafted) return;
         nextSpellCheck = PowerTick + 6;
         if (!SpellReady || (Caster.stances.FullBodyBusy && !WeaponRecovery) || Caster.pather.Moving) return;
         if(DivineRank>0 && AutoDivine())return;
@@ -123,7 +123,7 @@ public sealed partial class OriginComp
         string cost = rank==0 ? "Free" : $"R{rank}  {SlotsLeft(rank)}/{Capacity(rank)}";
         return new CombatAction {
             Id=CastId(id,rank), Name=name, Kind=TrayKind.Spells, Icon=icon, CanReserve=rank>0,
-            Count=cost+" · "+(Warmup(id)/60f).ToString("0.##")+"s cast",
+            Count=cost+" · "+(Warmup(id)/60f).ToString("0.##")+"s · "+Components(id),
             Disabled=CastProblem(id,rank),
             Description=detail+" 6s cooldown."+ (targeted?" Aim within 24 cells. Allies and terrain can burn.":""),
             Policy=SpellPolicy+(targeted?" Can cast during weapon recovery. Avoids nearby allies.":""),
@@ -173,7 +173,7 @@ public sealed partial class OriginComp
             };
         yield return new CombatAction {
             Id="shield", Name="Shield", Kind=TrayKind.Reactions, Icon=FeatureArt.Armor, CanReserve=true,
-            Count=$"R1  {SlotsLeft(1)}/{Capacity(1)}", Disabled=ShieldProblem(),
+            Count=$"R1  {SlotsLeft(1)}/{Capacity(1)} · V · S", Disabled=ShieldProblem(),
             Description=$"Instant. Absorb up to {ShieldCapacity} direct damage over 6s. 12s cooldown and 6s reaction lock. Manual use can spend the last slot.",
             Policy="Confirmed impact after wards: at least 24 / 16 / 12 damage. Blocks the triggering hit. Ignores damage over time.",
             Use=()=>RaiseShield()

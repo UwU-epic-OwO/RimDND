@@ -68,8 +68,10 @@ public sealed partial class OriginComp
         check(FilthMaker.TryMakeFilth(cell,map,ThingDefOf.Filth_Dirt,out Filth dirt,3),"Spawn test dirt");
         // Vanilla ignores fresh filth. Age just the isolated test dirt.
         typeof(Filth).GetField("growTick",(System.Reflection.BindingFlags)54).SetValue(dirt,PowerTick-5000);
+        minion.workSettings.SetPriority(WorkTypeDefOf.Hauling,0);
         var chore=new JobGiver_Work().TryIssueJobPackage(minion,default);
         check(chore.Job?.def==JobDefOf.Clean,"Available chores "+chore.Job?.def);
+        minion.workSettings.SetPriority(WorkTypeDefOf.Hauling,1);
         var stock=new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile,map.zoneManager);
         map.zoneManager.RegisterZone(stock);
         stock.GetStoreSettings().filter.SetDisallowAll();

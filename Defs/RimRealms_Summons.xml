@@ -1,5 +1,5 @@
 <Defs>
-  <ThingDef ParentName="Human">
+  <ThingDef Name="RRBoundBody" ParentName="Human">
     <defName>RimRealms_BoundDead</defName>
     <label>bound dead</label>
     <description>A temporary servant animated by a wizard. It dissolves when its binding ends.</description>
@@ -28,7 +28,7 @@
     <scenarioCanAdd>false</scenarioCanAdd>
     <stages><li><painFactor>0</painFactor></li></stages>
   </HediffDef>
-  <MutantDef>
+  <MutantDef Name="RRBoundMutant">
     <defName>RimRealms_BoundDead</defName>
     <label>bound dead</label>
     <description>A spirit bound to a corpse. Draft for combat or leave it to haul and clean.</description>
@@ -62,6 +62,33 @@
       <li>FloatMenuOptionProvider_Equip</li>
       <li>FloatMenuOptionProvider_DropEquipment</li>
     </whitelistedFloatMenuProviders>
+  </MutantDef>
+  <ThingDef ParentName="RRBoundBody">
+    <defName>RimRealms_UnseenServant</defName>
+    <label>unseen servant</label>
+    <description>A faint outline of magical force that hauls and cleans for its caster.</description>
+    <tools Inherit="False" />
+  </ThingDef>
+  <PawnKindDef ParentName="BasePlayerPawnKind">
+    <defName>RimRealms_UnseenServant</defName>
+    <label>unseen servant</label>
+    <race>RimRealms_UnseenServant</race>
+    <isFighter>false</isFighter>
+    <initialResistanceRange>0~0</initialResistanceRange>
+    <humanPregnancyChance>0</humanPregnancyChance>
+  </PawnKindDef>
+  <MutantDef ParentName="RRBoundMutant">
+    <defName>RimRealms_UnseenServant</defName>
+    <label>unseen servant</label>
+    <description>A peaceful magical helper that lasts until dismissed or destroyed, or until its caster dies or leaves the faction.</description>
+    <canBeDrafted>false</canBeDrafted>
+    <passive>true</passive>
+    <disableHostilityResponse>true</disableHostilityResponse>
+    <workDisables><li>Violent</li></workDisables>
+    <disableApparel>true</disableApparel>
+    <skinColorOverride>(0.42,0.90,1.00)</skinColorOverride>
+    <hairColorOverride>(0.86,0.98,1.00)</hairColorOverride>
+    <whitelistedFloatMenuProviders Inherit="False" />
   </MutantDef>
   <ThinkTreeDef>
     <defName>RimRealms_SummonConstant</defName>

@@ -12,6 +12,17 @@ Clerics and arcane casters have a **Spellbook** in Attributes and at the top of 
 
 [Character controls](Screenshots/CharacterHub.png) · [Spellbook](Screenshots/LiveSpellbook.png) · [Mage Armor, Shield and Haste](Screenshots/Magic.png)
 
+## Casting and rituals
+
+Open **Spells** on a drafted or undrafted caster. For a manual order outside reach or line of sight, the pawn walks to a reachable casting position. Another order cancels the approach. The pawn checks the target again before starting and at release. Auto-casting never starts a chase.
+
+* **V** requires at least 25% Talking. **S** requires at least 25% Manipulation. The lower required capacity sets casting speed, up to 150%. Healing Word, Mass Healing Word and Prayer of Healing only require speech. At 50% Talking, a verbal spell takes twice as long. Losing a required capacity interrupts the cast.
+* **M** uses reachable, permitted, unreserved colony stockpiles and shelves on the same map. One gold covers ten silver. Greater Restoration costs 100 silver, Revivify 300, Raise Dead 500, Resurrection 1,000 and True Resurrection 25,000. Successful casts consume those amounts. Bless and Holy Aura require reusable foci represented by 5 and 1,000 silver of stored value respectively. No currency is spent on them. Unpriced materials and copper are ignored.
+* **Rituals** take ten seconds at normal capacity and spend no slot. Right-click Gentle Repose or Silence for their ritual versions. Left-click for a fast cast using a slot. Wizard 1 gets Unseen Servant as a ritual. One servant per caster hauls and cleans indefinitely. It cannot fight or equip gear. Select it and choose Dismiss to release it.
+* **Targets** for manual medical spells include eligible living creatures of any faction. Secondary healing targets and automatic triage remain in your faction. Healing can get an enemy back on their feet. Spare the Dying tends bleeding without closing wounds. Buffs and resurrection stay faction-restricted. Fire Bolt and Scorching Ray allow deliberate friendly fire. Targeted offensive prayers and necromancy require a hostile or explicitly attacked wild animal.
+
+The [typed resistance and immunity checklist](Design/TypedResistance.md) tracks the class-feature pass after spell damage families are implemented.
+
 ## Wizard necromancy
 
 [Death spellbook](Screenshots/Necromancy.png) · [Summoned worker](Screenshots/Servant.png)
@@ -35,7 +46,7 @@ A thrall has no mood or hunger. With Anomaly inactive, it uses guest status unde
 
 [Cleric spellbook and resurrection tiers](Screenshots/ClericReturns.png) · [Inline ability points](Screenshots/SpendPoints.png)
 
-At Cleric 1, draft a pawn and open **Spells**. Use **Spare the Dying** to tend a bleeding wound without erasing the injury. **Healing Word** takes a quarter second from up to 18 cells away. **Cure Wounds** takes 1.5 seconds at touch range and heals four more damage. All three can target the caster, other colonists and same-faction animals. The caster needs line of sight. Moving out of range or finishing treatment before release returns the reserved slot.
+At Cleric 1, select a pawn and open **Spells**. Use **Spare the Dying** to tend a bleeding wound without erasing the injury. **Healing Word** takes a quarter second from up to 18 cells away. **Cure Wounds** takes 1.5 seconds at touch range and heals four more damage. All three can target wounded enemies, neutrals and allies. The caster needs line of sight. Moving out of range or finishing treatment before release returns the reserved slot.
 
 Healing uses natural injuries, starting with the worst. Add the Wisdom modifier and another 3 for Life Clerics to each listed healing amount, once per patient. Ordinary healing, automatic triage, stabilization and martial self-healing only consider naturally recoverable injury records on present, natural parts. They leave implants, missing parts, scars, diseases and other status effects alone. Heal and Mass Heal also have explicit curative effects, described below. Regenerate can also regrow one unoccupied limb or digit. The spell skips replacements and hidden missing parts under them. Remove an unwanted prosthesis through surgery before regrowing the limb.
 

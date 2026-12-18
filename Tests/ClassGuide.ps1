@@ -94,6 +94,8 @@ Write-GuideLine '| Channel Divinity | 2, then 3 at Cleric 6 and 4 at 18. Shared 
 Write-GuideLine '| War Priest | WIS modifier, minimum 1 | All |'
 Write-GuideLine
 Write-GuideLine '## Spellcasting'
+Write-GuideLine ''
+Write-GuideLine 'Wizard 1 can call one persistent **Unseen Servant** to haul and clean. Right-click Gentle Repose or Silence to cast as a ritual. See [casting and rituals](README.md#casting-and-rituals) for component costs, target restrictions and walking into range.'
 Write-GuideLine
 Write-GuideLine 'Clerics start with three cantrips and five rank 1 spells. Learn higher prayers every odd Cleric level through 17, including a domain prayer, Gentle Repose and poison protection at 3, Greater Restoration at 9 and four tiers of resurrection starting at 5. See [Cleric magic](README.md#cleric-magic) for the full progression, ranges and healing rules.'
 Write-GuideLine ''

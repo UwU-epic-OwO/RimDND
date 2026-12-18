@@ -17,16 +17,16 @@ public sealed partial class OriginComp
         ("shield","Shield",1,FeatureArt.Slot,"Abjuration","Find this spell in Reactions. Automated casts protect against the triggering hit, after existing wards."),
         ("ray","Scorching Ray",2,FeatureArt.Ray,"Evocation","Each higher slot adds one ray. All ranks share a cooldown and are prepared together."),
         ("haste","Haste",3,FeatureArt.Haste,"Transmutation","Self only. Concentration ends on a failed Constitution save, incapacitation or entering Rage."),
-        ("spare", "Spare the Dying", 0, 100, "Necromancy", "Stabilize an ally while the doctor is on the way."),
+        ("spare", "Spare the Dying", 0, 100, "Necromancy", "Stabilize a bleeding patient without restoring lost health."),
         ("sacred", "Sacred Flame", 0, 101, "Evocation", "A focused strike of light. No projectile, splash or ignition."),
         ("word", "Healing Word", 1, 102, "Abjuration", "A quick rescue from behind the firing line."),
         ("cure", "Cure Wounds", 1, 103, "Abjuration", "Close the distance for stronger healing."),
         ("bless", "Bless", 1, 104, "Enchantment", "Cast on a firing line before battle. Repeated blessings do not stack."),
         ("restore", "Lesser Restoration", 2, 105, "Abjuration", "Hover over a patient to see the condition. Press Tab to cycle through eligible treatments."),
-        ("massWord", "Mass Healing Word", 3, 106, "Abjuration", "Center the prayer on a wounded ally. The most urgent cases come first."),
+        ("massWord", "Mass Healing Word", 3, 106, "Abjuration", "Center the prayer on a wounded patient. The most urgent cases come first."),
         ("deathWard", "Death Ward", 4, 107, "Abjuration", "Protect a frontline pawn before a dangerous charge. Smaller hits still hurt."),
         ("massCure", "Mass Cure Wounds", 5, 108, "Abjuration", "Restore a wounded squad without moving into melee."),
-        ("heal", "Heal", 6, 109, "Abjuration", "Focus your power on one badly wounded ally."),
+        ("heal", "Heal", 6, 109, "Abjuration", "Focus your power on one badly wounded patient."),
         ("regenerate", "Regenerate", 7, 110, "Transmutation", "Sustained healing for a patient with multiple wounds."),
         ("holyAura", "Holy Aura", 8, 111, "Abjuration", "Bless allies within sight at the moment of casting. Protection travels with them."),
         ("massHeal", "Mass Heal", 9, 112, "Abjuration", "Reach every wounded ally in the area."),
@@ -55,7 +55,8 @@ public sealed partial class OriginComp
         ("enfeeble","Ray of Enfeeblement",2,135,"Necromancy","Ranged attacks and explosions retain their strength."),
         ("animate","Animate Dead",3,136,"Necromancy","Bind a humanlike corpse or skeleton. The original body stays available for revival. Gentle Repose ends the binding. Gear drops when the servant dissolves."),
         ("drain","Vampiric Touch",3,137,"Necromancy","Each cast delivers one armor-bypassing strike. Only recoverable injuries can close."),
-        ("blight","Blight",4,138,"Necromancy","Withers living tissue through armor. Ineffective against mechanoids.")
+        ("blight","Blight",4,138,"Necromancy","Withers living tissue through armor. Ineffective against mechanoids."),
+        ("unseen","Unseen Servant",1,139,"Conjuration","One per Wizard. Persists until dismissed, destroyed or its master dies or leaves the colony. Cannot fight or equip gear.")
     };
     internal int DivineRank=>Math.Min(9,((build?.Rank(PathClass.Cleric)??0)+1)/2);
     internal bool HasBook=>Active && (ArcaneRank>0 || DivineRank>0);
@@ -63,9 +64,10 @@ public sealed partial class OriginComp
         "lifePrayer"=>"Life","flare"=>"Light","mirror"=>"Trickery","weapon"=>"War",_=>null
     };
     internal static bool GraveSpell(string id)=>id is "animate" or "chill" or "falseLife" or "enfeeble" or "drain" or "blight";
+    internal static bool WizardOnly(string id)=>id=="unseen" || GraveSpell(id);
     int WizardRank=>Math.Min(9,(Wizard+1)/2);
     static int PageRank(int i,int arcane,int divine,int wizard)=>i<ArcanePages?arcane:
-        Pages[i].id=="repose"?Math.Max(wizard,divine):GraveSpell(Pages[i].id)?wizard:divine;
+        Pages[i].id=="repose"?Math.Max(wizard,divine):WizardOnly(Pages[i].id)?wizard:divine;
     internal bool InBook(int i)=>PageRank(i,ArcaneRank,DivineRank,WizardRank)>0 &&
         (DomainFor(Pages[i].id) is not string domain || build.Subclass(PathClass.Cleric)==domain);
     internal int NewPages=>toLearn?.Count??0;
@@ -197,7 +199,8 @@ internal sealed class Spellbook
             TextLine(new(x,134,rw,26),page.school+"   ·   "+(action?.Count??"Rank "+page.rank),Style.Muted,Mid);
             ClassWindow.OverviewRule(x,165,rw);
             string text=(action?.Description??(page.icon>=100?owner.DivineDescription(page.id):page.id=="haste"?"Double movement and work speed. Halve aim time and attack cooldowns for 20 seconds.":"Fire three flame projectiles at a target within 24 cells."))+"\n\n"+page.detail;
-            if(!unlocked && page.icon>=100)text+="\n\nUnlock at "+(page.id=="repose"?"Wizard or Cleric ":OriginComp.GraveSpell(page.id)?"Wizard ":"Cleric ")+(page.rank*2-1)+".";
+            text+="\n\n"+owner.CastingNotes(page.id);
+            if(!unlocked && page.icon>=100)text+="\n\nUnlock at "+(page.id=="repose"?"Wizard or Cleric ":OriginComp.WizardOnly(page.id)?"Wizard ":"Cleric ")+(page.rank*2-1)+".";
             else if(!unlocked)text+="\n\nUnlock at Wizard or Sorcerer "+(page.rank==2?"3":"5")+", or Eldritch Knight or Arcane Trickster "+(page.rank==2?"7":"13")+".";
             else if(!owner.Learned(selected))text+="\n\nLearning is free and prepares the spell immediately.";
             else if(action?.CanAuto==true)text+="\n\nUnpreparing hides the spell and pauses Auto. Your settings are kept.";

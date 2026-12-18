@@ -33,6 +33,8 @@ Most charge-based actions have separate six-second cooldowns. Reactions share a 
 
 ## Spellcasting
 
+Wizard 1 can call one persistent **Unseen Servant** to haul and clean. Right-click Gentle Repose or Silence to cast as a ritual. See [casting and rituals](README.md#casting-and-rituals) for component costs, target restrictions and walking into range.
+
 Clerics start with three cantrips and five rank 1 spells. Learn higher prayers every odd Cleric level through 17, including a domain prayer, Gentle Repose and poison protection at 3, Greater Restoration at 9 and four tiers of resurrection starting at 5. See [Cleric magic](README.md#cleric-magic) for the full progression, ranges and healing rules.
 
 Wizard and Sorcerer unlock the first group at rank 1, Scorching Ray at 3 and Haste at 5. Eldritch Knight and Arcane Trickster unlock them at 3, 7 and 13. Other classes can contribute slots without granting spells. Select a source for Fire Bolt when both INT and CHA are available. Open Spellbook from Attributes or Spells to learn newly unlocked Scorching Ray and Haste. Existing casters keep their previously unlocked spells.
@@ -831,7 +833,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 1 | [Chill Touch and False Life](README.md#wizard-necromancy)<br>[Fire Bolt, Mage Armor and Shield](#spellcasting)<br>Reserved · **Ritual Adept** · Ritual casting from a spellbook. |
+| 1 | [Chill Touch and False Life](README.md#wizard-necromancy)<br>[Fire Bolt, Mage Armor and Shield](#spellcasting)<br>**Ritual Adept** (active). Unseen Servant hauls and cleans indefinitely. Cast rituals without a spell slot. |
 | 2 | **Arcane Recovery** (active). Once per long rest restore one spent slot, highest eligible first. Maximum slot rank is half Wizard rank rounded up, capped at 5.<br>**Scholar** · Extract more research from each session. Research Speed +15% |
 | 3 | **Choose a subclass** · Abjuration, Divination, Evocation, Illusion<br>[Ray of Enfeeblement and Gentle Repose](README.md#wizard-necromancy)<br>[Scorching Ray](#spellcasting) |
 | 4 | **Ability improvement** · +2 points |

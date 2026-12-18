@@ -42,16 +42,17 @@ public sealed partial class OriginComp
         _ => null
     };
 
-    bool GraveTarget(string id,Pawn target)
+    bool GraveTarget(string id,Pawn target)=>GraveCandidate(id,target) && InCastPosition(id,target);
+    bool GraveCandidate(string id,Pawn target)
     {
         if(id=="falseLife")return target==Caster && !FalseLifeActive;
-        if(!AutoTarget(target))return false;
+        if(!OffensiveCandidate(target))return false;
         return id switch {
-            "chill" => InSight(Caster,target,1.5f) && target.GetComp<OriginComp>()!=null,
-            "enfeeble" => InSight(Caster,target,18) && target.GetComp<OriginComp>() is OriginComp foe &&
+            "chill" => target.GetComp<OriginComp>()!=null,
+            "enfeeble" => target.GetComp<OriginComp>() is OriginComp foe &&
                 foe.enfeebleEnd<=PowerTick,
-            "drain" => target.RaceProps.IsFlesh && InSight(Caster,target,1.5f),
-            "blight" => target.RaceProps.IsFlesh && InSight(Caster,target,18),
+            "drain" => target.RaceProps.IsFlesh,
+            "blight" => target.RaceProps.IsFlesh,
             _ => false
         };
     }

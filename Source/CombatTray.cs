@@ -280,7 +280,7 @@ internal sealed class CombatTray : Window
         if(list.Length==0)Label(new(0,y,w,30),book?"Prepare spells in the Spellbook.":"No actions available.",Style.Muted);
         else Actions(new Rect(0,y,w,end-y),list);
         if(settings!=null)Settings(settings,w,end);
-        else Label(new(0,h-22,w,22),"Left-click to use   ·   Right-click for automation",Style.Muted,TextAnchor.MiddleCenter);
+        else Label(new(0,h-22,w,22),"Left-click to use   ·   Right-click for automation or rituals",Style.Muted,TextAnchor.MiddleCenter);
     }
 
     static int SpellRank(CombatAction action)=>action.Id switch
@@ -319,7 +319,7 @@ internal sealed class CombatTray : Window
                 FeatureArt.Draw(action.Icon,r.x+3,r.y+6,icon,ready?1:.58f);
                 float x=r.x+icon+8,w=r.xMax-x;
                 Label(new(x,y,w,expanded?24:20),action.Name,ready?Light:Style.Muted);
-                string policy=action.CanAuto?"Auto "+owner.Mode(action.Id):"Manual";
+                string policy=action.RitualCast!=null?"Right-click · Ritual":action.CanAuto?"Auto "+owner.Mode(action.Id):"Manual";
                 if(action.CanReserve && owner.Reserve(action.Id))policy+=" · Reserve";
                 Label(new(x,y+(expanded?23:19),expanded?w*.58f:w,expanded?23:20),action.Count,Gold);
                 if(expanded)
@@ -338,7 +338,8 @@ internal sealed class CombatTray : Window
                 if(hover && Event.current.type==EventType.MouseDown && Event.current.button==1)
                 {
                     Event.current.Use();
-                    if(action.CanAuto)EditPolicy(action.Id);
+                    if(action.RitualCast!=null)action.RitualCast();
+                    else if(action.CanAuto)EditPolicy(action.Id);
                     break;
                 }
                 if(Event.current.button==0 && Widgets.ButtonInvisible(r) && ready){action.Use?.Invoke();break;}

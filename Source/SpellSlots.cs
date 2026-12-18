@@ -82,7 +82,7 @@ public sealed partial class OriginComp
         return rank < 1 || rank > row.Length ? 0 : row[rank-1]-'0';
     }
     internal int SlotsLeft(int rank) => rank is <1 or >9 ? 0 :
-        Math.Max(0, Capacity(rank) - (spells?.used[rank] ?? 0) - (spells?.rank == rank ? 1 : 0));
+        Math.Max(0, Capacity(rank) - (spells?.used[rank] ?? 0) - (spells?.rank == rank && !Ritual(spells.cast,rank) ? 1 : 0));
 
     public int MaxSlots => CountSlots(true);
     public int Slots => CountSlots(false);

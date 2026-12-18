@@ -24,7 +24,8 @@ public sealed partial class OriginComp
         "trueReturn"=>true,
         _=>false
     };
-    bool ReturnTarget(string id,Corpse body)
+    bool ReturnTarget(string id,Corpse body)=>ReturnCandidate(id,body) && InCastPosition(id,body);
+    bool ReturnCandidate(string id,Corpse body)
     {
         if(body==null || body is UnnaturalCorpse || !body.Spawned || body.Map!=Caster.Map ||
             body.Position.Fogged(body.Map) || body.InnerPawn is not Pawn p || p.Discarded || !p.Dead ||
@@ -36,9 +37,7 @@ public sealed partial class OriginComp
         }else if(id=="repose"){
             if(repose==null || !repose.Bound && body.GetRotStage()==RotStage.Dessicated)return false;
         }else if(!WithinReturnWindow(id,PowerTick-body.timeOfDeath-(repose?.Elapsed(PowerTick)??0),body.GetRotStage()))return false;
-        return body.Position==Caster.Position ||
-            Caster.Position.InHorDistOf(body.Position,id=="revivify"?6f:1.5f) &&
-            GenSight.LineOfSight(Caster.Position,body.Position,Caster.Map,true);
+        return true;
     }
 
     // Core's broad restoration can strip unrelated conditions. Plan only natural
@@ -78,8 +77,8 @@ public sealed partial class OriginComp
         Find.Targeter.BeginTargeting(new TargetingParameters{
             canTargetPawns=false,canTargetBuildings=false,canTargetItems=true,
             canTargetCorpses=true,onlyTargetCorpses=true,
-            validator=t=>ReturnTarget(id,t.Thing as Corpse)
-        },t=>BeginReturn(id,rank,t.Thing as Corpse));
+            validator=t=>ManualTarget(id,t.Thing)
+        },t=>OrderCast(id,rank,t.Thing));
     }
     bool BeginReturn(string id,int rank,Corpse body)
     {
@@ -90,9 +89,9 @@ public sealed partial class OriginComp
         }
         var s=Ledger;
         s.cast=id;s.rank=rank;s.body=body;s.target=null;
-        s.release=PowerTick+Warmup(id);s.origin=Caster.Position;
+        s.release=PowerTick+Warmup(id,rank);s.origin=Caster.Position;
         s.automatic=s.hostile=s.weaving=false;
-        Caster.stances.SetStance(new SpellWarmup(Warmup(id),Caster));
+        Caster.stances.SetStance(new SpellWarmup(Warmup(id,rank),Caster));
         Cue(BattleCue.Grace);
         return true;
     }
@@ -135,6 +134,7 @@ public sealed partial class OriginComp
             }
         }
         if(!revived)return false;
+        PayMaterial(id);
         ApparelCare.ClearTaint(p);
         PaySlot(rank);
         (divineReady??=new())[id]=PowerTick+360;

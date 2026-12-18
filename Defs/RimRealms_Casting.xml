@@ -1,0 +1,9 @@
+<Defs>
+  <JobDef>
+    <defName>RimRealms_CastApproach</defName>
+    <driverClass>RimDND.CastApproachDriver</driverClass>
+    <reportString>Moving to cast on TargetB.</reportString>
+    <suspendable>false</suspendable>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+  </JobDef>
+</Defs>
