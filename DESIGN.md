@@ -28,7 +28,7 @@ Neutral base keeps attribute effects at vanilla baseline before earned bonuses. 
 
 ## Skills are what pawns do
 
-Keep the twelve vanilla skills, their XP, passions, restrictions and job outcomes. A passion is the game's existing way to represent enthusiasm and rapid learning. A minor or major flame can serve as shorthand for specialization in the character sheet. Neither grants a second numerical bonus. Class features can improve a named outcome directly without changing the flame. An accomplished doctor with no passion retains their skill.
+Keep the twelve vanilla skills, their XP, passions, restrictions and job outcomes on the vanilla Bio tab. RimDND's sheet shows the stats that abilities change and their current values. Passions continue to affect vanilla learning and grant no extra RimDND bonus. Class features can improve a named outcome directly without changing the flame. An accomplished doctor with no passion retains their skill.
 
 Use the pawn info card as the design checklist. Start with an outcome the game already resolves, identify the attributes that matter, and preserve existing skill contributions. A single attribute can feed many outcomes. A single job can use several attributes. There is no list of extra RPG skills to train or roll.
 

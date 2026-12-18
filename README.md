@@ -4,7 +4,8 @@ RimWorld 1.7.5041, Core only. Enable **RimDND — Attributes** in Mods, restart,
 
 - Select an ability to see the stat changes it contributes to. Shared effects show the combined adjustment from all relevant abilities. Hover a row for the source and formula. Accuracy ratings feed RimWorld's own probability curves. Percentage points (pp) modify a threshold directly.
 - **Origins** shows the natural roll and background contributions, capped at +3 per score. Adult backgrounds can be added later. An existing pawn gets an origin on first use. Scores are saved with the pawn.
-- **Skills** shows RimWorld's own levels, passions and work restrictions. This build has no class selection, spellcasting or leveling yet.
+- **All effects** lists the stats touched by the six abilities. Change shows the combined attribute adjustment before vanilla limits. Current shows the in-game value including other modifiers. Green means beneficial, red means detrimental. For example, less time between attacks is beneficial. Vanilla skills and passions remain on the Bio tab.
+- Click an origin row to jump to its ability. This build has no class selection, spellcasting or leveling yet.
 - **Options → Mod settings → RimDND** offers Living world, Neutral (all 10s) and Classes only (fully inactive in this build). The exclusion field accepts comma-separated race ThingDef names. Mode changes preserve origins.
 
 Humanlike pawns use the same starting distribution regardless of faction. Core animals use species templates and individual variation. Their ordinary stat changes are measured against their own template. Unmapped nonhuman creatures default to neutral. The interface currently uses English labels alongside localized vanilla names.
@@ -13,9 +14,9 @@ Humanlike pawns use the same starting distribution regardless of faction. Core a
 
 ![Strength and combined effects](Screenshots/Strength.png)
 
-[Dexterity](Screenshots/Dexterity.png) · [Origins](Screenshots/Origins.png) · [Skills](Screenshots/Skills.png)
+[Dexterity](Screenshots/Dexterity.png) · [Origins](Screenshots/Origins.png) · [All effects](Screenshots/AllEffects.png) · [Animal origins](Screenshots/Animal.png)
 
-The development build supports `-rimdndscreens` with a dedicated test profile containing an autostart colony. It pauses the simulation, selects a colonist, captures four PNGs to the profile directory and exits. This flag has no effect in the release build.
+The development build supports `-rimdndscreens` with a dedicated test profile containing an autostart colony. It pauses the simulation, selects a colonist, captures four PNGs and an optional animal sheet in the profile directory, then exits. This flag has no effect in the release build.
 
 ## Build and verify
 

@@ -39,7 +39,20 @@ public sealed class GameProbe : GameComponent
             typeof(AttributeTab).GetField("page",flags).SetValue(sheet,frame==36 ? 1 : frame==56 ? 2 : 0);
             if (frame==76) typeof(AttributeTab).GetField("index",flags).SetValue(sheet,1);
         }
-        string name = frame switch { 30=>"Strength",50=>"Origins",70=>"Skills",90=>"Dexterity",_=>null };
+        if(frame==100)
+        {
+            var animal=Find.CurrentMap.mapPawns.AllPawnsSpawned.FirstOrDefault(p=>p.RaceProps.Animal);
+            if(animal!=null)
+            {
+                Find.Selector.ClearSelection();
+                Find.Selector.Select(animal);
+                sheet=(AttributeTab)InspectPaneUtility.OpenTab(typeof(AttributeTab));
+                typeof(AttributeTab).GetField("page",System.Reflection.BindingFlags.NonPublic |
+                    System.Reflection.BindingFlags.Instance).SetValue(sheet,1);
+            }
+        }
+        string name = frame switch { 30=>"Strength",50=>"Origins",70=>"AllEffects",90=>"Dexterity",
+            120 when Find.Selector.SingleSelectedThing is Pawn p && p.RaceProps.Animal=>"Animal",_=>null };
         if(name!=null) UnityEngine.ScreenCapture.CaptureScreenshot(Path.Combine(GenFilePaths.SaveDataFolderPath,name+".png"));
         if(frame==155) UnityEngine.Application.Quit();
     }

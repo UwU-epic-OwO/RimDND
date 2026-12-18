@@ -10,171 +10,232 @@ namespace RimDND;
 public sealed class AttributeTab : ITab
 {
     static readonly string[] Names = {"Strength","Dexterity","Constitution","Intelligence","Wisdom","Charisma"};
-    static readonly Color Gold = new(0.97f,0.79f,0.46f);
-    static readonly Color Muted = new(0.70f,0.76f,0.81f);
-    static readonly Color Ink = new(0.085f,0.11f,0.135f,0.9f);
-    static readonly Color Selected = new(0.26f,0.23f,0.17f);
-    static readonly Color Light = new(0.94f,0.95f,0.96f);
+    static readonly string[] Pages = {"Abilities","Origins","All effects"};
+    static readonly Color Gold = new(0.99f,0.82f,0.51f), Bronze = new(0.55f,0.43f,0.27f),
+        Muted = new(0.70f,0.76f,0.8f), Ink = new(0.078f,0.10f,0.12f), Panel = new(0.116f,0.147f,0.17f),
+        Selected = new(0.28f,0.235f,0.165f), Light = new(0.94f,0.93f,0.88f),
+        Good = new(0.51f,0.88f,0.65f), Bad = new(1f,0.58f,0.50f);
+    static readonly HashSet<string> LowerBetter = new() {
+        "AimingDelayFactor","IncomingDamageFactor","StaggerDurationFactor","PawnTrapSpringChance",
+        "FilthRate","RestFallRateFactor","MentalBreakThreshold","FoodPoisonChance",
+        "MeleeCooldownFactor","RangedCooldownFactor"
+    };
+    const TextAnchor Center=TextAnchor.MiddleCenter, Right=TextAnchor.MiddleRight;
+    const GameFont Large=GameFont.Medium;
     int index, pawnId, page;
     Vector2 scroll;
     public AttributeTab()
     {
-        labelKey = "RimDND_Attributes";
-        size = new Vector2(710, 464);
+        labelKey="RimDND_Attributes";
+        size=new Vector2(818,526);
     }
     public override bool IsVisible => SelThing is Pawn p && RimDndMod.Enabled(p) && p.GetComp<OriginComp>() != null;
     protected override void UpdateSize()
     {
-        size = new Vector2(Math.Min(710, UI.screenWidth - 28), Math.Min(464, Math.Max(326, PaneTopY - 48)));
+        size=new Vector2(Math.Min(818,UI.screenWidth-28),Math.Min(526,Math.Max(326,PaneTopY-48)));
     }
-    static void Label(float x, float y, float w, float h, string text, Color color,
-        TextAnchor anchor = TextAnchor.MiddleLeft, GameFont font = GameFont.Small)
+    static void Label(float x,float y,float w,float h,string text,Color color,
+        TextAnchor anchor=TextAnchor.MiddleLeft,GameFont font=GameFont.Small)
     {
-        Text.Anchor = anchor;
-        Text.Font = font;
-        GUI.color = color;
-        Widgets.Label(new Rect(x,y,w,h), text);
-        GUI.color = Color.white;
+        Text.Anchor=anchor;
+        Text.Font=font;
+        GUI.color=color;
+        Widgets.Label(new Rect(x,y,w,h),text.Truncate(w));
+        GUI.color=Color.white;
     }
     static string Signed(int n) => n.ToString("+0;-0;0");
+    static void Bar(float x,float y,float w,float h,Color c) => Widgets.DrawBoxSolid(new Rect(x,y,w,h),c);
+    static void Rule(float x,float y,float w)
+    {
+        Bar(x,y,w,1,Bronze);
+        Bar(x+w/2-5,y-1,10,3,Bronze);
+        Bar(x+w/2-2,y-2,4,5,Gold);
+    }
+    void Header(Pawn p, float w)
+    {
+        Bar(12,10,w-41,70,Ink);
+        Bar(16,13,64,64,Bronze);
+        Bar(17,14,62,62,Panel);
+        float zoom=p.RaceProps.Humanlike ? 1.48f :
+            Math.Clamp(1.25f/MathF.Sqrt(Math.Max(0.1f,p.BodySize)),0.85f,2.45f);
+        GUI.DrawTexture(new Rect(18,15,60,60),PortraitsCache.Get(p,new Vector2(96,96),Rot4.South,cameraZoom:zoom));
+        float tabs=w-346;
+        string role=p.story?.Adulthood?.TitleCapFor(p.gender) ?? p.story?.Childhood?.TitleCapFor(p.gender) ?? p.def.LabelCap.ToString();
+        Label(94,14,tabs-98,32,p.LabelShortCap.ToString(),Gold,TextAnchor.MiddleLeft,Large);
+        int age=p.ageTracker.AgeBiologicalYears;
+        string years=age==0 ? "Under a year" : age==1 ? "1 year" : age+" years";
+        Label(95,46,tabs-98,24,role+"   ·   "+years,Muted);
+        for(int i=0;i<Pages.Length;i++)
+        {
+            Rect r=new(tabs+i*102,27,98,36);
+            if(page==i)
+            {
+                Widgets.DrawBoxSolid(r,Selected);
+                Bar(r.x,r.yMax-2,r.width,2,Gold);
+            }
+            Widgets.DrawHighlightIfMouseover(r);
+            Label(r.x,r.y,r.width,r.height,Pages[i],page==i ? Gold : Muted,Center);
+            if(Widgets.ButtonInvisible(r)){ page=i; scroll=Vector2.zero; }
+        }
+        Rule(12,80,w-24);
+    }
     protected override void FillTab()
     {
-        if (SelThing is not Pawn p || p.GetComp<OriginComp>()?.Read() is not Block b) return;
-        if (pawnId != p.thingIDNumber)
-        {
-            scroll = Vector2.zero;
-            pawnId = p.thingIDNumber;
-            if (p.skills == null && page == 2) page = 0;
-        }
-        var oldFont = Text.Font;
-        var oldAnchor = Text.Anchor;
-        bool wrap = Text.WordWrap;
-        var oldColor = GUI.color;
-        Text.WordWrap = false;
+        if(SelThing is not Pawn pawn || pawn.GetComp<OriginComp>()?.Read() is not Block b) return;
+        if(pawnId!=pawn.thingIDNumber){scroll=Vector2.zero; pawnId=pawn.thingIDNumber;}
+        var font=Text.Font;
+        var anchor=Text.Anchor;
+        bool wrap=Text.WordWrap;
+        var color=GUI.color;
+        Text.WordWrap=false;
+        GUI.color=Color.white;
         try
         {
-            float w = size.x, h = size.y;
-            Label(16,9,w-315,32,p.LabelShortCap.ToString(),Gold,TextAnchor.MiddleLeft,GameFont.Medium);
-            string[] pages = { "Effects", "Origins", "Skills" };
-            for (int i = 0; i < (p.skills == null ? 2 : 3); i++)
+            Header(pawn,size.x);
+            Rect body=new(14,89,size.x-28,size.y-103);
+            if(page==1) OriginsPanel(body,pawn,b);
+            else if(page==2) EffectsPanel(body,pawn,b,true);
+            else
             {
-                Rect r = new(w-306+i*91,10,88,30);
-                if (page == i) Widgets.DrawBoxSolid(r,Selected);
-                Widgets.DrawHighlightIfMouseover(r);
-                Label(r.x,r.y,r.width,r.height,pages[i],page == i ? Gold : Muted,TextAnchor.MiddleCenter);
-                if (Widgets.ButtonInvisible(r)) { page=i; scroll=Vector2.zero; }
+                Abilities(body,b);
+                EffectsPanel(new Rect(274,body.y,body.width-260,body.height),pawn,b,false);
             }
-            Widgets.DrawLineHorizontal(14,48,w-28);
-            Label(23,51,110,26,"Ability",Muted);
-            Label(135,51,47,26,"Score",Muted,TextAnchor.MiddleCenter);
-            Label(182,51,42,26,"Mod",Muted,TextAnchor.MiddleCenter);
-            float stride=(h-94)/6;
-            for (int i=0;i<6;i++)
-            {
-                Rect row=new(14,78+i*stride,214,stride-4);
-                bool active = i==index && page==0;
-                Widgets.DrawBoxSolid(row,active ? Selected : Ink);
-                if (active) Widgets.DrawBoxSolid(new Rect(row.x,row.y,3,row.height),Gold);
-                Widgets.DrawHighlightIfMouseover(row);
-                Label(25,row.y,114,row.height,Names[i],active ? Gold : Light);
-                Label(139,row.y,43,row.height,b.Scores[i].ToString(),Light,TextAnchor.MiddleCenter,GameFont.Medium);
-                Label(182,row.y,42,row.height,Signed(Effects.Mod(b.Scores[i])),Gold,TextAnchor.MiddleCenter);
-                TooltipHandler.TipRegion(row,"View "+Names[i]+" effects. Modifier = floor((score − 10) / 2).");
-                if (Widgets.ButtonInvisible(row)) { index=i; page=0; scroll=Vector2.zero; }
-            }
-            Rect body = new(244,58,w-258,h-74);
-            if (page==1) OriginsPanel(body,p,b);
-            else if (page==2 && p.skills!=null) SkillsPanel(body,p);
-            else EffectsPanel(body,b,p);
         }
-        finally { GUI.color=oldColor; Text.Font=oldFont; Text.Anchor=oldAnchor; Text.WordWrap=wrap; }
+        finally { GUI.color=color; Text.Font=font; Text.Anchor=anchor; Text.WordWrap=wrap; }
     }
-    void EffectsPanel(Rect box, Block b, Pawn pawn)
+    void Abilities(Rect r,Block b)
     {
-        Ability a=(Ability)index;
+        Label(24,r.y,110,26,"Ability",Muted);
+        Label(154,r.y,55,26,"Score",Muted,Center);
+        Label(206,r.y,50,26,"Mod",Muted,Center);
+        float stride=(r.height-32)/6;
+        for(int i=0;i<6;i++)
+        {
+            var row=new Rect(r.x,r.y+32+i*stride,244,stride-4);
+            bool selected=index==i;
+            Widgets.DrawBoxSolid(row,selected ? Selected : Panel);
+            if(selected) Bar(row.x,row.y,3,row.height,Gold);
+            Widgets.DrawHighlightIfMouseover(row);
+            float icon=Math.Min(30,row.height-6);
+            AbilityMarks.Draw(i,37-icon/2,row.center.y-icon/2,icon,selected ? Gold : new Color(.83f,.7f,.49f));
+            Label(60,row.y,94,row.height,Names[i],selected ? Gold : Light);
+            Label(154,row.y,55,row.height,b.Scores[i].ToString(),Light,Center,Large);
+            Bar(208,row.center.y-13,44,26,Ink);
+            Label(208,row.y,44,row.height,Signed(Effects.Mod(b.Scores[i])),Gold,Center);
+            TooltipHandler.TipRegion(row,Names[i]+" ("+(Ability)i+")\nModifier = floor((score − 10) / 2).");
+            if(Widgets.ButtonInvisible(row)){index=i;scroll=Vector2.zero;}
+        }
+    }
+
+    void EffectsPanel(Rect r,Pawn pawn,Block b,bool all)
+    {
+        var a=(Ability)index;
         int score=b.Scores[index], baseline=b.Baseline[index];
-        double u=Effects.Minor(score)-Effects.Minor(baseline);
-        int m=Effects.Mod(score)-Effects.Mod(baseline);
-        Label(box.x,box.y,box.width,28, Names[index]+"   /   "+b.Kind+" "+b.Base[index]+
-            (b.Kind=="Species" ? "   •   Species base "+baseline : "   •   Background "+Signed(score-b.Base[index])),Gold);
-        Label(box.x+8,box.y+26,box.width-220,22,"Stat",Muted);
-        Label(box.x+box.width-233,box.y+26,112,22,"Sources",Muted,TextAnchor.MiddleCenter);
-        Label(box.x+box.width-124,box.y+26,98,22,"Combined",Muted,TextAnchor.MiddleRight);
-        var list=Registry.Stats.Where(k=>Effects.All[k.Key].Uses(a) &&
+        string summary=b.Kind switch {
+            "Natural"=>"Base "+b.Base[index]+"   /   Background "+Signed(score-b.Base[index]),
+            "Species"=>"Species "+baseline+"   /   Individual "+Signed(score-baseline),
+            _=>b.Kind
+        };
+        Label(r.x+5,r.y,180,31,all?"All effects":Names[index],Gold,TextAnchor.MiddleLeft,Large);
+        Label(r.x+182,r.y,r.width-192,31,all?"Combined changes from all six abilities":summary,Muted,Right);
+        float width=r.width-18;
+        float source=width-302, change=width-194, current=width-94;
+        Label(r.x+8,r.y+32,source-10,26,"Stat",Muted);
+        Label(r.x+source,r.y+32,106,26,"Sources",Muted,Center);
+        Label(r.x+change,r.y+32,94,26,"Change",Muted,Right);
+        Label(r.x+current,r.y+32,86,26,"Current",Muted,Right);
+        TooltipHandler.TipRegion(new Rect(r.x+change,r.y+32,186,26),
+            "Change combines all contributing abilities. Current is the final RimWorld stat, including other modifiers and limits.");
+        var list=Registry.Stats.Where(k=>(all || Effects.All[k.Key].Uses(a)) &&
             (!pawn.RaceProps.Animal || k.Value.showOnAnimals)).ToList();
-        float width=box.width-18;
-        Widgets.BeginScrollView(new Rect(box.x,box.y+56,box.width,box.height-56),ref scroll,new Rect(0,0,width,64+list.Count*30));
+        var view=new Rect(r.x,r.y+60,r.width,r.height-60);
+        const int step=30;
+        Widgets.BeginScrollView(view,ref scroll,new Rect(0,0,width,64+list.Count*step));
         try
         {
             float y=0;
-            for (int track=0;track<2;track++)
+            for(int track=0;track<2;track++)
             {
                 bool major=track==0;
-                string caption=major ? "Major   /   Modifier "+Signed(m) : "Minor   /   Point weight "+u.ToString("+0.##;-0.##;0");
-                Label(4,y,width-8,30,caption,Gold);
-                y+=30;
+                if(!list.Any(k=>Effects.All[k.Key].Major==major)) continue;
+                string caption=major ? "Major effects" : "Minor effects";
+                Label(7,y,120,32,caption,Gold);
+                Bar(120,y+16,width-260,1,Bronze);
+                Label(width-140,y,132,32,major ? "Every two points" : "Every point",Muted,Right);
+                y+=32;
                 foreach(var item in list)
                 {
                     var e=Effects.All[item.Key];
                     if(e.Major!=major) continue;
-                    var r=new Rect(0,y,width,28);
-                    Widgets.DrawBoxSolid(r,Ink);
-                    Widgets.DrawHighlightIfMouseover(r);
-                    Label(8,y,width-219,28,item.Value.LabelCap.ToString(),Light);
-                    Label(width-215,y,112,28,e.Sources(),Muted,TextAnchor.MiddleCenter);
-                    bool disabled=item.Value.Worker.IsDisabledFor(pawn);
-                    Label(width-116,y,108,28,disabled ? "Disabled" : e.Format(e.Value(b.Scores,b.Baseline)),disabled ? Muted : Gold,TextAnchor.MiddleRight);
-                    TooltipHandler.TipRegion(r,item.Value.LabelCap+"\n"+item.Value.description+"\n\n"+e.Sources()+
-                        "\n"+a+"   "+e.Describe(a)+"\nU = point weight. M = ability modifier. pp = percentage points.\nRatings apply before the vanilla curve.");
-                    y+=30;
+                    var row=new Rect(0,y,width,step-2);
+                    y+=step;
+                    if(row.yMax<scroll.y || row.y>scroll.y+view.height) continue;
+                    var stat=item.Value;
+                    bool off=stat.Worker.IsDisabledFor(pawn);
+                    double value=e.Value(b.Scores,b.Baseline);
+                    double gain=(value-(e.Offset?0:1))*(LowerBetter.Contains(item.Key)?-1:1);
+                    Color tint=off || Math.Abs(gain)<0.000001 ? Muted : gain>0 ? Good : Bad;
+                    Widgets.DrawBoxSolid(row,Panel);
+                    Widgets.DrawHighlightIfMouseover(row);
+                    Label(8,row.y,source-10,row.height,stat.LabelCap.ToString(),off ? Muted : Light);
+                    Label(source,row.y,106,row.height,e.Sources(),Muted,Center);
+                    Label(change,row.y,94,row.height,off?"—":e.Format(value),tint,Right);
+                    Label(current,row.y,86,row.height,off?"Disabled":stat.Worker.ValueToStringFor(pawn),off ? Muted : Light,Right);
+                    if(Mouse.IsOver(row))
+                    {
+                        string tip=stat.LabelCap+"\n"+stat.description+"\n";
+                        for(int i=0;i<6;i++) if(e.Uses((Ability)i))
+                        {
+                            double weight=major ? Effects.Mod(b.Scores[i])-Effects.Mod(b.Baseline[i]) :
+                                Effects.Minor(b.Scores[i])-Effects.Minor(b.Baseline[i]);
+                            tip+="\n"+(Ability)i+"   "+e.Describe((Ability)i)+"   ("+(major?"M":"U")+" = "+weight.ToString("0.##")+")";
+                        }
+                        tip+="\n\nU = point weight. M = modifier. pp = percentage points.\nRatings apply before the vanilla curve.";
+                        TooltipHandler.TipRegion(row,tip);
+                    }
                 }
             }
         }
         finally { Widgets.EndScrollView(); }
     }
-    static void OriginsPanel(Rect box,Pawn p,Block b)
+
+    void OriginsPanel(Rect r,Pawn pawn,Block b)
     {
-        float step=(box.width-50)/4;
-        string[] heads={"Base","Child","Adult","Total"};
-        for(int j=0;j<4;j++) Label(box.x+50+j*step,box.y,step,24,heads[j],Muted,TextAnchor.MiddleCenter);
-        float stride=Math.Min(38,(box.height-102)/6);
+        bool human=b.Kind=="Natural";
+        string[] heads=human ? new[]{"Base","Childhood","Adulthood","Score","Modifier"} :
+            new[]{"Baseline","Variation","Score","Modifier"};
+        float step=(r.width-187)/heads.Length;
+        Label(r.x+13,r.y,164,29,"Ability",Muted);
+        for(int j=0;j<heads.Length;j++) Label(r.x+187+j*step,r.y,step,29,heads[j],Muted,Center);
+        float stride=Math.Min(51,(r.height-100)/6);
         for(int i=0;i<6;i++)
         {
-            float y=box.y+26+i*stride;
-            Widgets.DrawBoxSolid(new Rect(box.x,y,box.width,stride-2),Ink);
-            Label(box.x+6,y,44,stride,((Ability)i).ToString(),Gold);
-            string[] cols={b.Base[i].ToString(),Signed(b.Child[i]),Signed(b.Adult[i]),b.Scores[i].ToString()};
-            for(int j=0;j<4;j++) Label(box.x+50+j*step,y,step,stride,cols[j],j==3 ? Gold : Light,TextAnchor.MiddleCenter);
-        }
-        float foot=box.y+30+6*stride;
-        if (b.Kind=="Natural")
-        {
-            Label(box.x,foot,box.width,23,"Childhood    "+(p.story?.Childhood?.TitleCapFor(p.gender) ?? "—"),Light);
-            Label(box.x,foot+23,box.width,23,"Adulthood    "+(p.story?.Adulthood?.TitleCapFor(p.gender) ?? "—"),Light);
-            Label(box.x,foot+46,box.width,23,"Combined background bonus caps at +3 per ability.",Muted);
-        }
-        else Label(box.x,foot,box.width,24,b.Kind=="Species" ? "Effects use variation from this species’ normal scores." : b.Kind+"   •   No attribute adjustments",Muted);
-    }
-    void SkillsPanel(Rect box,Pawn p)
-    {
-        float width=box.width-18;
-        Label(box.x+8,box.y,width-160,26,"Skill",Gold);
-        Label(box.x+width-150,box.y,42,26,"Level",Gold,TextAnchor.MiddleCenter);
-        Label(box.x+width-102,box.y,94,26,"Passion",Gold,TextAnchor.MiddleRight);
-        float stride=Math.Clamp((float)Math.Floor((box.height-32)/Math.Max(1,p.skills.skills.Count)),26,30);
-        Widgets.BeginScrollView(new Rect(box.x,box.y+32,box.width,box.height-32),ref scroll,new Rect(0,0,width,p.skills.skills.Count*stride));
-        try
-        {
-            float y=0;
-            foreach(var skill in p.skills.skills)
+            Rect row=new(r.x,r.y+31+i*stride,r.width,stride-3);
+            Widgets.DrawBoxSolid(row,Panel);
+            Widgets.DrawHighlightIfMouseover(row);
+            float icon=Math.Min(26,row.height-3);
+            AbilityMarks.Draw(i,row.x+14,row.center.y-icon/2,icon,Gold);
+            Label(row.x+54,row.y,130,row.height,Names[i],Light);
+            int[] values=human ? new[]{b.Base[i],b.Child[i],b.Adult[i],b.Scores[i],Effects.Mod(b.Scores[i])} :
+                new[]{b.Baseline[i],b.Scores[i]-b.Baseline[i],b.Scores[i],Effects.Mod(b.Scores[i])};
+            for(int j=0;j<values.Length;j++)
             {
-                Widgets.DrawBoxSolid(new Rect(0,y,width,stride-2),Ink);
-                Label(8,y,width-160,stride,skill.def.LabelCap.ToString(),Light);
-                Label(width-150,y,42,stride,skill.TotallyDisabled ? "—" : skill.Level.ToString(),Gold,TextAnchor.MiddleCenter);
-                Label(width-102,y,94,stride,skill.TotallyDisabled ? "Disabled" : skill.passion.ToString(),Muted,TextAnchor.MiddleRight);
-                y+=stride;
+                bool total=j==values.Length-2;
+                int v=values[j];
+                string text=total || j==0 ? v.ToString() : v==0 && j<values.Length-1 ? "—" : Signed(v);
+                Label(row.x+187+j*step,row.y,step,row.height,text,total ? Gold : j==0 || j==values.Length-1 ? Light :
+                    v>0 ? Good : v<0 ? Bad : Muted,Center,total ? Large : GameFont.Small);
             }
+            if(Widgets.ButtonInvisible(row)){index=i;page=0;scroll=Vector2.zero;}
         }
-        finally { Widgets.EndScrollView(); }
+        float foot=r.y+33+6*stride;
+        Rule(r.x,foot,r.width);
+        if(human)
+        {
+            Label(r.x+8,foot+4,r.width/2-10,27,"Childhood   /   "+(pawn.story?.Childhood?.TitleCapFor(pawn.gender) ?? "—"),Gold);
+            Label(r.center.x,foot+4,r.width/2-8,27,"Adulthood   /   "+(pawn.story?.Adulthood?.TitleCapFor(pawn.gender) ?? "—"),Gold);
+            Label(r.x+8,foot+31,r.width-16,27,"Childhood and adulthood together can add up to 3 points per ability.",Muted);
+        }
+        else Label(r.x+8,foot+6,r.width-16,25,b.Kind=="Species" ? "Effects use variation from this species’ normal scores." : b.Kind+"   •   No attribute adjustments",Muted);
     }
 }
