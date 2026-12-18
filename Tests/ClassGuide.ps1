@@ -98,11 +98,33 @@ foreach ($level in 1..10) {
     Write-GuideLine "| $($columns -join ' | ') |"
 }
 Write-GuideLine
+Write-GuideLine '## Hit points and damage resistance'
+Write-GuideLine
+Write-GuideLine 'Your first character level grants the full hit die of your starting class. Every later level grants half the die of the class you just advanced, plus 1. Switching classes never grants another full die. Constitution affects stats separately.'
+Write-GuideLine
+Write-GuideLine '| Classes | Hit die | Starting HP | HP per later level |'
+Write-GuideLine '|---|---:|---:|---:|'
+foreach ($group in ($paths | Group-Object { [RimDND.Progression]::Die($_) } | Sort-Object { [int]$_.Name } -Descending)) {
+    $die = [int]$group.Name
+    Write-GuideLine "| $($group.Group -join ', ') | d$die | $die | +$($die/2+1) |"
+}
+Write-GuideLine
+Write-GuideLine 'Hit points reduce the incoming damage factor in RimWorld. They do not deplete when you take a hit. Resistance is **HP ÷ (50 + HP)** and combines multiplicatively with other damage modifiers.'
+Write-GuideLine
+Write-GuideLine 'A Fighter who takes two Wizard levels gains 10 + 4 + 4 = 18 HP. That reduces incoming damage by about 26.5%. With the Defense fighting style, a 20-damage hit becomes 20 × 50/68 × 0.95 ≈ 14 damage before other modifiers.'
+Write-GuideLine
 Write-GuideLine '## Proficiency and expertise'
 Write-GuideLine
-Write-GuideLine 'Choose one proficiency at rank 1 of your first class and rank 3 of each later class. If you already know every proficiency offered, skip the choice. The bonus rises to 2×, 3×, 4× and 5× at ranks 5, 9, 13 and 17 in the class that granted it. Training bonuses to the same stat add together before applying the multiplier.'
+Write-GuideLine 'Choose one proficiency at rank 1 of your first class and rank 3 of each later class. If you already know every proficiency offered, skip the choice. All proficiencies use **total character level**, including those you just learned. Training bonuses to the same stat add together before applying the multiplier.'
 Write-GuideLine
-Write-GuideLine '**Expertise** doubles one known proficiency, including one just learned. You can take expertise in each proficiency once. If no eligible option remains, that choice is skipped. For example, a Fighter who chose Athletics gains +10% carrying capacity from it at rank 5. Taking Rogue 1 and choosing Athletics expertise raises that bonus to +20%. Later changes still follow Fighter rank.'
+Write-GuideLine '| Character level | Proficient | Expert |'
+Write-GuideLine '|---|---:|---:|'
+foreach ($first in 1,5,9,13,17) {
+    $multiplier = [RimDND.Progression]::Tier($first)
+    Write-GuideLine "| $first–$($first+3) | ×$multiplier | ×$($multiplier*2) |"
+}
+Write-GuideLine
+Write-GuideLine '**Expertise** doubles one known proficiency, including one just learned. You can take expertise in each proficiency once. If no eligible option remains, that choice is skipped. For example, Fighter 4 grants +5% carrying capacity from Athletics. Taking Rogue 1 brings the character to level 5, raising Athletics to +10%. Choosing Athletics expertise doubles that to +20%.'
 Write-GuideLine
 Write-GuideLine 'When loading an older save, duplicate training changes to an available proficiency and old expertise choices move to eligible proficiencies.'
 Write-GuideLine
@@ -140,7 +162,6 @@ foreach ($path in $paths) {
                 if ($rank -eq 3) { $row.Add("**Choose a subclass** · $($options -join ', ')") }
                 if ([RimDND.Progression]::ASI($path,$rank)) { $row.Add('**Ability improvement** · +2 points') }
                 if ($rank -eq 19) { $row.Add('Reserved · Epic feat') }
-                if ($rank -in 5,9,13,17) { $row.Add("Proficiency ×$(1+($rank-1)/4)") }
                 if ($path -eq 'Fighter') {
                     if ($rank -eq 1) {
                         $row.Add('**Fighting Style** · choose one')

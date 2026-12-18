@@ -180,7 +180,7 @@ public sealed partial class ClassWindow : Window
     {
         string s=Selection(i,g);
         if(s=="")return cards[(int)g].text;
-        if(g==Gift.Training)return s+"\n"+Describe(s,Build.IsExpert(s)?2:1)+"\n"+Scaling;
+        if(g==Gift.Training)return s+"\n"+Describe(s,Progression.Tier(i)*(Build.IsExpert(s)?2:1))+"\n"+Scaling;
         return s+"\n"+Describe(s);
     }
     static void TextAt(float x,float y,float w,float h,string s,Color color,TextAnchor anchor=TextAnchor.MiddleLeft,bool big=false)
@@ -213,13 +213,11 @@ public sealed partial class ClassWindow : Window
         }
         finally { Text.Font=font;Text.Anchor=anchor;GUI.color=color;Text.WordWrap=wrap; }
     }
-    const string Scaling="×2 at class rank 5, ×3 at 9, ×4 at 13, ×5 at 17.";
+    const string Scaling="×2 at character level 5, ×3 at 9, ×4 at 13, ×5 at 17.";
     string ExpertiseText(string name)
     {
-        var owner=Build.Classes.FirstOrDefault(c=>Build.Training(c)==name);
-        if(Build.Training(owner)!=name)owner=path;
-        int tier=Progression.Tier(Math.Max(1,Build.Rank(owner)));
-        return $"{owner} tier {tier}   ·   Double this proficiency.\n"+Describe(name,2*tier);
+        int tier=Progression.Tier(Math.Min(20,Next));
+        return $"Tier {tier}   ·   Double this proficiency.\n"+Describe(name,2*tier);
     }
     internal string Describe(string name,int multiplier=1)
     {

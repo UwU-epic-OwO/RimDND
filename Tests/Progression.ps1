@@ -18,8 +18,43 @@ function Restore-Progression($state) {
     Assert-Progression ($packed.StartsWith('3|')) 'Expected save version 3'
     $copy = [RimDND.Progression]::Unpack($packed)
     Assert-Progression ($copy.Pack() -ceq $packed -and $copy.Points -eq $state.Points) "Round trip failed for $packed"
+    Assert-Progression ($copy.HitPoints -eq $state.HitPoints -and $copy.HitResistance -eq $state.HitResistance) "Durability changed for $packed"
     return $copy
 }
+
+$dice = @{
+    Barbarian=12; Fighter=10; Paladin=10; Ranger=10
+    Bard=8; Cleric=8; Druid=8; Monk=8; Rogue=8; Warlock=8
+    Wizard=6; Sorcerer=6
+}
+function Assert-Durability($state, $hp, $context) {
+    Assert-Progression ($state.HitPoints -eq $hp) "Expected $hp HP at $context, got $($state.HitPoints)"
+    Assert-Progression ([Math]::Abs($state.HitResistance - $hp/(50.0+$hp)) -lt 1e-9) "Resistance at $context"
+    $factor = 50.0/(50+$hp)
+    if ($state.Style -eq 'Defense') { $factor *= 0.95 }
+    foreach ($class in $state.Classes) {
+        foreach ($feature in [RimDND.ClassCatalog]::For($class,$state.Subclass($class))) {
+            if ($feature.Rank -le $state.Rank($class) -and $feature.Changes.ContainsKey('IncomingDamageFactor')) {
+                $factor *= 1 + $feature.Changes['IncomingDamageFactor']/100.0
+            }
+        }
+        $training = $state.Training($class)
+        if ($training) {
+            $tier = [Math]::Ceiling($state.Level/4.0)
+            if ($state.IsExpert($training)) { $tier *= 2 }
+            Assert-Progression ($state.Multiplier($class) -eq $tier) "Character proficiency tier for $class at $context"
+        }
+    }
+    for ($i=1; $i -le $state.Level; $i++) {
+        $pick = $state.Pick($i)
+        if ($pick -and !$state.IsExpert($pick)) {
+            $bonuses = [RimDND.ClassCatalog]::Choice($pick).Changes
+            if ($bonuses.ContainsKey('IncomingDamageFactor')) { $factor *= 1 + $bonuses['IncomingDamageFactor']/100.0 }
+        }
+    }
+    Assert-Progression ([Math]::Abs($state.Factor('IncomingDamageFactor') - $factor) -lt 1e-8) "Damage multiplier at $context"
+}
+Assert-Durability ([RimDND.Progression]::new()) 0 'level zero'
 
 # Independent cumulative totals from the 2024 character advancement table.
 $thresholds = 0,0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000
@@ -43,6 +78,8 @@ $stats += [regex]::Matches((Get-Content "$source/Effects.cs" -Raw), '"(\w+)",\s*
 Assert-Progression ($paths.Length -eq 12) 'Expected twelve classes'
 $count = 0
 foreach ($path in $paths) {
+    $die = $dice[$path.ToString()]
+    Assert-Progression ([RimDND.Progression]::Die($path) -eq $die) "Hit die for $path"
     $options = [RimDND.ClassCatalog]::Options($path)
     Assert-Progression ($options.Count -eq 4 -and ($options | Sort-Object -Unique).Count -eq 4) "Subclass options for $path"
     $trainings = [RimDND.Progression]::Trainings($path)
@@ -108,6 +145,7 @@ foreach ($path in $paths) {
                 Assert-Progression ($state.Attacks -eq $attacks) "Attack count at $context"
             }
             $state = Restore-Progression $state
+            Assert-Durability $state ($die + ($rank-1)*($die/2+1)) $context
         }
         $state.XP = 100000
         Assert-Progression (!$state.CanTake($path)) "Missing cap for $option"
@@ -131,12 +169,16 @@ foreach ($path in $paths) {
 # Take every class once, then advance eight of them in reverse order.
 $state = [RimDND.Progression]::new()
 $state.XP = 355000
+$hp = 0
 foreach ($path in ($paths + $paths[11..4])) {
+    $die = $dice[$path.ToString()]
+    $hp += if (!$state.Level) { $die } else { $die/2+1 }
     $training = if (!$state.Level) { 'Athletics' } else { '' }
     $stance = if (!$state.Level) { $style } else { '' }
     $decision = $state.NextDecision($path,'',$training)
     $choice = if ($decision) { $decision.Options[0] } else { '' }
     Assert-Progression ($state.Take($path,$training,$stance,'',$choice)) "Multiclass failed on $path"
+    Assert-Durability $state $hp "multiclass level $($state.Level)"
 }
 $state = Restore-Progression $state
 Assert-Progression (@($state.Classes).Count -eq 12 -and !$state.Points -and $state.Level -eq 20 -and !$state.XP) 'Multiclass counts or total XP'
@@ -169,9 +211,18 @@ foreach ($mask in 0..63) {
     # Halfway from level 6 to 7 on the old 1050 XP cost becomes 4500 of 9000 XP.
     $old = [RimDND.Progression]::Unpack("1|525|$legacy|$style|Athletics|Scholarship")
     Assert-Progression ($old.Pack() -ceq $state.Pack()) "Legacy import $legacy"
+    $hp = if ($legacy.StartsWith('F')) { 34 } else { 32 }
+    Assert-Durability $old $hp "legacy $legacy"
 }
 
 $valid = $state.Pack()
+
+# Guide example. Defense multiplies the damage remaining after the HP reduction.
+$state = [RimDND.Progression]::new()
+$state.XP = 900
+Assert-Progression ($state.Take($fighter,'Athletics','Defense') -and $state.Take($wizard,'','') -and $state.Take($wizard,'','')) 'Fighter 1 / Wizard 2'
+Assert-Durability $state 18 'Defense with Wizard dip'
+Assert-Progression ([Math]::Abs($state.Factor('IncomingDamageFactor') - 0.95*50/68) -lt 1e-8) 'Defense and HP must multiply'
 
 # Expertise can apply to a proficiency gained on the same level.
 $rogue = [RimDND.PathClass]::Rogue
@@ -195,8 +246,8 @@ Assert-Progression (($state.NextDecision($rogue).Options -join ',') -ceq 'Diplom
 Assert-RejectedStep $state $rogue '' '' '' 'Athletics'
 Assert-Progression ($state.Take($rogue,'','','','Diplomacy')) 'Expertise in a different class proficiency'
 $state = Restore-Progression $state
-Assert-Progression ($state.IsExpert('Diplomacy') -and $state.Multiplier($bard) -eq 2 -and $state.Multiplier($rogue) -eq 4) 'Tier must follow granting class'
-Assert-Progression ([Math]::Abs($state.Factor('CarryingCapacity')-1.20) -lt 0.000001) 'Rogue Athletics bonus'
+Assert-Progression ($state.IsExpert('Diplomacy') -and $state.Multiplier($bard) -eq 6 -and $state.Multiplier($rogue) -eq 6) 'Tier must follow character level'
+Assert-Progression ([Math]::Abs($state.Factor('CarryingCapacity')-1.30) -lt 0.000001) 'Rogue Athletics bonus'
 $oldExpert = ($state.Pack() -replace '^3\|','2|' -replace '\|Athletics,,,,,,,,Diplomacy\|','|Tinkering,,Oratory,,,,,,Infiltration|')
 Assert-Progression ($oldExpert.Contains('Tinkering')) 'Invalid old expertise fixture'
 $migrated = [RimDND.Progression]::Unpack($oldExpert)
@@ -219,7 +270,7 @@ foreach ($path in $fighter, [RimDND.PathClass]::Barbarian) {
 }
 $state = Restore-Progression $state
 Assert-Progression ($state.Attacks -eq 2) 'Extra Attack stacked across classes'
-Assert-Progression ([Math]::Abs($state.Factor('CarryingCapacity') - 1.10*1.15) -lt 0.000001) 'Athletics and Champion'
+Assert-Progression ([Math]::Abs($state.Factor('CarryingCapacity') - 1.15*1.15) -lt 0.000001) 'Athletics and Champion'
 $duplicate = $state.Pack().Replace('Field Engineering','Athletics')
 $oldDuplicate = [RimDND.Progression]::Unpack(($duplicate -replace '^3\|\d+\|','2|705|'))
 Assert-Progression ($oldDuplicate.Level -eq 10 -and $oldDuplicate.Training('Barbarian') -ceq 'Field Engineering' -and $oldDuplicate.XP -eq 10500) 'Legacy duplicate or XP migration'
@@ -252,4 +303,4 @@ foreach ($bad in '', 'garbage', '1|9999999999999999999999|W|||Medicine', '1|-1|W
     $decoded = [RimDND.Progression]::Unpack($bad)
     Assert-Progression (!$decoded.Level -and !$decoded.XP) "Malformed save granted levels or XP from $bad"
 }
-"PASS: $count subclasses through level 20, 355000 XP, proficiency and expertise, ASI spending, 12 classes, $orders interleavings, save versions 1–3."
+"PASS: $count subclasses through level 20, 355000 XP, hit dice and damage factors, character proficiency and expertise, ASI spending, 12 classes, $orders interleavings, save versions 1–3."

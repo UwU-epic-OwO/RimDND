@@ -118,21 +118,15 @@ public sealed partial class ClassWindow
             }
             if(c==PathClass.Fighter && n==1)Choice(Gift.Style);
             int grant=c==order[1]?1:3;
-            string proficiency=Build.Training(c);
-            if(proficiency=="" && c==path && hasClass)proficiency=training;
-            bool exhausted=proficiency=="" && (Build.Rank(c)>=grant || Build.AvailableTrainings(c).Length==0);
             if(n==grant)
             {
-                if(exhausted)Add(FeatureArt.Training,"Training complete","All proficiencies offered by this class were already learned. No duplicate bonus.");
+                if(Build.Training(c)=="" && (Build.Rank(c)>=grant || Build.AvailableTrainings(c).Length==0))
+                    Add(FeatureArt.Training,"Training complete","All proficiencies offered by this class were already learned. No duplicate bonus.");
                 else Choice(Gift.Training);
             }
-            if(n is 5 or 9 or 13 or 17 && !exhausted)
-            {
-                int trainingTier=Progression.Tier(n);
-                bool expert=Build.IsExpert(proficiency) || (!earned && proficiency!="" && Decision?.Expertise==true && pick==proficiency);
-                string detail=proficiency==""?Scaling:proficiency+(expert?"   ·   Expertise":"")+"\n"+Describe(proficiency,trainingTier*(expert?2:1));
-                Add(FeatureArt.Training,"Training tier "+trainingTier,detail+"\nReplaces the previous tier.");
-            }
+            if(i is 5 or 9 or 13 or 17)
+                Add(FeatureArt.Training,"Proficiency ×"+Progression.Tier(i),
+                    $"Character level {i} improves every trained proficiency. Expertise doubles the new bonus. Future training starts at this tier.");
             var decision=ClassCatalog.PickAt(c,n,sub);
             if(decision!=null){
                 string selection=earned?Build.Pick(i):i==Next && path==c?pick:"";
@@ -171,7 +165,7 @@ public sealed partial class ClassWindow
             int tier=SpellTier(c,sub,n);
             if(tier>0)Add(FeatureArt.Slot,"Tier "+tier+" slots","Reserved until ranked spellcasting is implemented.",true);
             if(row.cells[n].Count==0)
-                Add(FeatureArt.Training,"Class practice","Continue progressing toward the next class milestone. No new independent benefit this rank.");
+                Add(FeatureArt.Armor,"Hit die d"+Progression.Die(c),$"+{Progression.HitGain(c,i)} HP toward damage resistance.");
         }
         return row;
     }

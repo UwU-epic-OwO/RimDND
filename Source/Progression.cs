@@ -154,8 +154,16 @@ namespace RimDND
             { "Performance", new() { {"SocialImpact", 6}, {"GlobalLearningFactor", 3} } }
         };
 
-        public static int Tier(int rank)=>rank<=0?0:1+(rank-1)/4;
-        public int Multiplier(PathClass path)=>Tier(Rank(path))*(IsExpert(Training(path))?2:1);
+        public static int Tier(int level)=>level<=0?0:1+(level-1)/4;
+        public int Multiplier(PathClass path)=>Tier(Level)*(IsExpert(Training(path))?2:1);
+        public static int Die(PathClass c)=>c switch {
+            Barbarian=>12, PathClass.Fighter or Paladin or Ranger=>10,
+            PathClass.Wizard or Sorcerer=>6, _=>8
+        };
+        public static int HitGain(PathClass c,int level)=>level==1?Die(c):Die(c)/2+1;
+        public int HitPoints {get;private set;}
+        public static double Resistance(int points)=>points/(50d+points);
+        public double HitResistance=>Resistance(HitPoints);
         public static string Describe(string choice,int multiplier=1)
         {
             Dictionary<string, int> entries;
@@ -170,6 +178,8 @@ namespace RimDND
         void Refresh()
         {
             factors.Clear();
+            HitPoints=0;
+            for(int i=1;i<=Level;i++)HitPoints+=HitGain(ClassAt(i),i);
             void Apply(string stat,int pct)=>factors[stat]=Factor(stat)*(1+pct/100d);
             var training=new Dictionary<string,int>();
             foreach(var c in Classes){
@@ -183,6 +193,7 @@ namespace RimDND
             foreach(var pick in picks)if(pick!="" && !IsExpert(pick))
                 foreach(var pair in ClassCatalog.Choice(pick).Changes)Apply(pair.Key,pair.Value);
             if(Style!="")foreach(var pair in bonuses[Style])Apply(pair.Key,pair.Value);
+            factors["IncomingDamageFactor"]=Factor("IncomingDamageFactor")*(1-HitResistance);
             foreach(string key in new[]{"MeleeCooldownFactor","RangedCooldownFactor"}) factors[key]=Factor(key)/Attacks;
         }
         public double Factor(string stat)=>factors.TryGetValue(stat,out double value)?value:1;
