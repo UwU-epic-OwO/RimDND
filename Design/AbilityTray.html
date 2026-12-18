@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RimDND · Ability tray interaction mockup</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#f3cf89;--mist:#a2c8c4;--line:#cfa36555;--glow:#398b8340}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#174344,#0c2025 48%,#070e12);color:#f2efdf;font:15px/1.45 system-ui,sans-serif}
+main{width:min(1050px,96%);margin:auto;padding:3vh 0}
+header,nav,.row,footer,.bar,.tile,.identity{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}
+header{padding:0 6px 15px}
+h1,h2{font:normal 28px Georgia,serif;color:var(--gold);margin:0}
+h2{font-size:24px}
+small,.muted{color:var(--mist)}
+.kicker{font-size:11px;letter-spacing:.19em;text-transform:uppercase;color:var(--gold)}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid transparent;background:none;padding:7px 11px;border-radius:5px}
+button:hover:not(:disabled),button:focus-visible{background:var(--glow);border-color:var(--line)}
+button:focus-visible{outline:2px solid var(--gold)}
+button:disabled{cursor:default;color:#a5afad}
+button[aria-pressed=true],button[aria-expanded=true],.gold{color:var(--gold)}
+nav button[aria-pressed=true]{background:linear-gradient(transparent,var(--glow));border-bottom:2px solid var(--gold)}
+.sheet{background:#102428 url('../Textures/RimDND/Moonrise.png') center/100% 100% no-repeat;padding:36px 46px;box-shadow:0 24px 60px #0006}
+.rule{height:1px;margin:13px 0;background:linear-gradient(90deg,transparent,#bd9a61 50%,transparent);position:relative}
+.rule:after{content:"";position:absolute;left:50%;top:-3px;width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+i{display:inline-block;width:45px;height:45px;flex:none;background:url('../Textures/RimDND/Features.png') no-repeat;background-size:400% 400%}
+i.class{background-image:url('../Textures/RimDND/Classes.png')}
+.identity i{width:64px;height:64px}
+.slot{padding:3px 8px;display:inline-block;border-left:1px solid var(--line)}
+.slot b{color:var(--gold)}
+.tray{display:grid;grid-template-columns:minmax(0,1fr) 262px;gap:23px;margin-top:12px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:8px}
+.tile{position:relative;background:linear-gradient(110deg,#051417ac,#0b232666);border-bottom:1px solid #7caea528;gap:0;border-radius:6px}
+.tile.active{background:linear-gradient(110deg,#27625f,#173e3d);box-shadow:inset 2px 0 var(--gold)}
+.tile button:first-child,.command{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:96px;line-height:1.3;gap:2px;font-weight:500}
+.tile small,.command small{font-size:12px}
+.tile.off i,.command.off i{filter:grayscale(.95);opacity:.6}
+.tile.off small,.warn{color:#e9bba1}
+.star{position:absolute;right:0;top:0;font-size:21px;padding:2px 8px;color:#abc4ba}
+aside{border-left:1px solid var(--line);padding-left:21px;display:flex;flex-direction:column;gap:10px}
+aside i{width:67px;height:67px}
+p{margin:0}
+.cast{width:100%;background:linear-gradient(110deg,#23625c,#163937);border:1px solid #c5b07b94;color:var(--gold);font-weight:600}
+.cast:disabled{background:#182425;border-color:#596763}
+.status{min-height:26px;color:#bce5cd;font-size:14px}
+.bar{padding:12px 5px;gap:6px}
+.command{width:134px;min-height:97px;background:#10272b;border:1px solid #3b5959}
+.command:first-child{border-color:var(--gold)}
+.log{flex:1;min-width:190px;padding:0 14px;color:var(--mist);font-size:14px}
+footer{border-top:1px solid var(--line);padding:10px 0;color:var(--mist);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:880px){.sheet{padding:30px}.tiles{grid-template-columns:repeat(2,1fr)}.tray{grid-template-columns:1fr 210px}.command{width:116px}}
+@media(max-width:620px){.tray{display:block}aside{border:0;padding:15px 0 0}.sheet{padding:28px 19px}.tile button:first-child{font-size:13px}.bar .command{width:47%}nav{gap:1px}button{padding:6px}.tiles{max-height:310px;overflow:auto}}
+@media(min-width:881px){
+main{padding:10px 0}header{padding:0 6px 8px}.sheet{padding:22px 45px 20px}.identity{padding-left:7px;text-shadow:0 1px 3px black}.identity>div{background:linear-gradient(90deg,#051419ba,#0514199c,transparent);padding:1px 17px 4px 12px}.identity small{color:#e0f3ed}.identity i{height:52px;width:52px}.rule{margin:7px 0}
+.tiles{gap:5px;grid-template-columns:repeat(3,minmax(0,1fr));max-height:320px;overflow:auto}
+.tile button:first-child{display:grid;grid-template-columns:41px 1fr;grid-template-rows:auto auto;text-align:left;align-items:center;justify-items:start;min-height:70px;padding:8px 9px;column-gap:8px;row-gap:0;font-size:14px}
+.tile button i{grid-row:1/3;width:40px;height:40px}.tile small{grid-column:2;font-size:12px;align-self:start}
+.star{padding:0 5px;font-size:17px}.tray{margin-top:8px;min-height:300px}aside{gap:6px}aside i{width:48px;height:48px}
+.bar{padding:9px 5px}.command{min-height:86px}.command i{width:35px;height:35px}
+footer{padding:6px 0}.status{padding:6px 13px}
+}
+</style>
+<main>
+<header><div><div class="kicker">RimDND &nbsp; / &nbsp; Interaction mockup</div><h1>Pawn commands</h1></div>
+<div class="row"><span id="clock" class="gold"></span><button id="pause">▶ Resume</button><button id="step">+6 s</button><button id="reset">Reset</button></div></header>
+<section class="sheet">
+<div class="row"><div class="identity"><i class="class"></i><div><h2>Vesper &nbsp; <small>Lv. 12</small></h2><small>Battle Master Fighter 3 · War Cleric 3 · Wizard 5 · Barbarian 1</small></div></div><span class="gold">WIS 16 &nbsp; (+3)</span></div>
+<div class="rule"></div>
+<div id="panel">
+<div class="row"><nav id="tabs" aria-label="Filter abilities"></nav><div id="slots"></div></div>
+<div class="tray"><div class="tiles" id="tiles"></div><aside id="details"></aside></div>
+<div class="rule"></div>
+</div>
+<div class="row"><div id="status" class="status"></div><button id="hit">Simulate melee hit ↘</button></div>
+</section>
+<div class="bar"><button id="open" class="command" aria-controls="panel"><i style="background-position:66.6667% 100%"></i>Abilities <small id="toggle"></small></button>
+<div id="pins" style="display:contents"></div><div class="log"><div class="kicker">Last event</div><p id="log" aria-live="polite"></p></div></div>
+<footer><span>☆ Pin up to three commands. Pinned actions activate directly.</span><span>Offline simulation · No game connection</span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const actions=[
+// label, atlas, group, pool, effect
+['War Priest',20,'Powers','priest','Make one bonus weapon attack. Independent of spell slots and Channel Divinity. Six seconds between uses.'],
+['Guided Strike',2,'Powers','channel','Spend one Channel Divinity to grant nearby allies an accuracy aura for 10 seconds.'],
+['Action Surge',1,'Powers','surge','Make one immediate extra weapon attack.'],
+['Rage',18,'Powers','rage','Enter rage for 30 seconds. This ends concentration and prevents spellcasting. End it early here.'],
+['Parry',4,'Maneuvers','dice','Arm a reaction. The next melee hit spends one superiority die to reduce its damage, then disarms Parry.'],
+['Precision Attack',0,'Maneuvers','dice','Spend one superiority die to make a more accurate weapon attack.'],
+['Lunging Attack',10,'Maneuvers','dice','Spend one superiority die to make a melee attack with extra reach.'],
+['Fire Bolt',3,'Spells','','Launch a bolt of fire. No spell slot required.'],
+['Mage Armor',4,'Spells','s1','Spend a tier 1 slot to raise a protective barrier.'],
+['Scorching Ray',7,'Spells','s2','Spend a tier 2 slot to fire three rays.'],
+['Haste',13,'Spells','s3','Spend a tier 3 slot for 20 seconds of faster movement and attacks. Requires concentration.']
+];
+const max={priest:3,channel:2,surge:1,rage:2,dice:4,s1:4,s2:3,s3:3,s4:2};
+const pool={priest:'War Priest',channel:'Channel Divinity',surge:'Action Surge',rage:'Rage',dice:'Superiority dice',s1:'Tier 1 slots',s2:'Tier 2 slots',s3:'Tier 3 slots'};
+const groups=['All','Powers','Maneuvers','Spells'];
+let left,until,time,armed,armor,pins,open,selected,group,paused;
+const icon=n=>`<i class="${n>=16?'class':''}" style="background-position:${n%4*100/3}% ${Math.floor(n%16/4)*100/3}%"></i>`;
+const remaining=i=>Math.max(0,(until[i]||0)-time);
+function reset(){
+ left={...max};until={};time=0;armed=armor=false;pins=[0,4];open=paused=true;selected=0;group='All';
+ eventLog('Select an ability to inspect it, then activate it in the detail pane.');
+}
+function reason(i){
+ const [, ,type,key]=actions[i];
+ if(type==='Spells'&&remaining(3))return 'Blocked by Rage';
+ if(i===3&&remaining(3)||i===4&&armed)return '';
+ if(remaining(i))return (i===0||i===4?'Cooldown ':'Active ')+remaining(i)+' s';
+ if(i===8&&armor)return 'Barrier active';
+ if(key&&!left[key])return 'No '+pool[key]+' left';
+ return '';
+}
+function count(i){
+ const key=actions[i][3];
+ return key?pool[key]+' · '+left[key]+'/'+max[key]:'At will';
+}
+function caption(i){
+ return reason(i)||(i===4&&armed?'Armed':i===3&&remaining(3)?'Raging · '+remaining(3)+' s':count(i));
+}
+function activate(i){
+ selected=i;
+ const [name,,type,key]=actions[i];
+ if(reason(i)){open=true;group=type;eventLog(name+' · '+reason(i));return}
+ if(i===4){armed=!armed;eventLog(armed?'Parry armed. Waiting for an incoming hit.':'Parry disarmed. No die spent.');return}
+ if(i===3&&remaining(3)){until[3]=time;eventLog('Rage ended. Spells are available.');return}
+ if(i===3&&remaining(10)&&!confirm('Rage will end Haste. Continue?'))return;
+ if(key)left[key]--;
+ if(!left.dice)armed=false;
+ const messages=['Bonus weapon attack made.','Accuracy aura active for 10 seconds.','One extra weapon attack made.','Rage started.','','Precision strike made.','Lunging strike made.','Fire Bolt launched.','Barrier raised.','Three rays launched.','Concentrating on Haste.'];
+ if(i===0)until[0]=time+6;
+ if(i===1)until[1]=time+10;
+ if(i===3){if(remaining(10))messages[3]+=' Haste ended.';until[10]=time;until[3]=time+30}
+ if(i===8)armor=true;
+ if(i===10)until[10]=time+20;
+ eventLog(messages[i]);
+}
+function eventLog(text){$('log').textContent=text;render()}
+function render(){
+ $('clock').textContent=(paused?'Paused':'Running')+' · '+time+' s';
+ $('pause').textContent=paused?'▶ Resume':'Ⅱ Pause';
+ $('panel').hidden=!open;
+ $('open').setAttribute('aria-expanded',open);
+ $('toggle').textContent=(open?'Collapse ▾':'Expand ▴')+' · '+pins.length+'/3';
+ $('slots').innerHTML='<small>Shared slots </small>'+[1,2,3,4].map(n=>`<span class="slot">${['Ⅰ','Ⅱ','Ⅲ','Ⅳ'][n-1]} <b>${left['s'+n]}</b>/${max['s'+n]}</span>`).join('');
+ $('tabs').innerHTML=groups.map(g=>`<button data-filter="${g}" aria-pressed="${g===group}">${g}</button>`).join('');
+ const content=i=>icon(actions[i][1])+actions[i][0]+'<small>'+caption(i)+'</small>';
+ $('tiles').innerHTML=actions.map(([name,,type],i)=>{
+ if(group!=='All'&&group!==type)return '';
+ const pin=pins.includes(i);
+ return `<div class="tile ${selected===i?'active':''} ${reason(i)?'off':''}"><button data-select="${i}" aria-pressed="${selected===i}">${content(i)}</button><button class="star" data-pin="${i}" aria-label="Pin ${name}" aria-pressed="${pin}">${pin?'★':'☆'}</button></div>`
+ }).join('');
+ $('pins').innerHTML=pins.map(i=>`<button class="command ${reason(i)?'off':''}" data-use="${i}">${content(i)}</button>`).join('');
+ const [name,id,type,key,description]=actions[selected],block=reason(selected);
+ const label=selected===4?(armed?'Disarm Parry':'Arm Parry'):selected===3&&remaining(3)?'End Rage':(type==='Spells'?'Cast ':'Use ')+name;
+ $('details').innerHTML=icon(id)+`<h2>${name}</h2><span class="gold">${count(selected)}</span><p>${description}</p>${block?'<p class="warn">'+block+'</p>':''}<button class="cast" data-use="${selected}" ${block?'disabled':''}>${label}</button><small>${left.dice}/4 superiority dice · Parry ${armed?'armed':'off'}</small>`;
+ $('status').textContent=[remaining(1)&&'Accuracy aura '+remaining(1)+' s',remaining(3)&&'Rage '+remaining(3)+' s',remaining(10)&&'Concentrating · Haste '+remaining(10)+' s',armor&&'Mage Armor',armed&&'Parry armed'].filter(Boolean).join('   /   ')||'No active effects';
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const {filter,select,pin,use}=b.dataset;
+ if(filter){group=filter;selected=actions.findIndex(a=>filter==='All'||a[2]===filter)}
+ if(select!=null)selected=+select;
+ if(pin!=null){
+ if(pins.includes(+pin))pins=pins.filter(i=>i!==+pin);
+ else if(pins.length<3)pins.push(+pin);
+ else return eventLog('Three favorites pinned. Unpin a gold star first.');
+ }
+ if(use!=null){selected=+use;if(group!=='All')group=actions[selected][2];return activate(selected)}
+ if(b.id==='open')open=!open;
+ if(b.id==='pause')paused=!paused;
+ if(b.id==='step')time+=6;
+ if(b.id==='reset')return reset();
+ if(b.id==='hit'){
+ if(armed&&left.dice){left.dice--;armed=false;until[4]=time+6;return eventLog('Hit parried. Damage reduced and one superiority die spent.')}
+
+ return eventLog('Hit received. No reaction triggered.');
+ }
+ render();
+});
+reset();
+setInterval(()=>{if(!paused){time++;render()}},1000);
+</script>
+</html>

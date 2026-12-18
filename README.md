@@ -2,6 +2,12 @@
 
 RimWorld 1.7.5041, Core only. Enable **RimDND — Attributes and Classes** in Mods, restart, then select a pawn on a map and open **Attributes**. The package ID is unchanged. Make a backup before testing on a long-running save.
 
+## Ability design preview
+
+[Open the offline ability tray](Design/AbilityTray.html) in a browser from a local checkout. [Read the proposed magic system](Design/Abilities.md) or [browse the class conversions](Design/ClassActions.md). This is an interactive design draft. The game still uses the current class powers.
+
+[Preview image](Screenshots/AbilityTray.png)
+
 ## Class progression
 
 Select a free humanlike colonist on a map and use **Choose class**. The first level is free. Choose training and any class-specific options. Confirm to keep the level permanently. Later levels default to the last class. Use **Change class** to multiclass. A new class gains its own training at rank 3.
