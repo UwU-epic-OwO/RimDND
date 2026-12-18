@@ -2,6 +2,12 @@
 
 RimWorld 1.7.5041, Core only. Enable **RimDND — Attributes and Classes** in Mods, restart, then select a pawn on a map and open **Attributes**. The package ID is unchanged. Make a backup before testing on a long-running save.
 
+## Wizard interface preview
+
+Enable developer mode, open the class planner on a free colonist and choose **DEV Wizard preview**. This opens a separate sample character, Ilyra Vale. Try Wizard 8, choose two attribute points or a feat, then visit Attributes, Spellbook and Overview. The preview uses temporary data. Closing the preview discards it. Nothing is written to your pawn or save.
+
+[Level up](Screenshots/WizardLevel.png) · [Attributes](Screenshots/WizardAttributes.png) · [Learn spells](Screenshots/WizardLearn.png) · [Spellbook](Screenshots/WizardBook.png) · [Overview](Screenshots/WizardOverview.png)
+
 ## First class playtest
 
 Select a free humanlike colonist on a map and use **Choose class**. The first level is free. Pick a training and, for Fighter, a style. Confirm one permanent level or cancel to discard the preview. The planner opens from the character sheet at any time. In Classes only mode an unclassed colonist uses the command at the bottom of the game screen.

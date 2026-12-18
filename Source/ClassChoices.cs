@@ -66,6 +66,8 @@ public sealed partial class ClassWindow
         TextAt(right+60,30,250,34,"Character level",Gold,TextAnchor.MiddleLeft,true);
         TextAt(right+60,63,248,25,comp.Capped?"Available ranks complete":entered==0?"First level is free":$"{Build.XP} XP banked   ·   {Build.Cost} to advance",Light);
         TooltipHandler.TipRegion(new Rect(right-24,25,320,76),$"Today   {comp.Today} / 240 XP    ·    Work +2    Combat +5\n"+comp.PowerSummary);
+        if(Prefs.DevMode && Pick(new Rect(rect.width/2-84,57,168,35),"DEV   Wizard preview",true))
+            Find.WindowStack.Add(new WizardPreview());
         Rule(42,105,rect.width-84);
     }
     void Footer(Rect rect)

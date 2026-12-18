@@ -65,6 +65,7 @@ public sealed class GameProbe : GameComponent
     }
     public GameProbe(Game game) {}
     ClassWindow planner;
+    ClassWindow.WizardPreview sample;
     Pawn subject;
     Pawn spellTarget;
     float initialHealth;
@@ -229,6 +230,42 @@ public sealed class GameProbe : GameComponent
                 }
                 if(frames==116) InspectPaneUtility.OpenTab(typeof(AttributeTab));
                 if(frames==126) Shot("Powers");
+                if(frames==132) Find.WindowStack.Add(sample=new ClassWindow.WizardPreview());
+                if(frames==142) Shot("WizardLevel");
+                if(frames==146){
+                    sample.Advance();sample.Advance();
+                    Check(sample.Remaining==2,"ASI bank once");
+                    sample.Adjust(3,1);sample.Adjust(3,1);sample.Adjust(1,1);
+                    Check(sample.Score(3)==20 && sample.Score(1)==14 && sample.Remaining==0,"ASI budget");
+                    sample.Adjust(3,-1);sample.Adjust(2,1);
+                    Check(sample.Score(2)==14 && sample.Score(3)==19,"split ASI");
+                    sample.Adjust(2,-1);sample.Adjust(3,1);
+                }
+                if(frames==154) Shot("WizardAttributes");
+                if(frames==158){sample.Apply();sample.OpenBook(true);}
+                if(frames==166) Shot("WizardLearn");
+                if(frames==170){
+                    Check(!sample.Prepare(12) && sample.Learn(12) && !sample.Learn(12) && sample.Learn(13) && !sample.Learn(14),"learn two distinct spells");
+                    Check(sample.Prepare(12) && sample.Prepare(13) && !sample.Prepare(9),"preparation ceiling");
+                    sample.OpenBook();
+                }
+                if(frames==178)Shot("WizardBook");
+                if(frames==182)sample.page=ClassWindow.WizardPreview.Page.Overview;
+                if(frames==190)Shot("WizardOverview");
+                if(frames==195)Check(subject.GetComp<OriginComp>().Build.Level==5,"sample leaves pawn level unchanged");
+                if(frames==197)sample.Cantrips();
+                if(frames==203)Shot("WizardCantrips");
+                if(frames==207){
+                    Check(!sample.Prepare(18),"cantrips require no preparation");
+                    sample.Close();
+                    Find.WindowStack.Add(sample=new ClassWindow.WizardPreview());
+                    sample.ShowFeats();
+                }
+                if(frames==214)Shot("WizardFeats");
+                if(frames==218){
+                    sample.Advance();
+                    Check(sample.Remaining==0,"feat excludes ASI");
+                }
             }
             if(reload && frames>12 && GenTicks.TicksGame-startTick>=750)
             {
@@ -239,7 +276,7 @@ public sealed class GameProbe : GameComponent
                 Check(spellTarget.Dead || spellTarget.health.summaryHealth.SummaryHealthPercent<initialHealth,"friendly fire reduced health");
                 frames=3000;
             }
-            if(frames>=(reload ? 2500 : 140))
+            if(frames>=(reload ? 2500 : 223))
             {
                 foreach(var msg in Log.Messages.Where(m=>m.type==LogMessageType.Error)) Report("Error "+msg.text);
                 Report("Complete");UnityEngine.Application.Quit();
