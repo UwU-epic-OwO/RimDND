@@ -36,20 +36,13 @@ The totals follow the [2024 character advancement table](https://www.dndbeyond.c
 | 9 | 14,000 | 48,000 | 19 | 40,000 | 305,000 |
 | 10 | 16,000 | 64,000 | 20 | 50,000 | 355,000 |
 
-## Hit points and damage resistance
+## Base damage resistance
 
-Your first character level grants the full hit die of your starting class. Every later level grants half the die of the class you just advanced, plus 1. Switching classes never grants another full die. Constitution affects stats separately.
+The overview combines Constitution and the protection from all class levels into a single base resistance. Both reduce the damage that passes through the other. For example, 20% resistance from Constitution and 25% from levels leave 80% × 75% = 60% incoming damage, or 40% base resistance.
 
-| Classes | Hit die | Starting HP | HP per later level |
-|---|---:|---:|---:|
-| Barbarian | d12 | 12 | +7 |
-| Fighter, Paladin, Ranger | d10 | 10 | +6 |
-| Bard, Cleric, Druid, Monk, Rogue, Warlock | d8 | 8 | +5 |
-| Sorcerer, Wizard | d6 | 6 | +4 |
+Barbarian levels give the most protection, followed by Fighter, Paladin and Ranger. Sorcerer and Wizard give the least. All other classes fall between those groups. Your first character level gives a larger increase. The planner previews the change before you commit.
 
-Hit points reduce the incoming damage factor in RimWorld. They do not deplete when you take a hit. Resistance is **HP ÷ (50 + HP)** and combines multiplicatively with other damage modifiers.
-
-A Fighter who takes two Wizard levels gains 10 + 4 + 4 = 18 HP. That reduces incoming damage by about 26.5%. With the Defense fighting style, a 20-damage hit becomes 20 × 50/68 × 0.95 ≈ 14 damage before other modifiers.
+Armor, fighting styles, other class features and temporary powers apply separately. Injuries still use RimWorld body parts.
 
 ## Proficiency and expertise
 

@@ -98,20 +98,13 @@ foreach ($level in 1..10) {
     Write-GuideLine "| $($columns -join ' | ') |"
 }
 Write-GuideLine
-Write-GuideLine '## Hit points and damage resistance'
+Write-GuideLine '## Base damage resistance'
 Write-GuideLine
-Write-GuideLine 'Your first character level grants the full hit die of your starting class. Every later level grants half the die of the class you just advanced, plus 1. Switching classes never grants another full die. Constitution affects stats separately.'
+Write-GuideLine 'The overview combines Constitution and the protection from all class levels into a single base resistance. Both reduce the damage that passes through the other. For example, 20% resistance from Constitution and 25% from levels leave 80% × 75% = 60% incoming damage, or 40% base resistance.'
 Write-GuideLine
-Write-GuideLine '| Classes | Hit die | Starting HP | HP per later level |'
-Write-GuideLine '|---|---:|---:|---:|'
-foreach ($group in ($paths | Group-Object { [RimDND.Progression]::Die($_) } | Sort-Object { [int]$_.Name } -Descending)) {
-    $die = [int]$group.Name
-    Write-GuideLine "| $($group.Group -join ', ') | d$die | $die | +$($die/2+1) |"
-}
+Write-GuideLine 'Barbarian levels give the most protection, followed by Fighter, Paladin and Ranger. Sorcerer and Wizard give the least. All other classes fall between those groups. Your first character level gives a larger increase. The planner previews the change before you commit.'
 Write-GuideLine
-Write-GuideLine 'Hit points reduce the incoming damage factor in RimWorld. They do not deplete when you take a hit. Resistance is **HP ÷ (50 + HP)** and combines multiplicatively with other damage modifiers.'
-Write-GuideLine
-Write-GuideLine 'A Fighter who takes two Wizard levels gains 10 + 4 + 4 = 18 HP. That reduces incoming damage by about 26.5%. With the Defense fighting style, a 20-damage hit becomes 20 × 50/68 × 0.95 ≈ 14 damage before other modifiers.'
+Write-GuideLine 'Armor, fighting styles, other class features and temporary powers apply separately. Injuries still use RimWorld body parts.'
 Write-GuideLine
 Write-GuideLine '## Proficiency and expertise'
 Write-GuideLine

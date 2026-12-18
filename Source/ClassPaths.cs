@@ -165,7 +165,7 @@ public sealed partial class ClassWindow
             int tier=SpellTier(c,sub,n);
             if(tier>0)Add(FeatureArt.Slot,"Tier "+tier+" slots","Reserved until ranked spellcasting is implemented.",true);
             if(row.cells[n].Count==0)
-                Add(FeatureArt.Armor,"Hit die d"+Progression.Die(c),$"+{Progression.HitGain(c,i)} HP toward damage resistance.");
+                Add(FeatureArt.Armor,"Resistance",i>0?ResistancePreview(i,c):"This rank improves base damage resistance. The amount depends on your previous levels.");
         }
         return row;
     }

@@ -14,6 +14,17 @@ public sealed partial class ClassWindow : Window
     readonly Pawn pawn;
     Progression Build => comp.Build;
     readonly int entered;
+    // Display only. AttributePart and ClassPart already apply these factors in game.
+    readonly double conFactor;
+    readonly bool hasScores;
+    internal double BaseResistance(int points)=>1-conFactor*(1-Progression.Resistance(points));
+    string ResistanceLabel=>hasScores?"Base resistance":"Level resistance";
+    string ResistancePreview(int level,PathClass next)
+    {
+        int points=0;
+        for(int k=1;k<level;k++)points+=Progression.HitGain(order[k],k);
+        return $"{ResistanceLabel}   {BaseResistance(points):0.##%} → {BaseResistance(points+Progression.HitGain(next,level)):0.##%}";
+    }
     readonly PathClass?[] choices=new PathClass?[21];
     readonly PathClass[] order=new PathClass[21];
     readonly int[] rank=new int[21];
@@ -62,6 +73,9 @@ public sealed partial class ClassWindow : Window
     public ClassWindow(OriginComp owner)
     {
         comp=owner; pawn=(Pawn)owner.parent; entered=Build.Level;
+        var data=owner.Read();
+        hasScores=data!=null;
+        conFactor=hasScores?Effects.All["IncomingDamageFactor"].Value(data.Scores,data.Baseline):1;
         forcePause=true; doCloseX=true; closeOnAccept=false; absorbInputAroundWindow=true;
         var last=entered==0 ? PathClass.Fighter : Build.ClassAt(entered);
         if(entered>0 && Build.CanTake(last)) Select(last);

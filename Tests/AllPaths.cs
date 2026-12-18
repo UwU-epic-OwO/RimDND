@@ -78,6 +78,22 @@ public sealed partial class OriginComp
 
         try
         {
+            if(RimDndMod.Settings.mode!=WorldMode.Neutral)
+            {
+                origin=new Block {Kind="Test",Base=new[]{10,10,16,10,10,10}};
+                origin.Combine();
+                build=new Progression {XP=355000};
+                TakeRank(PathClass.Fighter,"",0);
+                TakeRank(PathClass.Wizard,"",0);
+                var data=Read();
+                double con=Effects.All["IncomingDamageFactor"].Value(data.Scores,data.Baseline);
+                double shown=new ClassWindow(this).BaseResistance(build.HitPoints);
+                float damage=1;
+                var stat=DefDatabase<StatDef>.GetNamed("IncomingDamageFactor");
+                stat.parts.OfType<AttributePart>().Single().TransformValue(StatRequest.For(Caster),ref damage);
+                check(con<1 && Math.Abs(damage*(1-build.HitResistance)-(1-shown))<.00001 &&
+                    Math.Abs(1-shown-con*50/64)<.00001,"CON 16 applies once to Fighter / Wizard resistance");
+            }
             // Stat workers can initialize or update a pawn's origin on first read.
             origin = null;
             int count = 0;

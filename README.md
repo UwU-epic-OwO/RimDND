@@ -16,9 +16,9 @@ Select a free humanlike colonist on a map and use **Choose class**. The first le
 
 [First class](Screenshots/ChooseClass.png) · [Subclass](Screenshots/Subclass.png) · [Maneuver](Screenshots/Maneuver.png) · [Spend points](Screenshots/SpendPoints.png) · [Overview](Screenshots/ClassOverview.png) · [Level 20](Screenshots/Level20.png) · [Compare classes](Screenshots/ClassPaths.png)
 
-## Hit dice
+## Base damage resistance
 
-The first character level grants a full hit die. Each later level adds half the new class die plus one, including when multiclassing. Barbarian uses d12. Fighter, Ranger and Paladin use d10. Wizard and Sorcerer use d6. All other classes use d8. Each 50 HP adds another 100% of base effective durability. Incoming damage scales by 50 / (50 + total hit points). This multiplies with Constitution, powers and other class bonuses. Vanilla body parts, injuries and armor still apply.
+The overview combines Constitution and class levels into one resistance percentage. The planner previews how each class changes it. Armor, class features and temporary powers apply separately. RimWorld still handles injuries and body parts. See the [resistance guide](CLASS_GUIDE.md#base-damage-resistance).
 
 ## Proficiencies and expertise
 

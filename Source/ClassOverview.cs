@@ -18,6 +18,7 @@ internal sealed class ClassOverview : Window
     readonly PathClass[] classes;
     readonly ClassWindow.PathRow[] rows;
     readonly ClassWindow.PathRow proficiencies;
+    readonly double baseResistance;
     bool showProficiencies;
     internal void ShowProficiencies(){showProficiencies=true;featureScroll=Vector2.zero;}
     int selected;
@@ -37,6 +38,7 @@ internal sealed class ClassOverview : Window
         absorbInputAroundWindow=true;
         classes=Build.Classes.ToArray();
         var planner=new ClassWindow(comp);
+        baseResistance=planner.BaseResistance(Build.HitPoints);
         rows=classes.Select(planner.CreateRow).ToArray();
         proficiencies=new ClassWindow.PathRow("Proficiencies",1);
         var known=classes.Where(c=>Build.Training(c)!="").ToArray();
@@ -115,9 +117,10 @@ internal sealed class ClassOverview : Window
             }
             Line(new(x+left+24,121,width-left-24,36),showProficiencies?"Proficiencies":classes[selected]+"   /   Class features",Gold,true);
             var resistance=new Rect(x,164,left,57);
-            Line(new(x+5,164,left-10,27),$"Hit dice   ·   {Build.HitPoints} HP",Light);
-            Line(new(x+5,190,left-10,27),$"Damage resistance   {Build.HitResistance:0.##%}",Gold);
-            TooltipHandler.TipRegion(resistance,"Character level 1 grants the full hit die. Each later level adds half its class die plus one. The total reduces incoming damage.");
+            FeatureArt.Draw(FeatureArt.Armor,x+2,169,44);
+            Line(new(x+54,164,left-54,29),"Base damage resistance",Light);
+            Line(new(x+54,189,left-54,30),$"{baseResistance:0.##%}",Gold,true);
+            TooltipHandler.TipRegion(resistance,"Constitution and class levels together. Armor, other class features and temporary effects apply separately. Negative resistance increases damage taken.");
             ClassWindow.OverviewRule(x,221,left);
             ClassList(new Rect(x,227,left,foot-239));
             Features(new Rect(x+left+24,164,width-left-24,foot-176));
@@ -135,7 +138,7 @@ internal sealed class ClassOverview : Window
     void ClassList(Rect view)
     {
         float w=view.width-18;
-        const float stride=102;
+        const float stride=80;
         string summary=comp.PowerSummary;
         float y=classes.Length*stride;
         float h=string.IsNullOrEmpty(summary)?0:Text.CalcHeight(summary,w-10)+8;
@@ -153,12 +156,6 @@ internal sealed class ClassOverview : Window
                 Line(new(start,row.y+4,w-start,32),c+"   "+Build.Rank(c),active?Gold:Light,true);
                 string subclass=Build.Subclass(c);
                 Line(new(start,row.y+38,w-start,24),string.IsNullOrEmpty(subclass)?"No subclass":subclass,Light);
-                int die=Progression.Die(c);
-                bool first=c==Build.ClassAt(1);
-                int later=Build.Rank(c)-(first?1:0);
-                int hp=(first?die:0)+later*(die/2+1);
-                string calculation=later==0?"Full die":(first?die+" + ":"")+$"{later} × {die/2+1}";
-                Line(new(start,row.y+63,w-start,24),$"d{die}   ·   {hp} HP   ·   {calculation}",Theme.Muted);
                 if(Widgets.ButtonInvisible(row)){selected=i;featureScroll=Vector2.zero;showProficiencies=false;}
             }
             if(h>0)

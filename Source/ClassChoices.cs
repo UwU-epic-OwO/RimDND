@@ -110,9 +110,10 @@ public sealed partial class ClassWindow
         {
             FeatureArt.Draw(ClassIcon(path),9,y+5,45);
             TextAt(63,y,w-71,31,Summary,Gold,TextAnchor.MiddleLeft,true);
-            int gain=Progression.HitGain(path,Next);
-            TextAt(64,y+28,w-73,22,$"Change class  ›      +{gain} HP   ·   d{Progression.Die(path)}",Theme.Muted);
-            TooltipHandler.TipRegion(new Rect(0,y,w,54),$"Hit dice   ·   {Build.HitPoints} → {Build.HitPoints+gain} HP\nDamage resistance   {Build.HitResistance:P1} → {Progression.Resistance(Build.HitPoints+gain):P1}");
+            TextAt(64,y+28,115,22,"Change class  ›",Theme.Muted);
+            double next=BaseResistance(Build.HitPoints+Progression.HitGain(path,Next));
+            TextAt(176,y+28,w-182,22,$"Resist  {BaseResistance(Build.HitPoints):0.#%} → {next:0.#%}",Gold,Right);
+            TooltipHandler.TipRegion(new Rect(0,y,w,54),ResistancePreview(Next,path));
             if(Widgets.ButtonInvisible(new Rect(0,y,w,54))) SetStep(Step.Class);
             y+=58;
         }
@@ -225,7 +226,8 @@ public sealed partial class ClassWindow
         int n=1+order.Skip(1).Take((future?editing:Next)-1).Count(v=>v==c);
         string desc=!available?"Unavailable":n==1 ? ClassDescriptions[j]:
             string.Join("   ·   ",catalog[j].cells[n].Select(item=>item.title).Take(3));
-        if(Item(r,ClassIcon(c),RowNames[j]+(available?$"  {n}   ·   d{Progression.Die(c)}":""),desc,
+        if(available)desc=ResistancePreview(future?editing:Next,c)+"\n"+desc;
+        if(Item(r,ClassIcon(c),RowNames[j]+(available?$"  {n}":""),desc,
             future?choices[editing]==c:hasClass&&path==c,available))
         {
             if(future) Plan(editing,c); else Select(c);
