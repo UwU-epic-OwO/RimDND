@@ -4,7 +4,7 @@ RimWorld 1.7.5041, Core only. Enable **RimDND — Attributes and Classes** in Mo
 
 ## Ability design preview
 
-[Open the offline ability tray](Design/AbilityTray.html) in a browser from a local checkout. [Read the proposed magic system](Design/Abilities.md) or [browse the class conversions](Design/ClassActions.md). This is an interactive design draft. The game still uses the current class powers.
+[Try the three combat trays](Design/AbilityTray.html) in a browser from a local checkout. [Read the proposed magic system](Design/Abilities.md) or [browse the class conversions](Design/ClassActions.md). Left-click to cast, right-click to configure Auto and pause all automation without losing your choices. Try a light hit and heavy spell with Balanced Shield, or Defeat enemy with Balanced Lunging Attack. Use +6 s to progress time while paused. This is an interactive design draft. The game still uses the current class powers. Run node Tests/AbilityTray.cjs to check the simulation.
 
 [Preview image](Screenshots/AbilityTray.png)
 
