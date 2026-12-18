@@ -115,11 +115,27 @@ public sealed class GameProbe : GameComponent
             }
             if(!reload)
             {
+                if(frames==17) Shot("ChooseClass");
                 if(frames==20){
+                    Check(planner.PickingClass,"first class required");
+                    planner.Select(PathClass.Fighter);
+                    Check(planner.ForecastAt(20)==PathClass.Fighter,"single class forecast");
+                    planner.Plan(3,PathClass.Wizard);
+                    Check(planner.ForecastAt(4)==PathClass.Wizard,"planned multiclass");
+                    planner.Plan(3,null);
+                    planner.Select(PathClass.Fighter);
                     Check(!planner.Confirm(),"missing choices blocked");
+                }
+                if(frames==23) Shot("Style");
+                if(frames==26){
                     planner.Choose(ClassWindow.Gift.Style,"Dueling");
+                    Check(planner.PickingTraining,"style leads to training");
                     Check(!planner.Confirm(),"partial selection blocked");
                     planner.Choose(ClassWindow.Gift.Training,"Athletics");
+                    planner.OpenFeature(1,0);
+                    Check(!planner.PickingTraining && planner.Ready,"reopen style without losing draft");
+                    planner.OpenFeature(1,1);
+                    Check(planner.PickingTraining && planner.Ready,"reopen training from feature");
                 }
                 if(frames==35) Shot("Fighter");
                 if(frames==42){
@@ -143,6 +159,8 @@ public sealed class GameProbe : GameComponent
                     Check(c.Build.XP==240,"daily cap");
                     c.Award(GenTicks.TicksGame-120000,2);
                     c.Build.XP=6000;
+                    var single=new ClassWindow(c);
+                    Check(!single.PickingClass && single.Ready && single.ForecastAt(20)==PathClass.Fighter,"continue single class without picker");
                     Check(c.Advance(PathClass.Wizard,"","") && c.Advance(PathClass.Fighter,"","") &&
                         c.Advance(PathClass.Wizard,"",""),"interleaved levels");
                     planner=new ClassWindow(c);
@@ -187,18 +205,21 @@ public sealed class GameProbe : GameComponent
                 }
                 if(frames==107){
                     planner.ReturnToBuild();
-                    planner.ClassOffset=560;
+                    planner.ChangeClass();
+                    planner.ClassOffset=9999;
                 }
                 if(frames==112){
-                    Check(planner.ClassOffset==560,"compact grid reaches last two rows");
+                    Check(planner.ClassOffset>700,"class picker reaches final row");
                     Shot("CompactStress");
                 }
                 if(frames==115)
                 {
                     planner.Close();
                     var c=subject.GetComp<OriginComp>();
+                    Check(!planner.Confirm(),"class picker cannot accidentally commit");
+                    planner.Select(PathClass.Wizard);
                     Check(planner.Confirm(),"secondary training");
-                    Check(new ClassWindow(c).Selected==PathClass.Fighter,"capped class fallback");
+                    Check(new ClassWindow(c).PickingClass,"capped class requires explicit choice");
                     Check(c.TryArmor() && !c.TryArmor() && c.Slots==3,"armor cost");
                     float labor=subject.GetStatValue(StatDefOf.WorkSpeedGlobal);
                     Check(c.TrySurge() && !c.TrySurge() && subject.GetStatValue(StatDefOf.WorkSpeedGlobal)>labor,"surge cooldown and work");

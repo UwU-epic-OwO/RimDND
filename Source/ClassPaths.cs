@@ -56,18 +56,20 @@ public sealed partial class ClassWindow
     PathRow CreateRow(PathClass c)
     {
         var row=new PathRow(c.ToString(),c==PathClass.Fighter ? Build.Fighter : Build.Wizard);
-        for(int i=1;i<order.Length;i++)
+        for(int n=1;n<=3;n++)
         {
-            if(order[i]!=c) continue;
-            string state=(i<Next?"Earned":i==Next?"Next":"Forecast")+" at character level "+i;
-            Color color=i<Next?Green:i==Next?Gold:Dim;
+            int i=-1;
+            for(int k=1;k<order.Length;k++) if(order[k]==c && rank[k]==n){i=k;break;}
+            bool earned=i>0 && i<=Build.Level;
+            string state=i<0 ? "Available class feature" : (earned?"Earned":unavailable[i]?"Proposed":i==Next && hasClass?"Next":"Forecast")+" at character level "+i;
+            Color color=earned?Green:i==Next && hasClass?Gold:Dim;
             void Add(Gift g)
             {
                 var data=cards[(int)g];
-                row.Add(rank[i],data.icon,data.name,Description(i,g),state,color);
+                row.Add(n,data.icon,data.name,i<0?data.text:Description(i,g),state,color);
             }
-            foreach(var g in Features(i)) Add(g);
-            if(TrainingAt(i)) Add(Gift.Training);
+            foreach(var g in grants[(int)c*3+n-1]) Add(g);
+            if(i>0 ? TrainingAt(i) : n==(c==order[1]?1:3)) Add(Gift.Training);
         }
         // Design sketches only. Keep them separate from live grants and save data.
         void Proposal(int n,int icon,string title,string text)
@@ -93,7 +95,7 @@ public sealed partial class ClassWindow
     }
     void DrawPaths(float w,float h)
     {
-        Fill(0,0,w,h,Dark);
+        Wash(new Rect(-105,-140,w+210,h+280),Dark);
         const float left=122, top=121;
         float width=w-left-24;
         int count=Math.Clamp((int)(width/162),1,5);
@@ -115,13 +117,13 @@ public sealed partial class ClassWindow
         {
             var jump=new Rect(left+(n-1)*width/20,44,width/20-2,31);
             bool onPage=n>=firstRank && n<firstRank+count;
-            Widgets.DrawBoxSolid(jump,onPage ? Theme.Selected : Theme.Row);
+            if(onPage) Wash(jump,Theme.Selected);
             if(onPage) Fill(jump.x,jump.yMax-2,jump.width,2,Gold);
             Widgets.DrawHighlightIfMouseover(jump);
             TextAt(jump.x,jump.y,jump.width,30,n.ToString(),onPage?Gold:Light,Mid);
             if(Widgets.ButtonInvisible(jump)) firstRank=Math.Min(21-count,1+(n-1)/count*count);
         }
-        Fill(10,86,w-20,33,Theme.Row);
+        Rule(10,85,w-20);
         TextAt(19,86,left-22,33,"Class rank",Gold);
         for(int n=firstRank;n<firstRank+count;n++)
             TextAt(left+(n-firstRank)*step,86,step-2,33,"Rank "+n,n==selectedRank?Gold:Light,Mid);
@@ -139,14 +141,15 @@ public sealed partial class ClassWindow
                 float rh=row.Height+surplus;
                 if(y+rh>=pathScroll.y && y<=pathScroll.y+viewport)
                 {
-                    Fill(10,y,left-13,rh-3,r==selectedRow?Theme.Selected:Theme.Row);
+                    Rule(10,y+rh-4,w-29);
+                    if(r==selectedRow) Wash(new Rect(5,y,left-7,rh-3),Theme.Selected);
                     TextAt(16,y+rh/2-24,left-20,24,row.name,r==selectedRow?Gold:Light,Mid);
                     TextAt(16,y+rh/2,left-20,21,"Rank "+row.earned,Green,Mid);
                     TooltipHandler.TipRegion(new Rect(10,y,left-13,rh-3),row.name+"   /   "+row.earned+" ranks earned");
                     for(int n=firstRank;n<firstRank+count;n++)
                     {
                         float x=left+(n-firstRank)*step;
-                        Fill(x,y,step-2,rh-3,n==selectedRank && r==selectedRow?Theme.Selected:Theme.Row);
+                        Fill(x,y+9,1,rh-20,new Color(.9f,.72f,.42f,.22f));
                         var items=row.cells[n];
                         if(items.Count==0) TextAt(x,y,step-2,rh-3,"·",Dim,Mid);
                         for(int k=0;k<items.Count;k++)
@@ -155,19 +158,14 @@ public sealed partial class ClassWindow
                             float spacing=Math.Min(52,(rh-4)/items.Count);
                             var b=new Rect(x+2,y+(rh-items.Count*spacing)/2+spacing*k,step-6,spacing-3);
                             bool selected=r==selectedRow && n==selectedRank && k==selectedIndex;
-                            Color accent=item.icon switch {
-                                FeatureArt.ASI=>new Color(.52f,1f,.69f),
-                                FeatureArt.Attack=>new Color(1f,.72f,.45f),
-                                FeatureArt.Slot=>new Color(.54f,.84f,1f),
-                                _=>Color.clear
-                            };
+                            Color accent=Accent(item.icon,Color.clear);
                             bool major=accent.a>0;
                             if(major)
                             {
-                                Widgets.DrawBoxSolid(b,new Color(accent.r,accent.g,accent.b,.12f));
-                                Fill(b.x,b.y,3,b.height,accent);
+                                Wash(b,new Color(accent.r,accent.g,accent.b,.24f));
+
                             }
-                            if(selected) Fill(b.x,b.yMax-2,b.width,2,Gold);
+                            if(selected) Rule(b.x,b.yMax-2,b.width);
                             Widgets.DrawHighlightIfMouseover(b);
                             bool future=n>row.earned && item.color!=Gold;
                             float size=Math.Min(b.height,major?39:33);
@@ -197,7 +195,7 @@ public sealed partial class ClassWindow
         TextAt(436,bottom,w-458,30,"Ranks 4–20 are proposals only.",Theme.Muted,Right);
         var current=paths[selectedRow];
         var info=current.cells[selectedRank][selectedIndex];
-        Fill(10,bottom+35,w-20,101,Theme.Row);
+        Rule(10,bottom+33,w-20);
         FeatureArt.Draw(info.icon,21,bottom+57,54);
         TextAt(88,bottom+39,w-398,34,current.name+" "+selectedRank+"    /    "+info.title,Gold,TextAnchor.MiddleLeft,true);
         TextAt(w-304,bottom+40,278,32,info.state,Light,Right);

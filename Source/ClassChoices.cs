@@ -1,0 +1,221 @@
+using System;
+using System.Linq;
+using UnityEngine;
+using Verse;
+
+namespace RimDND;
+
+public sealed partial class ClassWindow
+{
+    // Feathered highlights and tapered rules let the sheet artwork show through.
+    [StaticConstructorOnStartup]
+    static class Ink
+    {
+        internal static readonly Texture2D Wash=Make(false), Rule=Make(true);
+        static Texture2D Make(bool rule)
+        {
+            const int w=256,h=48;
+            var pixels=new Color[w*h];
+            for(int y=0;y<h;y++)
+            for(int x=0;x<w;x++)
+            {
+                float u=Math.Abs(2f*x/(w-1)-1), v=Math.Abs(2f*y/(h-1)-1);
+                float a=rule ? (1-u*u)*Mathf.Clamp01(1.4f-v*24) :
+                    (1-u*u)*(1-v*v)*Mathf.Clamp01(1.05f-v*v*v-.07f*Mathf.Sin(x*.4f+y));
+                if(rule && u<.2f)
+                {
+                    float leaf=Mathf.Sin(u*16)*.39f;
+                    a=Math.Max(a,Mathf.Clamp01((.13f-Math.Abs(leaf-v))*9)*(1-u*5));
+                    a=Math.Max(a,Mathf.Clamp01((.68f-u*21-v)*8));
+                }
+                pixels[y*w+x]=new Color(1,1,1,a);
+            }
+            var texture=new Texture2D(w,h,TextureFormat.RGBA32,false);
+            texture.SetPixels(pixels);texture.Apply(false,true);
+            return texture;
+        }
+    }
+    static void Wash(Rect r,Color color,bool rule=false)
+    {
+        GUI.color=color;GUI.DrawTexture(r,rule?Ink.Rule:Ink.Wash);GUI.color=Color.white;
+    }
+    static void Rule(float x,float y,float w)=>Wash(new Rect(x,y-9,w,18),new Color(.96f,.72f,.38f,.78f),true);
+    static void Paragraph(Rect r,string text,Color color)
+    {
+        Text.Font=GameFont.Small;Text.Anchor=TextAnchor.MiddleLeft;Text.WordWrap=true;GUI.color=color;
+        Widgets.Label(r,text);
+        GUI.color=Color.white;Text.WordWrap=false;
+    }
+    bool Pick(Rect r,string label,bool selected,string tip="",bool enabled=true)
+    {
+        if(selected || enabled && Mouse.IsOver(r)) Wash(r,Theme.Selected);
+        if(selected) Rule(r.x,r.yMax-2,r.width);
+        TextAt(r.x+3,r.y,r.width-6,r.height,label,!enabled ? Dim : selected||Mouse.IsOver(r) ? Gold : Light,Mid);
+        if(tip!="") TooltipHandler.TipRegion(r,tip);
+        return enabled && Widgets.ButtonInvisible(r);
+    }
+    void Header(Rect rect)
+    {
+        float right=rect.width-403;
+        Wash(new Rect(4,6,436,112),Dark);
+        TextAt(52,30,325,34,pawn.LabelShortCap.ToString(),Gold,TextAnchor.MiddleLeft,true);
+        TextAt(52,62,325,26,comp.ClassLabel,Light);
+        Wash(new Rect(right-78,6,469,112),Dark);
+        FeatureArt.Draw(FeatureArt.Level,right-24,25,76);
+        TextAt(right-24,44,76,38,Build.Level.ToString(),Light,Mid,true);
+        TextAt(right+60,30,250,34,"Character level",Gold,TextAnchor.MiddleLeft,true);
+        TextAt(right+60,63,248,25,comp.Capped?"Available ranks complete":entered==0?"First level is free":$"{Build.XP} XP banked   ·   {Build.Cost} to advance",Light);
+        TooltipHandler.TipRegion(new Rect(right-24,25,320,76),$"Today   {comp.Today} / 240 XP    ·    Work +2    Combat +5\n"+comp.PowerSummary);
+        Rule(42,105,rect.width-84);
+    }
+    void Footer(Rect rect)
+    {
+        float y=rect.height-71,w=rect.width;
+        Rule(43,y-7,w-86);
+        if(Comparing)
+        {
+            TextAt(55,y,w-345,40,"Your pending choices are preserved.",Light);
+            if(Pick(new Rect(w-258,y,206,40),"Back to build",true)) ReturnToBuild();
+            return;
+        }
+        if(Pick(new Rect(70,y,92,40),comp.Capped?"Close":"Cancel",false)) Close();
+        if(Pick(new Rect(163,y,140,40),"Compare classes",false)) ViewPaths();
+        bool dev=Prefs.DevMode && !comp.Earned && !comp.Capped;
+        if(dev && Pick(new Rect(304,y,113,40),"DEV +level XP",false)) Build.XP=Build.Cost;
+        float start=dev?422:302;
+        string status=comp.Capped?"All available levels earned":step==Step.Future?"Preview only":step==Step.Class?"Choose a class to continue":
+            Missing>0 ? $"{Missing} choice{(Missing==1?"":"s")} remaining" : !comp.Earned?"Earn XP from work and combat":"Only this level is permanent";
+        TextAt(start,y,w-start-293,40,status,Theme.Muted,Right);
+        if(hasClass && !comp.Capped && step!=Step.Class && step!=Step.Future &&
+            Pick(new Rect(w-285,y,208,40),comp.Earned?$"Take {path} {Rank}":$"{Build.Cost-Build.XP} XP needed",Ready,"",Ready) && Confirm()) Close();
+    }
+    void DrawBuild(float w,float h)
+    {
+        float split=Math.Min(360,w*.35f);
+        Wash(new Rect(-90,-120,w+180,h+240),new Color(.01f,.023f,.03f,.66f));
+        Fill(split,16,1,h-32,new Color(.94f,.73f,.4f,.42f));
+        TextAt(split-12,h/2-12,25,24,"◆",Gold,Mid);
+        DrawSteps(split-12,h);
+        Widgets.BeginGroup(new Rect(split+17,0,w-split-22,h));
+        try { DrawTimeline(w-split-22,h); } finally { Widgets.EndGroup(); }
+    }
+    string Summary=>comp.Capped?"Class history":$"{path}   ·   Rank {Rank}";
+    void DrawSteps(float w,float h)
+    {
+        bool selecting=step==Step.Class || step==Step.Future;
+        float y=4;
+        if(!selecting && !comp.Capped)
+        {
+            FeatureArt.Draw(Fighter?FeatureArt.Style:FeatureArt.Book,9,y+5,45);
+            TextAt(63,y,w-71,31,Summary,Gold,TextAnchor.MiddleLeft,true);
+            TextAt(64,y+28,w-73,22,"Change class  ›",Theme.Muted);
+            if(Widgets.ButtonInvisible(new Rect(0,y,w,54))) SetStep(Step.Class);
+            y+=58;
+        }
+        if(y>4) Rule(5,y,w-10);
+        string title=step switch{
+            Step.Class=>entered==0?"Choose your class":"Choose a class",
+            Step.Future=>$"Plan level {editing}",Step.Style=>"Fighting style",Step.Training=>"Training",
+            _=>comp.Capped?"Class history":"Level rewards"};
+        TextAt(12,y+7,w-18,34,title,Gold,TextAnchor.MiddleLeft,true);
+        string subtitle=selecting ? (step==Step.Future?"Forecast only. No XP is spent.":entered==0?"Pick your first rank.":"Choose the class to advance.") :
+            step==Step.Review ? (comp.Capped?"No more ranks available.":"Granted automatically with this level.") : "Choose one permanent bonus.";
+        TextAt(13,y+41,w-18,25,subtitle,Theme.Muted);
+        y+=73;
+        float foot=selecting ? (hasClass||step==Step.Future ? 49:0) : comp.Capped?0:103;
+        float height=Math.Max(65,h-y-foot);
+        string[] options=step==Step.Style ? Progression.Styles : step==Step.Training ? Progression.Trainings(path) : Array.Empty<string>();
+        int count=selecting?RowNames.Length+(step==Step.Future?1:0) : step==Step.Review ? (comp.Capped?playable.Length:Features(Next).Length) : options.Length;
+        float itemH=selecting?104:step==Step.Review?101:80;
+        Widgets.BeginScrollView(new Rect(0,y,w,height),ref listScroll,new Rect(0,0,w-18,count*itemH));
+        try
+        {
+            for(int j=0;j<count;j++)
+            {
+                var r=new Rect(1,j*itemH,w-20,itemH);
+                if(selecting) ClassItem(r,j);
+                else if(step==Step.Review) Reward(r,j);
+                else
+                {
+                    var g=step==Step.Style?Gift.Style:Gift.Training;
+                    string value=options[j];
+                    if(Item(r,-1,value,Describe(value),Selection(Next,g)==value,true))
+                    {
+                        Choose(g,value);Inspect(Next,g);
+                        break;
+                    }
+                }
+                if(selecting!=(step==Step.Class||step==Step.Future)) break;
+            }
+        }
+        finally { Widgets.EndScrollView(); }
+        y=h-foot;
+        if(foot==0) return;
+        Rule(6,y,w-12);
+        if(selecting)
+        {
+            if(Pick(new Rect(4,y+5,w-8,37),"‹  Return to choices",false)) SetStep(step==Step.Future?resume:LastDecision());
+            return;
+        }
+        float line=y+6;
+        void Edit(Step target,string name,string value)
+        {
+            var r=new Rect(4,line,w-8,40);
+            if(Mouse.IsOver(r)||target==step) Wash(r,Theme.Row);
+            TextAt(12,line,w*.41f,40,name,Theme.Muted);
+            TextAt(w*.41f,line,w*.59f-12,40,(value==""?"Choose":value)+"  ›",value==""?Gold:Green,Right);
+            if(Widgets.ButtonInvisible(r)) SetStep(target);
+            line+=42;
+        }
+        if(StyleNeeded) Edit(Step.Style,"Style",style);
+        if(Build.NeedsTraining(path)) Edit(Step.Training,"Training",training);
+        if(!StyleNeeded && !Build.NeedsTraining(path))
+            Paragraph(new Rect(12,line,w-22,76),"No choices required. Confirm when you’re ready or change class above.",Theme.Muted);
+        else if(line<y+60) TextAt(12,line,w-20,42,Fighter?"Uses existing weapons and armor.":$"Spell slots after leveling    {Rank+1}",Theme.Muted);
+    }
+    Step LastDecision()=>StyleNeeded && style=="" ? Step.Style : Build.NeedsTraining(path)?Step.Training:StyleNeeded?Step.Style:Step.Review;
+    bool Item(Rect r,int icon,string name,string text,bool selected,bool enabled)
+    {
+        bool hover=enabled && Mouse.IsOver(r);
+        if(selected||hover) Wash(r,selected?Theme.Selected:Theme.Row);
+        if(selected) Rule(10,r.yMax-6,r.width-22);
+        float x=icon>=0?67:31;
+        if(icon>=0) FeatureArt.Draw(icon,8,r.center.y-24,48,enabled?1f:.55f);
+        else TextAt(2,r.y+4,26,28,selected?"◆":"◇",selected?Gold:Theme.Muted,Mid);
+        TextAt(x,r.y+5,r.width-x,30,name,selected||hover?Gold:enabled?Light:Dim,TextAnchor.MiddleLeft,icon>=0);
+        Paragraph(new Rect(x,r.y+30,r.width-x-2,r.height-33),text,enabled?Theme.Muted:Dim);
+        TooltipHandler.TipRegion(r,name+"\n"+text);
+        return enabled && Widgets.ButtonInvisible(r);
+    }
+    void ClassItem(Rect r,int j)
+    {
+        if(j==RowNames.Length){
+            if(Item(r,-1,"Continue previous class","Clear this forecast change.",choices[editing]==null,true)) Plan(editing,null);
+            return;
+        }
+        var c=(PathClass)j;
+        bool future=step==Step.Future;
+        bool available=j<playable.Length && (future||Build.CanTake(c));
+        int n=1+order.Skip(1).Take((future?editing:Next)-1).Count(v=>v==c);
+        string desc=!available?"No further playable ranks." : n>3?"Proposed rank only." :
+            string.Join("   ·   ",grants[j*3+n-1].Select(g=>cards[(int)g].name))+
+            ((future ? (n==3 && order[1]!=c) : Build.NeedsTraining(c))?"   ·   Training":"");
+        if(available && n==1) desc=(j==0?"Weapons and defense":"Arcane combat and protection")+"\n"+desc;
+        if(Item(r,j==0?FeatureArt.Style:FeatureArt.Book,RowNames[j]+(available?"   /   Rank "+n:""),desc,
+            future?choices[editing]==c:hasClass&&path==c,available))
+        {
+            if(future) Plan(editing,c); else Select(c);
+        }
+    }
+    void Reward(Rect r,int j)
+    {
+        if(comp.Capped)
+        {
+            Item(r,j==0?FeatureArt.Style:FeatureArt.Book,catalog[j].name,"Rank "+catalog[j].earned,false,false);
+            return;
+        }
+        var g=Features(Next)[j];
+        var data=cards[(int)g];
+        if(Item(r,data.icon,data.name,Description(Next,g),false,true)) Inspect(Next,g);
+    }
+}
