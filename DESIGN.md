@@ -2,6 +2,10 @@
 
 Proposed design for RimWorld 1.7.5041. All balance numbers are starting points for playtesting.
 
+## Current playtest
+
+Fighter and Wizard each have three playable ranks. This pair tests sustained weapon combat, timed buffs, manual spell targeting, fire, barriers and multiclass progression. The first level is free. Existing attributes, skills and passions stay intact. Training modifies RimWorld stats directly. Wizard uses a shared pool of spell charges for this pass. See [the playtest guide](README.md#first-class-playtest) for the live rules. The sections below describe the longer-term design.
+
 ## First playable story
 
 Inspect a visiting doctor, a raider and a wild bear before any has a class. Recruit the doctor. Their Wisdom and Medicine skill explain why Cleric looks promising. Choose Cleric at level 1, rescue a wounded shooter with Healing Word, then finish treating the wound with medicine. Take Fighter next for a fighting style. Preview what delaying Cleric 3 costs. Save during a raid, reload and finish the fight with the same injuries, spell slots and build.

@@ -72,7 +72,19 @@ public sealed class AttributeTab : ITab
         Label(109,30,plaque-82,32,p.LabelShortCap.ToString(),Gold,TextAnchor.MiddleLeft,Large);
         int age=p.ageTracker.AgeBiologicalYears;
         string years=age==0 ? "Under a year" : age==1 ? "1 year" : age+" years";
-        Label(110,61,plaque-82,24,role+"   ·   "+years,Muted);
+        var comp=p.GetComp<OriginComp>();
+        Label(110,61,plaque-82,24,comp.Active ? comp.ClassLabel : role+"   ·   "+years,Muted);
+        if(comp.CanAdvance)
+        {
+            Rect level=new(tabs,17,302,33);
+            Widgets.DrawBoxSolid(level,Ink);
+            Widgets.DrawHighlightIfMouseover(level);
+            string title=!comp.Active ? "Choose first class   ·   Free" : comp.Capped ? "Review classes   ·   Level 6" :
+                comp.Earned ? "Level up   ·   "+comp.Build.XP+" XP" : $"Classes   ·   {comp.Build.XP} / {comp.Build.Cost} XP";
+            Label(level.x,level.y,level.width,level.height,title,Gold,Center);
+            TooltipHandler.TipRegion(level,role+"   ·   "+years+"\nOpen the class planner.\n"+comp.PowerSummary);
+            if(Widgets.ButtonInvisible(level)) comp.OpenPlanner();
+        }
         for(int i=0;i<Pages.Length;i++)
         {
             Rect r=new(tabs+i*102,55,98,37);

@@ -64,8 +64,115 @@ public sealed class GameProbe : GameComponent
         if(frame==155) UnityEngine.Application.Quit();
     }
     public GameProbe(Game game) {}
+    ClassWindow planner;
+    Pawn subject;
+    Pawn spellTarget;
+    float initialHealth;
+    int startTick;
+    void ClassTest()
+    {
+        string dir=GenFilePaths.SaveDataFolderPath;
+        void Report(string s)=>File.AppendAllText(Path.Combine(dir,"classes.txt"),s+"\n");
+        void Check(bool ok,string name){if(!ok) throw new Exception(name);Report("OK "+name);}
+        void Shot(string name)=>UnityEngine.ScreenCapture.CaptureScreenshot(Path.Combine(dir,name+".png"));
+        bool reload=GenCommandLine.CommandLineArgPassed("rimdndreload");
+        try
+        {
+            frames++;
+            if(frames==12)
+            {
+                Find.TickManager.Pause();
+                subject=Find.CurrentMap.mapPawns.FreeColonists.First(x=>reload ? x.GetComp<OriginComp>().Active :
+                    !x.WorkTagIsDisabled(WorkTags.Violent) && x.Awake() && !x.Downed);
+                Find.Selector.Select(subject);
+                var comp=subject.GetComp<OriginComp>();
+                if(reload)
+                {
+                    Report(comp.Build.Pack()+" "+comp.PowerSummary);
+                    Check(comp.Fighter==2 && comp.Wizard==3 && comp.Slots==3 && comp.Surging,"saved levels and powers");
+                    Check(comp.Build.FighterTraining=="Athletics" && comp.Build.WizardTraining=="Scholarship","saved training");
+                    var shot=new DamageInfo(DamageDefOf.Bullet,38);
+                    comp.PostPreApplyDamage(ref shot,out bool blocked);
+                    Check(!blocked && Math.Abs(shot.Amount-8)<0.01f,"damage overflow");
+                    spellTarget=Find.CurrentMap.mapPawns.FreeColonists.Where(x=>x!=subject && !x.Dead)
+                        .OrderBy(x=>x.Position.DistanceTo(subject.Position)).First(x=>comp.TryCast(true,x));
+                    initialHealth=spellTarget.health.summaryHealth.SummaryHealthPercent;
+                    Check(comp.Slots==1 && !comp.TryCast(false,spellTarget),"three projectiles, shared cooldown");
+                    var recovery=subject.GetGizmos().OfType<Command_Action>().First(g=>g.defaultLabel=="Arcane Recovery");
+                    recovery.action();
+                    recovery.action();
+                    Check(comp.Slots==2,"recovery once per rest");
+                    comp.MarkCombat();
+                    Find.TickManager.CurTimeSpeed=TimeSpeed.Superfast;
+                    startTick=GenTicks.TicksGame;
+                }
+                else
+                {
+                    Report("Commands: "+string.Join(", ",subject.GetGizmos().OfType<Command>().Select(g=>g.defaultLabel)));
+                    planner=new ClassWindow(comp);
+                    Find.WindowStack.Add(planner);
+                }
+            }
+            if(!reload)
+            {
+                if(frames==35) Shot("Fighter");
+                if(frames==42) planner.Select(PathClass.Wizard);
+                if(frames==54) Shot("Wizard");
+                if(frames==62)
+                {
+                    planner.Close();
+                    var c=subject.GetComp<OriginComp>();
+                    Check(c.Build.Level==0,"preview cancellation");
+                    string scores=c.Read().Pack();
+                    float before=subject.GetStatValue(StatDefOf.CarryingCapacity);
+                    Check(c.Advance(PathClass.Fighter,"Athletics","Dueling"),"free first level");
+                    Check(c.Read().Pack()==scores && subject.GetStatValue(StatDefOf.CarryingCapacity)>before,"unchanged origin and applied training");
+                    c.Award(GenTicks.TicksGame,300);
+                    Check(c.Build.XP==240,"daily cap");
+                    c.Award(GenTicks.TicksGame-120000,2);
+                    c.Build.XP=6000;
+                    Check(c.Advance(PathClass.Wizard,"","") && c.Advance(PathClass.Fighter,"","") &&
+                        c.Advance(PathClass.Wizard,"",""),"interleaved levels");
+                    planner=new ClassWindow(c);
+                    planner.Select(PathClass.Wizard);
+                    Find.WindowStack.Add(planner);
+                }
+                if(frames==80) Shot("Multiclass");
+                if(frames==86)
+                {
+                    planner.Close();
+                    var c=subject.GetComp<OriginComp>();
+                    Check(c.Advance(PathClass.Wizard,"Scholarship",""),"secondary training");
+                    Check(c.TryArmor() && !c.TryArmor() && c.Slots==3,"armor cost");
+                    float labor=subject.GetStatValue(StatDefOf.WorkSpeedGlobal);
+                    Check(c.TrySurge() && !c.TrySurge() && subject.GetStatValue(StatDefOf.WorkSpeedGlobal)>labor,"surge cooldown and work");
+                    Report(c.Build.Pack()+" "+c.PowerSummary);
+                    Report("Commands: "+string.Join(", ",subject.GetGizmos().OfType<Command>().Select(g=>g.defaultLabel)));
+                    GameDataSaveLoader.SaveGame("ClassCheck");
+                }
+                if(frames==94) InspectPaneUtility.OpenTab(typeof(AttributeTab));
+                if(frames==109) Shot("Powers");
+            }
+            if(reload && frames>12 && GenTicks.TicksGame-startTick>=750)
+            {
+                Check(!subject.GetComp<OriginComp>().Surging,"surge expires");
+                Check(subject.GetComp<OriginComp>().Build.XP>=5,"game tick awards combat XP");
+                Report("Friendly target health "+initialHealth+" to "+spellTarget.health.summaryHealth.SummaryHealthPercent);
+                Report("Dead="+spellTarget.Dead+" conditions="+string.Join(",",spellTarget.health.hediffSet.hediffs.Select(x=>x.def.defName)));
+                Check(spellTarget.Dead || spellTarget.health.summaryHealth.SummaryHealthPercent<initialHealth,"friendly fire reduced health");
+                frames=3000;
+            }
+            if(frames>=(reload ? 2500 : 140))
+            {
+                foreach(var msg in Log.Messages.Where(m=>m.type==LogMessageType.Error)) Report("Error "+msg.text);
+                Report("Complete");UnityEngine.Application.Quit();
+            }
+        }
+        catch(Exception e){ Report("Failure "+e); UnityEngine.Application.Quit(); }
+    }
     public override void GameComponentUpdate()
     {
+        if (GenCommandLine.CommandLineArgPassed("rimdndclass")) { ClassTest(); return; }
         if (GenCommandLine.CommandLineArgPassed("rimdndscreens")) { Capture(); return; }
         if (!GenCommandLine.CommandLineArgPassed("rimdndprobe") || ++frames > 160 || frames%40!=0) return;
         string file = Path.Combine(GenFilePaths.SaveDataFolderPath,"probe.txt");

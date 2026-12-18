@@ -8,7 +8,7 @@ namespace RimDND;
 [StaticConstructorOnStartup]
 internal static class AbilityMarks
 {
-    static readonly Texture2D[] Icons = {
+    internal static readonly Texture2D[] Icons = {
         // Sword
         Make(new[]{11,18, 23,5, 29,3, 27,10, 15,22}, new[]{7,15, 18,26}, new[]{4,28, 12,20}, new[]{3,25, 7,29}),
         // Wing

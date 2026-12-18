@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>RimDND — Attributes</name>
+  <name>RimDND — Attributes and Classes</name>
   <author>RimDND</author>
   <packageId>rimdnd.attributes</packageId>
   <supportedVersions><li>1.7</li></supportedVersions>
-  <description>Six abilities for colonists, strangers and creatures. Inspect a pawn's Attributes tab to see its background and the effects on work, combat and survival. Includes neutral and compatibility modes. Character classes are planned for a later release.</description>
+  <description>Six abilities for colonists, strangers and creatures. Choose Fighter or Wizard, train during colony life, and combine up to three levels of each class. Use the Attributes tab to inspect abilities or plan the next level. Manually aimed fire spells can hit allies and start fires.
+
+This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+Class progression, combat and spells are adapted for RimWorld.</description>
 </ModMetaData>

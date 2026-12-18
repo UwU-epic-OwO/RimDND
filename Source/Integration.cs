@@ -25,7 +25,9 @@ public sealed class RimDndMod : Mod
 {
     internal static Options Settings;
     static readonly HashSet<string> Exclusions = new(StringComparer.OrdinalIgnoreCase);
-    internal static bool Enabled(Pawn p) => Settings?.mode != WorldMode.ClassesOnly && !Exclusions.Contains(p.def.defName);
+    internal static bool Included(Pawn p) => !Exclusions.Contains(p.def.defName);
+    internal static bool Enabled(Pawn p) => Included(p) && (Settings?.mode != WorldMode.ClassesOnly ||
+        p.GetComp<OriginComp>()?.Build.Level > 0);
     public RimDndMod(ModContentPack content) : base(content)
     {
         Settings = GetSettings<Options>();
@@ -41,7 +43,7 @@ public sealed class RimDndMod : Mod
     {
         base.WriteSettings();
         Refresh();
-        foreach (var stat in Registry.Stats.Values) stat.Worker.TryClearCache();
+        foreach (var stat in Registry.Affected) stat.Worker.TryClearCache();
     }
     public override void DoSettingsWindowContents(Rect rect)
     {
@@ -57,7 +59,7 @@ public sealed class RimDndMod : Mod
             Settings.mode = WorldMode.Living;
         if (menu.RadioButton("Neutral   •   Display six 10s and leave stats unchanged", Settings.mode == WorldMode.Neutral))
             Settings.mode = WorldMode.Neutral;
-        if (menu.RadioButton("Classes only   •   Disable all sheets and effects until classes are available", Settings.mode == WorldMode.ClassesOnly))
+        if (menu.RadioButton("Classes only   •   Only classed pawns receive attributes. Use Choose class to enroll.", Settings.mode == WorldMode.ClassesOnly))
             Settings.mode = WorldMode.ClassesOnly;
         menu.GapLine();
         menu.Label("Exclude races by ThingDef name, separated by commas (e.g. Human, Bear_Grizzly)");
@@ -72,6 +74,7 @@ public sealed class RimDndMod : Mod
 internal static class Registry
 {
     internal static readonly Dictionary<string,StatDef> Stats = new();
+    internal static readonly List<StatDef> Affected = new();
     static Registry()
     {
         var tab = InspectTabManager.GetSharedInstance(typeof(AttributeTab));
@@ -89,9 +92,18 @@ internal static class Registry
             var stat = DefDatabase<StatDef>.GetNamedSilentFail(pair.Key);
             if (stat == null) { Log.Warning("[RimDND] Missing stat " + pair.Key); continue; }
             Stats.Add(pair.Key, stat);
+            Affected.Add(stat);
             stat.parts = stat.parts == null ? new() : new(stat.parts);
             stat.parts.Add(new AttributePart { parentStat = stat, effect = pair.Value });
         }
+        foreach (string id in new[]{"WorkSpeedGlobal","SmoothingSpeed"})
+        {
+            var stat=DefDatabase<StatDef>.GetNamed(id);
+            stat.parts=stat.parts==null ? new() : new(stat.parts);
+            Affected.Add(stat);
+        }
+        foreach (var stat in Affected)
+            stat.parts.Add(new ClassPart { parentStat=stat });
     }
 }
 
@@ -101,7 +113,7 @@ public sealed class AttributePart : StatPart
     bool Get(StatRequest request, out double change)
     {
         change = 0;
-        if (request.Thing is not Pawn p || RimDndMod.Settings?.mode != WorldMode.Living) return false;
+        if (request.Thing is not Pawn p || RimDndMod.Settings?.mode == WorldMode.Neutral) return false;
         var data = p.GetComp<OriginComp>()?.Read();
         if (data == null) return false;
         change = effect.Value(data.Scores, data.Baseline);

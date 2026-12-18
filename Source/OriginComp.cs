@@ -44,7 +44,7 @@ public sealed class Block
 }
 
 // Lazy, once per pawn. Never look up another stat while the stat worker is running.
-public sealed class OriginComp : ThingComp
+public sealed partial class OriginComp : ThingComp
 {
     Block origin;
     public override void PostExposeData()
@@ -52,6 +52,7 @@ public sealed class OriginComp : ThingComp
         string packed = Scribe.mode == LoadSaveMode.Saving ? origin?.Pack() : null;
         Scribe_Values.Look(ref packed, "rimDndOrigin");
         if (Scribe.mode == LoadSaveMode.LoadingVars) origin = Block.Unpack(packed);
+        ExposeClass();
     }
 
     public Block Read()
