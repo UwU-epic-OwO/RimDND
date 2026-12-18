@@ -1,16 +1,41 @@
-# RimDND — Attributes and Classes
+# RimRealms
 
-RimWorld 1.7.5041, Core only. Enable **RimDND — Attributes and Classes** in Mods, restart, then select a pawn on a map and open **Attributes**. The package ID is unchanged. Make a backup before testing on a long-running save.
+RimWorld 1.7.5041, Core only. Enable **RimRealms** in Mods, restart, then select a pawn on a map and open **Attributes**. The former RimDND package ID, internal assembly and save keys are unchanged. Replace any previous installation in place. Make a backup before testing on a long-running save.
 
 Free, unofficial development project. Original contributions are licensed under [CC BY-NC-SA 4.0](LICENSE). See [rights and attribution](NOTICE.md) for the RimWorld and SRD terms.
 
 ## Character controls
 
-Open **Attributes** for a pawn's abilities and theme. Classed colonists get a larger sheet with in-place pages for class features, proficiencies, spells and all effects. A point allocation tab appears beside Abilities when you have points to spend. Origins sits beneath the theme selector. The button beside the level crest opens the separate planner. The **Classes** command on the map opens the planner even between levels. **Level up** replaces it when enough XP is banked.
+Open **Attributes** for a pawn's abilities and theme. Classed colonists get a larger sheet with in-place pages for class features, proficiencies, spells and all effects. When points are available, use + and − beside the scores on **Abilities**. Preview the effects, then apply one or more points. Unspent points carry over. Origins sits beneath the theme selector. The button beside the level crest opens the separate planner. The **Classes** command on the map opens the planner even between levels. **Level up** replaces it when enough XP is banked.
 
-Arcane casters have a **Spellbook** in Attributes and at the top of Spells. Fire Bolt, Mage Armor and Shield arrive prepared. New Scorching Ray and Haste unlocks appear with a plus sign. Click **Learn & prepare** once. Store or prepare any learned spell for free outside a cast. Storing a spell hides its ranks and disables automation while preserving the policies. Existing saves keep all previously available spells prepared.
+Clerics and arcane casters have a **Spellbook** in Attributes and at the top of Spells. For arcane casters, Fire Bolt, Mage Armor and Shield arrive prepared. New Scorching Ray and Haste unlocks appear with a plus sign. Click **Learn & prepare** once. Store or prepare any learned spell for free outside a cast. Storing a spell hides its ranks and disables automation while preserving the policies. Existing saves keep all previously available spells prepared.
 
 [Character controls](Screenshots/CharacterHub.png) · [Spellbook](Screenshots/LiveSpellbook.png) · [Mage Armor, Shield and Haste](Screenshots/Magic.png)
+
+## Cleric magic
+
+[Cleric spellbook](Screenshots/ClericBook.png) · [Inline ability points](Screenshots/SpendPoints.png)
+
+At Cleric 1, draft a pawn and open **Spells**. Use **Spare the Dying** to tend a bleeding wound without erasing the injury. **Healing Word** takes a quarter second from up to 18 cells away. **Cure Wounds** takes 1.5 seconds at touch range and heals four more damage. All three can target the caster, other colonists and same-faction animals. The caster needs line of sight. Moving out of range or finishing treatment before release returns the reserved slot.
+
+Healing uses natural injuries, starting with the worst. Add the Wisdom modifier and another 3 for Life Clerics to each listed healing amount, once per patient. Scars, lost parts and infections remain. Regenerate adds a fixed follow-up effect. These prayers do not resurrect the dead.
+
+| Cleric level | Spell | Effect |
+|---|---|---|
+| 1 | Spare the Dying | Free. Tend eligible bleeding injuries within 6 cells. |
+| 1 | Sacred Flame | Free. Focused burn damage within 24 cells, scaling at character levels 5, 11 and 17. |
+| 1 | Healing Word / Cure Wounds | Heal 5 / 9 injury damage. |
+| 1 | Bless | Three allies gain +3 shooting and melee ratings for 30 seconds. |
+| 3 | Lesser Restoration | Clear food poisoning or reduce toxic buildup by 50 percentage points. |
+| 5 | Mass Healing Word | Heal 7 damage each on up to six allies within 6 cells of the target. |
+| 7 | Death Ward | Negate one external hit of at least 20 damage over six colony hours. |
+| 9 | Mass Cure Wounds | Heal 16 each on up to six allies within 6 cells of the target. |
+| 11 | Heal | Heal 40 damage on one ally. |
+| 13 | Regenerate | Heal 18 damage, then one per second for 30 seconds. |
+| 15 | Holy Aura | Allies within 9 cells of the target at release take half external damage for 30 seconds. |
+| 17 | Mass Heal | Heal 55 each on all eligible allies within 16 cells of the target. |
+
+The first five spells arrive prepared. Learn later prayers in the spellbook. Each uses its own rank in the shared slot pool and has a six-second cooldown. Right-click Spare the Dying, Healing Word, Cure Wounds or Heal to enable triage. Cautious covers downed patients and those below 35% health. Balanced adds bleeding and health below 70%. Eager includes any eligible injury. Sacred Flame also supports Auto against engaged enemies and ordered wildlife. Group spells, wards, restoration and regeneration are manual.
 
 ## Combat trays
 
@@ -63,13 +88,13 @@ Enable developer mode, open the class planner on a free colonist and choose **DE
 - **Origins** shows the natural roll, background contributions capped at +3 per score, and spent ability points in a separate column. The background cap does not consume earned points. Adult backgrounds can be added later. An existing pawn gets an origin on first use. Scores are saved with the pawn.
 - **All effects** lists the stats touched by the six abilities. Change shows the combined attribute adjustment before vanilla limits. Current shows the in-game value including other modifiers. Green means beneficial, red means detrimental. For example, less time between attacks is beneficial. Vanilla skills and passions remain on the Bio tab.
 - Click an origin row to jump to its ability.
-- **Options → Mod settings → RimDND** offers Living world, Neutral (all 10s, retain class effects) and Classes only. The exclusion field accepts comma-separated race ThingDef names. Mode changes preserve origins.
+- **Options → Mod settings → RimRealms** offers Living world, Neutral (all 10s, retain class effects) and Classes only. The exclusion field accepts comma-separated race ThingDef names. Mode changes preserve origins.
 - Choose a sheet theme in the same settings. **Moonrise** is the default. **Ember** uses a sunset citadel and bronze trim. **Classic** keeps RimWorld's plain dark panels. Change individual pawns from their sheet, overview, planner or spellbook. Default follows the global choice.
 - Major effects improve at even scores. STR 14 and 15 both grant +28% melee damage, while STR 16 grants +48%. Minor effects such as carrying capacity improve at every point. Existing saves keep their rolled abilities and use the new effect schedules.
 
 ## Creatures and mod compatibility
 
-Humanlike pawns use the same starting distribution regardless of faction. At startup, RimDND reads the loaded race and backstory definitions, including those added by other mods. It builds a local lookup table without editing another mod's files. Hand-authored profiles take precedence.
+Humanlike pawns use the same starting distribution regardless of faction. At startup, RimRealms reads the loaded race and backstory definitions, including those added by other mods. It builds a local lookup table without editing another mod's files. Hand-authored profiles take precedence.
 
 - **Infer missing animal templates and backstory bonuses** defaults on. Missing animal profiles use adult size, health scale, movement speed, predation, trainability and petness. Non-animal races without a profile, including mechs, stay neutral. This works from ordinary pawn definitions. A mod that replaces the pawn or stat system may need a dedicated integration.
 - Backstories without an authored profile favor their strongest positive skill gains. A story with no recognized positive skills gets a stable pair of +1 bonuses based on its definition name. Disabling inference uses only authored profiles for future generation. Existing rolled abilities and background bonuses persist. A saved animal with no profile can acquire one when inference is enabled.
@@ -89,6 +114,6 @@ The development build supports `-rimdndscreens` with a dedicated test profile co
 
 Use PowerShell and a .NET SDK (8 or newer). Run `./Build.ps1` to compile the release DLL against the local game. Pass `-GameDir` for another install. Run `./Tests/Check.ps1` in a fresh PowerShell 7.6 process for the assembly and definition checks. Use a new process after rebuilding to avoid reusing the previously loaded DLL.
 
-Deploy **About**, **Assemblies**, **Defs**, **Languages**, **Textures**, **LICENSE** and **NOTICE.md** under one RimDND mod folder. Keep the project and test profiles outside the game's Mods directory. No Harmony or DLC dependency. Run `./Tests/Progression.ps1` in a separate PowerShell process for XP, training, saves and all 48 subclasses and mixed builds.
+Deploy **About**, **Assemblies**, **Defs**, **Languages**, **Textures**, **LICENSE** and **NOTICE.md** under one RimRealms mod folder. Keep the project and test profiles outside the game's Mods directory. No Harmony or DLC dependency. Run `./Tests/Progression.ps1` in a separate PowerShell process for XP, training, saves and all 48 subclasses and mixed builds.
 
 `Build.ps1 -Smoke` writes a separate development DLL to Tests/Probe. The probe is for an isolated test profile only. With the explicit -rimdndprobe argument it opens the sheet, writes a test save and exits. Never ship that DLL. See DESIGN.md for balancing assumptions and planned features.

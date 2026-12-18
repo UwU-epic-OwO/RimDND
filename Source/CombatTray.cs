@@ -242,13 +242,13 @@ internal sealed class CombatTray : Window
         {
             int[] ranks=list.Select(SpellRank).Where(r=>r>=0).Distinct().OrderBy(r=>r).ToArray();
             if(!ranks.Contains(spellRank))spellRank=-1;
-            var source=list.FirstOrDefault(a=>!string.IsNullOrEmpty(a.Source));
+            var source=list.FirstOrDefault(a=>a.CycleSource!=null && spellRank<=0);
             float filters=source==null?w:w-155;
             if(source!=null)
             {
                 var control=new Rect(filters,y,155,27);
                 if(source.CycleSource==null)Label(control,source.Source,Gold,TextAnchor.MiddleRight);
-                else if(Button(control,source.Source+"  ›")){source.CycleSource();return;}
+                else if(Button(control,"Bolt · "+source.Source+"  ›")){source.CycleSource();return;}
             }
             float cell=filters/(ranks.Length+1);
             for(int i=0;i<=ranks.Length;i++)
@@ -287,7 +287,7 @@ internal sealed class CombatTray : Window
     {
         "bolt"=>0,"armor"=>1,"ray"=>2,"haste"=>3,
         string id when id.StartsWith("ray",StringComparison.Ordinal) && int.TryParse(id.Substring(3),out int rank)=>rank,
-        _=>-1
+        _=>action.Rank
     };
 
     void Actions(Rect view,CombatAction[] list)

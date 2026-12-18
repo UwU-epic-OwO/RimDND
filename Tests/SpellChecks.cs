@@ -7,6 +7,68 @@ namespace RimDND;
 
 public sealed partial class OriginComp
 {
+    internal void ProbeDivine(Action<bool,string> check)
+    {
+        build=new Progression{XP=355000};
+        spells=new SpellState();
+        Caster.stances.SetStance(new Stance_Mobile());
+        toLearn=unprepared=null;
+        for(int n=1;n<=17;n++){
+            var path=PathClass.Cleric;
+            check(Advance(path,build.NeedsTraining(path)?build.AvailableTrainings(path)[0]:"","",n==3?"Life":"",null),"Life cleric "+n);
+        }
+        check(NewPages==8 && DivineRank==9 && Actions().Count(a=>a.Kind==TrayKind.Spells)==5 &&
+            !TryArmor() && !AvailablePage(0),"Cleric access and preparation");
+        for(int i=5;i<Pages.Length;i++)if(!Learned(i))check(ChangePage(i),"Learn "+Pages[i].name);
+        check(Actions().Count(a=>a.Kind==TrayKind.Spells)==13,"All cleric spells prepared");
+        var wound=HediffMaker.MakeHediff(DefDatabase<HediffDef>.GetNamed("Cut"),Caster,Caster.RaceProps.body.corePart);
+        wound.Severity=4;
+        Caster.health.AddHediff(wound);
+        check(BeginSpell("spare",0,Caster) && ReleaseSpell() && wound.Severity==4 && !CanMend("spare",Caster),"Stabilize without erasing cut");
+        check(BeginSpell("word",1,Caster) && SlotsLeft(1)==3,"Reserve healing slot");
+        CancelCast();
+        check(SlotsLeft(1)==4 && BeginSpell("word",1,Caster),"Interrupted heal refund");
+        Caster.health.RemoveHediff(wound);
+        check(!ReleaseSpell() && SlotsLeft(1)==4,"Refund after simultaneous healing");
+        var bruise=HediffMaker.MakeHediff(DefDatabase<HediffDef>.GetNamed("Bruise"),Caster,Caster.RaceProps.body.corePart);
+        bruise.Severity=4;
+        Caster.health.AddHediff(bruise);
+        SetMode("word",AutoMode.Eager);
+        check(AutoPaused && !AutoDivine(),"Pause prevents healing");
+        AutoPaused=false;nextTriage=0;
+        check(AutoDivine() && spells.cast=="word" && ReleaseSpell() && SlotsLeft(1)==3 && WorstWound(Caster)==null,"Automatic healing spends one slot");
+        SetMode("word",AutoMode.Off);
+        foreach(string id in new[]{"cure","massWord","massCure","heal","regenerate","massHeal"}){
+            var cut=HediffMaker.MakeHediff(DefDatabase<HediffDef>.GetNamed("Bruise"),Caster,Caster.RaceProps.body.corePart);
+            cut.Severity=3;
+            Caster.health.AddHediff(cut);
+            int rank=Pages[DivineIndex(id)].rank;
+            int left=SlotsLeft(rank);
+            check(BeginSpell(id,rank,Caster) && ReleaseSpell() && WorstWound(Caster)==null &&
+                SlotsLeft(rank)==left-1,"Release "+id);
+        }
+        check(regenerationTicks==1800,"Regeneration applied");
+        TickMending(1800);
+        check(regenerationTicks==0,"Regeneration expires");
+        var food=HediffMaker.MakeHediff(DefDatabase<HediffDef>.GetNamed("FoodPoisoning"),Caster);
+        Caster.health.AddHediff(food);
+        check(BeginSpell("restore",2,Caster) && ReleaseSpell() && Poison(Caster)==null,"Remove food poisoning");
+        check(BeginSpell("holyAura",8,Caster) && ReleaseSpell(),"Cast holy aura");
+        var bullet=new DamageInfo(DamageDefOf.Bullet,12);
+        bool protectedHit=false;
+        DivineGuard(ref bullet,ref protectedHit);
+        check(!protectedHit && bullet.Amount==6,"Holy Aura halves damage");
+        holyEnd=0;
+        check(BeginSpell("deathWard",4,Caster) && ReleaseSpell(),"Cast death ward");
+        var hit=new DamageInfo(DamageDefOf.Bullet,25);
+        bool stopped=false;
+        DivineGuard(ref hit,ref stopped);
+        check(stopped && deathEnd==0,"Consume heavy hit ward");
+        check(BeginSpell("bless",1,Caster) && ReleaseSpell() && BlessBonus==3 && !Eligible("bless",Caster),"Bless does not stack");
+        blessEnd=0;divineReady=null;
+        Invalidate();
+    }
+
     // Fast-forward a completed warmup only in the isolated probe.
     internal bool ProbeArmor() => TryArmor() && ReleaseSpell();
 

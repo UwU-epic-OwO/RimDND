@@ -1,4 +1,4 @@
-# RimDND • Magic and active abilities
+# RimRealms • Magic and active abilities
 
 **Design draft 2 · RimWorld 1.7.5041**　[Try the three trays](AbilityTray.html)　[Class conversion plan](ClassActions.md)　[Current playable build](../CLASS_GUIDE.md)
 
@@ -85,7 +85,7 @@ Start with 2–4 s for hard control, 8–15 s for a tactical advantage, 20–40 
 | Precision Attack | Arm the next melee strike or aimed weapon volley for extra accuracy. | One Superiority Die at release, including on a miss. No second maneuver on that attack. |
 | Parry | Left-click for 3 s of cover against the next eligible melee hit. Automatic Parry intercepts a useful melee hit at impact. | Spend one die when blocking and start the shared 6 s reaction lock. See [impact reactions](#impact-reactions). |
 | Lunging Attack | Manually select an enemy within 3 cells for a short approach and strike. Automatic use follows a defeat within the [policy radius](#lunging-attack-after-a-defeat). | One die at strike commitment, 6 s cooldown. No walls, forbidden doors, occupied destinations or spending on a failed approach. |
-| Quick Toss | Retain the existing pick as a RimDND technique. Quick short-range thrown attack with a real projectile and clear friendly-fire preview. | One die. No conjured copy of the equipped weapon or consumable. |
+| Quick Toss | Retain the existing pick as a RimRealms technique. Quick short-range thrown attack with a real projectile and clear friendly-fire preview. | One die. No conjured copy of the equipped weapon or consumable. |
 
 Battle Master learns three techniques at Fighter 3, then two more at 7, 10 and 15. Start with four dice, increase to five at 7 and six at 15. Use deterministic effect magnitudes indexed by die size. For example, Parry blocks a base 24, 30 or 36 at Fighter 3, 10 or 18. Keep existing selections and grant outstanding learning picks. Add Trip, Pushing Attack, Rally, Riposte and Menacing Attack before enabling the full nine-pick progression.
 
@@ -126,7 +126,7 @@ Keep one authoritative balance per resource. Never give each maneuver its own co
 
 Inspected stock Core and expansion definitions under Data/*/Defs/AbilityDefs plus public types in the shipped Assembly-CSharp.dll. The following are reference points, not assets to redistribute. Core-only compatibility remains the default. Use expansion hooks when active without requiring a psycaster implant, xenogene, ideology role or anomaly status for a class ability.
 
-| Local example | Observed behavior or setting | RimDND use |
+| Local example | Observed behavior or setting | RimRealms use |
 |---|---|---|
 | Core AbilityTouchBase, CastAbilityOnThing and CastAbilityTouch jobs | Configurable cast verbs, jobs and capacity checks | Share targeting, movement and interruption rules with the game. |
 | Royalty Stun, Skip, BulletShield | 0.25 s warmup on Stun, a selected destination on Skip, a spawned area shield with a 4.9 radius | Short control, two-stage teleport, persistent area objects. Keep neural heat and psyfocus on psycasts. |
@@ -138,7 +138,7 @@ Inspected stock Core and expansion definitions under Data/*/Defs/AbilityDefs plu
 ### Proposed code boundaries
 
 1. Give each unlocked action a stable definition. Record source unlock, tags, resource key, targeting, timing, effect components, UI art and automation permissions. A technique can be magical without counting as a spell for Rage or resource rules. Derive unlocks from the class build. Store acquisition choices separately from transient combat state.
-2. Use Core AbilityDef, Ability, Verb_CastAbility and CompAbilityEffect where supported. Check the installed public Pawn_AbilityTracker.GainAbility / GetAbility / RemoveAbility methods. Reconcile only RimDND-owned definitions at change or load. Try overriding Ability.GetGizmos on RimDND abilities for custom presentation. Route target orders to QueueCastingJob and the appropriate Activate overload. Confirm job and tracker behavior in the game before migrating all commands.
+2. Use Core AbilityDef, Ability, Verb_CastAbility and CompAbilityEffect where supported. Check the installed public Pawn_AbilityTracker.GainAbility / GetAbility / RemoveAbility methods. Reconcile only RimRealms-owned definitions at change or load. Try overriding Ability.GetGizmos on RimRealms abilities for custom presentation. Route target orders to QueueCastingJob and the appropriate Activate overload. Confirm job and tracker behavior in the game before migrating all commands.
 3. Keep OriginComp as the saved resource owner. Replace the one-timer-per-class arrays in HeroPowers.cs with stable action IDs. Use native cooldowns when an ability owns them, external state for shared pools, never two simultaneous cooldown owners. Route existing ClassPowers.cs and HeroPowers.cs commands to their respective trays. One command factory serves manual use and automation. Do not hide another mod's gizmos.
 4. Implement timed pawn conditions with hediffs where injuries, inspectability or persistence matter. Use short-lived map objects for walls and fields, projectiles for flight and custom code for reactions. Cache aura membership locally every 15–30 ticks, expire on death or departure, and invalidate only affected stats. Never scan the map every frame for every spell.
 5. Derive preview and execution from one target validator and cost quote. Use one cast ID for all rays of a spell, one attack ID per swing or burst and one reaction decision per relevant event. Associate combat credit with the actual caster. Preserve the existing XP system. A later support-credit pass can recognize beneficial effects on participants.
@@ -158,4 +158,4 @@ A noninterrupting self-cast does not establish that a pawn can swing while alrea
 ### Rules references
 
 - The [2024 class rules](https://www.dndbeyond.com/sources/dnd/br-2024/character-classes) inform class resources, rest patterns and feature identity. The [multiclass rules](https://www.dndbeyond.com/sources/dnd/br-2024/creating-a-character) inform spell access and slot budgets.
-- The supplied [War Domain reference](https://dnd2024.wikidot.com/cleric:war-domain) distinguishes the War Priest and Channel Divinity pools. The [Battle Master reference](https://dnd2024.wikidot.com/fighter:battle-master) informs learned choices and die progression. The timings, range, aura, deterministic damage and recovery conversion are RimDND proposals.
+- The supplied [War Domain reference](https://dnd2024.wikidot.com/cleric:war-domain) distinguishes the War Priest and Channel Divinity pools. The [Battle Master reference](https://dnd2024.wikidot.com/fighter:battle-master) informs learned choices and die progression. The timings, range, aura, deterministic damage and recovery conversion are RimRealms proposals.

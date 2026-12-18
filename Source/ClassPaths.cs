@@ -156,6 +156,12 @@ public sealed partial class ClassWindow
                 _=>"Aura of Protection"},reaction);
             if(c==PathClass.Fighter && n==2)Choice(Gift.Surge);
             int tier=SpellTier(c,sub,n);
+            if(c==PathClass.Cleric && tier>0){
+                var prayer=OriginComp.Pages.First(p=>p.icon>=100 && p.rank==tier);
+                Add(prayer.icon,tier==1?"Divine magic":prayer.name,tier==1?
+                    "Spare the Dying, Sacred Flame, Healing Word, Cure Wounds and Bless arrive prepared.":
+                    prayer.detail+" Learn and prepare in Spellbook.");
+            }
             if(c==PathClass.Wizard && n==2)Choice(Gift.Recovery);
             if(c is PathClass.Wizard or PathClass.Sorcerer || sub is "Arcane Trickster" or "Eldritch Knight")
             {

@@ -340,7 +340,7 @@ public sealed partial class GameProbe : GameComponent
                 c.Build.XP=17000;
                 Check(c.Advance(PathClass.Fighter,"","","Battle Master",ClassCatalog.PickAt(PathClass.Fighter,3,"Battle Master").Options[1]),"second subclass");
                 Check(c.Advance(PathClass.Fighter,"","") && c.Build.Points==2,"real ASI");
-                CharacterSheet.Open(subject,SheetPage.Improve);
+                CharacterSheet.Open(subject,SheetPage.Scores);
                 allocation=CharacterSheet.Draft(subject);
                 allocation.Adjust(0,1);allocation.Adjust(0,1);
             }
@@ -367,13 +367,20 @@ public sealed partial class GameProbe : GameComponent
                 planner=new ClassWindow(c);Find.WindowStack.Add(planner);
             }
             if(!reload && frames==256) Shot("Level20");
+            if(!reload && frames==257){
+                planner.Close();subject.drafter.Drafted=true;
+                var c=subject.GetComp<OriginComp>();
+                c.ProbeDivine(Check);
+                c.OpenBook();
+            }
+            if(!reload && frames==259)Shot("ClericBook");
             if(!reload && frames>=260){
                 var c=subject.GetComp<OriginComp>();
                 if(frames==260)foreach(BattleCue cue in Enum.GetValues(typeof(BattleCue))){
                     var sound=DefDatabase<SoundDef>.GetNamedSilentFail(CombatFeedback.Style(cue).sound);
                     Check(sound!=null && !sound.sustain && !sound.isUndefined && sound.subSounds.Count>0,"Core sound "+cue);
                 }
-                if(frames==260){planner.Close();subject.drafter.Drafted=true;c.TrayBuild(Check);c.ShowTray(TrayKind.Martial);}
+                if(frames==260){((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();subject.drafter.Drafted=true;c.TrayBuild(Check);c.ShowTray(TrayKind.Martial);}
                 if(frames==269)Shot("MartialTray");
                 if(frames==271)c.ShowTray(TrayKind.Spells,true);
                 if(frames==278)Shot("SpellTray");

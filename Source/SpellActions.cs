@@ -94,7 +94,7 @@ public sealed partial class OriginComp
         BlockImpact(ref hit,ref absorbed,ref spells.shield);
     }
 
-    static int Warmup(string id) => id switch { "bolt"=>30, "armor"=>45, _=>60 };
+    static int Warmup(string id) => id switch { "word" or "massWord"=>15, "cure" or "regenerate"=>90, "bolt" or "spare" or "sacred"=>30, "armor"=>45, _=>60 };
     static string CastId(string id,int rank) => id=="ray" && rank>2 ? "ray"+rank : id;
     int Cooldown(string id) => spells==null ? 0 : id switch
     {
@@ -105,6 +105,7 @@ public sealed partial class OriginComp
     string CastProblem(string id,int rank,bool releasing=false,bool automatic=false)
     {
         if (!SpellReady) return Raging ? "Cannot cast while raging" : "Caster unavailable";
+        if(DivineIndex(id)>=0)return DivineProblem(id,rank,releasing,automatic);
         if (ArcaneRank < (id=="haste" ? 3 : id=="ray" ? 2 : 1)) return "Class rank too low";
         if (!Prepared(id)) return "Spell is not prepared";
         if (!releasing && CastingSpell) return "Casting " + spells.cast + " · " + Remaining(spells.release);
@@ -138,6 +139,7 @@ public sealed partial class OriginComp
     bool BeginSpell(string id,int rank,Pawn target=null,bool automatic=false)
     {
         if (CastProblem(id,rank,automatic:automatic)!=null || id is "ray" or "bolt" && !ValidSpellTarget(target)) return false;
+        if(DivineIndex(id)>=0 && !DivineTarget(id,target,automatic))return false;
         var s = Ledger;
         s.cast = id;
         s.rank = rank;
@@ -172,6 +174,7 @@ public sealed partial class OriginComp
         string id = spells.cast;
         int rank = spells.rank;
         Pawn target = spells.target;
+        if(DivineIndex(id)>=0)return ReleaseDivine(id,rank,target);
         bool valid = CastProblem(id,rank,true)==null &&
             (id is not ("ray" or "bolt") || ValidSpellTarget(target) && target.HostileTo(Caster)==spells.hostile) &&
             (!spells.automatic || Auto(CastId(id,rank),1,rank>0 && SlotsLeft(rank)==0)

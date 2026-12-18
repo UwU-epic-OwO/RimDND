@@ -14,7 +14,7 @@ internal sealed class CombatAction
     public string Id, Name, Description, Count, Disabled, Policy;
     public bool CanReserve, CanAuto=true;
     public TrayKind Kind;
-    public int Icon;
+    public int Icon, Rank=-1;
     public string Source;
     public Action Use,CycleSource;
 }

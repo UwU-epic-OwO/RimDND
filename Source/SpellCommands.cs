@@ -93,7 +93,9 @@ public sealed partial class OriginComp
         }
         if (PowerTick < nextSpellCheck || policies?.Count is not >0 || AutoPaused || !Caster.Drafted) return;
         nextSpellCheck = PowerTick + 6;
-        if (!SpellReady || ArcaneRank==0 || (Caster.stances.FullBodyBusy && !WeaponRecovery) || Caster.pather.Moving) return;
+        if (!SpellReady || (Caster.stances.FullBodyBusy && !WeaponRecovery) || Caster.pather.Moving) return;
+        if(DivineRank>0 && AutoDivine())return;
+        if(ArcaneRank==0)return;
         if (Recoverable>0 && Auto("recovery",Slots==0?1:Slots*2<=MaxSlots?2:3,true)) { Recover(); return; }
 
         var enemy = EngagedTarget();
@@ -131,12 +133,14 @@ public sealed partial class OriginComp
 
     internal IEnumerable<CombatAction> SpellActions()
     {
-        if (ArcaneRank < 1 || !Active) yield break;
+        if (!HasBook) yield break;
         if (CastingSpell)
             yield return new CombatAction {
                 Id="cancelCast", Name="Cancel cast", Kind=TrayKind.Spells, Icon=FeatureArt.Book, CanAuto=false,
                 Count=spells.cast+" · "+Remaining(spells.release), Description="Stop casting and release the reserved slot.", Use=()=>CancelCast()
             };
+        if(DivineRank>0)foreach(var entry in DivineActions())yield return entry;
+        if(ArcaneRank==0)yield break;
         if (Hasted)
             yield return new CombatAction {
                 Id="endHaste", Name="End Haste", Kind=TrayKind.Spells, Icon=FeatureArt.Haste, CanAuto=false,
@@ -148,6 +152,7 @@ public sealed partial class OriginComp
             ArcaneFighter>0 ? "Eldritch Knight · INT" : "Arcane Trickster · INT";
         if (HasIntCasting && Sorcerer>0 && !CastingSpell)
             bolt.CycleSource = ()=>{ if(!CastingSpell) Ledger.charisma = !UseCharisma; };
+        bolt.Description+=" "+bolt.Source+".";
         yield return bolt;
         yield return SpellCommand("armor","Mage Armor",FeatureArt.Armor,1,
             $"Block {WardCapacity} ranged damage over 6 colony hours. A shield belt suspends this ward.");

@@ -83,10 +83,10 @@ public sealed partial class OriginComp
             foreach (var g in guidedBy)
                 if (g.guidedUntil > PowerTick && g.Caster.Spawned && g.Caster.Map == Caster.Map && !g.Caster.Downed && g.Active)
                 { rating = 4; break; }
-        if (stat=="ShootingAccuracyPawn" && preciseVolley?.Bursting==true) return rating+DiePower;
+        if (stat=="ShootingAccuracyPawn" && preciseVolley?.Bursting==true) return rating+BlessBonus+DiePower;
         if (!lunging && ArmedPrecision && DiceLeft > 0 && !CastingSpell &&
             (!autoPrecision || Auto("precision",1,DiceLeft==1))) rating += DiePower;
-        return rating;
+        return rating+BlessBonus;
     }
 
     internal void ClearMartialMap()

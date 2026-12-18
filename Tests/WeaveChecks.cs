@@ -124,6 +124,12 @@ public sealed partial class OriginComp
             TickSpells(1);
             check(!CastingSpell && spells.boltReady==PowerTick+360 && Caster.stances.curStance==recovery &&
                 recovery.ticksLeft==remaining && OrderedTarget()==animal,"Bolt preserves weapon cooldown and order");
+            build.XP=355000;
+            check(build.Take(PathClass.Cleric,"",""),"Add cleric to wizard");
+            SetMode("sacred",AutoMode.Eager);
+            check(AutoDivine() && spells.cast=="sacred" && ReleaseSpell() && Caster.stances.curStance==recovery &&
+                (animal.Dead || animal.health.hediffSet.hediffs.Any(h=>h.def.defName=="Burn")),
+                "Sacred Flame on ordered wildlife during weapon recovery");
         }
         finally
         {

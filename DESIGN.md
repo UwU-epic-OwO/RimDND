@@ -1,4 +1,4 @@
-# RimDND · Character progression
+# RimRealms · Character progression
 
 Proposed design for RimWorld 1.7.5041. All balance numbers are starting points for playtesting.
 
@@ -42,7 +42,7 @@ Neutral base keeps attribute effects at vanilla baseline before earned bonuses. 
 
 ## Skills are what pawns do
 
-Keep the twelve vanilla skills, their XP, passions, restrictions and job outcomes on the vanilla Bio tab. RimDND's sheet shows the stats that abilities change and their current values. Passions continue to affect vanilla learning and grant no extra RimDND bonus. Class features can improve a named outcome directly without changing the flame. An accomplished doctor with no passion retains their skill.
+Keep the twelve vanilla skills, their XP, passions, restrictions and job outcomes on the vanilla Bio tab. RimRealms's sheet shows the stats that abilities change and their current values. Passions continue to affect vanilla learning and grant no extra RimRealms bonus. Class features can improve a named outcome directly without changing the flame. An accomplished doctor with no passion retains their skill.
 
 Use the pawn info card as the design checklist. Start with an outcome the game already resolves, identify the attributes that matter, and preserve existing skill contributions. A single attribute can feed many outcomes. A single job can use several attributes. There is no list of extra RPG skills to train or roll.
 
@@ -215,7 +215,7 @@ Use 60 simulation ticks per normal-speed second. Pause freezes effects and faste
 | Fire Bolt | Aimed projectile with vanilla burn damage and ignition risk. |
 | Mage Armor | Finite ranged damage barrier for an unarmored pawn. Allow firing out. Avoid stacking with shield belts. Test interception and overflow separately. |
 | Magic Missile | Small guaranteed hits against a visible enemy, still resolved against armor. |
-| Healing Word | Reduce bleeding on one wound from range. Preserve infection risk, missing parts and the value of medical treatment. |
+| Healing Word | Heal natural injury damage at range. Spare the Dying handles emergency tending. Scars and missing parts remain. |
 | Bless | Brief concentration buff to melee and shooting accuracy. |
 | Sacred Flame | Targeted burn with a Dexterity save. |
 | Haste | Wizard 5 test case. For 20 seconds (1,200 ticks), multiply movement and global work speed by 2 and melee cooldown and aiming delay by 0.5. Require concentration. Keep weapon reloads and burst timing intact. Measure actual throughput. |

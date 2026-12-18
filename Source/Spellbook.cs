@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using UnityEngine;
 using Verse;
 
@@ -7,44 +8,65 @@ namespace RimDND;
 
 public sealed partial class OriginComp
 {
-    // Stable save bits. An absent field keeps every previously unlocked spell usable.
-    int toLearn,unprepared;
+    // Store exceptions by stable spell ID. Reordering the book cannot shift preparation.
+    HashSet<string> toLearn,unprepared;
+    const int ArcanePages=5;
     internal static readonly (string id,string name,int rank,int icon,string school,string detail)[] Pages={
         ("bolt","Fire Bolt",0,FeatureArt.Bolt,"Evocation","A free projectile. Gains damage at character levels 5, 11 and 17."),
         ("armor","Mage Armor",1,FeatureArt.Armor,"Abjuration","Clothing and ordinary armor are compatible. The ward ends when its capacity runs out."),
         ("shield","Shield",1,FeatureArt.Slot,"Abjuration","Find this spell in Reactions. Automated casts protect against the triggering hit, after existing wards."),
         ("ray","Scorching Ray",2,FeatureArt.Ray,"Evocation","Each higher slot adds one ray. All ranks share a cooldown and are prepared together."),
-        ("haste","Haste",3,FeatureArt.Haste,"Transmutation","Self only. Concentration ends on a failed Constitution save, incapacitation or entering Rage.")
+        ("haste","Haste",3,FeatureArt.Haste,"Transmutation","Self only. Concentration ends on a failed Constitution save, incapacitation or entering Rage."),
+        ("spare", "Spare the Dying", 0, 100, "Necromancy", "Stabilize an ally while the doctor is on the way."),
+        ("sacred", "Sacred Flame", 0, 101, "Evocation", "A focused strike of light. No projectile, splash or ignition."),
+        ("word", "Healing Word", 1, 102, "Abjuration", "A quick rescue from behind the firing line."),
+        ("cure", "Cure Wounds", 1, 103, "Abjuration", "Close the distance for stronger healing."),
+        ("bless", "Bless", 1, 104, "Enchantment", "Cast on a firing line before battle. Repeated blessings do not stack."),
+        ("restore", "Lesser Restoration", 2, 105, "Abjuration", "Treat the poison itself. Existing injuries still need care."),
+        ("massWord", "Mass Healing Word", 3, 106, "Abjuration", "Center the prayer on a wounded ally. The most urgent cases come first."),
+        ("deathWard", "Death Ward", 4, 107, "Abjuration", "Protect a frontline pawn before a dangerous charge. Smaller hits still hurt."),
+        ("massCure", "Mass Cure Wounds", 5, 108, "Abjuration", "Restore a wounded squad without moving into melee."),
+        ("heal", "Heal", 6, 109, "Abjuration", "Focus your power on one badly wounded ally."),
+        ("regenerate", "Regenerate", 7, 110, "Transmutation", "Sustained healing for a patient with multiple wounds."),
+        ("holyAura", "Holy Aura", 8, 111, "Abjuration", "Bless allies within sight at the moment of casting. Protection travels with them."),
+        ("massHeal", "Mass Heal", 9, 112, "Abjuration", "Reach every wounded ally in the area.")
     };
-    internal bool HasBook=>Active && ArcaneRank>0;
-    internal int NewPages=>System.Numerics.BitOperations.PopCount((uint)toLearn);
+    internal int DivineRank=>Math.Min(9,((build?.Rank(PathClass.Cleric)??0)+1)/2);
+    internal bool HasBook=>Active && (ArcaneRank>0 || DivineRank>0);
+    internal bool InBook(int i)=>i>=ArcanePages?DivineRank>0:ArcaneRank>0;
+    internal int NewPages=>toLearn?.Count??0;
     internal string BookLabel=>NewPages==0?"Spellbook":$"Spellbook +{NewPages}";
-    internal bool AvailablePage(int i)=>HasBook && Pages[i].rank<=ArcaneRank;
-    internal bool Learned(int i)=>AvailablePage(i) && (toLearn & (1<<i))==0;
+    internal bool AvailablePage(int i)=>HasBook && InBook(i) && Pages[i].rank<=(i>=ArcanePages?DivineRank:ArcaneRank);
+    internal bool Learned(int i)=>AvailablePage(i) && toLearn?.Contains(Pages[i].id)!=true;
     internal bool Prepared(string id)
     {
-        if((toLearn|unprepared)==0)return true;
         if(id.StartsWith("ray",StringComparison.Ordinal))id="ray";
-        for(int i=0;i<Pages.Length;i++)
-            if(Pages[i].id==id)return ((toLearn|unprepared)&(1<<i))==0;
-        return true;
+        return toLearn?.Contains(id)!=true && unprepared?.Contains(id)!=true;
     }
     void ExposeBook(){
-        Scribe_Values.Look(ref toLearn,"rdLearn");
-        Scribe_Values.Look(ref unprepared,"rdUnprepared");
+        Scribe_Collections.Look(ref toLearn,"rdNewSpells",LookMode.Value);
+        Scribe_Collections.Look(ref unprepared,"rdStoredSpells",LookMode.Value);
+        if(Scribe.mode!=LoadSaveMode.LoadingVars)return;
+        int learn=0,stored=0;
+        Scribe_Values.Look(ref learn,"rdLearn");
+        Scribe_Values.Look(ref stored,"rdUnprepared");
+        string[] legacy={"bolt","armor","shield","ray","haste"};
+        for(int i=0;i<legacy.Length;i++){
+            if((learn&(1<<i))!=0)(toLearn??=new()).Add(legacy[i]);
+            if((stored&(1<<i))!=0)(unprepared??=new()).Add(legacy[i]);
+        }
     }
-    void UnlockPages(int previous){
-        if(ArcaneRank<=previous)return;
+    void UnlockPages(int previous,int divine){
         // The initial kit is ready immediately. Advanced unlocks wait in the book.
         for(int i=0;i<Pages.Length;i++)
-            if(Pages[i].rank>Math.Max(previous,1) && AvailablePage(i))toLearn|=1<<i;
+            if(Pages[i].rank>Math.Max(i>=ArcanePages?divine:previous,1) && AvailablePage(i))(toLearn??=new()).Add(Pages[i].id);
     }
     internal bool ChangePage(int i)
     {
         if(!CanAdvance || (uint)i>=Pages.Length || !AvailablePage(i) || CastingSpell)return false;
-        int bit=1<<i;
-        if(!Learned(i))toLearn&=~bit;
-        else unprepared^=bit;
+        string id=Pages[i].id;
+        if(!Learned(i))toLearn.Remove(id);
+        else if(!(unprepared??=new()).Add(id))unprepared.Remove(id);
         trayKinds=null;
         return true;
     }
@@ -58,12 +80,15 @@ internal sealed class Spellbook
     static readonly Color Gold=new(1f,.82f,.51f),Light=new(.94f,.94f,.89f),Green=new(.52f,.91f,.71f);
     const TextAnchor Mid=TextAnchor.MiddleCenter;
     internal int selected;
-    Vector2 scroll;
+    Vector2 scroll,listScroll;
+    readonly int[] indices;
     internal Spellbook(OriginComp c){
         owner=c;
+        indices=Enumerable.Range(0,OriginComp.Pages.Length).Where(c.InBook).OrderBy(i=>OriginComp.Pages[i].rank).ToArray();
         selected=-1;
         for(int i=0;i<OriginComp.Pages.Length;i++)if(c.AvailablePage(i)&&!c.Learned(i)){selected=i;break;}
-        if(selected<0)selected=0;
+        if(selected<0)selected=indices[0];
+        listScroll.y=Math.Max(0,Array.IndexOf(indices,selected)-2)*62;
     }
     static void TextLine(Rect r,string s,Color color,TextAnchor align=TextAnchor.MiddleLeft,bool large=false){
         Text.Font=large?GameFont.Medium:GameFont.Small;Text.Anchor=align;GUI.color=color;
@@ -90,11 +115,14 @@ internal sealed class Spellbook
                 learned++;if(owner.Prepared(OriginComp.Pages[i].id))ready++;
             }
             TextLine(new(2,0,left,29),$"{learned} learned   ·   {ready} prepared   ·   {owner.NewPages} new",Style.Muted);
-            float row=Math.Min(78,(foot-35)/OriginComp.Pages.Length);
-            for(int i=0;i<OriginComp.Pages.Length;i++){
+            const float row=62;
+            Widgets.BeginScrollView(new Rect(0,33,left,foot-34),ref listScroll,new Rect(0,0,left-19,indices.Length*row));
+            left-=19;
+            try{for(int n=0;n<indices.Length;n++){
+                int i=indices[n];
                 var entry=OriginComp.Pages[i];
                 bool known=owner.Learned(i),open=owner.AvailablePage(i),on=owner.Prepared(entry.id);
-                var r=new Rect(0,33+i*row,left,row-3);
+                var r=new Rect(0,n*row,left,row-3);
                 if(i==selected||Mouse.IsOver(r))ClassWindow.OverviewWash(r,i==selected?Style.Selected:Style.Row);
                 float size=Math.Min(49,r.height-7);
                 FeatureArt.Draw(entry.icon,r.x+6,r.center.y-size/2,size,open?1f:.48f);
@@ -103,6 +131,7 @@ internal sealed class Spellbook
                 TextLine(new(r.x+63,r.center.y,left-70,24),(entry.rank==0?"Cantrip":"Rank "+entry.rank)+"   ·   "+status,!open?Style.Muted:!known?Gold:on?Green:Style.Muted);
                 if(Widgets.ButtonInvisible(r)){selected=i;scroll=Vector2.zero;}
             }
+            }finally{Widgets.EndScrollView();}
             var page=OriginComp.Pages[selected];
             var action=owner.SpellActions().FirstOrDefault(a=>a.Id==page.id);
             bool unlocked=owner.AvailablePage(selected);
@@ -111,8 +140,9 @@ internal sealed class Spellbook
             TextLine(new(x,100,rw,34),page.name,Gold,Mid,true);
             TextLine(new(x,134,rw,26),page.school+"   ·   "+(action?.Count??"Rank "+page.rank),Style.Muted,Mid);
             ClassWindow.OverviewRule(x,165,rw);
-            string text=(action?.Description??(page.id=="haste"?"Double movement and work speed. Halve aim time and attack cooldowns for 20 seconds.":"Fire three flame projectiles at a target within 24 cells."))+"\n\n"+page.detail;
-            if(!unlocked)text+="\n\nUnlock at Wizard or Sorcerer "+(page.rank==2?"3":"5")+", or Eldritch Knight or Arcane Trickster "+(page.rank==2?"7":"13")+".";
+            string text=(action?.Description??(page.icon>=100?owner.DivineDescription(page.id):page.id=="haste"?"Double movement and work speed. Halve aim time and attack cooldowns for 20 seconds.":"Fire three flame projectiles at a target within 24 cells."))+"\n\n"+page.detail;
+            if(!unlocked && page.icon>=100)text+="\n\nUnlock at Cleric "+(page.rank*2-1)+".";
+            else if(!unlocked)text+="\n\nUnlock at Wizard or Sorcerer "+(page.rank==2?"3":"5")+", or Eldritch Knight or Arcane Trickster "+(page.rank==2?"7":"13")+".";
             else text+="\n\n"+(owner.Learned(selected)?"Unpreparing removes all ranks from combat and automation. Your Auto settings are kept.":"Learning is free and prepares the spell immediately.");
             var view=new Rect(x,175,rw,Math.Max(40,foot-227));
             Text.WordWrap=true;

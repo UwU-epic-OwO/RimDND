@@ -37,6 +37,7 @@ public sealed partial class OriginComp
     void ExposeClass()
     {
         ExposeDefeat();
+        ExposeDivine();
         string saved = Scribe.mode==LoadSaveMode.Saving && build?.Level>0 ? build.Pack() : null;
         Scribe_Values.Look(ref saved,"rimDndClass");
         if(Scribe.mode==LoadSaveMode.LoadingVars) build=saved==null ? null : Progression.Unpack(saved);
@@ -60,9 +61,9 @@ public sealed partial class OriginComp
     }
     internal bool Advance(PathClass path,string training,string style,string subclass="",string choice="")
     {
-        int prior=ArcaneRank;
+        int prior=ArcaneRank, divine=DivineRank;
         if(!CanAdvance || !Build.Take(path,training,style,subclass,choice)) return false;
-        UnlockPages(prior);
+        UnlockPages(prior,divine);
         Invalidate();
         return true;
     }
@@ -77,6 +78,7 @@ public sealed partial class OriginComp
         absorbed=false;
         Contact(dinfo.Instigator as Pawn);
         HeroDamage(ref dinfo,ref absorbed);
+        if(!absorbed)DivineGuard(ref dinfo,ref absorbed);
         if(absorbed || !Active) return;
         Absorb(ref dinfo,out absorbed);
         if(absorbed || dinfo.Amount<=0)return;
@@ -86,6 +88,7 @@ public sealed partial class OriginComp
     }
     public override void CompTickInterval(int delta)
     {
+        TickDivine(delta);
         if(build==null || build.Level==0) return;
         TickCombat(delta);
         elapsed+=delta;
@@ -150,8 +153,8 @@ public sealed class ClassPart : StatPart
     {
         double change=Factor(req)-1;
         int bonus=Offset(req);
-        string factor=Math.Abs(change)<1e-6?"":"RimDND · Class   "+(change*100).ToString("+0.##;-0.##;0")+"%";
-        if(bonus!=0)return (factor==""?"":factor+"\n")+"RimDND · Martial accuracy   +"+bonus;
+        string factor=Math.Abs(change)<1e-6?"":"RimRealms · Class   "+(change*100).ToString("+0.##;-0.##;0")+"%";
+        if(bonus!=0)return (factor==""?"":factor+"\n")+"RimRealms · Martial accuracy   +"+bonus;
         return factor==""?null:factor;
     }
 }

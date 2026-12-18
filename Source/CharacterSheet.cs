@@ -6,7 +6,7 @@ using static RimDND.ClassWindow;
 
 namespace RimDND;
 
-internal enum SheetPage { Scores, Features, Training, Book, Effects, Origins, Improve }
+internal enum SheetPage { Scores, Features, Training, Book, Effects, Origins }
 
 // One inspect tab owns the page state, including an uncommitted point allocation.
 // A different pawn or a new level gets a fresh view of its build.
@@ -72,19 +72,19 @@ internal sealed class CharacterSheet
         comp.ThemeButton(new Rect(w-178,20,142,32));
         if(Tab(new(w-178,54,142,32),"Origins",page==SheetPage.Origins))page=SheetPage.Origins;
         OverviewRule(32,93,w-64);
-        bool points=b.Points>0 && RimDndMod.Settings.mode!=WorldMode.Neutral;
-        float left=32,step=(w-64)/(4+(comp.HasBook?1:0)+(points?1:0));
+        bool points=CanSpend;
+        float left=32,step=(w-64)/(4+(comp.HasBook?1:0));
         void Page(SheetPage id,string label,bool accent=false){
             if(Tab(new(left,97,step,35),label,page==id,accent))page=id;
             left+=step;
         }
-        Page(SheetPage.Scores,"Abilities");
-        if(points)Page(SheetPage.Improve,b.Points==1?"+1 ability point":$"+{b.Points} ability points",true);
+        Page(SheetPage.Scores,points?$"Abilities   +{b.Points}":"Abilities",points);
         Page(SheetPage.Features,"Class features");
         Page(SheetPage.Training,"Proficiencies");
         if(comp.HasBook)Page(SheetPage.Book,comp.BookLabel,comp.NewPages>0);
         Page(SheetPage.Effects,"All effects");
     }
+    bool CanSpend=>comp.Build.Points>0 && comp.CanAdvance && RimDndMod.Settings.mode!=WorldMode.Neutral;
     Vector2 compactScroll;
     void Draw(Vector2 size){
         var font=Text.Font;var anchor=Text.Anchor;var color=GUI.color;bool wrap=Text.WordWrap;
@@ -103,9 +103,11 @@ internal sealed class CharacterSheet
                     case SheetPage.Book: (spells??=new Spellbook(comp)).Draw(area);break;
                     case SheetPage.Features:case SheetPage.Training:
                         (overview??=new ClassOverview(comp)).Draw(area,page==SheetPage.Training);break;
-                    case SheetPage.Improve:
-                        if(comp.Build.Points==0 || Allocation.Draw(area)){
-                            page=SheetPage.Scores;draft=null;overview=null;
+                    case SheetPage.Scores when CanSpend:
+                        var body=new Rect(area.x,area.y,area.width,area.height-48);
+                        attributes.DrawEmbedded(pawn,body,0,Allocation);
+                        if(Allocation.Footer(new Rect(area.x,body.yMax+8,area.width,40))){
+                            draft=null;overview=null;
                         }
                         break;
                     default: attributes.DrawEmbedded(pawn,area,page==SheetPage.Origins?1:page==SheetPage.Effects?2:0);break;

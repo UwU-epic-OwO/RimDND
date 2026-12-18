@@ -41,7 +41,7 @@ public sealed class RimDndMod : Mod
         Exclusions.Clear();
         foreach (string id in (Settings.excluded ?? "").Split(',')) Exclusions.Add(id.Trim());
     }
-    public override string SettingsCategory() => "RimDND";
+    public override string SettingsCategory() => "RimRealms";
     public override void WriteSettings()
     {
         base.WriteSettings();
@@ -101,7 +101,7 @@ internal static class Registry
         foreach (var pair in Effects.All)
         {
             var stat = DefDatabase<StatDef>.GetNamedSilentFail(pair.Key);
-            if (stat == null) { Log.Warning("[RimDND] Missing stat " + pair.Key); continue; }
+            if (stat == null) { Log.Warning("[RimRealms] Missing stat " + pair.Key); continue; }
             Stats.Add(pair.Key, stat);
             Affected.Add(stat);
             stat.parts = stat.parts == null ? new() : new(stat.parts);
@@ -137,7 +137,7 @@ public sealed class AttributePart : StatPart
     public override string ExplanationPart(StatRequest req)
     {
         if (!Get(req, out double value)) return null;
-        return "RimDND · " + effect.Sources() + "   " + effect.Format(value);
+        return "RimRealms · " + effect.Sources() + "   " + effect.Format(value);
     }
     public override bool ForceShow(StatRequest req) =>
         parentStat.showOnPawns && parentStat.hideAtValue == 1f && req.Thing is Pawn p &&

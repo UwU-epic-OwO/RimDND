@@ -1,8 +1,8 @@
 # Rights and attribution
 
-RimDND is an unofficial, free community mod. It requires a registered copy of RimWorld.
+RimRealms is an unofficial, free community mod. It requires a registered copy of RimWorld.
 
-The RimDND contributors license their original contributions to this repository, including code, documentation and artwork, to the extent they hold rights in them, under [CC BY-NC-SA 4.0](LICENSE). Credit the RimDND contributors, link to [this project](https://github.com/UwU-epic-OwO/RimDND) and the [license](https://creativecommons.org/licenses/by-nc-sa/4.0/), and identify changes. The grant excludes third-party material, trademarks and underlying game content shown in screenshots.
+The RimRealms contributors license their original contributions to this repository, including code, documentation and artwork, to the extent they hold rights in them, under [CC BY-NC-SA 4.0](LICENSE). Credit the RimRealms contributors, link to [this project](https://github.com/UwU-epic-OwO/RimRealms) and the [license](https://creativecommons.org/licenses/by-nc-sa/4.0/), and identify changes. The grant excludes third-party material, trademarks and underlying game content shown in screenshots.
 
 ## RimWorld
 

@@ -43,6 +43,10 @@ public sealed partial class OriginComp
                 if (Armored) parts.Add(HasShield ? "Armor suspended" : $"Armor {barrier:0.#}");
                 if (Wizard >= 2) parts.Add(recovered ? "Recovery used" : "Recovery ready");
             }
+            if (blessEnd>PowerTick) parts.Add("Bless +3 "+Remaining(blessEnd));
+            if (deathEnd>PowerTick) parts.Add("Death Ward "+Remaining(deathEnd));
+            if (holyEnd>PowerTick) parts.Add("Holy Aura "+Remaining(holyEnd));
+            if (regenerationTicks>0) parts.Add("Regenerate "+Remaining(PowerTick+regenerationTicks));
             if (inspiredUntil > PowerTick) parts.Add($"Inspired +{inspiration}% for {Remaining(inspiredUntil)}");
             if (heroUntil?.Count > 0)
                 foreach (var c in HeroClasses)

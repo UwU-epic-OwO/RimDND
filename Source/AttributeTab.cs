@@ -106,7 +106,7 @@ public sealed class AttributeTab : ITab
         finally { GUI.color=color; Text.Font=font; Text.Anchor=anchor; Text.WordWrap=wrap; }
     }
 
-    internal void DrawEmbedded(Pawn pawn,Rect area,int section)
+    internal void DrawEmbedded(Pawn pawn,Rect area,int section,SpendPoints draft=null)
     {
         var comp=pawn.GetComp<OriginComp>();
         if(comp?.Read() is not Block b)return;
@@ -131,17 +131,20 @@ public sealed class AttributeTab : ITab
             if(section==1)OriginsPanel(area,pawn,b);
             else if(section==2)EffectsPanel(area,pawn,b,true);
             else {
-                Abilities(area,b);
-                EffectsPanel(new Rect(area.x+260,area.y,area.width-260,area.height),pawn,b,false);
+                int[] preview=draft?.Preview(b);
+                float offset=draft==null?260:336;
+                Abilities(area,b,draft,preview);
+                EffectsPanel(new Rect(area.x+offset,area.y,area.width-offset,area.height),pawn,b,false,preview);
             }
         }
         finally { GUI.color=color; Text.Font=font; Text.Anchor=anchor; Text.WordWrap=wrap; }
     }
-    void Abilities(Rect r,Block b)
+    void Abilities(Rect r,Block b,SpendPoints draft,int[] preview)
     {
         Label(r.x+10,r.y,110,26,"Ability",Muted);
         Label(r.x+140,r.y,55,26,"Score",Muted,Center);
         Label(r.x+192,r.y,50,26,"Mod",Muted,Center);
+        if(draft!=null)Label(r.x+248,r.y,72,26,"Adjust",Gold,Center);
         float stride=(r.height-32)/6;
         for(int i=0;i<6;i++)
         {
@@ -152,14 +155,19 @@ public sealed class AttributeTab : ITab
             float icon=Math.Min(30,row.height-6);
             AbilityMarks.Draw(i,r.x+23-icon/2,row.center.y-icon/2,icon,selected ? Gold : new Color(.83f,.7f,.49f));
             Label(r.x+46,row.y,94,row.height,Names[i],selected ? Gold : Light);
-            Label(r.x+140,row.y,55,row.height,b.Scores[i].ToString(),Light,Center,Large);
-            Label(r.x+194,row.y,44,row.height,Signed(Effects.Mod(b.Scores[i])),Gold,Center);
+            int score=preview?[i]??b.Scores[i];
+            bool changed=score!=b.Scores[i];
+            Label(r.x+137,row.y,62,row.height,changed?$"{b.Scores[i]} → {score}":score.ToString(),
+                changed?Good:Light,Center,changed?GameFont.Small:Large);
+            Label(r.x+194,row.y,44,row.height,Signed(Effects.Mod(score)),Gold,Center);
             TooltipHandler.TipRegion(row,Names[i]+" ("+(Ability)i+")\nModifier = floor((score − 10) / 2).");
-            if(Widgets.ButtonInvisible(row)){index=i;scroll=Vector2.zero;}
+            if(Widgets.ButtonInvisible(row) || draft?.Controls(new Rect(row.x+248,row.y,72,row.height),i,b.Scores[i])==true){
+                index=i;scroll=Vector2.zero;
+            }
         }
     }
 
-    void EffectsPanel(Rect r,Pawn pawn,Block b,bool all)
+    void EffectsPanel(Rect r,Pawn pawn,Block b,bool all,int[] preview=null)
     {
         var a=(Ability)index;
         int score=b.Scores[index], baseline=b.Baseline[index];
@@ -176,8 +184,9 @@ public sealed class AttributeTab : ITab
         Label(r.x+8,r.y+32,source-10,26,"Stat",Muted);
         Label(r.x+source,r.y+32,106,26,"Sources",Muted,Center);
         Label(r.x+change,r.y+32,94,26,"Change",Muted,Right);
-        Label(r.x+current,r.y+32,86,26,"Current",Muted,Right);
+        Label(r.x+current,r.y+32,86,26,preview==null?"Current":"Preview",Muted,Right);
         TooltipHandler.TipRegion(new Rect(r.x+change,r.y+32,186,26),
+            preview!=null?"Preview shows the combined ability changes after applying points, before equipment and stat limits.":
             "Change combines all contributing abilities. Current is the final RimWorld stat, including other modifiers and limits.");
         var list=Registry.Stats.Where(k=>(all || Effects.All[k.Key].Uses(a)) &&
             (!pawn.RaceProps.Animal || k.Value.showOnAnimals)).ToList();
@@ -221,7 +230,9 @@ public sealed class AttributeTab : ITab
                     Label(8,row.y,source-10,row.height,stat.LabelCap.ToString(),off ? Muted : Light);
                     Label(source,row.y,106,row.height,e.Sources(),Muted,Center);
                     Label(change,row.y,94,row.height,off?"—":e.Format(value),tint,Right);
-                    Label(current,row.y,86,row.height,off?"Disabled":stat.Worker.ValueToStringFor(pawn),off ? Muted : Light,Right);
+                    string next=preview==null?null:e.Format(b.Value(e,preview));
+                    Label(current,row.y,86,row.height,off?"Disabled":next??stat.Worker.ValueToStringFor(pawn),
+                        off?Muted:next!=null && next!=e.Format(value)?Good:Light,Right);
                     if(Mouse.IsOver(row))
                     {
                         string tip=stat.LabelCap+"\n"+stat.description+"\n";

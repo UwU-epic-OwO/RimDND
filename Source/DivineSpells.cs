@@ -1,0 +1,178 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using Verse;
+
+namespace RimDND;
+
+public sealed partial class OriginComp
+{
+    int blessEnd, holyEnd, deathEnd, nextTriage;
+    Dictionary<string,int> divineReady;
+    int BlessBonus=>blessEnd>PowerTick?3:0;
+    static int DivineIndex(string id)
+    {
+        for(int i=ArcanePages;i<Pages.Length;i++)if(Pages[i].id==id)return i;
+        return -1;
+    }
+    void ExposeDivine()
+    {
+        ExposeMending();
+        Scribe_Values.Look(ref blessEnd,"rdBless");
+        Scribe_Values.Look(ref holyEnd,"rdHoly");
+        Scribe_Values.Look(ref deathEnd,"rdDeathWard");
+        if(Scribe.mode!=LoadSaveMode.Saving || divineReady!=null)
+            Scribe_Collections.Look(ref divineReady,"rdDivineReady",LookMode.Value,LookMode.Value);
+    }
+    void TickDivine(int delta)
+    {
+        TickMending(delta);
+        if((blessEnd|holyEnd|deathEnd)==0)return;
+        if(blessEnd!=0 && blessEnd<=PowerTick){blessEnd=0;Invalidate();}
+        if(holyEnd<=PowerTick)holyEnd=0;
+        if(deathEnd<=PowerTick)deathEnd=0;
+        if(Caster.Spawned && !Caster.Dead && (PowerTick+Caster.thingIDNumber)%120==0)
+            CombatFeedback.Play(BattleCue.Grace,Caster.DrawPos,Caster.Map,false);
+    }
+    void DivineGuard(ref DamageInfo hit,ref bool absorbed)
+    {
+        if(hit.Amount<=0 || (deathEnd|holyEnd)==0 || !hit.Def.ExternalViolenceFor(Caster))return;
+        if(deathEnd>PowerTick && hit.Amount>=20){
+            deathEnd=0;absorbed=true;hit.SetAmount(0);Cue(BattleCue.Block);
+        }else if(holyEnd>PowerTick)hit.SetAmount(hit.Amount*.5f);
+    }
+    int SacredPower=>Math.Max(1,12*(Build.Level>=17?4:Build.Level>=11?3:Build.Level>=5?2:1)
+        +Effects.Mod(Read()?.Scores[4]??10));
+    static int Radius(string id)=>id switch{"bless"=>5,"massWord" or "massCure"=>6,"holyAura"=>9,"massHeal"=>16,_=>0};
+    static int Limit(string id)=>id switch{"bless"=>3,"massWord" or "massCure"=>6,_=>int.MaxValue};
+    static float Reach(string id)=>id switch{"cure" or "regenerate" or "deathWard"=>1.5f,"spare"=>6,"sacred"=>24,_=>18};
+    static bool AutomaticPrayer(string id)=>id is "word" or "cure" or "spare" or "heal" or "sacred";
+    internal string DivineDescription(string id)
+    {
+        string effect=id switch{
+            "sacred"=>$"Strike a hostile or ordered wild animal for {SacredPower} burn damage.",
+            "bless"=>"+3 melee and shooting ratings for 30s on up to three allies.",
+            "restore"=>"Remove food poisoning or up to 50% toxic buildup.",
+            "deathWard"=>"Negate the next external hit of 20 or more damage within 6 colony hours.",
+            "holyAura"=>"Allies take half damage from external attacks for 30s.",
+            _=>MendDescription(id)
+        };
+        if(Radius(id)>0)effect+=id is "massCure" or "massWord"?" Up to six allies.":"";
+        return effect+(Reach(id)<2?" Touch.":$" Range {Reach(id)} cells.")+
+            (Radius(id)>0?$" Radius {Radius(id)} cells.":"")+" 6s cooldown.";
+    }
+
+    string DivineProblem(string id,int rank,bool releasing,bool automatic)
+    {
+        int i=DivineIndex(id);
+        if(!AvailablePage(i) || Pages[i].rank!=rank || !Prepared(id))return "Prepare this Cleric spell first";
+        if(!releasing && CastingSpell)return "Already casting";
+        if(!releasing && Caster.stances.FullBodyBusy && !(automatic && WeaponRecovery))return "Busy with another action";
+        if(divineReady!=null && divineReady.TryGetValue(id,out int end) && end>PowerTick)return "Ready in "+Remaining(end);
+        if(rank>0 && Capacity(rank)<=(spells?.used[rank]??0))return $"Requires a rank {rank} slot";
+        return id=="sacred" && Caster.WorkTagIsDisabled(WorkTags.Violent)?"Incapable of violence":null;
+    }
+    static Hediff Poison(Pawn p)=>p.health.hediffSet.hediffs.FirstOrDefault(h=>h.def.defName is "FoodPoisoning" or "ToxicBuildup");
+    bool Friendly(Pawn p)=>p!=null && p.Spawned && !p.Dead && p.Map==Caster.Map && p.Faction==Caster.Faction &&
+        !p.HostileTo(Caster) && p.RaceProps.IsFlesh && RimDndMod.Included(p) && !p.Position.Fogged(p.Map);
+    static bool InSight(Pawn from,Pawn to,float range)=>from.Position==to.Position ||
+        from.Position.InHorDistOf(to.Position,range) && GenSight.LineOfSight(from.Position,to.Position,from.Map,true);
+    bool Eligible(string id,Pawn p)
+    {
+        var c=p.GetComp<OriginComp>();
+        return id switch{
+            "restore"=>Poison(p)!=null,
+            "bless"=>c!=null && c.blessEnd<=PowerTick && !p.Downed,
+            "deathWard"=>c!=null && c.deathEnd<=PowerTick,
+            "holyAura"=>c!=null && c.holyEnd<=PowerTick,
+            _=>CanMend(id,p)
+        };
+    }
+    bool DivineTarget(string id,Pawn p,bool automatic)
+    {
+        if(id=="sacred")return AutoTarget(p) && (!automatic || p.Position.InHorDistOf(Caster.Position,8*(int)Mode(id)));
+        return Friendly(p) && InSight(Caster,p,Reach(id)) && Eligible(id,p) &&
+            (!automatic || MendPriority(p)>=4-(int)Mode(id));
+    }
+    IEnumerable<CombatAction> DivineActions()
+    {
+        for(int i=ArcanePages;i<Pages.Length;i++){
+            if(!AvailablePage(i))continue;
+            var page=Pages[i];
+            string id=page.id;
+            int rank=page.rank;
+            yield return new CombatAction{
+                Id=id,Name=page.name,Rank=rank,Kind=TrayKind.Spells,Icon=page.icon,
+                Count=(rank==0?"Free":$"R{rank}  {SlotsLeft(rank)}/{Capacity(rank)}")+$" · {Warmup(id)/60f:0.##}s cast",
+                Description=DivineDescription(id),Disabled=CastProblem(id,rank),
+                CanAuto=AutomaticPrayer(id),CanReserve=rank>0 && AutomaticPrayer(id),
+                Policy=id=="sacred"?SpellPolicy:"Downed or critical / also bleeding or below 70% / any eligible injury. Drafted allies and civilians are eligible.",
+                Use=()=>Find.Targeter.BeginTargeting(new TargetingParameters{
+                    canTargetPawns=true,canTargetBuildings=false,validator=t=>DivineTarget(id,t.Thing as Pawn,false)
+                },t=>BeginSpell(id,rank,t.Thing as Pawn))
+            };
+        }
+    }
+    static readonly string[] Triage={"spare","cure","word","heal"};
+    bool AutoDivine()
+    {
+        if(AutoPaused || !Caster.Drafted)return false;
+        if(PowerTick>=nextTriage){
+            nextTriage=PowerTick+30;
+            Pawn patient=null;
+            string choice=null;
+            int priority=0;
+            foreach(string id in Triage){
+                if(Mode(id)==AutoMode.Off)continue;
+                int rank=Pages[DivineIndex(id)].rank;
+                if(!Auto(id,1,rank>0 && SlotsLeft(rank)<=1) || CastProblem(id,rank,automatic:true)!=null)continue;
+                foreach(var p in Caster.Map.mapPawns.SpawnedPawnsInFaction(Caster.Faction)){
+                    if(!DivineTarget(id,p,true))continue;
+                    int weight=MendPriority(p);
+                    if(weight<=priority)continue;
+                    priority=weight;patient=p;choice=id;
+                }
+                if(priority==3)break;
+            }
+            if(patient!=null && BeginSpell(choice,Pages[DivineIndex(choice)].rank,patient,true))return true;
+        }
+        return Auto("sacred") && BeginSpell("sacred",0,EngagedTarget(),true);
+    }
+    bool ReleaseDivine(string id,int rank,Pawn target)
+    {
+        bool valid=CastProblem(id,rank,true)==null && DivineTarget(id,target,spells.automatic) &&
+            (!spells.automatic || Auto(id,1,rank>0 && SlotsLeft(rank)==0));
+        CancelCast(valid);
+        if(!valid)return false;
+        PaySlot(rank);
+        (divineReady??=new())[id]=PowerTick+360;
+        if(id=="sacred"){
+            CombatFeedback.Play(BattleCue.Grace,target.DrawPos,target.Map,true);
+            target.TakeDamage(new DamageInfo(DamageDefOf.Burn,SacredPower,.3f,-1,Caster));
+            return true;
+        }
+        var recipients=Radius(id)==0?new[]{target}:Caster.Map.mapPawns.SpawnedPawnsInFaction(Caster.Faction)
+            .Where(p=>Friendly(p) && InSight(target,p,Radius(id)) && InSight(Caster,p,Reach(id)+Radius(id)) && Eligible(id,p))
+            .OrderByDescending(p=>p==target).ThenByDescending(p=>id=="bless"?0:MendPriority(p))
+            .ThenBy(p=>p.Position.DistanceToSquared(target.Position)).Take(Limit(id)).ToArray();
+        foreach(var p in recipients){
+            var c=p.GetComp<OriginComp>();
+            switch(id){
+                case "bless":c.blessEnd=PowerTick+1800;c.Invalidate();break;
+                case "holyAura":c.holyEnd=PowerTick+1800;break;
+                case "deathWard":c.deathEnd=PowerTick+15000;break;
+                case "restore":
+                    var h=Poison(p);
+                    if(h.def.defName=="FoodPoisoning")p.health.RemoveHediff(h);
+                    else h.Severity=Math.Max(0,h.Severity-.5f);
+                    break;
+                default:Mend(id,p);break;
+            }
+            CombatFeedback.Play(id is "holyAura" or "bless" or "deathWard"?BattleCue.Grace:BattleCue.Heal,p.DrawPos,p.Map,p==target);
+            if(id is "holyAura" or "bless" or "deathWard" or "spare" or "restore")
+                MoteMaker.ThrowText(p.DrawPos,p.Map,Pages[DivineIndex(id)].name);
+        }
+        return true;
+    }
+}
