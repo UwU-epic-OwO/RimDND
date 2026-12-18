@@ -2,6 +2,8 @@
 
 RimWorld 1.7.5041, Core only. Enable **RimDND — Attributes and Classes** in Mods, restart, then select a pawn on a map and open **Attributes**. The package ID is unchanged. Make a backup before testing on a long-running save.
 
+Free, unofficial development project. Original contributions are licensed under [CC BY-NC-SA 4.0](LICENSE). See [rights and attribution](NOTICE.md) for the RimWorld and SRD terms.
+
 ## Character controls
 
 Open **Attributes** for a pawn's abilities and theme. A classed colonist gets direct links to the class planner, overview and proficiencies. The **Classes** command on the map opens the planner even between levels. **Level up** replaces it when enough XP is banked.
