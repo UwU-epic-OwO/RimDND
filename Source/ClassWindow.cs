@@ -17,7 +17,7 @@ public sealed class ClassWindow : Window
     readonly PathClass[] order=new PathClass[7];
     readonly int[] rank=new int[7];
     PathClass path;
-    string training="", style="";
+
     int Next=>Build.Level+1;
     bool Fighter=>path==PathClass.Fighter;
     bool StyleNeeded=>Fighter && Build.Fighter==0;
@@ -34,13 +34,13 @@ public sealed class ClassWindow : Window
     {
         comp=owner; pawn=(Pawn)owner.parent; entered=Build.Level;
         forcePause=true; doCloseX=true; closeOnAccept=false; absorbInputAroundWindow=true;
-        Select(Build.CanTake(PathClass.Fighter) ? PathClass.Fighter : PathClass.Wizard);
+        var last=entered==0 ? PathClass.Fighter : Build.ClassAt(entered);
+        Select(Build.CanTake(last) || comp.Capped ? last : last==PathClass.Fighter ? PathClass.Wizard : PathClass.Fighter);
     }
     internal void Select(PathClass proposed)
     {
         path=proposed;
-        style=StyleNeeded ? Progression.Styles[0] : "";
-        training=Build.NeedsTraining(path) ? Progression.Trainings(path)[0] : "";
+        inspection=0;
         Forecast();
     }
     void Forecast()
@@ -55,24 +55,53 @@ public sealed class ClassWindow : Window
             rank[i]=type==PathClass.Fighter ? ++f : ++w;
         }
     }
-    static string Feature(PathClass c,int n) => (c,n) switch {
-        (PathClass.Fighter,1)=>"Fighting Style",
-        (PathClass.Fighter,2)=>"Action Surge",
-        (PathClass.Fighter,3)=>"Champion",
-        (PathClass.Wizard,1)=>"Fire Bolt & Mage Armor",
-        (PathClass.Wizard,2)=>"Arcane Recovery",
-        (PathClass.Wizard,3)=>"Evocation & Scorching Ray",
-        _=>""
+    // Each level owns a list of independent rewards. Choice keys are scoped to the class.
+    internal enum Gift { Style, Surge, Champion, Bolt, Armor, Recovery, Evocation, Ray, Training }
+    static readonly (int icon,string name,string text)[] cards={
+        (0,"Fighting Style","Choose a permanent weapon or defense bonus. Archery also applies to firearms."),
+        (6,"Action Surge","For 10 seconds, gain 50% work speed and reduce aiming time and attack cooldowns by 35%. Recharges in 6 hours."),
+        (5,"Champion","Gain 10% melee damage. This multiplies with Strength and Dueling."),
+        (7,"Fire Bolt","Free cantrip. Deal 10 flame damage plus your Intelligence modifier. Shares a 5 second cooldown with Scorching Ray. Allies can burn."),
+        (2,"Mage Armor","Spend 1 slot to block 30 ranged damage for 6 hours. Ordinary armor is allowed. A shield belt suspends the barrier."),
+        (8,"Arcane Recovery","Restore one spent spell slot once per rest. Four hours of sleep refill spent slots."),
+        (9,"Evocation","Add 2 damage to each spell hit, including each of the three bolts from Scorching Ray."),
+        (10,"Scorching Ray","Spend 2 slots to launch three bolts for 11 flame damage each. Shares Fire Bolt’s cooldown. Allies can burn."),
+        (11,"Training","Choose one permanent set of stat bonuses. Your first class grants training at rank 1 and your second at rank 3.")
     };
-    static string Detail(PathClass c,int n) => (c,n) switch {
-        (PathClass.Fighter,1)=>"Pick a permanent combat specialty. Archery works with firearms too.",
-        (PathClass.Fighter,2)=>"For 10 seconds, work 50% faster and cut aiming time and attack cooldowns by 35%. Recharges in 6 hours.",
-        (PathClass.Fighter,3)=>"Deal 10% more melee damage. This multiplies with Dueling and Strength.",
-        (PathClass.Wizard,1)=>"Fire Bolt costs no slots. Mage Armor spends 1 of 2 slots to block 30 ranged damage for 6 hours.",
-        (PathClass.Wizard,2)=>"Gain a third spell slot. Recover 1 spent slot once per rest using Arcane Recovery.",
-        (PathClass.Wizard,3)=>"Gain a fourth slot and +2 damage per spell hit. Scorching Ray fires three bolts for 2 slots.",
-        _=>""
+    static readonly Gift[][] grants={
+        new[]{Gift.Style},new[]{Gift.Surge},new[]{Gift.Champion},
+        new[]{Gift.Bolt,Gift.Armor},new[]{Gift.Recovery},new[]{Gift.Evocation,Gift.Ray}
     };
+    Gift[] Features(int i)=>grants[(int)order[i]*3+rank[i]-1];
+    bool TrainingAt(int i)=>i==1 || (order[i]!=order[1] && rank[i]==3);
+    readonly string[] selections={"","",""};
+    string style=>StyleNeeded ? selections[0] : "";
+    string training=>Build.NeedsTraining(path) ? selections[1+(int)path] : "";
+    int Missing=>(StyleNeeded && style=="" ? 1:0)+(Build.NeedsTraining(path) && training=="" ? 1:0);
+    int inspection;
+    Gift focus;
+    internal PathClass Selected=>path;
+    internal void Inspect(int level,Gift gift){ inspection=level;focus=gift; }
+    internal void Choose(Gift gift,string value)
+    {
+        if(gift==Gift.Style && StyleNeeded && Progression.Styles.Contains(value)) selections[0]=value;
+        if(gift==Gift.Training && Build.NeedsTraining(path) && Progression.Trainings(path).Contains(value)) selections[1+(int)path]=value;
+    }
+    internal bool Ready=>!comp.Capped && comp.Earned && Missing==0;
+    internal bool Confirm()=>Ready && comp.Advance(path,training,style);
+    string Selection(int i,Gift g)
+    {
+        if(i==Next) return g==Gift.Style ? style : g==Gift.Training ? training : "";
+        if(i>Next) return "";
+        if(g==Gift.Style) return Build.Style;
+        if(g==Gift.Training) return order[i]==PathClass.Fighter ? Build.FighterTraining : Build.WizardTraining;
+        return "";
+    }
+    string Description(int i,Gift g)
+    {
+        string s=Selection(i,g);
+        return s=="" ? cards[(int)g].text : s+"\n"+Describe(s);
+    }
     static void TextAt(float x,float y,float w,float h,string s,Color color,TextAnchor anchor=TextAnchor.MiddleLeft,bool big=false)
     {
         Text.Font=big ? GameFont.Medium : GameFont.Small;
@@ -108,7 +137,7 @@ public sealed class ClassWindow : Window
             TextAt(rect.width-358,62,303,26,status,Light,Right);
             float visible=rect.height-190;
             var box=new Rect(34,110,w,visible);
-            Widgets.BeginScrollView(box,ref scroll,new Rect(0,0,w-18,470));
+            Widgets.BeginScrollView(box,ref scroll,new Rect(0,0,w-18,BodyHeight));
             try { DrawBody(w-18); } finally { Widgets.EndScrollView(); }
             float y=rect.height-70;
             Fill(34,y-3,w,43,Dark);
@@ -117,102 +146,184 @@ public sealed class ClassWindow : Window
                 Pick(new Rect(150,y,132,36),"DEV  +level XP",false,"Grant only the XP needed for one level."))
                 Build.XP=Build.Cost;
             TextAt(286,y,w-502,36,comp.Capped ? "All six available levels earned" :
-                comp.Earned ? "Confirm one level. This choice is permanent." : "Gain XP from work and combat.",Light,Right);
+                Missing>0 ? $"{Missing} choice{(Missing==1?"":"s")} remaining" : comp.Earned ? "Confirm one level. This choice is permanent." : "Gain XP from work and combat.",Light,Right);
             if(!comp.Capped && Pick(new Rect(rect.width-236,y,198,36),comp.Earned ? $"Take {path} {Rank}" :
-                (Build.Cost-Build.XP)+" XP needed",true,"",comp.Earned) && comp.Advance(path,training,style)) Close();
+                (Build.Cost-Build.XP)+" XP needed",Ready,"",Ready) && Confirm()) Close();
         }
         finally { Text.Font=font;Text.Anchor=anchor;GUI.color=color;Text.WordWrap=wrap; }
     }
+    int BranchCount=>(StyleNeeded ? 1:0)+(Build.NeedsTraining(path) ? 1:0);
+    bool HasGains=>!comp.Capped && Features(Next).Any(g=>g!=Gift.Style);
+    float BodyHeight=>478+79*Math.Max(0,BranchCount+(HasGains?1:0)-2);
     void DrawBody(float w)
     {
-        Fill(0,0,w,470,Dark);
-        TextAt(12,0,w-22,32,comp.Capped ? "Class history" :
-            $"Plan level {Next}   /   Select a class below. Click a future cell to change the forecast.",Gold);
-        float start=122, cell=(w-start-8)/20;
-        string[] rows={"Level","Fighter","Wizard","Spell slots"};
-        for(int j=0;j<4;j++) TextAt(12,34+j*30,106,28,rows[j],Theme.Muted);
-        int wizard=0;
-        for(int i=1;i<=20;i++)
-        {
-            float x=start+(i-1)*cell;
-            bool open=i<=6, planned=i>Next, committed=i<=Build.Level;
-            Color tint=!open ? Dim : committed ? Green : planned ? Theme.Muted : Gold;
-            Fill(x,34,cell-2,118,i==Next && open ? Theme.Selected : open ? Theme.Row : new Color(.18f,.18f,.18f,.45f));
-            TextAt(x,34,cell-2,28,i.ToString(),tint,Mid);
-            if(!open) continue;
-            if(order[i]==PathClass.Wizard) wizard++;
-            for(int j=0;j<2;j++)
-            {
-                var c=(PathClass)j;
-                var r=new Rect(x,64+j*30,cell-2,28);
-                bool active=order[i]==c;
-                if(active)
-                {
-                    if(cell>=36)
-                    {
-                        int mark=c==PathClass.Fighter ? rank[i]==1 ? 0 : rank[i]==2 ? 1 : 5 :
-                            rank[i]==1 ? 3 : rank[i]==2 ? 2 : 4;
-                        AbilityMarks.Draw(mark,x+3,r.y+5,18,tint);
-                        TextAt(x+20,r.y,cell-22,r.height,rank[i].ToString(),tint,Mid);
-                    }
-                    else TextAt(x,r.y,r.width,r.height,rank[i].ToString(),tint,Mid);
-                    string note=i==1 || (c!=order[1] && rank[i]==3) ? "\nAlso grants a training choice." : "";
-                    TooltipHandler.TipRegion(r,$"{c} {rank[i]}   /   {Feature(c,rank[i])}\n{Detail(c,rank[i])}"+note);
-                }
-                if(!committed)
-                {
-                    Widgets.DrawHighlightIfMouseover(r);
-                    if(Widgets.ButtonInvisible(r))
-                    {
-                        if(i==Next && Build.CanTake(c)) Select(c);
-                        else if(planned){ choices[i]=c; Forecast(); }
-                    }
-                }
-            }
-            TextAt(x,124,cell-2,28,wizard==0?"—":(wizard+1).ToString(),tint,Mid);
-        }
-        float roadmap=start+6*cell;
-        Fill(roadmap,64,cell*14-2,88,Dark);
-        TextAt(roadmap,66,cell*14,26,"Class milestones",Gold,Mid);
-        TextAt(roadmap,92,cell*14,24,"Fighter    /    Style   ·   Action Surge   ·   Champion",Light,Mid);
-        TextAt(roadmap,116,cell*14,24,"Wizard    /    Spells   ·   Arcane Recovery   ·   Evocation",Light,Mid);
-        TextAt(12,155,w-24,26,"Green = earned     Gold = next     Forecast fills each class to rank 3. Levels 7–20 are not playable yet.",Theme.Muted);
-        float half=(w-30)/2;
+        Fill(0,0,w,BodyHeight,Dark);
+        float half=(w-28)/2;
         for(int j=0;j<2;j++)
         {
             var c=(PathClass)j;
             int n=(j==0 ? Build.Fighter : Build.Wizard)+1;
-            string name=n<=3 ? $"{c} {n}    /    {Feature(c,n)}" : $"{c} 3    /    Complete";
-            if(Pick(new Rect(10+j*(half+10),187,half,42),name,c==path,Detail(c,n),Build.CanTake(c))) Select(c);
+            var r=new Rect(10+j*(half+8),6,half,38);
+            string label=n>3 ? $"{c} 3   ·   Complete" : $"{c} {n}     /     "+string.Join("   +   ",grants[j*3+n-1].Select(g=>cards[(int)g].name));
+            if(Pick(r,label,c==path,"",Build.CanTake(c))) Select(c);
         }
-        if(!comp.Capped)
+        float split=w*.64f;
+        DrawGrid(split);
+        Inspector(split+10,w-split-20);
+        Fill(12,261,w-24,1,Theme.Muted);
+        if(comp.Capped)
         {
-            TextAt(12,232,w-24,28,Detail(path,Rank),Light);
-            float y=263;
-            if(StyleNeeded){ Options("Style",Progression.Styles,ref style,w,y); y+=62; }
-            if(Build.NeedsTraining(path)){ Options("Training",Progression.Trainings(path),ref training,w,y); y+=62; }
-            if(y<=325)
+            TextAt(16,276,w-32,35,"Class history complete",Gold,TextAnchor.MiddleLeft,true);
+            TextAt(16,322,w-32,30,Build.Style+"    /    "+Build.FighterTraining+"    /    "+Build.WizardTraining,Light);
+            TextAt(16,360,w-32,30,comp.PowerSummary,Light);
+        }
+        else
+        {
+            float y=271;
+            if(StyleNeeded){ Branch(Gift.Style,Progression.Styles,style,w,y); y+=79; }
+            if(Build.NeedsTraining(path)){ Branch(Gift.Training,Progression.Trainings(path),training,w,y); y+=79; }
+            if(HasGains)
             {
-                TextAt(12,y,w-24,30,Fighter ? "Action Surge and Champion use your existing weapon and armor." :
-                    "Manual casting   /   Friendly fire and ignition are possible. Rest 4 hours to refill spent slots.",Theme.Muted);
-                int next=Array.FindIndex(order,Next+1,c=>c==path);
-                if(next>0) TextAt(12,y+30,w-24,28,$"At character level {next}   /   {Feature(path,rank[next])}",Gold);
-                else if(Next<6) TextAt(12,y+30,w-24,28,$"At character level {Next+1}   /   {Feature(order[Next+1],rank[Next+1])}",Gold);
+                string gain=(path,Rank) switch {
+                    (PathClass.Wizard,1)=>"2 spell slots    ·    Fire Bolt and Mage Armor unlocked",
+                    (PathClass.Wizard,2)=>"3 spell slots    ·    Recover one slot per rest",
+                    (PathClass.Wizard,3)=>"4 spell slots    ·    +2 damage per hit    ·    Scorching Ray unlocked",
+                    (PathClass.Fighter,2)=>"Action Surge    ·    +50% work speed    ·    −35% aiming time and attack cooldowns",
+                    (PathClass.Fighter,3)=>"Champion    ·    +10% melee damage",
+                    _=>"Fighting Style    ·    Permanent combat bonus"
+                };
+                Fill(12,y+3,w-24,65,Theme.Row);
+                AbilityMarks.Draw(cards[(int)Features(Next)[0]].icon,25,y+16,38,Gold);
+                TextAt(80,y+6,w-96,24,BranchCount==0 ? "Automatic gains    /    No choices required" : "Automatic gains",Gold);
+                TextAt(80,y+30,w-96,30,gain,Light);
+                y+=79;
+            }
+            if(y<=350)
+            {
+                string balance=comp.Earned ? $"{Build.XP-Build.Cost} XP remaining" : $"{Build.Cost-Build.XP} XP still needed";
+                TextAt(18,y,w-36,30,$"Level {Next}    /    {Build.Cost} XP    ·    {balance}",Gold);
+                string future=Next==6 ? "This completes both available classes." :
+                    $"Forecast for level {Next+1}    /    {order[Next+1]} {rank[Next+1]}    ·    "+
+                    string.Join("   +   ",Features(Next+1).Select(g=>cards[(int)g].name))+
+                    (TrainingAt(Next+1) ? "   +   Training":"");
+                TextAt(18,y+30,w-36,32,future,Theme.Muted);
             }
         }
-        Fill(10,392,w-20,1,Gold);
-        TextAt(12,396,w-24,24,Build.Level==0 ? "Your starting class grants one training choice. A second class grants training at rank 3." :
-            $"Learned   /   {string.Join("   ·   ",new[]{Build.Style,Build.FighterTraining,Build.WizardTraining,Build.Fighter==3?"Champion":"",Build.Wizard==3?"Evocation":""}.Where(v=>v!=""))}",Gold);
-        TextAt(12,419,w-24,24,comp.PowerSummary==""?"Attributes, backgrounds and passions stay unchanged.":comp.PowerSummary,Light);
-        TextAt(12,442,w-24,24,$"Today   {comp.Today} / 240 XP     ·     Every 250 ticks earn 2 XP for work or 5 XP for combat.",Theme.Muted);
+        Fill(12,BodyHeight-44,w-24,1,Theme.Row);
+        TextAt(16,BodyHeight-39,w*.55f,32,comp.PowerSummary=="" ? "Training changes stats directly. Skills and passions stay intact." : comp.PowerSummary,Theme.Muted);
+        TextAt(w*.57f,BodyHeight-39,w*.43f-16,32,$"Today   {comp.Today} / 240 XP    ·    Work +2    Combat +5",Theme.Muted,Right);
     }
-    void Options(string label,string[] items,ref string current,float w,float y)
+    void DrawGrid(float w)
     {
-        TextAt(12,y,85,31,label,Gold);
-        float step=(w-105)/items.Length;
+        float start=96,cell=(w-start)/6;
+        string[] labels={"Level","Fighter","Wizard","Training","Slots"};
+        for(int row=0;row<5;row++) TextAt(14,54+row*34,81,32,labels[row],Theme.Muted);
+        int wizard=0;
+        for(int i=1;i<=6;i++)
+        {
+            float x=start+(i-1)*cell;
+            bool earned=i<=Build.Level;
+            Color tint=earned ? Green : i==Next ? Gold : Theme.Muted;
+            Fill(x,54,cell-3,168,i==Next ? Theme.Selected : Theme.Row);
+            TextAt(x,54,cell-3,30,i.ToString(),tint,Mid);
+            if(order[i]==PathClass.Wizard) wizard++;
+            for(int j=0;j<2;j++)
+            {
+                var c=(PathClass)j;
+                float y=88+j*34;
+                if(c==order[i])
+                {
+                    var list=Features(i);
+                    float size=Math.Min(32,(cell-4)/list.Length);
+                    for(int k=0;k<list.Length;k++)
+                        Badge(i,list[k],x+(cell-3-size*list.Length)/2+k*size,y,size,tint);
+                }
+                else if(!earned && (i==Next ? Build.CanTake(c) : order.Take(i).Skip(1).Count(v=>v==c)<3))
+                {
+                    var r=new Rect(x,y,cell-3,32);
+                    Widgets.DrawHighlightIfMouseover(r);
+                    TextAt(x,y,cell-3,32,"+",Dim,Mid);
+                    TooltipHandler.TipRegion(r,i==Next ? $"Select {c}" : $"Forecast {c} at level {i}");
+                    if(Widgets.ButtonInvisible(r))
+                    {
+                        if(i==Next) Select(c);
+                        else { choices[i]=c; Forecast(); inspection=0; }
+                    }
+                }
+            }
+            if(TrainingAt(i)) Badge(i,Gift.Training,x+(cell-35)/2,156,32,tint);
+            TextAt(x,190,cell-3,30,wizard==0?"—":(wizard+1).ToString(),tint,Mid);
+        }
+        TextAt(14,224,80,30,"Progress",Theme.Muted);
+        float unit=(w-start)/20;
+        for(int i=1;i<=20;i++)
+        {
+            float x=start+(i-1)*unit;
+            Color tint=i>6 ? Dim : i<Next ? Green : i==Next ? Gold : Theme.Muted;
+            var r=new Rect(x,226,unit-2,26);
+            TextAt(x,226,unit-2,26,i.ToString(),tint,Mid);
+            Fill(x,251,unit-2,2,i>6 ? Theme.Row : tint);
+            if(i<=6)
+            {
+                Widgets.DrawHighlightIfMouseover(r);
+                TooltipHandler.TipRegion(r,$"Inspect {order[i]} {rank[i]}");
+                if(Widgets.ButtonInvisible(r)) Inspect(i,Features(i)[0]);
+            }
+            else TooltipHandler.TipRegion(r,"Levels 7–20 are not playable yet.");
+        }
+    }
+    void Badge(int level,Gift g,float x,float y,float size,Color tint)
+    {
+        var r=new Rect(x,y+(32-size)/2,size,size);
+        var data=cards[(int)g];
+        bool active=inspection==level && focus==g;
+        Widgets.DrawBoxSolid(r,active ? Gold : Dark);
+        Widgets.DrawHighlightIfMouseover(r);
+        AbilityMarks.Draw(data.icon,x+3,r.y+3,size-6,active ? Dark : tint);
+        TooltipHandler.TipRegion(r,$"{order[level]} {rank[level]}    /    {data.name}\n"+Description(level,g));
+        if(Widgets.ButtonInvisible(r)) Inspect(level,g);
+    }
+    void Inspector(float x,float w)
+    {
+        Fill(x,54,w,198,Theme.Row);
+        int i=inspection==0 ? Math.Min(Next,6) : inspection;
+        var g=inspection==0 ? Features(i)[0] : focus;
+        var data=cards[(int)g];
+        AbilityMarks.Draw(data.icon,x+12,68,39,Gold);
+        TextAt(x+62,60,w-70,24,$"{order[i]} {rank[i]}   /   "+(i<Next?"Earned":i==Next?"Next level":"Forecast"),Theme.Muted);
+        TextAt(x+62,82,w-70,32,data.name,Gold,TextAnchor.MiddleLeft,true);
+        Fill(x+13,119,w-26,1,Theme.Muted);
+        Text.Font=GameFont.Small;Text.WordWrap=true;Text.Anchor=TextAnchor.UpperLeft;
+        GUI.color=Light;
+        string description=Description(i,g);
+        Widgets.Label(new Rect(x+14,128,w-28,118),description);
+        bool room=Text.CalcHeight(description,w-28)<90;
+        GUI.color=Color.white;Text.WordWrap=false;
+        if(w>=300 && room)
+            TextAt(x+14,220,w-28,26,comp.Capped ? "Click an icon to inspect it." : "Inspect icons    ·    + changes the plan",Theme.Muted);
+    }
+    void Branch(Gift g,string[] items,string current,float w,float y)
+    {
+        float start=143,step=(w-start-10)/items.Length;
+        TextAt(16,y+7,start-20,35,cards[(int)g].name,Gold);
+        Fill(start-10,y+22,10+step*(items.Length-.5f),1,Theme.Muted);
+        string hovered="";
         for(int j=0;j<items.Length;j++)
-            if(Pick(new Rect(95+j*step,y,step-4,31),items[j],current==items[j],Describe(items[j]))) current=items[j];
-        TextAt(96,y+32,w-103,26,Describe(current),Light);
+        {
+            float x=start+j*step;
+            bool selected=current==items[j];
+            var r=new Rect(x+4,y+5,step-10,35);
+            Widgets.DrawBoxSolid(r,selected ? Theme.Selected : Dark);
+            Widgets.DrawHighlightIfMouseover(r);
+            Fill(r.x,r.yMax-2,r.width,2,selected ? Gold : Theme.Row);
+            TextAt(r.x+2,r.y,r.width-4,r.height,items[j],selected ? Gold : current=="" ? Light : Dim,Mid);
+            if(Mouse.IsOver(r)) hovered=items[j];
+            TooltipHandler.TipRegion(r,Describe(items[j]));
+            if(Widgets.ButtonInvisible(r)){ Choose(g,items[j]); Inspect(Next,g); }
+        }
+        string show=hovered=="" ? current : hovered;
+        TextAt(16,y+42,start-20,27,current==""?"Choose one":"Selected",current=="" ? Theme.Muted : Green);
+        TextAt(start+6,y+42,w-start-16,27,show==""?"Hover to compare bonuses.":Describe(show),show=="" ? Theme.Muted : Light);
     }
     string Describe(string name)
     {

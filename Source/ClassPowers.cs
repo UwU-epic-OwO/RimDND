@@ -195,22 +195,22 @@ public sealed partial class OriginComp
         if (!CanAdvance || !Active || !Caster.Spawned) yield break;
         if (Fighter >= 2)
             yield return Power("Action Surge", "For 10 seconds, reduce aiming time and attack cooldowns by 35% and increase work speed by 50%. Recharges in 6 hours.",
-                0, () => TrySurge(), surgeReady > PowerTick ? PowerSummary : null);
+                6, () => TrySurge(), surgeReady > PowerTick ? PowerSummary : null);
         if (Wizard < 1) yield break;
         string rest = $"\n\n{Slots}/{MaxSlots} slots. Refill after 4 hours of sleep or 24 hours from first use.";
         if (refillAt > PowerTick) rest += $"\nSlept {sleepTicks / 2500f:0.0} h. Automatic refill in {Math.Max(0, refillAt - PowerTick) / 2500f:0.0} h.";
         string attack = " Aim at a pawn in sight within 24 cells. Shots can strike allies along the path and start fires. Offensive spells share a 5-second cooldown.";
         if (Wizard >= 3) attack += " Includes +2 damage per hit from Evocation.";
         yield return Power("Fire Bolt", $"Free cantrip. Deal {SpellDamage(false)} flame damage." + attack,
-            1, () => Aim(false), AttackProblem(false));
+            7, () => Aim(false), AttackProblem(false));
         yield return Power("Mage Armor", "Spend 1 slot to block up to 30 ranged damage for 6 hours. Works over clothing and armor. Wearing a shield belt suspends the barrier." + rest,
             2, () => TryArmor(), HasShield ? "Remove the shield belt first." : Armored ? $"{barrier:0.#} barrier remaining for {Remaining(armorUntil)}" : Slots < 1 ? "Requires 1 slot" : null);
         if (Wizard >= 2)
-            yield return Power("Arcane Recovery", "Recover 1 slot once per rest." + rest, 3, Recover,
+            yield return Power("Arcane Recovery", "Recover 1 slot once per rest." + rest, 8, Recover,
                 recovered ? "Already used this rest cycle" : spent == 0 ? "Slots full" : null);
         if (Wizard >= 3)
             yield return Power("Scorching Ray", $"Spend 2 slots for three shots of {SpellDamage(true)} flame damage each." + attack + rest,
-                4, () => Aim(true), AttackProblem(true));
+                10, () => Aim(true), AttackProblem(true));
     }
 }
 

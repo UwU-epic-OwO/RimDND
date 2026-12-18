@@ -115,8 +115,19 @@ public sealed class GameProbe : GameComponent
             }
             if(!reload)
             {
+                if(frames==20){
+                    Check(!planner.Confirm(),"missing choices blocked");
+                    planner.Choose(ClassWindow.Gift.Style,"Dueling");
+                    Check(!planner.Confirm(),"partial selection blocked");
+                    planner.Choose(ClassWindow.Gift.Training,"Athletics");
+                }
                 if(frames==35) Shot("Fighter");
-                if(frames==42) planner.Select(PathClass.Wizard);
+                if(frames==42){
+                    planner.Select(PathClass.Wizard);
+                    Check(!planner.Ready,"separate class choices");
+                    planner.Choose(ClassWindow.Gift.Training,"Arcana");
+                    planner.Inspect(1,ClassWindow.Gift.Armor);
+                }
                 if(frames==54) Shot("Wizard");
                 if(frames==62)
                 {
@@ -125,7 +136,8 @@ public sealed class GameProbe : GameComponent
                     Check(c.Build.Level==0,"preview cancellation");
                     string scores=c.Read().Pack();
                     float before=subject.GetStatValue(StatDefOf.CarryingCapacity);
-                    Check(c.Advance(PathClass.Fighter,"Athletics","Dueling"),"free first level");
+                    planner.Select(PathClass.Fighter);
+                    Check(planner.Confirm() && c.Build.Style=="Dueling" && c.Build.FighterTraining=="Athletics","draft retained and confirmed");
                     Check(c.Read().Pack()==scores && subject.GetStatValue(StatDefOf.CarryingCapacity)>before,"unchanged origin and applied training");
                     c.Award(GenTicks.TicksGame,300);
                     Check(c.Build.XP==240,"daily cap");
@@ -134,15 +146,24 @@ public sealed class GameProbe : GameComponent
                     Check(c.Advance(PathClass.Wizard,"","") && c.Advance(PathClass.Fighter,"","") &&
                         c.Advance(PathClass.Wizard,"",""),"interleaved levels");
                     planner=new ClassWindow(c);
-                    planner.Select(PathClass.Wizard);
+                    Check(planner.Selected==PathClass.Wizard,"default last class");
+                    planner.Select(PathClass.Fighter);
+                    Check(planner.Ready,"automatic level");
                     Find.WindowStack.Add(planner);
+                }
+                if(frames==69) Shot("Automatic");
+                if(frames==72){
+                    planner.Select(PathClass.Wizard);
+                    planner.Choose(ClassWindow.Gift.Training,"Scholarship");
+                    planner.Inspect(5,ClassWindow.Gift.Ray);
                 }
                 if(frames==80) Shot("Multiclass");
                 if(frames==86)
                 {
                     planner.Close();
                     var c=subject.GetComp<OriginComp>();
-                    Check(c.Advance(PathClass.Wizard,"Scholarship",""),"secondary training");
+                    Check(planner.Confirm(),"secondary training");
+                    Check(new ClassWindow(c).Selected==PathClass.Fighter,"capped class fallback");
                     Check(c.TryArmor() && !c.TryArmor() && c.Slots==3,"armor cost");
                     float labor=subject.GetStatValue(StatDefOf.WorkSpeedGlobal);
                     Check(c.TrySurge() && !c.TrySurge() && subject.GetStatValue(StatDefOf.WorkSpeedGlobal)>labor,"surge cooldown and work");

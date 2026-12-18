@@ -11,14 +11,16 @@ Select a free humanlike colonist on a map and use **Choose class**. The first le
 | Fighter | Archery, Dueling or Defense | Action Surge | Champion grants 10% more melee damage |
 | Wizard | Fire Bolt and Mage Armor | Arcane Recovery | Evocation adds 2 damage per spell hit and unlocks Scorching Ray |
 
-- The 20-column planner previews class ranks and spell slots. Click future class cells to try a different order. Each class currently stops at rank 3. A second class grants its training at its own third level. Forecasts are discarded when the window closes. You can bank XP while waiting for more ranks in a single class.
+- The planner opens on the last class you advanced while it still has ranks available. The 20-level track expands the six playable levels into columns. Click a feature icon to inspect its effect, or use the + in another class row to try a different order. Green indicates earned levels and gold marks the next level.
+- Pick one option in each required row. Hover to compare bonuses and click to change your choice. Switching classes preserves your draft until the window closes. Automatic gains and spell unlocks require no selection. Only the next level is committed.
+- Each class currently stops at rank 3. A second class grants training at its own third level. You can bank XP while waiting for more ranks in a single class.
 - Every 250 game ticks, a colonist performing a work assignment, hauling, rescuing or tending earns 2 XP. Recent hostile combat earns 5 XP instead. The daily limit is 240. Leveling spends 600 times the current character level. For a quick playtest enable developer mode and use **DEV +level XP** in the planner.
 - Action Surge boosts global work speed by 50% and cuts melee and ranged cooldowns and aiming delay by 35% for ten normal-speed seconds. It recharges after six colony hours.
 - Fire Bolt and Scorching Ray are manual shots at a visible pawn within 24 cells. Both can strike allies and ignite targets. They share a five-second cooldown. Fire Bolt is free and uses Intelligence. Scorching Ray costs two slots and launches three shots.
 - Mage Armor costs one slot and absorbs 30 ranged damage for six colony hours. Ordinary armor is allowed. A shield belt suspends the barrier. Arcane Recovery restores one spent slot once per rest cycle. Wizards have 2, 3 or 4 slots. Spent slots refill after four accumulated hours asleep on a map or one day from first use on the next map update.
 - This build uses one pool of spell charges. Spell preparation, ranked slots, feats, additional classes, enemy progression and advanced levels remain future work. No new class is assigned automatically.
 
-[Fighter](Screenshots/Fighter.png) · [Wizard](Screenshots/Wizard.png) · [Multiclass planner](Screenshots/Multiclass.png) · [Pawn commands](Screenshots/Powers.png)
+[Fighter](Screenshots/Fighter.png) · [Wizard](Screenshots/Wizard.png) · [Multiclass planner](Screenshots/Multiclass.png) · [Automatic gains](Screenshots/Automatic.png) · [Pawn commands](Screenshots/Powers.png)
 
 ## Attributes
 
