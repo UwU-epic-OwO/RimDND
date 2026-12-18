@@ -76,18 +76,13 @@ Each vanilla stat belongs to exactly one attribute schedule, even when several a
 
 Let P = score − 10. Use U = P + P²/10 for positive P, otherwise U = P/4. At 10, 11, 12, 16, 20 and 24 the weights are 0, 1.1, 2.4, 9.6, 20 and 33.6. This keeps ordinary variation small and makes exceptional ability increasingly valuable. Use full precision until display.
 
-Multiply each coefficient by its own ability's U. Sum contributions to a stat before applying one change. Percentages are relative, pp means percentage points, rating means an offset before the vanilla probability curve. Each former mixed bonus moves in full to this schedule so a score of 11 keeps its benefits. Training multiplies separately.
+Multiply each coefficient by its own ability's U. Sum contributions to a stat before applying one change. Percentages are relative, pp means percentage points, rating means an offset before the vanilla probability curve. Every stat on this track changes at odd scores too. Training multiplies separately.
 
 | Vanilla StatDef | Change per U |
 |---|---|
 | CarryingCapacity | STR +6% |
-| MeleeDamageFactor | STR +5% |
-| MeleeHitChance | STR +0.6 rating, DEX +0.25 rating |
-| ShootingAccuracyPawn | WIS +0.2 rating, DEX +0.6 rating |
 | AimingDelayFactor | DEX −1%, WIS −1% |
-| IncomingDamageFactor | CON −2.5% |
 | StaggerDurationFactor | CON −1%, STR −1% |
-| MoveSpeed | DEX +1.5% |
 | MiningSpeed, DeepDrillingSpeed | STR +4%, CON +1% |
 | ConstructionSpeed | DEX +1.5%, STR +2% |
 | GeneralLaborSpeed | DEX +2.5%, INT +1.5% |
@@ -97,21 +92,37 @@ Multiply each coefficient by its own ability's U. Sum contributions to a stat be
 | CleaningSpeed | DEX +2% |
 | ImmunityGainSpeed, InjuryHealingFactor | CON +2.5% |
 | RestFallRateFactor | CON −1.5% |
-| ResearchSpeed, ReadingSpeed | INT +5% |
+| ReadingSpeed | INT +5% |
 | HackingSpeed, DrugSynthesisSpeed | DEX +1%, INT +3% |
-| MentalBreakThreshold | WIS −0.75 pp |
 | MedicalTendQuality | INT +1%, WIS +2% |
 | MedicalOperationSpeed | DEX +2%, INT +1% |
 | PlantWorkSpeed | DEX +1%, WIS +2% |
 | FoodPoisonChance | WIS −2.5%, INT −1.5% |
 | TameAnimalChance, TrainAnimalChance | WIS +1.5%, CHA +1.5% |
-| NegotiationAbility | CHA +3.5%, WIS +1% |
-| SocialImpact, ArrestSuccessChance | CHA +4% |
-| TradePriceImprovement | CHA +0.4 pp |
+| ArrestSuccessChance | CHA +4% |
 
 Remove the old 1.50 ceiling for increasing multipliers. For reductions through 60% use the table directly. Beyond 60% use remaining factor 0.40 / (1 + (reduction − 0.60) / 0.40), with reduction expressed as a fraction. This keeps gains meaningful above 20 without negative damage or zero delays. Apply the game's own bounds, including the 1% minimum mental break threshold.
 
+The following utility stats scale linearly per point above or below baseline, with a minimum factor of 0.25. CON grants 7.5% sleep recovery, WIS grants 2.5% surgery success and 10% foraging, CHA grants 15% animal bonding.
+
 ### Major bonuses · every modifier
+
+The signature effects below use U at the last even score. Round each contributing ability and its species baseline down separately before computing the difference. This retains the original even-score power curve. STR 14 and 15 both grant +28% melee damage. STR 16 grants +48%. Each source advances independently, so DEX 15 to 16 improves melee hit even if STR stays at 15.
+
+| Vanilla StatDef | Change per even-score weight |
+|---|---|
+| MeleeDamageFactor | STR +5% |
+| MeleeHitChance | STR +0.6 rating, DEX +0.25 rating |
+| ShootingAccuracyPawn | WIS +0.2 rating, DEX +0.6 rating |
+| IncomingDamageFactor | CON −2.5% |
+| MoveSpeed | DEX +1.5% |
+| MentalBreakThreshold | WIS −0.75 pp |
+| NegotiationAbility | CHA +3.5%, WIS +1% |
+| TradePriceImprovement | CHA +0.4 pp |
+| ResearchSpeed | INT +5% |
+| SocialImpact | CHA +4% |
+
+These remaining major effects scale directly with the D&D modifier.
 
 M = floor((score − 10) / 2), so 9 gives −1. For the positive side use the table. At zero use baseline. Below zero retain the previous penalties of 1 dodge rating and 2 pp pain threshold per missing modifier. For other major effects use the signed coefficient times M except for the recovery rules below. These modifiers never write to a minor stat.
 
@@ -121,22 +132,18 @@ M = floor((score − 10) / 2), so 9 gives −1. For the positive side use the ta
 | DEX | MeleeDodgeChance | +2 rating × M | +10 rating |
 | DEX | RangedCooldownFactor | Divide between-burst recovery time by (1 + 0.15 × M) | 1.75× recovery rate |
 | CON | PainShockThreshold | +3 pp × M | 80% to 95% on a standard pawn |
-| CON | RestRateMultiplier | +15% × M | +75% sleep recovery |
 | INT | GlobalLearningFactor | +20% × M | +100% learning rate |
-| WIS | MedicalSurgerySuccessChance | +5% × M | +25% before vanilla limits |
-| WIS | ForagedNutritionPerDay | +20% × M | +100% foraging |
-| CHA | BondAnimalChanceFactor | +30% × M | +150% bonding chance factor |
 
-For negative M, use recovery divisors 1 + 0.04 × M for STR and 1 + 0.05 × M for DEX. Floor all major relative multipliers and divisors at 0.25. Keep spell difficulty on the normal INT, WIS or CHA modifier. Recompute from scores on change without accumulating bonuses. Favor another CHA milestone in later class design if bonding is too situational.
+For negative M, use recovery divisors 1 + 0.04 × M for STR and 1 + 0.05 × M for DEX. Floor the multipliers and divisors in the modifier table at 0.25. Keep spell difficulty on the normal INT, WIS or CHA modifier. Recompute from scores on change without accumulating bonuses.
 
 ### Combat examples
 
 | STR | Melee damage | Recovery rate | Ideal melee throughput |
 |---|---:|---:|---:|
 | 10 | ×1.000 | ×1.00 | ×1.00 |
-| 11 | ×1.055 | ×1.00 | ×1.06 |
+| 11 | ×1.000 | ×1.00 | ×1.00 |
 | 12 | ×1.120 | ×1.04 | ×1.16 |
-| 15 | ×1.375 | ×1.16 | ×1.60 |
+| 15 | ×1.280 | ×1.16 | ×1.48 |
 | 16 | ×1.480 | ×1.36 | ×2.01 |
 | 20 | ×2.000 | ×2.00 | ×4.00 |
 | 24 | ×2.680 | ×2.96 | ×7.93 |

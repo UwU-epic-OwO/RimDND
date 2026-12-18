@@ -11,10 +11,12 @@ public enum WorldMode { Living, Neutral, ClassesOnly }
 public sealed class Options : ModSettings
 {
     public WorldMode mode;
+    public SheetTheme theme;
     public string excluded = "";
     public override void ExposeData()
     {
         Scribe_Values.Look(ref mode, "mode", WorldMode.Living);
+        Scribe_Values.Look(ref theme, "sheetTheme", SheetTheme.Moonrise);
         Scribe_Values.Look(ref excluded, "excluded", "");
     }
 }
@@ -45,6 +47,10 @@ public sealed class RimDndMod : Mod
     {
         var menu = new Listing_Standard();
         menu.Begin(rect);
+        menu.Label("Character sheet theme");
+        foreach (SheetTheme theme in Enum.GetValues<SheetTheme>())
+            if (menu.RadioButton(theme.ToString(),Settings.theme==theme)) Settings.theme=theme;
+        menu.GapLine();
         menu.Label("Attribute rules for all saves");
         menu.Gap();
         if (menu.RadioButton("Living world   •   Generated abilities and stat effects", Settings.mode == WorldMode.Living))

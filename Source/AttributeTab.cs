@@ -11,9 +11,10 @@ public sealed class AttributeTab : ITab
 {
     static readonly string[] Names = {"Strength","Dexterity","Constitution","Intelligence","Wisdom","Charisma"};
     static readonly string[] Pages = {"Abilities","Origins","All effects"};
+    static readonly string[] Signature = {"MeleeDamageFactor","ShootingAccuracyPawn","IncomingDamageFactor",
+        "GlobalLearningFactor","MentalBreakThreshold","SocialImpact"};
     static readonly Color Gold = new(0.99f,0.82f,0.51f), Bronze = new(0.55f,0.43f,0.27f),
-        Muted = new(0.70f,0.76f,0.8f), Ink = new(0.078f,0.10f,0.12f), Panel = new(0.116f,0.147f,0.17f),
-        Selected = new(0.28f,0.235f,0.165f), Light = new(0.94f,0.93f,0.88f),
+        Ink = new(0.04f,0.06f,0.08f,.88f), Light = new(0.94f,0.93f,0.88f),
         Good = new(0.51f,0.88f,0.65f), Bad = new(1f,0.58f,0.50f);
     static readonly HashSet<string> LowerBetter = new() {
         "AimingDelayFactor","IncomingDamageFactor","StaggerDurationFactor","PawnTrapSpringChance",
@@ -22,17 +23,21 @@ public sealed class AttributeTab : ITab
     };
     const TextAnchor Center=TextAnchor.MiddleCenter, Right=TextAnchor.MiddleRight;
     const GameFont Large=GameFont.Medium;
+    SheetStyle Style => SheetStyle.For(RimDndMod.Settings.theme);
+    Color Panel => Style.Row;
+    Color Selected => Style.Selected;
+    Color Muted => Style.Muted;
     int index, pawnId, page;
     Vector2 scroll;
     public AttributeTab()
     {
         labelKey="RimDND_Attributes";
-        size=new Vector2(818,526);
+        size=new Vector2(876,574);
     }
     public override bool IsVisible => SelThing is Pawn p && RimDndMod.Enabled(p) && p.GetComp<OriginComp>() != null;
     protected override void UpdateSize()
     {
-        size=new Vector2(Math.Min(818,UI.screenWidth-28),Math.Min(526,Math.Max(326,PaneTopY-48)));
+        size=new Vector2(Math.Min(876,UI.screenWidth-28),Math.Min(574,Math.Max(326,PaneTopY-48)));
     }
     static void Label(float x,float y,float w,float h,string text,Color color,
         TextAnchor anchor=TextAnchor.MiddleLeft,GameFont font=GameFont.Small)
@@ -53,21 +58,25 @@ public sealed class AttributeTab : ITab
     }
     void Header(Pawn p, float w)
     {
-        Bar(12,10,w-41,70,Ink);
-        Bar(16,13,64,64,Bronze);
-        Bar(17,14,62,62,Panel);
+        Style.Paint(size);
+        float tabs=w-366;
+        float plaque=Math.Min(275,tabs-34);
+        Bar(32,26,plaque,66,Ink);
+        Bar(32,26,66,66,Bronze);
+        Bar(33,27,64,64,Ink);
+        Bar(34,28,62,62,Selected);
         float zoom=p.RaceProps.Humanlike ? 1.48f :
             Math.Clamp(1.25f/MathF.Sqrt(Math.Max(0.1f,p.BodySize)),0.85f,2.45f);
-        GUI.DrawTexture(new Rect(18,15,60,60),PortraitsCache.Get(p,new Vector2(96,96),Rot4.South,cameraZoom:zoom));
-        float tabs=w-346;
+        GUI.DrawTexture(new Rect(35,29,60,60),PortraitsCache.Get(p,new Vector2(96,96),Rot4.South,cameraZoom:zoom));
         string role=p.story?.Adulthood?.TitleCapFor(p.gender) ?? p.story?.Childhood?.TitleCapFor(p.gender) ?? p.def.LabelCap.ToString();
-        Label(94,14,tabs-98,32,p.LabelShortCap.ToString(),Gold,TextAnchor.MiddleLeft,Large);
+        Label(109,30,plaque-82,32,p.LabelShortCap.ToString(),Gold,TextAnchor.MiddleLeft,Large);
         int age=p.ageTracker.AgeBiologicalYears;
         string years=age==0 ? "Under a year" : age==1 ? "1 year" : age+" years";
-        Label(95,46,tabs-98,24,role+"   ·   "+years,Muted);
+        Label(110,61,plaque-82,24,role+"   ·   "+years,Muted);
         for(int i=0;i<Pages.Length;i++)
         {
-            Rect r=new(tabs+i*102,27,98,36);
+            Rect r=new(tabs+i*102,55,98,37);
+            Widgets.DrawBoxSolid(r,Ink);
             if(page==i)
             {
                 Widgets.DrawBoxSolid(r,Selected);
@@ -77,7 +86,7 @@ public sealed class AttributeTab : ITab
             Label(r.x,r.y,r.width,r.height,Pages[i],page==i ? Gold : Muted,Center);
             if(Widgets.ButtonInvisible(r)){ page=i; scroll=Vector2.zero; }
         }
-        Rule(12,80,w-24);
+        Rule(26,102,w-52);
     }
     protected override void FillTab()
     {
@@ -92,22 +101,23 @@ public sealed class AttributeTab : ITab
         try
         {
             Header(pawn,size.x);
-            Rect body=new(14,89,size.x-28,size.y-103);
+            Rect body=new(26,109,size.x-52,size.y-143);
+            Bar(body.x,body.y,body.width,32,Ink);
             if(page==1) OriginsPanel(body,pawn,b);
             else if(page==2) EffectsPanel(body,pawn,b,true);
             else
             {
                 Abilities(body,b);
-                EffectsPanel(new Rect(274,body.y,body.width-260,body.height),pawn,b,false);
+                EffectsPanel(new Rect(286,body.y,body.width-260,body.height),pawn,b,false);
             }
         }
         finally { GUI.color=color; Text.Font=font; Text.Anchor=anchor; Text.WordWrap=wrap; }
     }
     void Abilities(Rect r,Block b)
     {
-        Label(24,r.y,110,26,"Ability",Muted);
-        Label(154,r.y,55,26,"Score",Muted,Center);
-        Label(206,r.y,50,26,"Mod",Muted,Center);
+        Label(36,r.y,110,26,"Ability",Muted);
+        Label(166,r.y,55,26,"Score",Muted,Center);
+        Label(218,r.y,50,26,"Mod",Muted,Center);
         float stride=(r.height-32)/6;
         for(int i=0;i<6;i++)
         {
@@ -117,11 +127,11 @@ public sealed class AttributeTab : ITab
             if(selected) Bar(row.x,row.y,3,row.height,Gold);
             Widgets.DrawHighlightIfMouseover(row);
             float icon=Math.Min(30,row.height-6);
-            AbilityMarks.Draw(i,37-icon/2,row.center.y-icon/2,icon,selected ? Gold : new Color(.83f,.7f,.49f));
-            Label(60,row.y,94,row.height,Names[i],selected ? Gold : Light);
-            Label(154,row.y,55,row.height,b.Scores[i].ToString(),Light,Center,Large);
-            Bar(208,row.center.y-13,44,26,Ink);
-            Label(208,row.y,44,row.height,Signed(Effects.Mod(b.Scores[i])),Gold,Center);
+            AbilityMarks.Draw(i,49-icon/2,row.center.y-icon/2,icon,selected ? Gold : new Color(.83f,.7f,.49f));
+            Label(72,row.y,94,row.height,Names[i],selected ? Gold : Light);
+            Label(166,row.y,55,row.height,b.Scores[i].ToString(),Light,Center,Large);
+            Bar(220,row.center.y-13,44,26,Ink);
+            Label(220,row.y,44,row.height,Signed(Effects.Mod(b.Scores[i])),Gold,Center);
             TooltipHandler.TipRegion(row,Names[i]+" ("+(Ability)i+")\nModifier = floor((score − 10) / 2).");
             if(Widgets.ButtonInvisible(row)){index=i;scroll=Vector2.zero;}
         }
@@ -148,6 +158,11 @@ public sealed class AttributeTab : ITab
             "Change combines all contributing abilities. Current is the final RimWorld stat, including other modifiers and limits.");
         var list=Registry.Stats.Where(k=>(all || Effects.All[k.Key].Uses(a)) &&
             (!pawn.RaceProps.Animal || k.Value.showOnAnimals)).ToList();
+        if(!all)
+        {
+            int lead=list.FindIndex(k=>k.Key==Signature[index]);
+            if(lead>0) (list[lead],list[0])=(list[0],list[lead]);
+        }
         var view=new Rect(r.x,r.y+60,r.width,r.height-60);
         const int step=30;
         Widgets.BeginScrollView(view,ref scroll,new Rect(0,0,width,64+list.Count*step));
@@ -162,6 +177,10 @@ public sealed class AttributeTab : ITab
                 Label(7,y,120,32,caption,Gold);
                 Bar(120,y+16,width-260,1,Bronze);
                 Label(width-140,y,132,32,major ? "Every two points" : "Every point",Muted,Right);
+                if(!all && major)
+                    TooltipHandler.TipRegion(new Rect(0,y,width,32),
+                        Names[index]+" "+score+"   /   Next major improvement at "+(score+2-score%2)+
+                        ".\nEach contributing ability uses its own even-score threshold.");
                 y+=32;
                 foreach(var item in list)
                 {
@@ -186,11 +205,11 @@ public sealed class AttributeTab : ITab
                         string tip=stat.LabelCap+"\n"+stat.description+"\n";
                         for(int i=0;i<6;i++) if(e.Uses((Ability)i))
                         {
-                            double weight=major ? Effects.Mod(b.Scores[i])-Effects.Mod(b.Baseline[i]) :
-                                Effects.Minor(b.Scores[i])-Effects.Minor(b.Baseline[i]);
-                            tip+="\n"+(Ability)i+"   "+e.Describe((Ability)i)+"   ("+(major?"M":"U")+" = "+weight.ToString("0.##")+")";
+                            double weight=e.Weight(b.Scores,b.Baseline,(Ability)i);
+                            tip+="\n"+(Ability)i+"   "+e.Describe((Ability)i)+"   ("+weight.ToString("0.##")+")";
                         }
-                        tip+="\n\nU = point weight. M = modifier. pp = percentage points.\nRatings apply before the vanilla curve.";
+                        tip+="\n\n"+(major?"Changes at even ability scores.":"Changes with each ability point.")+
+                            "\npp = percentage points. Ratings apply before the vanilla curve.";
                         TooltipHandler.TipRegion(row,tip);
                     }
                 }
@@ -229,6 +248,7 @@ public sealed class AttributeTab : ITab
             if(Widgets.ButtonInvisible(row)){index=i;page=0;scroll=Vector2.zero;}
         }
         float foot=r.y+33+6*stride;
+        Bar(r.x,foot,r.width,human?60:34,Ink);
         Rule(r.x,foot,r.width);
         if(human)
         {

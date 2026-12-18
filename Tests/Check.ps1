@@ -11,6 +11,17 @@ Assert-Number $stats.Count 43
 foreach ($key in $stats.Keys) {
     Assert-RimDnd ($key -in $names) "Missing $key"
     $e=$stats[$key]
+    foreach($a in [Enum]::GetValues([RimDND.Ability])) {
+        if(!$e.Uses($a)){continue}
+        $sample=[int[]](14,14,14,14,14,14)
+        $even=$e.Value($sample,$null)
+        $sample[[int]$a]=15
+        $odd=$e.Value($sample,$null)
+        if($e.Major){Assert-Number $even $odd}
+        else {Assert-RimDnd ($even -ne $odd) "$key should change at $a 15"}
+        $sample[[int]$a]=16
+        Assert-RimDnd ($e.Value($sample,$null) -ne $odd) "$key should change at $a 16"
+    }
     foreach($i in 1..30){
         $v=[int[]](@($i)*6)
         Assert-Number ($e.Value($v,$v)) ([int](!$e.Offset))
@@ -20,6 +31,11 @@ foreach ($key in $stats.Keys) {
     }
 }
 Assert-Number ([RimDND.Effects]::Mod(9)) -1
+Assert-Number ($stats['MeleeDamageFactor'].Value([int[]](15,10,10,10,10,10),$null)) 1.28
+Assert-Number ($stats['MeleeDamageFactor'].Value([int[]](16,10,10,10,10,10),$null)) 1.48
+Assert-Number ($stats['MeleeHitChance'].Value([int[]](15,17,10,10,10,10),$null)) 5.76
+Assert-Number ($stats['MeleeHitChance'].Value([int[]](15,17,10,10,10,10),[int[]](13,15,10,10,10,10))) 2.92
+Assert-Number ($stats['RestRateMultiplier'].Value([int[]](10,10,15,10,10,10),$null)) 1.375
 $v=[int[]](24,16,24,14,16,10)
 Assert-Number ($stats['MeleeDamageFactor'].Value($v,$null)) 2.68
 Assert-Number ($stats['MeleeCooldownFactor'].Value($v,$null)) (1/2.96)

@@ -28,6 +28,7 @@ public sealed class GameProbe : GameComponent
         if (frame == 15)
         {
             Find.TickManager.Pause();
+            RimDndMod.Settings.theme=SheetTheme.Moonrise;
             var p = Find.CurrentMap.mapPawns.FreeColonists.OrderByDescending(x =>
                 x.skills.skills.Count(s=>!s.TotallyDisabled)).First();
             Find.Selector.Select(p);
@@ -35,12 +36,18 @@ public sealed class GameProbe : GameComponent
         }
         if (frame == 36 || frame == 56 || frame == 76)
         {
+            if(frame==56) RimDndMod.Settings.theme=SheetTheme.Ember;
             const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
             typeof(AttributeTab).GetField("page",flags).SetValue(sheet,frame==36 ? 1 : frame==56 ? 2 : 0);
             if (frame==76) typeof(AttributeTab).GetField("index",flags).SetValue(sheet,1);
         }
-        if(frame==100)
+        if(frame==95)
         {
+            RimDndMod.Settings.theme=SheetTheme.Classic;
+        }
+        if(frame==115)
+        {
+            RimDndMod.Settings.theme=SheetTheme.Moonrise;
             var animal=Find.CurrentMap.mapPawns.AllPawnsSpawned.FirstOrDefault(p=>p.RaceProps.Animal);
             if(animal!=null)
             {
@@ -52,7 +59,7 @@ public sealed class GameProbe : GameComponent
             }
         }
         string name = frame switch { 30=>"Strength",50=>"Origins",70=>"AllEffects",90=>"Dexterity",
-            120 when Find.Selector.SingleSelectedThing is Pawn p && p.RaceProps.Animal=>"Animal",_=>null };
+            110=>"Classic",135 when Find.Selector.SingleSelectedThing is Pawn p && p.RaceProps.Animal=>"Animal",_=>null };
         if(name!=null) UnityEngine.ScreenCapture.CaptureScreenshot(Path.Combine(GenFilePaths.SaveDataFolderPath,name+".png"));
         if(frame==155) UnityEngine.Application.Quit();
     }
