@@ -1,0 +1,117 @@
+using RimWorld;
+using Verse;
+using UnityEngine;
+using System;
+using System.Collections.Generic;
+
+namespace RimDND;
+
+public enum WorldMode { Living, Neutral, ClassesOnly }
+
+public sealed class Options : ModSettings
+{
+    public WorldMode mode;
+    public string excluded = "";
+    public override void ExposeData()
+    {
+        Scribe_Values.Look(ref mode, "mode", WorldMode.Living);
+        Scribe_Values.Look(ref excluded, "excluded", "");
+    }
+}
+
+public sealed class RimDndMod : Mod
+{
+    internal static Options Settings;
+    static readonly HashSet<string> Exclusions = new(StringComparer.OrdinalIgnoreCase);
+    internal static bool Enabled(Pawn p) => Settings?.mode != WorldMode.ClassesOnly && !Exclusions.Contains(p.def.defName);
+    public RimDndMod(ModContentPack content) : base(content)
+    {
+        Settings = GetSettings<Options>();
+        Refresh();
+    }
+    static void Refresh()
+    {
+        Exclusions.Clear();
+        foreach (string id in (Settings.excluded ?? "").Split(',')) Exclusions.Add(id.Trim());
+    }
+    public override string SettingsCategory() => "RimDND";
+    public override void WriteSettings()
+    {
+        base.WriteSettings();
+        Refresh();
+        foreach (var stat in Registry.Stats.Values) stat.Worker.TryClearCache();
+    }
+    public override void DoSettingsWindowContents(Rect rect)
+    {
+        var menu = new Listing_Standard();
+        menu.Begin(rect);
+        menu.Label("Attribute rules for all saves");
+        menu.Gap();
+        if (menu.RadioButton("Living world   •   Generated abilities and stat effects", Settings.mode == WorldMode.Living))
+            Settings.mode = WorldMode.Living;
+        if (menu.RadioButton("Neutral   •   Display six 10s and leave stats unchanged", Settings.mode == WorldMode.Neutral))
+            Settings.mode = WorldMode.Neutral;
+        if (menu.RadioButton("Classes only   •   Disable all sheets and effects until classes are available", Settings.mode == WorldMode.ClassesOnly))
+            Settings.mode = WorldMode.ClassesOnly;
+        menu.GapLine();
+        menu.Label("Exclude races by ThingDef name, separated by commas (e.g. Human, Bear_Grizzly)");
+        Settings.excluded = menu.TextEntry(Settings.excluded);
+        menu.Gap();
+        menu.Label("Changes apply when settings close. Switching modes preserves previously generated attributes.");
+        menu.End();
+    }
+}
+
+[StaticConstructorOnStartup]
+internal static class Registry
+{
+    internal static readonly Dictionary<string,StatDef> Stats = new();
+    static Registry()
+    {
+        var tab = InspectTabManager.GetSharedInstance(typeof(AttributeTab));
+        foreach (ThingDef race in DefDatabase<ThingDef>.AllDefsListForReading)
+        {
+            if (race.race == null || race.thingClass == null || !typeof(Pawn).IsAssignableFrom(race.thingClass)) continue;
+            // Copy lists so inherited or shared race definitions cannot mutate each other.
+            race.comps = race.comps == null ? new() : new(race.comps);
+            race.comps.Add(new CompProperties(typeof(OriginComp)));
+            race.inspectorTabsResolved = race.inspectorTabsResolved == null ? new() : new(race.inspectorTabsResolved);
+            race.inspectorTabsResolved.Add(tab);
+        }
+        foreach (var pair in Effects.All)
+        {
+            var stat = DefDatabase<StatDef>.GetNamedSilentFail(pair.Key);
+            if (stat == null) { Log.Warning("[RimDND] Missing stat " + pair.Key); continue; }
+            Stats.Add(pair.Key, stat);
+            stat.parts = stat.parts == null ? new() : new(stat.parts);
+            stat.parts.Add(new AttributePart { parentStat = stat, effect = pair.Value });
+        }
+    }
+}
+
+public sealed class AttributePart : StatPart
+{
+    internal Effect effect;
+    bool Get(StatRequest request, out double change)
+    {
+        change = 0;
+        if (request.Thing is not Pawn p || RimDndMod.Settings?.mode != WorldMode.Living) return false;
+        var data = p.GetComp<OriginComp>()?.Read();
+        if (data == null) return false;
+        change = effect.Value(data.Scores, data.Baseline);
+        return Math.Abs(change - (effect.Offset ? 0 : 1)) > 0.000001;
+    }
+    public override void TransformValue(StatRequest req, ref float val)
+    {
+        if (Get(req, out double change)) val = (float)(effect.Offset ? val + change : val * change);
+    }
+    public override string ExplanationPart(StatRequest req)
+    {
+        if (!Get(req, out double value)) return null;
+        return "RimDND · " + effect.Sources() + "   " + effect.Format(value);
+    }
+    public override bool ForceShow(StatRequest req) =>
+        parentStat.showOnPawns && parentStat.hideAtValue == 1f && req.Thing is Pawn p &&
+        (parentStat.showOnAnimals || !p.RaceProps.Animal) &&
+        !parentStat.Worker.IsDisabledFor(p) && Get(req, out _);
+}

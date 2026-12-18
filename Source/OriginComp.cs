@@ -1,0 +1,103 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using Verse;
+
+namespace RimDND;
+
+public sealed class Block
+{
+    public static readonly int[] Tens = {10,10,10,10,10,10};
+    internal static readonly Block Neutral = new() { Kind = "Neutral" };
+    public string Kind;
+    public int[] Base = Tens, Scores = Tens, Baseline = Tens;
+    public int[] Child = new int[6], Adult = new int[6];
+    public string ChildId, AdultId;
+    public void Combine()
+    {
+        Scores = new int[6];
+        for (int i=0; i<6; i++) Scores[i] = Base[i] + Math.Min(3, Child[i] + Adult[i]);
+    }
+    public string Pack() => string.Join("|", "1", Kind, ChildId, AdultId,
+        string.Join(",", Base), string.Join(",", Child), string.Join(",", Adult), string.Join(",", Baseline));
+
+    public static Block Unpack(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return null;
+        var fields = text.Split('|');
+        if (fields.Length != 8 || fields[0] != "1") return null;
+        int[][] vectors = new int[4][];
+        for (int i=0; i<4; i++)
+        {
+            var values = fields[i+4].Split(',');
+            if (values.Length != 6) return null;
+            vectors[i] = new int[6];
+            for(int j=0; j<6; j++)
+                if (!int.TryParse(values[j], out vectors[i][j]) || vectors[i][j] < 0 || vectors[i][j] > 100) return null;
+        }
+        var b = new Block { Kind=fields[1], ChildId=fields[2], AdultId=fields[3],
+            Base=vectors[0], Child=vectors[1], Adult=vectors[2], Baseline=vectors[3] };
+        b.Combine();
+        return b;
+    }
+}
+
+// Lazy, once per pawn. Never look up another stat while the stat worker is running.
+public sealed class OriginComp : ThingComp
+{
+    Block origin;
+    public override void PostExposeData()
+    {
+        string packed = Scribe.mode == LoadSaveMode.Saving ? origin?.Pack() : null;
+        Scribe_Values.Look(ref packed, "rimDndOrigin");
+        if (Scribe.mode == LoadSaveMode.LoadingVars) origin = Block.Unpack(packed);
+    }
+
+    public Block Read()
+    {
+        var pawn = (Pawn)parent;
+        if (!RimDndMod.Enabled(pawn) || pawn.thingIDNumber <= 0) return null;
+        if (RimDndMod.Settings.mode == WorldMode.Neutral) return Block.Neutral;
+        var story = pawn.story;
+        var child = story?.Childhood;
+        var adult = story?.Adulthood;
+        if (origin == null)
+        {
+            string seed = "v1|" + Current.Game?.World?.info?.seedString + "|" + pawn.thingIDNumber;
+            int[] template = Origins.Species(pawn.def.defName);
+            if (pawn.RaceProps.Humanlike)
+                origin = new Block { Kind = "Natural", Base = Origins.Roll(seed) };
+            else if (template != null)
+                origin = new Block { Kind = "Species", Base = Origins.Animal(seed, template), Baseline = template };
+            else origin = new Block { Kind = "Unmapped species" };
+            origin.Combine();
+        }
+        if (origin.Kind == "Natural" &&
+            ((child?.defName ?? "") != (origin.ChildId ?? "") || (adult?.defName ?? "") != (origin.AdultId ?? "")))
+        {
+            // During load a pawn's story may still be unresolved.
+            if (Scribe.mode != LoadSaveMode.Inactive) return origin;
+            if ((origin.ChildId ?? "") != (child?.defName ?? ""))
+            {
+                origin.ChildId = child?.defName;
+                origin.Child = Bonus(child);
+            }
+            if ((origin.AdultId ?? "") != (adult?.defName ?? ""))
+            {
+                origin.AdultId = adult?.defName;
+                origin.Adult = Bonus(adult);
+            }
+            origin.Combine();
+        }
+        return origin;
+    }
+    static int[] Bonus(BackstoryDef story)
+    {
+        var gains = new Dictionary<string,int>();
+        if (story?.skillGains != null)
+            foreach(var gain in story.skillGains)
+                if (gain.skill != null) gains[gain.skill.defName] = gain.amount;
+        return Origins.Background(story?.defName, gains);
+    }
+}
