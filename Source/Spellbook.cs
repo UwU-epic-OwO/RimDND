@@ -67,7 +67,8 @@ public sealed partial class OriginComp
         ("cloudkill","Cloudkill",5,147,"Conjuration","You conjure a bank of poisonous vapor. Creatures of flesh in the cloud gain 12% toxic buildup each second, reduced by toxic resistance. The cloud drifts one cell away from you every 2 seconds until obstructed."),
         ("fog","Fog Cloud",1,148,"Conjuration","You fill the air with thick fog. The smoke obscures shots through it and blocks automated turrets’ sight. The smoke disperses naturally."),
         ("fey","Summon Fey",3,149,"Conjuration","You call a woodland spirit to aid your colony. It tends crops, cuts plants and performs simple chores. You may draft it for battle and give it equipment. You can have one such spirit at a time."),
-        ("steel","Steel Wind Strike",5,150,"Conjuration","You vanish in a flurry of steel. You strike up to five visible enemies within 12 cells of you for 32 cutting damage each, then reappear in an empty space beside one of them.")
+        ("steel","Steel Wind Strike",5,150,"Conjuration","You vanish in a flurry of steel. You strike up to five visible enemies within 12 cells of you for 32 cutting damage each, then reappear in an empty space beside one of them."),
+        ("hold","Hold Person",2,151,"Enchantment","You bind a humanlike foe in place. While held, the creature cannot move, attack or cast spells. A successful Wisdom save frees it.")
     };
     internal int DivineRank=>Math.Min(9,((build?.Rank(PathClass.Cleric)??0)+1)/2);
     internal bool HasBook=>Active && (ArcaneRank>0 || DivineRank>0);
@@ -78,7 +79,7 @@ public sealed partial class OriginComp
     internal static bool WizardOnly(string id)=>id is "unseen" or "familiar" or "fey" || GroundSpell(id) || GraveSpell(id);
     int WizardRank=>Math.Min(9,(Wizard+1)/2);
     static int PageRank(int i,int arcane,int divine,int wizard)=>i<ArcanePages?arcane:
-        Pages[i].id=="repose"?Math.Max(wizard,divine):WizardOnly(Pages[i].id)?wizard:divine;
+        Pages[i].id is "hold" or "repose"?Math.Max(wizard,divine):WizardOnly(Pages[i].id)?wizard:divine;
     internal bool InBook(int i)=>PageRank(i,ArcaneRank,DivineRank,WizardRank)>0 &&
         (DomainFor(Pages[i].id) is not string domain || build.Subclass(PathClass.Cleric)==domain);
     internal int NewPages=>toLearn?.Count??0;
@@ -136,7 +137,7 @@ internal sealed partial class Spellbook
     IEnumerable<string> Classes(int i){
         var id=OriginComp.Pages[i].id;
         bool arcane=i<OriginComp.ArcanePages;
-        if(owner.Wizard>0 && (arcane || id=="repose" || OriginComp.WizardOnly(id)))yield return "Wizard";
+        if(owner.Wizard>0 && (arcane || id is "hold" or "repose" || OriginComp.WizardOnly(id)))yield return "Wizard";
         if(!arcane){
             if(owner.DivineRank>0 && !OriginComp.WizardOnly(id))yield return "Cleric";
             yield break;

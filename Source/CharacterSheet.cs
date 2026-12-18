@@ -6,11 +6,11 @@ using static RimDND.ClassWindow;
 
 namespace RimDND;
 
-internal enum SheetPage { Scores, Features, Training, Book, Effects, Origins }
+internal enum SheetPage { Scores, Features, Training, Book, Effects, Origins, Saves }
 
 // One inspect tab owns the page state, including an uncommitted point allocation.
 // A different pawn or a new level gets a fresh view of its build.
-internal sealed class CharacterSheet
+internal sealed partial class CharacterSheet
 {
     static CharacterSheet current;
     readonly Pawn pawn;
@@ -76,7 +76,7 @@ internal sealed class CharacterSheet
         if(Tab(new(w-178,54,142,32),"Origins",page==SheetPage.Origins))page=SheetPage.Origins;
         OverviewRule(32,93,w-64);
         bool points=CanSpend;
-        float left=32,step=(w-64)/(4+(comp.HasBook?1:0));
+        float left=32,step=(w-64)/(5+(comp.HasBook?1:0));
         void Page(SheetPage id,string label,bool accent=false){
             if(Tab(new(left,97,step,35),label,page==id,accent))page=id;
             left+=step;
@@ -84,6 +84,7 @@ internal sealed class CharacterSheet
         Page(SheetPage.Scores,points?$"Abilities   +{b.Points}":"Abilities",points);
         Page(SheetPage.Features,"Class features");
         Page(SheetPage.Training,"Proficiencies");
+        Page(SheetPage.Saves,"Saving throws");
         if(comp.HasBook)Page(SheetPage.Book,comp.BookLabel,comp.NewPages>0);
         Page(SheetPage.Effects,"All effects");
     }
@@ -103,6 +104,7 @@ internal sealed class CharacterSheet
             }
             try{
                 switch(page){
+                    case SheetPage.Saves: DrawSaves(area);break;
                     case SheetPage.Book: (spells??=new Spellbook(comp)).Draw(area);break;
                     case SheetPage.Features:case SheetPage.Training:
                         (overview??=new ClassOverview(comp)).Draw(area,page==SheetPage.Training);break;

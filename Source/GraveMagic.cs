@@ -57,7 +57,7 @@ public sealed partial class OriginComp
                 falseLifeEnd=PowerTick+1800;
                 break;
             case "enfeeble":
-                target.GetComp<OriginComp>().enfeebleEnd=PowerTick+720;
+                Weaken(target);
                 break;
             case "chill":
                 target.GetComp<OriginComp>().chillEnd=PowerTick+360;
@@ -70,7 +70,7 @@ public sealed partial class OriginComp
                 if(amount>0 && Caster.Spawned && !Caster.Dead)HealWounds(Caster,amount);
                 break;
             case "blight":
-                PrayerHit(target,NecroticDamage,44);
+                PrayerHit(target,NecroticDamage,SpellSaved(id,target)?22:44);
                 break;
             default:return false;
         }

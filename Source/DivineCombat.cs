@@ -10,10 +10,15 @@ public sealed partial class OriginComp
     internal int guidanceUntil;
     int silenceEnd, guideEnd, imagesEnd, images;
     int spiritsLeft, bladesLeft, weaponLeft;
+    System.Collections.Generic.Dictionary<int,int> spiritSaves,bladeSaves;
     internal bool Silenced => silenceEnd > PowerTick;
 
     void ExposePrayers()
     {
+        if(Scribe.mode!=LoadSaveMode.Saving || spiritSaves!=null)
+            Scribe_Collections.Look(ref spiritSaves,"rrSpiritSaves",LookMode.Value,LookMode.Value);
+        if(Scribe.mode!=LoadSaveMode.Saving || bladeSaves!=null)
+            Scribe_Collections.Look(ref bladeSaves,"rrBladeSaves",LookMode.Value,LookMode.Value);
         Scribe_Values.Look(ref guidanceUntil,"rdGuidance");
         Scribe_Values.Look(ref silenceEnd,"rdSilenceEnd");
         Scribe_Values.Look(ref guideEnd,"rdGuideEnd");
@@ -24,11 +29,12 @@ public sealed partial class OriginComp
         Scribe_Values.Look(ref weaponLeft,"rdWeaponLeft");
     }
 
-    static bool CombatPrayer(string id)=>id is "guidance" or "food" or "guiding" or "inflict" or "silence" or
+    static bool CombatPrayer(string id)=>id is "hold" or "guidance" or "food" or "guiding" or "inflict" or "silence" or
         "spirits" or "strike" or "blade" or "sun" or "lifePrayer" or "flare" or "mirror" or "weapon";
 
     bool CombatPrayerTarget(string id,Pawn p) => PrayerCandidate(id,p) && InCastPosition(id,p);
     bool PrayerCandidate(string id,Pawn p) => id switch {
+        "hold" => OffensiveCandidate(p) && p.RaceProps.Humanlike && p.GetComp<OriginComp>()!=null,
         "guidance" => Friendly(p) && p.RaceProps.Humanlike &&
             p.GetComp<OriginComp>() is OriginComp worker && worker.guidanceUntil<=PowerTick,
         "food" => p==Caster,
@@ -83,7 +89,8 @@ public sealed partial class OriginComp
             remaining=Math.Max(0,remaining-delta);
             if((before+59)/60==(remaining+59)/60)return;
             foreach(var p in PrayerEnemies(Caster,range)){
-                PrayerHit(p,type,amount);
+                bool saved=!single && (type==DamageDefOf.Cut?AreaSaved("blade",p,ref bladeSaves):AreaSaved("spirits",p,ref spiritSaves));
+                PrayerHit(p,type,saved?amount/2:amount);
                 if(single)break;
             }
         }
@@ -108,8 +115,9 @@ public sealed partial class OriginComp
                 meals.stackCount=3;
                 return GenPlace.TryPlaceThing(meals,Caster.Position,Caster.Map,ThingPlaceMode.Near);
             case "mirror": images=3; imagesEnd=PowerTick+1200; return true;
-            case "spirits": spiritsLeft=600; return true;
-            case "blade": bladesLeft=600; return true;
+            case "hold": StartHold(p);return true;
+            case "spirits": spiritSaves=null;spiritsLeft=600; return true;
+            case "blade": bladeSaves=null;bladesLeft=600; return true;
             case "weapon": weaponLeft=600; return true;
             case "lifePrayer":
                 foreach(var ally in Caster.Map.mapPawns.AllPawnsSpawned
@@ -117,7 +125,7 @@ public sealed partial class OriginComp
                     .OrderByDescending(a=>a==p).ThenByDescending(MendPriority).Take(6).ToArray())
                     if(HealWounds(ally,MendAmount("lifePrayer")))CombatFeedback.Play(BattleCue.Heal,ally.DrawPos,ally.Map,false);
                 return true;
-            case "inflict": PrayerHit(p,NecroticDamage,28,0f); return true;
+            case "inflict": PrayerHit(p,NecroticDamage,SpellSaved(id,p)?14:28,0f); return true;
             case "guiding":
                 PrayerHit(p,RadiantDamage,18);
                 if(!p.Dead && p.GetComp<OriginComp>() is OriginComp marked)marked.guideEnd=PowerTick+600;
@@ -131,8 +139,10 @@ public sealed partial class OriginComp
                 if(c.CastingSpell && NeedsVoice(c.spells.cast))c.CancelCast();
                 MoteMaker.ThrowText(enemy.DrawPos,enemy.Map,"Silenced");
             }else{
-                if(id=="sun")enemy.stances.stunner.StunFor(180,Caster);
-                PrayerHit(enemy,id=="strike"?DamageDefOf.Burn:RadiantDamage,id=="sun"?54:id=="strike"?36:22);
+                bool saved=SpellSaved(id,enemy);
+                if(id=="sun" && !saved)enemy.stances.stunner.StunFor(180,Caster);
+                int amount=id=="sun"?54:id=="strike"?36:22;
+                PrayerHit(enemy,id=="strike"?DamageDefOf.Burn:RadiantDamage,saved?amount/2:amount);
             }
         }
         return true;

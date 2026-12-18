@@ -6,7 +6,7 @@ namespace RimDND;
 [Verse.StaticConstructorOnStartup]
 internal sealed class DivineArt
 {
-    internal const int Count=51;
+    internal const int Count=52;
     static readonly Texture2D[] cache=new Texture2D[Count];
     const int N=128;
     const int Ink=0x18151e,Gold=0xe8b96b,Light=0xfff5d6,Bronze=0xa46234,Mint=0xa2e1bf,
@@ -533,6 +533,15 @@ internal sealed class DivineArt
                 Shape(Gold,11,46,18,52,8,61,2,56);
                 Star(45,38,11);
                 Star(22,15,8,Sky);
+                break;
+            case 51: // Hold Person
+                Ring(32,13,7,7,Light);
+                Shape(Gold,17,25,25,21,39,21,47,25,51,43,45,43,40,31,40,58,34,58,32,40,30,58,24,58,24,31,19,43,13,43);
+                foreach(int y in new[]{27,39}){
+                    Shape(Violet,5,y+3,32,y-4,59,y+3,32,y+9);
+                    Shape(Ink,9,y+3,32,y,55,y+3,32,y+5);
+                    Star(32,y+2,7,Sky);
+                }
                 break;
             case 27: // Spiritual weapon
                 Ring(39,24,20,3,Sky);

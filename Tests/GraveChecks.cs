@@ -26,7 +26,8 @@ public sealed partial class OriginComp
                         "Necrotic damage bypasses armor and causes a healable necrotic wound");
                 }
                 check(GraveTarget(id,victim) && !GraveTarget(id,Caster),"Hostile targeting "+id);
-                check(ResolveGrave(id,victim),"Resolve "+id);
+                if(id=="enfeeble")WithDie(1,()=>check(ResolveGrave(id,victim),"Resolve "+id));
+                else check(ResolveGrave(id,victim),"Resolve "+id);
                 if(id=="chill" && !victim.Dead){
                     var wound=HediffMaker.MakeHediff(DefDatabase<HediffDef>.GetNamed("Bruise"),victim,victim.RaceProps.body.corePart);
                     wound.Severity=3;

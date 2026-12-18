@@ -1,0 +1,173 @@
+using System;
+using System.Collections.Generic;
+using RimWorld;
+using UnityEngine;
+using Verse;
+using static RimDND.Ability;
+using static RimDND.PathClass;
+
+namespace RimDND;
+
+// Snapshot names and totals so a dead target or later level gain cannot change the ledger.
+internal sealed class SaveRoll : IExposable
+{
+    internal int tick,actorId,targetId,die,modifier,proficiency,dc;
+    internal string actor,target,effect;
+    internal Ability ability;
+    internal bool retry;
+    internal bool Passed=>die+modifier+proficiency>=dc;
+    public void ExposeData(){
+        Scribe_Values.Look(ref tick,"tick");
+        Scribe_Values.Look(ref actorId,"actorId");
+        Scribe_Values.Look(ref targetId,"targetId");
+        Scribe_Values.Look(ref actor,"actor");
+        Scribe_Values.Look(ref target,"target");
+        Scribe_Values.Look(ref effect,"effect");
+        Scribe_Values.Look(ref ability,"ability");
+        Scribe_Values.Look(ref die,"die");
+        Scribe_Values.Look(ref modifier,"modifier");
+        Scribe_Values.Look(ref proficiency,"proficiency");
+        Scribe_Values.Look(ref dc,"dc");
+        Scribe_Values.Look(ref retry,"retry");
+    }
+}
+
+public sealed class SaveHistory : GameComponent
+{
+    public SaveHistory(Game game){}
+    internal static SaveHistory Current=>Verse.Current.Game?.GetComponent<SaveHistory>();
+    internal List<SaveRoll> Rows=new();
+    internal void Record(SaveRoll roll){
+        Rows.Add(roll);
+        if(Rows.Count>200)Rows.RemoveRange(0,Rows.Count-200);
+    }
+    public override void ExposeData(){
+        Scribe_Collections.Look(ref Rows,"rrSavingThrows",LookMode.Deep);
+        Rows??=new();
+    }
+}
+
+public sealed partial class OriginComp
+{
+    int Proficiency=>build?.Level>0?1+Progression.Tier(build.Level):0;
+    internal bool SaveTrained(Ability a){
+        if(!Active)return false;
+        if(Build.Rank(Monk)>=14 || Build.Rank(Rogue)>=15 && a is WIS or CHA)return true;
+        return Build.ClassAt(1) switch{
+            PathClass.Fighter or Barbarian=>a is STR or CON,
+            Monk or Ranger=>a is STR or DEX,
+            Rogue=>a is DEX or INT,
+            Bard=>a is DEX or CHA,
+            PathClass.Sorcerer=>a is CON or CHA,
+            Druid or PathClass.Wizard=>a is INT or WIS,
+            Cleric or Paladin or Warlock=>a is WIS or CHA,
+            _=>false
+        };
+    }
+    int SaveMod(Ability a)=>Effects.Mod(Read()?.Scores[(int)a]??10);
+    internal int SaveBonus(Ability a)=>SaveMod(a)+(SaveTrained(a)?Proficiency:0);
+    internal static int Interval(int con,int wis)=>Math.Max(180,360-15*(Math.Max(0,con)+Math.Max(0,wis)));
+    internal int RetryTicks=>Interval(SaveMod(CON),SaveMod(WIS));
+    static Ability? SaveAbility(string id)=>id switch{
+        "enfeeble" or "blight" or "inflict" or "sun" or "cloudkill"=>CON,
+        "hold" or "spirits"=>WIS,
+        "grease" or "web" or "tentacles" or "sacred" or "strike" or "flare" or "blade"=>DEX,
+        _=>null
+    };
+    int SpellDC(string id){
+        int stat=SaveMod(WizardOnly(id)?INT:WIS);
+        if(id=="hold" && WizardRank>=2)stat=DivineRank>=2?Math.Max(stat,SaveMod(INT)):SaveMod(INT);
+        return 8+Proficiency+stat;
+    }
+    static string SaveRule(string id)=>id switch{
+        "hold" or "enfeeble" or "web" or "grease"=>"Negates the effect",
+        "tentacles"=>"Half damage and no slowing",
+        "sun"=>"Half damage and no stun",
+        "sacred"=>"No damage",
+        "cloudkill"=>"Half toxic buildup",
+        _=>"Half damage"
+    };
+    static bool CanRetry(string id)=>id is "hold" or "enfeeble" or "web" or "grease" or "tentacles";
+    bool SpellSaved(string id,Pawn victim,bool retry=false,int? dc=null){
+        var defender=victim.GetComp<OriginComp>();
+        return defender!=null && SaveAbility(id) is Ability a &&
+            defender.RollSave(Caster.thingIDNumber,Caster.LabelShort,a,dc??SpellDC(id),Pages[DivineIndex(id)].name,retry);
+    }
+    bool RollSave(int actorId,string actor,Ability ability,int dc,string effect,bool retry=false){
+        var roll=new SaveRoll{
+            tick=PowerTick,actorId=actorId,actor=actor,targetId=Caster.thingIDNumber,target=Caster.LabelShort,
+            ability=ability,die=Rand.RangeInclusive(1,20),modifier=SaveMod(ability),
+            proficiency=SaveTrained(ability)?Proficiency:0,dc=dc,effect=effect,retry=retry
+        };
+        if(RimDndMod.Settings.showSaveHistory)SaveHistory.Current?.Record(roll);
+        if(RimDndMod.Settings.showSaveText && Caster.Spawned && Caster.Map==Find.CurrentMap && !Caster.Position.Fogged(Caster.Map))
+            MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,ability+(roll.Passed?" saved":" failed"),
+                roll.Passed?new Color(.53f,1f,.76f):new Color(1f,.62f,.45f),.85f);
+        return roll.Passed;
+    }
+
+    // Cache by pawn ID for the lifetime of this casting. Never reroll on every damage pulse.
+    bool AreaSaved(string id,Pawn p,ref Dictionary<int,int> saves,int dc=0){
+        saves??=new();
+        bool retry=saves.TryGetValue(p.thingIDNumber,out int due);
+        if(retry && (due<=0 || due>PowerTick))return due==-1;
+        bool success=SpellSaved(id,p,retry,dc==0?null:dc);
+        saves[p.thingIDNumber]=success?-1:CanRetry(id)?PowerTick+(p.GetComp<OriginComp>()?.RetryTicks??360):0;
+        return success;
+    }
+    // Concentration belongs to the caster. A short, renewed stun leaves other stuns intact.
+    Pawn held;
+    int holdEnd,holdNext,holdDC;
+    int weakenNext,weakenDC,weakenSource;
+    string weakenName;
+    void ExposeSaves(){
+        if(Scribe.mode==LoadSaveMode.Saving && held==null && weakenNext==0)return;
+        Scribe_References.Look(ref held,"rrHeld");
+        Scribe_Values.Look(ref holdEnd,"rrHoldEnd");
+        Scribe_Values.Look(ref holdNext,"rrHoldNext");
+        Scribe_Values.Look(ref holdDC,"rrHoldDC");
+        Scribe_Values.Look(ref weakenNext,"rrWeakNext");
+        Scribe_Values.Look(ref weakenDC,"rrWeakDC");
+        Scribe_Values.Look(ref weakenSource,"rrWeakSource");
+        Scribe_Values.Look(ref weakenName,"rrWeakName");
+    }
+    void StartHold(Pawn p){
+        EndConcentration();
+        if(SpellSaved("hold",p))return;
+        held=p;
+        holdEnd=PowerTick+1440;
+        holdDC=SpellDC("hold");
+        holdNext=PowerTick+p.GetComp<OriginComp>().RetryTicks;
+        p.GetComp<OriginComp>().CancelCast();
+        TickHold();
+    }
+    void TickHold(){
+        if(held==null)return;
+        if(!Ready || !held.Spawned || held.Map!=Caster.Map || held.Dead || held.Downed || PowerTick>=holdEnd){
+            EndConcentration();return;
+        }
+        if(PowerTick>=holdNext){
+            if(SpellSaved("hold",held,true,holdDC)){EndConcentration();return;}
+            holdNext=PowerTick+held.GetComp<OriginComp>().RetryTicks;
+        }
+        if(held.stances.stunner.StunTicksLeft<=4)
+            held.stances.stunner.StunFor(Math.Min(12,holdEnd-PowerTick),Caster,false,false);
+    }
+    void Weaken(Pawn victim){
+        if(SpellSaved("enfeeble",victim))return;
+        var c=victim.GetComp<OriginComp>();
+        c.enfeebleEnd=PowerTick+720;
+        c.weakenNext=PowerTick+c.RetryTicks;
+        c.weakenDC=SpellDC("enfeeble");
+        c.weakenSource=Caster.thingIDNumber;
+        c.weakenName=Caster.LabelShort;
+    }
+    void TickWeakness(){
+        if(weakenNext==0)return;
+        if(enfeebleEnd<=PowerTick){weakenNext=0;weakenName=null;return;}
+        if(PowerTick<weakenNext)return;
+        if(RollSave(weakenSource,weakenName,CON,weakenDC,"Ray of Enfeeblement",true)){
+            enfeebleEnd=weakenNext=0;weakenName=null;
+        }else weakenNext=PowerTick+RetryTicks;
+    }
+}

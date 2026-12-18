@@ -13,9 +13,12 @@ public sealed class Options : ModSettings
     public WorldMode mode;
     public SheetTheme theme;
     public bool autoTemplates=true,normalizeAnimals;
+    public bool showSaveHistory=true,showSaveText=true;
     public string excluded = "";
     public override void ExposeData()
     {
+        Scribe_Values.Look(ref showSaveHistory,"rrSaveHistory",true);
+        Scribe_Values.Look(ref showSaveText,"rrSaveText",true);
         Scribe_Values.Look(ref mode, "mode", WorldMode.Living);
         Scribe_Values.Look(ref theme, "sheetTheme", SheetTheme.Moonrise);
         Scribe_Values.Look(ref autoTemplates,"autoTemplates",true);
@@ -52,12 +55,18 @@ public sealed class RimDndMod : Mod
     public override void DoSettingsWindowContents(Rect rect)
     {
         var menu = new Listing_Standard();
-        var content=new Rect(0,0,rect.width-20,Math.Max(rect.height,520));
+        var content=new Rect(0,0,rect.width-20,Math.Max(rect.height,685));
         Widgets.BeginScrollView(rect,ref settingsScroll,content);
         menu.Begin(content);
         menu.Label("Character sheet theme");
         foreach (SheetTheme theme in Enum.GetValues<SheetTheme>())
             if (menu.RadioButton(theme.ToString(),Settings.theme==theme)) Settings.theme=theme;
+        menu.GapLine();
+        menu.Label("Saving throws");
+        menu.CheckboxLabeled("Show save results above pawns",ref Settings.showSaveText,
+            "Briefly show the ability and outcome. No combat prompts.");
+        menu.CheckboxLabeled("Keep and display saving throw history",ref Settings.showSaveHistory,
+            "Keep the last 200 rolls in this colony. Turning this off pauses recording and hides existing rolls. Roll outcomes are unaffected.");
         menu.GapLine();
         menu.Label("Attribute rules for all saves");
         menu.Gap();

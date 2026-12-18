@@ -20,6 +20,7 @@ public sealed partial class OriginComp
     {
         ExposeMending();
         ExposeFields();
+        ExposeSaves();
         Scribe_Values.Look(ref poisonWardEnd,"rdPoisonWard");
         ExposePrayers();
         Scribe_Values.Look(ref blessEnd,"rdBless");
@@ -32,6 +33,8 @@ public sealed partial class OriginComp
     {
         TickMending(delta);
         TickFields();
+        TickHold();
+        TickWeakness();
         if(poisonWardEnd!=0 && poisonWardEnd<=PowerTick){
             poisonWardEnd=0;
             StatDefOf.ToxicResistance.Worker.ClearCacheForThing(Caster);
@@ -70,7 +73,7 @@ public sealed partial class OriginComp
         if(id=="unseen" && HasServant)return "Already serving this Wizard";
         if(MaterialProblem(id) is string shortfall)return shortfall;
         if(rank>0 && !Ritual(id,rank) && Capacity(rank)<=(spells?.used[rank]??0))return $"Requires a rank {rank} slot";
-        return (id is "steel" or "daggers" or "tentacles" or "cloudkill" or "sacred" or "guiding" or "inflict" or "strike" or "sun" or "flare" or "blade" or "weapon" or "spirits" || GraveSpell(id) && id!="falseLife") && Caster.WorkTagIsDisabled(WorkTags.Violent)?"Incapable of violence":null;
+        return (id is "hold" or "steel" or "daggers" or "tentacles" or "cloudkill" or "sacred" or "guiding" or "inflict" or "strike" or "sun" or "flare" or "blade" or "weapon" or "spirits" || GraveSpell(id) && id!="falseLife") && Caster.WorkTagIsDisabled(WorkTags.Violent)?"Incapable of violence":null;
     }
     bool Friendly(Pawn p)=>p!=null && p.Spawned && !p.Dead && p.Map==Caster.Map && p.Faction==Caster.Faction &&
         !p.HostileTo(Caster) && p.RaceProps.IsFlesh && RimDndMod.Included(p) && !p.Position.Fogged(p.Map);
@@ -184,7 +187,7 @@ public sealed partial class OriginComp
         if(combat || GraveSpell(id) || id=="fey")return true;
         if(id=="sacred"){
             CombatFeedback.Play(BattleCue.Grace,target.DrawPos,target.Map,true);
-            target.TakeDamage(new DamageInfo(RadiantDamage,SacredPower,.3f,-1,Caster));
+            if(!SpellSaved(id,target))target.TakeDamage(new DamageInfo(RadiantDamage,SacredPower,.3f,-1,Caster));
             return true;
         }
         var recipients=Radius(id)==0?new[]{target}:Caster.Map.mapPawns.AllPawnsSpawned

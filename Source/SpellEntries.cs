@@ -7,8 +7,9 @@ namespace RimDND;
 
 public sealed partial class OriginComp
 {
-    static bool Concentration(string id)=>id is "haste" or "web" or "daggers" or "tentacles" or "cloudkill";
+    static bool Concentration(string id)=>id is "hold" or "haste" or "web" or "daggers" or "tentacles" or "cloudkill";
     static string Duration(string id)=>id switch{
+        "hold"=>"24 seconds",
         "armor" or "deathWard" or "fey"=>"6 colony hours",
         "shield" or "chill"=>"6 seconds",
         "haste" or "mirror"=>"20 seconds",
@@ -46,7 +47,8 @@ public sealed partial class OriginComp
         string id=Pages[i].id;
         string duration=Duration(id);
         string timing=duration=="Instantaneous"?"":"   ·   "+(Concentration(id)?"Concentration, up to ":"")+duration;
-        return SpellRange(id)+timing+(Ritual(id,Pages[i].rank)?"   ·   No slot":"   ·   6s cooldown")+"\n"+SpellProse(i);
+        string save=SaveAbility(id) is Ability a?$"\n{a} save   ·   DC {SpellDC(id)}   ·   {SaveRule(id)}":"";
+        return SpellRange(id)+timing+(Ritual(id,Pages[i].rank)?"   ·   No slot":"   ·   6s cooldown")+"\n"+SpellProse(i)+save;
     }
     internal IEnumerable<(string label,string value)> SpellFacts(int i){
         var page=Pages[i];
@@ -59,10 +61,12 @@ public sealed partial class OriginComp
         yield return ("Range",SpellRange(id));
         yield return ("Components",Components(id)+"   ·   "+(!NeedsVoice(id)?"25% Manipulation":NeedsHands(id)?"25% Talking and Manipulation":"25% Talking"));
         yield return ("Duration",(Concentration(id)?"Concentration, up to ":"")+Duration(id));
+        if(SaveAbility(id) is Ability save)yield return ("Saving throw",$"{save}   ·   DC {SpellDC(id)}   ·   {SaveRule(id)}");
         if(!ritual)yield return ("Cooldown",id=="shield"?"12 seconds   ·   6 seconds between reactions":"6 seconds");
     }
     internal IEnumerable<(string label,string value)> SpellNotes(int i){
         string id=Pages[i].id;
+        if(CanRetry(id))yield return ("Repeat saves","On a failure, the target can try again after 6 seconds. Constitution and Wisdom can shorten this interval.");
         if(Concentration(id))yield return ("Concentration","Casting another concentration spell ends this one. Damage can also break your concentration.");
         if(id=="ray")yield return ("Higher ranks","Each rank above 2 adds one ray. All ranks share a cooldown.");
         if(id=="bolt")yield return ("Cantrip growth","Your damage increases at character levels 5, 11 and 17.");
@@ -117,7 +121,7 @@ internal sealed partial class Spellbook
         }
         if(!unlocked){
             y+=10;
-            string source=page.id=="repose"?"Wizard or Cleric":OriginComp.WizardOnly(page.id)?"Wizard":"Cleric";
+            string source=page.id is "repose" or "hold"?"Wizard or Cleric":OriginComp.WizardOnly(page.id)?"Wizard":"Cleric";
             Row(null,selected<OriginComp.ArcanePages?
                 $"Requires Wizard or Sorcerer level {page.rank*2-1}, or Eldritch Knight or Arcane Trickster level {page.rank*6-5}.":
                 $"Requires {source} level {page.rank*2-1}.",Style.Muted);

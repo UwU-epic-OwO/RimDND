@@ -223,6 +223,9 @@ foreach ($path in $paths) {
                 $variant = [RimDND.GuideRules]::HeroVariant($path,$sub)
                 if ($variant -and $rank -eq [Math]::Max(3,$unlock)) { $row.Add($variant) }
             }
+            if (!$sub -and $path -in 'Cleric','Wizard' -and $rank -eq 3) {
+                $row.Add('[Hold Person](README.md#saving-throws)')
+            }
             $arcane = !$sub -and $path -in 'Wizard','Sorcerer'
             if (!$sub -and $path -eq 'Wizard' -and $rank -in 1,3,5,7) {
                 $names = @{1='Chill Touch and False Life';3='Ray of Enfeeblement and Gentle Repose';5='Animate Dead and Vampiric Touch';7='Blight'}

@@ -127,9 +127,15 @@ public sealed partial class OriginComp
             build.XP=355000;
             check(build.Take(PathClass.Cleric,"",""),"Add cleric to wizard");
             SetMode("sacred",AutoMode.Eager);
-            check(AutoDivine() && spells.cast=="sacred" && ReleaseSpell() && Caster.stances.curStance==recovery &&
+            check(AutoDivine() && spells.cast=="sacred","Auto Sacred Flame on ordered wildlife");
+            int wounds=animal.health.hediffSet.hediffs.Count;
+            WithDie(20,()=>check(ReleaseSpell() && Caster.stances.curStance==recovery && !animal.Dead &&
+                animal.health.hediffSet.hediffs.Count==wounds && divineReady["sacred"]>PowerTick,"Successful Dexterity save avoids Sacred Flame"));
+            divineReady.Remove("sacred");
+            check(BeginSpell("sacred",0,animal,true),"Retry Sacred Flame during recovery");
+            WithDie(1,()=>check(ReleaseSpell() && Caster.stances.curStance==recovery &&
                 (animal.Dead || animal.health.hediffSet.hediffs.Any(h=>h.def==RadiantDamage.hediff || h is Hediff_MissingPart)),
-                "Sacred Flame on ordered wildlife during weapon recovery");
+                "Failed Dexterity save takes radiant damage"));
         }
         finally
         {

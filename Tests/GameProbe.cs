@@ -129,6 +129,7 @@ public sealed partial class GameProbe : GameComponent
                         journeyStart=subject.Position;
                         var helper=Find.CurrentMap.mapPawns.AllPawnsSpawned.OfType<SummonedPawn>().Single();
                         Check(comp.OwnsServant(helper),"Reloaded lasting ritual");
+                        Check(SaveHistory.Current.Rows.Any(r=>r.retry && r.effect=="Hold Person"),"Loaded saving throw history");
                         Check(comp.SharesSight && comp.WebActive,"Familiar and Web restored");
                         Find.TickManager.CurTimeSpeed=TimeSpeed.Fast;
                         return;
@@ -328,10 +329,10 @@ public sealed partial class GameProbe : GameComponent
                     planner.Select(PathClass.Wizard);
                     Check(planner.Confirm(),"secondary training");
                     Check(new ClassWindow(c).Selected==PathClass.Wizard,"continue to rank 4");
-                    Check(c.NewPages==6 && !c.Prepared("ray") && !c.Prepared("ray3"),"Ray awaits learning");
+                    Check(c.NewPages==7 && !c.Prepared("ray") && !c.Prepared("ray3"),"Ray awaits learning");
                     Check(c.ChangePage(3) && c.Learned(3) && c.Prepared("ray3"),"Learn all ray ranks");
                     Check(c.ChangePage(3) && !c.Actions().Any(a=>a.Id=="ray") && c.ChangePage(3),"Unprepare and restore Ray");
-                    foreach(var id in new[]{"repose","enfeeble","misty","web","daggers"})Check(c.ChangePage(Array.FindIndex(OriginComp.Pages,x=>x.id==id)),"Learn "+id);
+                    foreach(var id in new[]{"repose","enfeeble","hold","misty","web","daggers"})Check(c.ChangePage(Array.FindIndex(OriginComp.Pages,x=>x.id==id)),"Learn "+id);
                     c.themeOverride=1;
                     c.ProbeSpells(Check);
                     c.ProbeTray(Check);
@@ -436,15 +437,17 @@ public sealed partial class GameProbe : GameComponent
                     Check(sound!=null && !sound.sustain && !sound.isUndefined && sound.subSounds.Count>0,"Core sound "+cue);
                 }
                 if(frames==260){((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
-                    c.ProbeRestoration(Check);c.ProbeLimbs(Check);c.ProbeReturns(Check);c.ProbePrayers(Check);c.ProbeNecro(Check);c.ProbeServant(Check);c.ProbeFamiliar(Check);c.ProbeFey(Check);c.ProbeGround(Check);c.ProbeApproach(Check);
-                    subject.drafter.Drafted=true;c.TrayBuild(Check);new Spellbook(c).ProbeFilters(Check);c.ShowTray(TrayKind.Martial);}
+                    c.ProbeRestoration(Check);c.ProbeLimbs(Check);c.ProbeReturns(Check);c.ProbePrayers(Check);c.ProbeNecro(Check);c.ProbeServant(Check);c.ProbeFamiliar(Check);c.ProbeFey(Check);c.ProbeGround(Check);c.ProbeSaves(Check);c.ProbeApproach(Check);
+                    subject.drafter.Drafted=true;c.TrayBuild(Check);c.ProbeTrainedSave(Check);new Spellbook(c).ProbeFilters(Check);c.ShowTray(TrayKind.Martial);}
                 if(frames==269)Shot("MartialTray");
                 if(frames==271){Messages.Clear();c.ShowTray(TrayKind.Spells,true);}
                 if(frames==278)Shot("SpellTray");
                 if(frames==281){c.ShowTray(TrayKind.Reactions,true);Find.WindowStack.WindowOfType<CombatTray>().EditPolicy("shield");}
                 if(frames==289)Shot("ReactionTray");
                 if(frames==291)c.ShowTray(TrayKind.Spells);
-                if(frames==298)Shot("QuickSpells");
+                if(frames==295)Shot("QuickSpells");
+                if(frames==296){Messages.Clear();Find.WindowStack.WindowOfType<CombatTray>()?.Close();CharacterSheet.Open(subject,SheetPage.Saves);}
+                if(frames==299)Shot("SavingThrows");
                 if(frames==301){Messages.Clear();Find.WindowStack.WindowOfType<CombatTray>()?.Close();c.OpenBook();}
                 if(frames==303)Shot("LiveSpellbook");
                 if(frames==304){Messages.Clear();CharacterSheet.ShowReturns(subject);}
@@ -452,7 +455,9 @@ public sealed partial class GameProbe : GameComponent
 
                 if(frames==306)CharacterSheet.ShowConjuration(subject);
                 if(frames==308)Shot("Conjuration");
-                if(frames==309){
+                if(frames==309)CharacterSheet.ShowHold(subject);
+                if(frames==310)Shot("HoldPerson");
+                if(frames==311){
                     CharacterSheet.Open(subject,SheetPage.Scores);
                 }
                 if(frames==312)Shot("CharacterHub");

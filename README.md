@@ -12,6 +12,29 @@ Clerics and arcane casters have a **Spellbook** in Attributes and at the top of 
 
 [Character controls](Screenshots/CharacterHub.png) · [Spellbook](Screenshots/LiveSpellbook.png) · [Mage Armor, Shield and Haste](Screenshots/Magic.png)
 
+## Saving throws
+
+Open **Attributes → Saving throws** on a classed pawn to see its six bonuses and retry interval. **This pawn** includes rolls it made and rolls against its spells. **All** includes other creatures. The [roll history](Screenshots/SavingThrows.png) retains the latest 200 results in the colony save. RimRealms settings let you turn off floating results and recording independently. Pausing recording hides the existing history and leaves gameplay unchanged.
+
+A save succeeds when the d20 plus the ability modifier and any trained bonus reaches the difficulty class (DC). The first class grants two save proficiencies. The trained bonus increases from +2 to +6 at total levels 5, 9, 13 and 17. Monks gain all six at Monk 14. Rogues gain Wisdom and Charisma at Rogue 15. Pawns without a class use their ability modifier alone. A missing attribute counts as 10.
+
+Spell DC is 8 plus the caster’s proficiency bonus and casting modifier. Wizards use Intelligence and Clerics use Wisdom. A character who knows Hold Person through both uses the better modifier. Taking damage while concentrating calls for a Constitution save against half the damage rounded down, with a minimum DC of 10 and a maximum of 30.
+
+| Save | Spells | On success |
+| --- | --- | --- |
+| Wisdom | Hold Person | Avoid or end the hold |
+| Constitution | Ray of Enfeeblement | Avoid or end the weakness |
+| Dexterity | Grease, Web | Avoid or escape the slowing effect |
+| Dexterity | Black Tentacles | Take half damage and avoid or escape the slow |
+| Dexterity | Sacred Flame | Avoid all damage |
+| Dexterity | Flame Strike, Blade Barrier, Scorching Light | Take half damage |
+| Constitution | Inflict Wounds, Blight, Sunburst, Cloudkill | Take half damage or toxic buildup and avoid Sunburst’s stun |
+| Wisdom | Spirit Guardians | Take half damage |
+
+[**Hold Person**](Screenshots/HoldPerson.png) is a rank 2 enchantment available at Wizard or Cleric level 3. A humanlike foe that fails the save cannot move or act for up to 24 seconds while the caster concentrates. The caster can release it from the Spells tray.
+
+Hold Person, Ray of Enfeeblement, Web, Grease and Black Tentacles allow repeat saves after a failure. The base interval is 6 seconds. Each positive Constitution or Wisdom modifier point shortens it by 0.25 seconds, down to 3 seconds. A pawn with Constitution 16 and Wisdom 14 retries after 4.75 seconds. Persistent areas check on their next pulse and keep successful results for that casting. Repeated damage alone never triggers another area save. Physical weapon accuracy and armor still use RimWorld’s rules.
+
 ## Casting and rituals
 
 Open **Spells** on a drafted or undrafted caster. For a manual pawn or corpse order outside reach or line of sight, the pawn walks to a reachable casting position. Another order cancels the approach. The pawn checks the target again before starting and at release. Auto-casting never starts a chase.
@@ -48,7 +71,7 @@ Learn advanced spells in **Spellbook** and cast manually from **Spells**. Wizard
 | Wizard level | Spells |
 |---|---|
 | 1 | Chill Touch deals 8 necrotic damage at touch range and suppresses RimRealms wound healing for 6 seconds. False Life absorbs 16 damage for up to 30 seconds. |
-| 3 | Ray of Enfeeblement halves an enemy’s direct melee damage for 12 seconds. Gentle Repose protects a body for ten colony days. |
+| 3 | Ray of Enfeeblement halves an enemy’s direct melee damage for up to 12 seconds on a failed Constitution save. Gentle Repose protects a body for ten colony days. |
 | 5 | Animate Dead binds a mobile servant for one colony day. Vampiric Touch deals 24 necrotic damage and heals recoverable wounds for half the damage dealt. |
 | 7 | Blight deals 44 necrotic damage to a flesh target within 18 cells. |
 
@@ -121,6 +144,7 @@ The book groups spells under **All**, **Support**, **Combat** and **Death**. Eac
 | 1 | Guidance | Touch a worker for +25% global work speed for one colony hour. |
 | 1 | Guiding Bolt | 18 radiant beam damage. The next direct hit within 10 seconds deals 50% extra. |
 | 1 | Inflict Wounds | 28 necrotic damage at touch range, bypassing armor. |
+| 3 | Hold Person | A humanlike foe makes a Wisdom save against paralysis. Concentration, up to 24 seconds. |
 | 3 | Silence | Interrupt nearby enemy RimRealms casts and prevent new casts for 12 seconds. |
 | 3, Life | Prayer of Healing | Heal 11 plus Wisdom modifier and Life bonus on up to six allies. |
 | 3, Light | Scorching Light | 22 radiant beam damage in a three-cell radius. |

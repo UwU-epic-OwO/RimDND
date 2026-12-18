@@ -265,7 +265,7 @@ When loading an older save, duplicate training changes to an available proficien
 |---:|---|
 | 1 | **Divine Order** · choose one<br>• Thaumaturge · Medical Tend Quality +12%, Social Impact +10%<br>• Protector · Incoming Damage Factor -6%, Melee Damage Factor +10% |
 | 2 | **Channel Divinity** (active). You and each ally you can see within 5 cells heal up to 4–13 points of injury damage.<br>Shares Channel Divinity with Guided Strike. Regain one use on a short rest. |
-| 3 | **Choose a subclass** · Life, Light, Trickery, War |
+| 3 | **Choose a subclass** · Life, Light, Trickery, War<br>[Hold Person](README.md#saving-throws) |
 | 4 | **Ability improvement** · +2 points |
 | 5 | **Sear Undead** · Strike harder in melee. Melee Damage Factor +15% |
 | 6 | No new base feature. Check your subclass below. |
@@ -466,7 +466,7 @@ When loading an older save, duplicate training changes to an available proficien
 | 11 | No new base feature. Check your subclass below. |
 | 12 | **Ability improvement** · +2 points |
 | 13 | **Deflect Energy** · Reduce damage from incoming hits. Incoming Damage Factor -10% |
-| 14 | **Disciplined Survivor** · Stay upright through pain and shorten staggers. Pain Shock Threshold +15%, Stagger Duration Factor -20% |
+| 14 | **Disciplined Survivor** · You gain proficiency in all saving throws, withstand pain and recover from staggers faster. Pain Shock Threshold +15%, Stagger Duration Factor -20% |
 | 15 | **Perfect Focus** · Follow up swings and acquire ranged targets faster. Melee Cooldown Factor -10%, Aiming Delay Factor -12% |
 | 16 | **Ability improvement** · +2 points |
 | 17 | No new base feature. Check your subclass below. |
@@ -657,7 +657,7 @@ When loading an older save, duplicate training changes to an available proficien
 | 12 | **Ability improvement** · +2 points |
 | 13 | No new base feature. Check your subclass below. |
 | 14 | **Devious Strikes** · Recover from swings and aim shots faster. Melee Cooldown Factor -12%, Aiming Delay Factor -12% |
-| 15 | **Slippery Mind** · Shorten staggers and withstand greater pain. Stagger Duration Factor -25%, Pain Shock Threshold +15% |
+| 15 | **Slippery Mind** · You gain proficiency in Wisdom and Charisma saves, recover from staggers faster and withstand greater pain. Stagger Duration Factor -25%, Pain Shock Threshold +15% |
 | 16 | **Ability improvement** · +2 points |
 | 17 | No new base feature. Check your subclass below. |
 | 18 | **Elusive** · Move faster and take less damage. Move Speed +15%, Incoming Damage Factor -15% |
@@ -835,7 +835,7 @@ When loading an older save, duplicate training changes to an available proficien
 |---:|---|
 | 1 | [Chill Touch and False Life](README.md#wizard-necromancy)<br>[Find Familiar, Unseen Servant, Fog Cloud and Grease](README.md#wizard-conjuration)<br>[Fire Bolt, Mage Armor and Shield](#spellcasting)<br>**Ritual Adept** (active). Unseen Servant hauls and cleans indefinitely. Cast rituals without a spell slot. |
 | 2 | **Arcane Recovery** (active). Once per long rest restore one spent slot, highest eligible first. Maximum slot rank is half Wizard rank rounded up, capped at 5.<br>**Scholar** · Extract more research from each session. Research Speed +15% |
-| 3 | **Choose a subclass** · Abjuration, Divination, Evocation, Illusion<br>[Ray of Enfeeblement and Gentle Repose](README.md#wizard-necromancy)<br>[Misty Step, Web and Cloud of Daggers](README.md#wizard-conjuration)<br>[Scorching Ray](#spellcasting) |
+| 3 | **Choose a subclass** · Abjuration, Divination, Evocation, Illusion<br>[Hold Person](README.md#saving-throws)<br>[Ray of Enfeeblement and Gentle Repose](README.md#wizard-necromancy)<br>[Misty Step, Web and Cloud of Daggers](README.md#wizard-conjuration)<br>[Scorching Ray](#spellcasting) |
 | 4 | **Ability improvement** · +2 points |
 | 5 | [Animate Dead and Vampiric Touch](README.md#wizard-necromancy)<br>[Summon Fey](README.md#wizard-conjuration)<br>[Haste](#spellcasting)<br>Reserved · **Memorize Spell** · Change a prepared spell after study. |
 | 6 | No new base feature. Check your subclass below. |

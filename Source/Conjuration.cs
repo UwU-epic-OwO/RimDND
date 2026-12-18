@@ -8,10 +8,14 @@ namespace RimDND;
 
 internal sealed class SpellField : IExposable
 {
+    internal System.Collections.Generic.Dictionary<int,int> saves;
+    internal int dc;
     internal string id;
     internal IntVec3 center, drift;
     internal int end,nextHit,nextMove,nextVisual,rank=2;
     public void ExposeData(){
+        Scribe_Collections.Look(ref saves,"saves",LookMode.Value,LookMode.Value);
+        Scribe_Values.Look(ref dc,"dc");
         Scribe_Values.Look(ref id,"spell");
         Scribe_Values.Look(ref center,"center");
         Scribe_Values.Look(ref drift,"drift");
@@ -174,7 +178,7 @@ public sealed partial class OriginComp
         }
         int seconds=id switch{"daggers"=>8,"tentacles"=>10,"cloudkill"=>12,_=>15};
         var dir=cell-Caster.Position;
-        var field=new SpellField{id=id,rank=rank,center=cell,end=PowerTick+60*seconds,nextMove=PowerTick+120,
+        var field=new SpellField{id=id,dc=SpellDC(id),rank=rank,center=cell,end=PowerTick+60*seconds,nextMove=PowerTick+120,
             drift=Math.Abs(dir.x)>Math.Abs(dir.z)?new IntVec3(Math.Sign(dir.x),0,0):new IntVec3(0,0,Math.Sign(dir.z))};
         if(id=="grease")greaseField=field;
         else{EndConcentration();focusField=field;}
@@ -211,16 +215,18 @@ public sealed partial class OriginComp
         foreach(var p in map.mapPawns.AllPawnsSpawned.Where(p=>p.Position.InHorDistOf(f.center,radius) &&
             FieldReaches(f.center,p.Position,map)).ToArray()){
             if(!p.Spawned || p.Dead)continue;
+            if(f.id=="cloudkill" && (!p.RaceProps.IsFlesh || p.GetStatValue(StatDefOf.ToxicResistance)>=1f))continue;
+            bool saved=SaveAbility(f.id)!=null && AreaSaved(f.id,p,ref f.saves,f.dc);
             switch(f.id){
-                case "grease":p.stances?.stagger.StaggerFor(35,.5f);break;
-                case "web":p.stances?.stagger.StaggerFor(22,.1f);break;
+                case "grease":if(!saved)p.stances?.stagger.StaggerFor(35,.5f);break;
+                case "web":if(!saved)p.stances?.stagger.StaggerFor(22,.1f);break;
                 case "tentacles":
-                    p.stances?.stagger.StaggerFor(62,.2f);
-                    p.TakeDamage(new DamageInfo(DamageDefOf.Blunt,12,.3f,-1,Caster));break;
+                    if(!saved)p.stances?.stagger.StaggerFor(62,.2f);
+                    p.TakeDamage(new DamageInfo(DamageDefOf.Blunt,saved?6:12,.3f,-1,Caster));break;
                 case "daggers":p.TakeDamage(new DamageInfo(DamageDefOf.Cut,DaggerDamage(f.rank),.4f,-1,Caster));break;
                 case "cloudkill":
                     if(p.RaceProps.IsFlesh){
-                        float exposure=.12f*Mathf.Clamp01(1-p.GetStatValue(StatDefOf.ToxicResistance));
+                        float exposure=(saved?.06f:.12f)*Mathf.Clamp01(1-p.GetStatValue(StatDefOf.ToxicResistance));
                         if(exposure>0)HealthUtility.AdjustSeverity(p,HediffDefOf.ToxicBuildup,exposure);
                     }
                     break;

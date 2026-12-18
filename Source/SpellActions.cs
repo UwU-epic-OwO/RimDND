@@ -39,6 +39,7 @@ public sealed partial class OriginComp
 
     internal void EndConcentration()
     {
+        held=null;
         focusField=null;
         if (spells == null || spells.hasteUntil == 0) return;
         spells.hasteUntil = 0;
@@ -57,10 +58,10 @@ public sealed partial class OriginComp
     public override void PostPostApplyDamage(DamageInfo dinfo, float totalDamageDealt)
     {
         base.PostPostApplyDamage(dinfo,totalDamageDealt);
-        if ((!Hasted && focusField==null) || totalDamageDealt <= 0) return;
-        int con = Read()?.Scores[2] ?? 10;
-        int dc = Math.Max(10,(int)Math.Ceiling(totalDamageDealt/2));
-        if (!Ready || Rand.RangeInclusive(1,20) + (int)Math.Floor((con-10)/2d) < dc)
+        if ((!Hasted && focusField==null && held==null) || totalDamageDealt <= 0) return;
+        string name=held!=null?"Hold Person":focusField!=null?Pages[DivineIndex(focusField.id)].name:"Haste";
+        int dc = Math.Clamp((int)(totalDamageDealt/2),10,30);
+        if (!Ready || !RollSave(Caster.thingIDNumber,Caster.LabelShort,Ability.CON,dc,"Concentration · "+name))
             EndConcentration();
     }
 

@@ -140,6 +140,10 @@ public sealed partial class OriginComp
                 Count=CastName+" · "+Remaining(spells.release), Description="Stop casting and release the reserved slot.", Use=()=>CancelCast()
             };
         if(DivineRank>0 || Wizard>0)foreach(var entry in DivineActions())yield return entry;
+        if(held!=null)yield return new CombatAction{
+            Id="endHold",Name="End Hold Person",Kind=TrayKind.Spells,Icon=151,CanAuto=false,
+            Count=held.LabelShort+" · "+Remaining(holdEnd),Description="Release your concentration and let the creature move again.",Use=EndConcentration
+        };
         if(ArcaneRank==0)yield break;
         if(focusField!=null){
             var field=Pages[DivineIndex(focusField.id)];

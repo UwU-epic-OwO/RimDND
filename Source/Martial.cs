@@ -96,7 +96,7 @@ public static partial class ClassCatalog
         Add(Monk, 10, "Heightened Focus", "Shorten the pause between melee attacks.", "MeleeCooldownFactor", -10);
         Add(Monk, 10, "Self-Restoration", "Heal wounds and gain immunity faster.", "InjuryHealingFactor", 30, "ImmunityGainSpeed", 25);
         Add(Monk, 13, "Deflect Energy", "Reduce damage from incoming hits.", "IncomingDamageFactor", -10);
-        Add(Monk, 14, "Disciplined Survivor", "Stay upright through pain and shorten staggers.", "PainShockThreshold", 15, "StaggerDurationFactor", -20);
+        Add(Monk, 14, "Disciplined Survivor", "You gain proficiency in all saving throws, withstand pain and recover from staggers faster.", "PainShockThreshold", 15, "StaggerDurationFactor", -20);
         Add(Monk, 15, "Perfect Focus", "Follow up swings and acquire ranged targets faster.", "MeleeCooldownFactor", -10, "AimingDelayFactor", -12);
         Add(Monk, 18, "Superior Defense", "Turn aside a larger share of incoming damage.", "IncomingDamageFactor", -15);
         Add(Monk, 20, "Body and Mind", "Hit harder, move faster and learn faster.", "MeleeDamageFactor", 35, "MoveSpeed", 20, "GlobalLearningFactor", 50);
@@ -136,7 +136,7 @@ public static partial class ClassCatalog
         Add(Rogue, 7, "Reliable Talent", "Learn faster and finish general labor sooner.", "GeneralLaborSpeed", 20, "GlobalLearningFactor", 20);
         Add(Rogue, 11, "Improved Cunning Strike", "Hit harder and shorten the pause between bursts.", "MeleeDamageFactor", 18, "RangedCooldownFactor", -10);
         Add(Rogue, 14, "Devious Strikes", "Recover from swings and aim shots faster.", "MeleeCooldownFactor", -12, "AimingDelayFactor", -12);
-        Add(Rogue, 15, "Slippery Mind", "Shorten staggers and withstand greater pain.", "StaggerDurationFactor", -25, "PainShockThreshold", 15);
+        Add(Rogue, 15, "Slippery Mind", "You gain proficiency in Wisdom and Charisma saves, recover from staggers faster and withstand greater pain.", "StaggerDurationFactor", -25, "PainShockThreshold", 15);
         Add(Rogue, 18, "Elusive", "Move faster and take less damage.", "MoveSpeed", 15, "IncomingDamageFactor", -15);
         Add(Rogue, 20, "Stroke of Luck", "Strike harder and fire successive bursts sooner.", "MeleeDamageFactor", 35, "RangedCooldownFactor", -18);
 
