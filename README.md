@@ -13,13 +13,13 @@ Select a classed colonist and open **Martial**, **Spells** or **Reactions** besi
 
 [Quick spells](Screenshots/QuickSpells.png) · [Martial](Screenshots/MartialTray.png) · [Spell details](Screenshots/SpellTray.png) · [Shield settings](Screenshots/ReactionTray.png)
 
-See the [class guide](CLASS_GUIDE.md) for current mechanics. The [interactive prototype](Design/AbilityTray.html), [magic design](Design/Abilities.md) and [class conversions](Design/ClassActions.md) also cover planned content.
+See the [weapon comparisons and feedback guide](Design/CombatFeedback.md) for damage values and how abilities signal a hit. See the [class guide](CLASS_GUIDE.md) for current mechanics. The [interactive prototype](Design/AbilityTray.html), [magic design](Design/Abilities.md) and [class conversions](Design/ClassActions.md) also cover planned content.
 
 ## Class progression
 
 Select a free humanlike colonist on a map and use **Choose class**. The first level is free. Choose training and any class-specific options. Confirm to keep the level permanently. Later levels default to the last class. Use **Change class** to multiclass. A new class gains its own training at rank 3.
 
-- All twelve classes share a 20-level limit. Each class offers four subclasses at its own rank 3. See the [class guide](CLASS_GUIDE.md) for individual benefits and decisions. Native skills, passions and origins stay intact.
+- All twelve classes share a 20-level limit. Each class offers four subclasses at its own rank 3. See the [weapon comparisons and feedback guide](Design/CombatFeedback.md) for damage values and how abilities signal a hit. See the [class guide](CLASS_GUIDE.md) for individual benefits and decisions. Native skills, passions and origins stay intact.
 - Click a named feature to inspect its effects. **Compare classes** shows independent ranks. Click future classes on the timeline to test a different route. Predictions do not spend XP. Grey reserved features have no effect.
 - All learned proficiency bonuses grow together at character levels 5, 9, 13 and 17. Extra Attack divides melee and ranged cooldowns by the best unlocked multiplier. Multiple classes granting Extra Attack do not multiply it again.
 - Spend two points per ASI on the Attributes page, up to 20 per ability. ASIs occur at class ranks 4, 8, 12 and 16, plus Fighter 6 and 14 and Rogue 10. Rank 19 leaves the epic feat open. Feats and additional spell lists are deferred. Some caster branches have little or no immediate benefit.

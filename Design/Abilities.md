@@ -42,8 +42,8 @@ Resolve immunity and existing protection first. For an incoming hit, use the dam
 
 | Action | Manual use | Automatic trigger | Spend and timing |
 |---|---|---|---|
-| **Shield** | Raise a 24-damage barrier immediately, even with one rank 1 slot left. | A confirmed imminent damaging impact must meet the threshold below. Apply the new barrier to that same hit before injury. Ignore chip damage and damage over time. | Spend one shared rank 1 slot. Cover lasts 6 s or until the 24 damage is exhausted across hits. Independent 12 s cooldown. |
-| **Parry** | Cover the next eligible melee hit for 3 s. If the window expires unused, spend nothing. | Only intercept a confirmed direct melee hit when blocking would meaningfully reduce remaining damage. Skip trivial or already covered hits. | Spend one Superiority Die on interception. Block up to 8, 10 or 12 damage at Fighter ranks 3, 10 or 18. |
+| **Shield** | Raise a 48-damage barrier immediately, even with one rank 1 slot left. | A confirmed imminent damaging impact must meet the threshold below. Apply the new barrier to that same hit before injury. Ignore chip damage and damage over time. | Spend one shared rank 1 slot. Cover lasts 6 s or until the 48 damage is exhausted across hits. Independent 12 s cooldown. |
+| **Parry** | Cover the next eligible melee hit for 3 s. If the window expires unused, spend nothing. | Only intercept a confirmed direct melee hit when blocking would meaningfully reduce remaining damage. Skip trivial or already covered hits. | Spend one Superiority Die on interception. Block up to 24, 30 or 36 damage plus twice the positive Dexterity modifier at Fighter ranks 3, 10 or 18. |
 
 | Policy | Shield minimum remaining damage | Lunging Attack maximum automatic reach |
 |---|---:|---:|
@@ -52,7 +52,7 @@ Resolve immunity and existing protection first. For an incoming hit, use the dam
 | Balanced | 16 | 3 cells |
 | Eager | 12 | 4 cells |
 
-A successful reaction locks **all reactions on that pawn for 6 s**. Shield also keeps its own 12 s cooldown. A waiting Parry does not consume a die or start the lock. After physical wards and an active Shield absorb what they can, check eligible Parry before a new Shield on melee hits. Choose at most one response per attack, then apply damage and test concentration only for actual injury. Show the damage blocked and the remaining protection. For example, an incoming 22-damage ranged hit reduced to 15 by a ward triggers Eager Shield only. If a slot is available above reserve, the hit consumes 15 of the new barrier and leaves 9.
+A successful reaction locks **all reactions on that pawn for 6 s**. Shield also keeps its own 12 s cooldown. A waiting Parry does not consume a die or start the lock. After physical wards and an active Shield absorb what they can, check eligible Parry before a new Shield on melee hits. Choose at most one response per attack, then apply damage and test concentration only for actual injury. Show the damage blocked and the remaining protection. For example, an incoming 22-damage ranged hit reduced to 15 by a ward triggers Eager Shield only. If a slot is available above reserve, the hit consumes 15 of the new barrier and leaves 33.
 
 ### Lunging Attack after a defeat
 
@@ -87,7 +87,7 @@ Start with 2–4 s for hard control, 8–15 s for a tactical advantage, 20–40 
 | Lunging Attack | Manually select an enemy within 3 cells for a short approach and strike. Automatic use follows a defeat within the [policy radius](#lunging-attack-after-a-defeat). | One die at strike commitment, 6 s cooldown. No walls, forbidden doors, occupied destinations or spending on a failed approach. |
 | Quick Toss | Retain the existing pick as a RimDND technique. Quick short-range thrown attack with a real projectile and clear friendly-fire preview. | One die. No conjured copy of the equipped weapon or consumable. |
 
-Battle Master learns three techniques at Fighter 3, then two more at 7, 10 and 15. Start with four dice, increase to five at 7 and six at 15. Use deterministic effect magnitudes indexed by die size. For example, Parry blocks 8, 10 or 12 at Fighter 3, 10 or 18. Keep existing selections and grant outstanding learning picks. Add Trip, Pushing Attack, Rally, Riposte and Menacing Attack before enabling the full nine-pick progression.
+Battle Master learns three techniques at Fighter 3, then two more at 7, 10 and 15. Start with four dice, increase to five at 7 and six at 15. Use deterministic effect magnitudes indexed by die size. For example, Parry blocks a base 24, 30 or 36 at Fighter 3, 10 or 18. Keep existing selections and grant outstanding learning picks. Add Trip, Pushing Attack, Rally, Riposte and Menacing Attack before enabling the full nine-pick progression.
 
 **Avoid duplicate rewards.** Replace the existing War Priest cooldown and Guided Strike aiming passives. Convert the four existing maneuver picks into learned actions, removing their passive bonuses when each replacement ships. Bind rage-only riders to Rage. Preserve unrelated statistics and unlock history. Do not run both old and new implementations of the same benefit.
 
@@ -105,8 +105,8 @@ A spell has a stable ID, source, rank, cast profile, target rule, cost, effects,
 | First spells | Purpose and test |
 |---|---|
 | Fire Bolt / Scorching Ray | Use real projectiles with friendly fire. Auto needs safe lanes and no unsafe ignition risk. One rank 2 slot buys the whole three-ray cast. Each higher rank adds a ray. |
-| Mage Armor | One rank 1 slot for the existing 30-point ranged barrier lasting six colony hours. Clothing and armor allowed. A shield belt suspends the barrier. No stacking or recharge by re-equipping. |
-| Shield | Cast from **Reactions**. Manual use raises cover now. Automatic use includes the triggering impact. | One shared rank 1 slot. Block up to 24 damage over 6 s. Cooldown 12 s. See [impact reactions](#impact-reactions). |
+| Mage Armor | One rank 1 slot for the 72-point ranged barrier lasting six colony hours. Clothing and armor allowed. A shield belt suspends the barrier. No stacking or recharge by re-equipping. |
+| Shield | Cast from **Reactions**. Manual use raises cover now. Automatic use includes the triggering impact. | One shared rank 1 slot. Block up to 48 damage over 6 s. Cooldown 12 s. See [impact reactions](#impact-reactions). |
 | Haste | Rank 3 concentration, 20 s. Double movement and global work speed. Halve aim delay and weapon recovery. Keep reloads and burst timing. Measure actual attack and production throughput. |
 | Bless | Rank 1 concentration. Select up to three allies for a short accuracy bonus. Define a shared accuracy-buff category with Guided Strike, strongest only. |
 | Healing Word / Cure Wounds | Fast limited ranged aid versus stronger touch healing. Treat eligible injuries, never recreate a missing limb or erase a chronic disease through ordinary healing. |

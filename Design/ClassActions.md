@@ -15,7 +15,7 @@ Use independent 6 s cooldowns for most actions. Spells have cast times. Reaction
 | Action | Manual | Automatic |
 |---|---|---|
 | **Parry** · Reactions | Cover the next eligible melee hit for 3 s. Spend one Superiority Die only if it blocks damage. | Check useful direct melee hits after existing protection and before a new Shield. One block starts the shared lock. |
-| **Shield** · Reactions | Cast immediately for one shared rank 1 spell slot, even the last one. Block 24 damage over 6 s. Independent 12 s cooldown plus the reaction lock. | At confirmed impact after wards, require at least 24 / 16 / 12 damage for Cautious / Balanced / Eager. Protect the triggering hit. Ignore chip and periodic damage. Reserve the last rank 1 slot by default. |
+| **Shield** · Reactions | Cast immediately for one shared rank 1 spell slot, even the last one. Block 48 damage over 6 s. Independent 12 s cooldown plus the reaction lock. | At confirmed impact after wards, require at least 24 / 16 / 12 damage for Cautious / Balanced / Eager. Protect the triggering hit. Ignore chip and periodic damage. Reserve the last rank 1 slot by default. |
 | **Lunging Attack** · Martial | Target a legal enemy within 3 cells for a short approach and strike. Spend one die on the attempt to strike. | On defeat, follow up against the nearest legal hostile already engaged within 2 / 3 / 4 cells respectively. Respect held positions, movement orders and safe reach. Never chain or chase. Independent 6 s cooldown. |
 
 See the [impact order and examples](Abilities.md#impact-reactions) for same-tick outcomes. For other powers, define the useful trigger, safe targets, reserve behavior and sensitivity thresholds alongside the manual action.

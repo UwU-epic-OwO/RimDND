@@ -29,6 +29,7 @@ public sealed partial class OriginComp
             for (int i=1;i<=3;i++)
                 if (!build.Take(PathClass.Wizard,i==1?"Scholarship":"","",i==3?"Evocation":""))
                     throw new Exception("Spell probe wizard allocation");
+            check(SpellDamage(true)==20 && SpellDamage(false)>=13,"Evocation ray damage and Fire Bolt scaling");
             check(MaxSlots==6 && SlotsLeft(1)==4 && SlotsLeft(2)==2,"Wizard shared ranks 1 and 2");
             spent=5;
             spellReady=PowerTick+60;
@@ -52,6 +53,16 @@ public sealed partial class OriginComp
                 ShieldMinimum(11)==4 && Reserve("shield") && Mode("shield")==AutoMode.Off,"Shield sensitivity and defaults");
             SetMode("shield",AutoMode.Balanced);
             var incoming = new DamageInfo(DamageDefOf.Bullet,22);
+            barrier=WardCapacity;
+            armorUntil=PowerTick+100;
+            var melee=new DamageInfo(DamageDefOf.Blunt,23);
+            Absorb(ref melee,out bool meleeStopped);
+            check(!meleeStopped && barrier==72 && melee.Amount==23,"Ranged ward ignores melee");
+            for(int i=0;i<6;i++){
+                var round=new DamageInfo(DamageDefOf.Bullet,12);
+                Absorb(ref round,out bool covered);
+                check(covered && barrier==72-12*(i+1),"Mage Armor absorbs heavy SMG round "+(i+1));
+            }
             barrier=7;
             armorUntil=PowerTick+100;
             Absorb(ref incoming,out bool stopped);
@@ -59,7 +70,7 @@ public sealed partial class OriginComp
             check(!stopped && incoming.Amount==15 && SlotsLeft(1)==4,"Shield uses post-ward damage");
             incoming = new DamageInfo(DamageDefOf.Bullet,16);
             ShieldHit(ref incoming,ref stopped,true);
-            check(stopped && spells.shield==8 && SlotsLeft(1)==3,"Auto Shield absorbs triggering hit");
+            check(stopped && spells.shield==32 && SlotsLeft(1)==3,"Auto Shield absorbs triggering hit");
             spells.shield=0;
             spells.shieldReady=reactionUntil=0;
             spells.used[1]=3;
@@ -69,9 +80,9 @@ public sealed partial class OriginComp
             check(!stopped && incoming.Amount==30 && SlotsLeft(1)==1,"Reserve last prevents automatic Shield");
             check(RaiseShield() && SlotsLeft(1)==0 && reactionUntil==PowerTick+360 &&
                 spells.shieldReady==PowerTick+720 && !RaiseShield(),"Manual Shield spends final slot once");
-            var shot = new DamageInfo(DamageDefOf.Bullet,30);
+            var shot = new DamageInfo(DamageDefOf.Bullet,54);
             Absorb(ref shot,out bool blocked);
-            check(!blocked && shot.Amount==6 && !Shielded,"Shield exhausts exactly 24 damage");
+            check(!blocked && shot.Amount==6 && !Shielded,"Shield exhausts exactly 48 damage");
             Recover();
             Recover();
             check(recovered && spells.used[3]==0 && SlotsLeft(1)==0,"Arcane Recovery restores highest eligible rank once");

@@ -110,11 +110,11 @@ public sealed partial class OriginComp
     }
     CombatAction DeflectAction()=>new(){
         Id="deflect",Name="Deflect Attacks",Kind=TrayKind.Reactions,Icon=30,
-        Description="For 3s, deflect up to 8 damage from the next physical hit. A successful block uses the 6s reaction recovery.",
+        Description=$"For 3s, deflect up to {DeflectPower} damage from the next physical hit. A successful block uses the 6s reaction recovery.",
         Policy="Deflect physical blows of at least 20 / 12 / 8 damage.",Count=deflectUntil>PowerTick?Remaining(deflectUntil):"∞",
         Disabled=!Ready?"Unavailable":Math.Max(reactionUntil,deflectReady)>PowerTick?"Recovering "+Remaining(Math.Max(reactionUntil,deflectReady)):
             deflectUntil>PowerTick?"Guarding":null,
-        Use=()=>{if(Ready && reactionUntil<=PowerTick && deflectReady<=PowerTick)deflectUntil=PowerTick+180;}
+        Use=()=>{if(Ready && reactionUntil<=PowerTick && deflectReady<=PowerTick){deflectUntil=PowerTick+180;Cue(BattleCue.Guard);}}
     };
     bool Deflect(ref DamageInfo hit)
     {
@@ -123,8 +123,10 @@ public sealed partial class OriginComp
         if(deflectUntil<=PowerTick && (hit.Instigator is not Pawn attacker || !attacker.HostileTo(Caster) ||
             hit.Amount<8 || !Auto("deflect",hit.Amount>=20?1:hit.Amount>=12?2:3)))return false;
         deflectUntil=0;deflectReady=reactionUntil=PowerTick+360;
-        hit.SetAmount(Math.Max(0,hit.Amount-8));
-        MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,"Deflect");
+        float blocked=Math.Min(hit.Amount,DeflectPower);
+        hit.SetAmount(hit.Amount-blocked);
+        Cue(BattleCue.Parry);
+        MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,$"Deflected {blocked:0.#}");
         return true;
     }
 }

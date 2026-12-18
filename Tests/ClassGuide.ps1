@@ -99,10 +99,10 @@ Write-GuideLine 'Wizard and Sorcerer unlock the first group at rank 1, Scorching
 Write-GuideLine
 Write-GuideLine '| Action | Cost | Cast time | Effect |'
 Write-GuideLine '|---|---|---|---|'
-Write-GuideLine '| Fire Bolt | Free | 0.5 s | 10 + INT modifier (Sorcerer uses CHA), minimum 1 flame damage. Add 5 at each character level milestone of 5, 11 and 17. |'
-Write-GuideLine '| Mage Armor | Rank 1 | 0.75 s | Absorb 30 ranged damage over six colony hours. Shield belts suspend the ward. |'
-Write-GuideLine '| Shield | Rank 1 | Instant reaction | Block 24 direct damage over six seconds. Cooldown 12 s. Auto protects the triggering hit after wards at 24 / 16 / 12 damage. |'
-Write-GuideLine '| Scorching Ray | Rank 2 or higher | 1 s | Three shots at 9 flame damage each. Each higher slot rank adds one shot. All ranks share one cooldown. |'
+Write-GuideLine '| Fire Bolt | Free | 0.5 s | 16 + INT modifier (Sorcerer uses CHA), minimum 1 flame damage. Add 8 at each character level milestone of 5, 11 and 17. |'
+Write-GuideLine '| Mage Armor | Rank 1 | 0.75 s | Absorb 72 ranged damage over six colony hours. Shield belts suspend the ward. |'
+Write-GuideLine '| Shield | Rank 1 | Instant reaction | Block 48 direct damage over six seconds. Cooldown 12 s. Auto protects the triggering hit after wards at 24 / 16 / 12 damage. |'
+Write-GuideLine '| Scorching Ray | Rank 2 or higher | 1 s | Three shots at 18 flame damage each. Each higher slot rank adds one shot. All ranks share one cooldown. |'
 Write-GuideLine '| Haste | Rank 3 | 1 s | Concentrate for up to 20 s. Double your movement and work speed. Halve aim time and attack cooldowns. Injury risks a CON check against 10 or half damage rounded up, whichever is higher. |'
 Write-GuideLine
 Write-GuideLine 'Ordinary spells have independent six-second cooldowns. Canceling a warmup releases the reserved slot. Fire Bolt and Scorching Ray require sight within 24 cells. Shots can hit allies or ignite terrain. Automated casts need a visible engaged enemy within 8 / 16 / 24 cells and a clear lane for shots. Shield and Mage Armor reserve the final rank 1 slot by default.'
@@ -209,11 +209,11 @@ foreach ($path in $paths) {
                 if ($path -eq 'Wizard' -and $sub -eq 'Evocation' -and $rank -eq 3) { $row.Add('Starter attacks deal +2 damage per hit.') }
                 if ($sub -eq 'Battle Master') {
                     switch ($rank) {
-                        3 { $row.Add('Choose the first maneuver here and two more in Martial. Each costs one Superiority Die. Precision adds +8 accuracy and Parry blocks up to 8. Reactions share a 6 s lock. Other maneuvers each have a 6 s cooldown.') }
+                        3 { $row.Add('Choose the first maneuver here and two more in Martial. Each costs one Superiority Die. Precision adds +8 accuracy and Parry blocks 24 + twice the positive DEX modifier. Auto requires 20 / 12 / 5 damage. Reactions share a 6 s lock. Other maneuvers each have a 6 s cooldown.') }
                         7 { $row.Add('Learn the remaining maneuver. Superiority Dice increase to 5.') }
-                        10 { $row.Add('Parry and Precision Attack now use 10.') }
+                        10 { $row.Add('Parry now blocks 30 plus its DEX bonus. Precision Attack adds +10 accuracy.') }
                         15 { $row.Add('Superiority Dice increase to 6.') }
-                        18 { $row.Add('Parry and Precision Attack now use 12.') }
+                        18 { $row.Add('Parry now blocks 36 plus its DEX bonus. Precision Attack adds +12 accuracy.') }
                     }
                 }
                 $variant = [RimDND.GuideRules]::HeroVariant($path,$sub)
@@ -231,7 +231,7 @@ foreach ($path in $paths) {
             }
             $reaction = [RimDND.GuideRules]::ReactionText($path,$sub,$rank)
             if ($reaction -and (!$sub -or !$reaction.Equals([RimDND.GuideRules]::ReactionText($path,'',$rank)))) {
-                if ($path -eq 'Monk') { $row.Add('**Deflect Attacks** · Arm for 3 s or enable automation. Block up to 8 physical damage. Uses the shared 6 s reaction lock.') }
+                if ($path -eq 'Monk') { $row.Add('**Deflect Attacks** · Arm for 3 s or enable automation. Block up to 15 + Monk rank + positive DEX modifier in physical damage. Uses the shared 6 s reaction lock.') }
                 else { $row.Add("**Automatic** · $reaction") }
             }
             if ($rank -eq [RimDND.ClassCatalog]::ExtraAt($path,$sub) -and (!$sub -or $rank -ne [RimDND.ClassCatalog]::ExtraAt($path,''))) {

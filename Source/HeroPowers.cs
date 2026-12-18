@@ -174,6 +174,7 @@ public sealed partial class OriginComp
             left -= points;
         }
         if (left >= amount) return false;
+        FleckMaker.Static(p.DrawPos,p.Map,FleckDefOf.HealingCross,.85f);
         MoteMaker.ThrowText(p.DrawPos,p.Map,$"+{amount-left:0.#} healed");
         return true;
     }
@@ -258,6 +259,11 @@ public sealed partial class OriginComp
         if(key!=null)SpendCharge(key,HeroCapacity(c));
         (heroReady ??= new())[c] = PowerTick + (key==null?2500*HeroHours(c):360);
         Invalidate();
+        Cue(c switch {
+            C.Barbarian or C.Druid=>BattleCue.Fury,
+            C.Cleric or C.Paladin or C.Fighter or C.Warlock=>BattleCue.Heal,
+            C.Bard=>BattleCue.Grace,C.Rogue or C.Monk=>BattleCue.Dash,_=>BattleCue.Haste
+        });
         MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,HeroName(c));
         return true;
     }

@@ -267,9 +267,9 @@ public sealed partial class ClassWindow
         internal void Cantrips(){OpenBook();filter=3;spell=18;}
         Vector2 bookScroll;
         static readonly (string name,int icon,int tier,string school,string range,string effect)[] spells={
-            ("Mage Armor",4,1,"Abjuration","Self   ·   6 hours","Absorb up to 30 ranged damage. Wearing a shield belt suspends this barrier."),
+            ("Mage Armor",4,1,"Abjuration","Self   ·   6 hours","Absorb up to 72 ranged damage. Wearing a shield belt suspends this barrier."),
             ("Magic Missile",-1,1,"Evocation","28 cells   ·   Instant","Launch three guided darts that strike for 5 damage each."),
-            ("Shield",-2,1,"Abjuration","Self   ·   5 seconds","Deflect incoming shots with a brief arcane ward."),
+            ("Shield",-2,1,"Abjuration","Self   ·   6 seconds","Absorb up to 48 direct damage."),
             ("Feather Fall",-5,1,"Transmutation","Ally   ·   20 seconds","Slow a fall and reduce stagger after a hard landing."),
             ("Misty Step",-6,2,"Conjuration","12 cells   ·   Instant","Teleport to a visible unoccupied cell."),
             ("Scorching Ray",7,2,"Evocation","24 cells   ·   Instant","Fire three burning rays. Allies caught in the firing line can be hit."),
@@ -285,9 +285,9 @@ public sealed partial class ClassWindow
             ("Levitate",-10,2,"Transmutation","18 cells   ·   20 seconds","Suspend a pawn above the ground, preventing movement."),
             ("Greater Invisibility",-15,4,"Illusion","Ally   ·   30 seconds","Conceal an ally even while they attack."),
             ("Arcane Blade",-14,2,"Conjuration","Self   ·   60 seconds","Summon an enchanted blade for close combat."),
-            ("Fire Bolt",3,0,"Evocation","24 cells   ·   5 second cooldown","Hurl a bolt of fire. It can ignite targets and hit allies in its path."),
+            ("Fire Bolt",3,0,"Evocation","24 cells   ·   6 second cooldown","Hurl a bolt of fire. It can ignite targets and hit allies in its path."),
             ("Mage Hand",-4,0,"Conjuration","12 cells   ·   10 seconds","Move a small item to a nearby empty cell without approaching it."),
-            ("Ray of Frost",-3,0,"Evocation","18 cells   ·   5 second cooldown","Chill a target, slowing its movement for a few seconds.")
+            ("Ray of Frost",-3,0,"Evocation","18 cells   ·   6 second cooldown","Chill a target, slowing its movement for a few seconds.")
         };
         bool Known(int id)=>id<12||spells[id].tier==0||learned.Contains(id);
         internal bool Learn(int id)=>Learning>0 && !Known(id) && learned.Add(id);

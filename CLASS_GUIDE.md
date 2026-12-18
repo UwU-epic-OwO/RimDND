@@ -37,10 +37,10 @@ Wizard and Sorcerer unlock the first group at rank 1, Scorching Ray at 3 and Has
 
 | Action | Cost | Cast time | Effect |
 |---|---|---|---|
-| Fire Bolt | Free | 0.5 s | 10 + INT modifier (Sorcerer uses CHA), minimum 1 flame damage. Add 5 at each character level milestone of 5, 11 and 17. |
-| Mage Armor | Rank 1 | 0.75 s | Absorb 30 ranged damage over six colony hours. Shield belts suspend the ward. |
-| Shield | Rank 1 | Instant reaction | Block 24 direct damage over six seconds. Cooldown 12 s. Auto protects the triggering hit after wards at 24 / 16 / 12 damage. |
-| Scorching Ray | Rank 2 or higher | 1 s | Three shots at 9 flame damage each. Each higher slot rank adds one shot. All ranks share one cooldown. |
+| Fire Bolt | Free | 0.5 s | 16 + INT modifier (Sorcerer uses CHA), minimum 1 flame damage. Add 8 at each character level milestone of 5, 11 and 17. |
+| Mage Armor | Rank 1 | 0.75 s | Absorb 72 ranged damage over six colony hours. Shield belts suspend the ward. |
+| Shield | Rank 1 | Instant reaction | Block 48 direct damage over six seconds. Cooldown 12 s. Auto protects the triggering hit after wards at 24 / 16 / 12 damage. |
+| Scorching Ray | Rank 2 or higher | 1 s | Three shots at 18 flame damage each. Each higher slot rank adds one shot. All ranks share one cooldown. |
 | Haste | Rank 3 | 1 s | Concentrate for up to 20 s. Double your movement and work speed. Halve aim time and attack cooldowns. Injury risks a CON check against 10 or half damage rounded up, whichever is higher. |
 
 Ordinary spells have independent six-second cooldowns. Canceling a warmup releases the reserved slot. Fire Bolt and Scorching Ray require sight within 24 cells. Shots can hit allies or ignite terrain. Automated casts need a visible engaged enemy within 8 / 16 / 24 cells and a clear lane for shots. Shield and Mage Armor reserve the final rank 1 slot by default.
@@ -416,11 +416,11 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | Choose the first maneuver here and two more in Martial. Each costs one Superiority Die. Precision adds +8 accuracy and Parry blocks up to 8. Reactions share a 6 s lock. Other maneuvers each have a 6 s cooldown.<br>**Maneuver** · choose one<br>• Quick Toss · Spend one Superiority Die to throw a pilum at a hostile pawn within 8 cells.<br>• Parry · Guard for 3 seconds. Spend one die only on blocking a melee hit.<br>• Precision Attack · Arm the next attack for up to 10 seconds. Spend one die at release for extra accuracy.<br>• Lunging Attack · Approach a hostile pawn within 3 cells and spend one die on a melee strike.<br>**Student of War** · Build defenses and finish general labor faster. Construction Speed +15%, General Labor Speed +10% |
+| 3 | Choose the first maneuver here and two more in Martial. Each costs one Superiority Die. Precision adds +8 accuracy and Parry blocks 24 + twice the positive DEX modifier. Auto requires 20 / 12 / 5 damage. Reactions share a 6 s lock. Other maneuvers each have a 6 s cooldown.<br>**Maneuver** · choose one<br>• Quick Toss · Spend one Superiority Die to throw a pilum at a hostile pawn within 8 cells.<br>• Parry · Guard for 3 seconds. Block 24 melee damage plus twice your positive DEX modifier. Spend one die on impact.<br>• Precision Attack · Arm the next attack for up to 10 seconds. Spend one die at release for extra accuracy.<br>• Lunging Attack · Approach a hostile pawn within 3 cells and spend one die on a melee strike.<br>**Student of War** · Build defenses and finish general labor faster. Construction Speed +15%, General Labor Speed +10% |
 | 7 | Learn the remaining maneuver. Superiority Dice increase to 5.<br>**Know Your Enemy** · Find weak points in melee and recover sooner between bursts. Melee Damage Factor +12%, Ranged Cooldown Factor -8% |
-| 10 | Parry and Precision Attack now use 10.<br>**Improved Superiority** · Soften incoming hits and return blows sooner. Incoming Damage Factor -10%, Melee Cooldown Factor -8% |
+| 10 | Parry now blocks 30 plus its DEX bonus. Precision Attack adds +10 accuracy.<br>**Improved Superiority** · Soften incoming hits and return blows sooner. Incoming Damage Factor -10%, Melee Cooldown Factor -8% |
 | 15 | Superiority Dice increase to 6.<br>**Relentless** · Shorten staggers and bring sights on target faster. Stagger Duration Factor -30%, Aiming Delay Factor -15% |
-| 18 | Parry and Precision Attack now use 12.<br>**Master of Maneuvers** · Land heavier blows and shorten the pause between bursts. Melee Damage Factor +22%, Ranged Cooldown Factor -15% |
+| 18 | Parry now blocks 36 plus its DEX bonus. Precision Attack adds +12 accuracy.<br>**Master of Maneuvers** · Land heavier blows and shorten the pause between bursts. Melee Damage Factor +22%, Ranged Cooldown Factor -15% |
 
 ### Eldritch Knight
 
@@ -451,7 +451,7 @@ When loading an older save, duplicate training changes to an available proficien
 |---:|---|
 | 1 | **Martial Arts** · Strike faster and harder with any melee weapon. Melee Cooldown Factor -8%, Melee Damage Factor +6%<br>**Unarmored Defense** · Reduce damage in any outfit. Incoming Damage Factor -5% |
 | 2 | **Flurry of Blows** (active). Reduce melee cooldown by 45% and increase melee hit chance by 15%. Lasts 5–11s. Costs 1 Focus. Recover on a short rest.<br>**Unarmored Movement** · Move faster in any outfit. Move Speed +10%<br>**Uncanny Metabolism** · Recover rest and heal wounds faster. Rest Rate Multiplier +15%, Injury Healing Factor +15% |
-| 3 | **Choose a subclass** · Warrior of Mercy, Warrior of Shadow, Warrior of the Elements, Warrior of the Open Hand<br>**Deflect Attacks** · Arm for 3 s or enable automation. Block up to 8 physical damage. Uses the shared 6 s reaction lock. |
+| 3 | **Choose a subclass** · Warrior of Mercy, Warrior of Shadow, Warrior of the Elements, Warrior of the Open Hand<br>**Deflect Attacks** · Arm for 3 s or enable automation. Block up to 15 + Monk rank + positive DEX modifier in physical damage. Uses the shared 6 s reaction lock. |
 | 4 | **Ability improvement** · +2 points<br>**Slow Fall** · Find footing sooner after a staggering hit. Stagger Duration Factor -25% |
 | 5 | **Extra Attack** · cooldowns ÷2<br>**Stunning Strike** · Drive harder blows into vulnerable spots. Melee Damage Factor +15% |
 | 6 | **Empowered Strikes** · Add force to each melee strike. Melee Damage Factor +12% |

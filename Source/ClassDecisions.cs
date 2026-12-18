@@ -8,7 +8,7 @@ public static partial class ClassCatalog
     {
         // Legacy builds take the first option. Keep the former passive first when replacing one.
         Option("Quick Toss", "Spend one Superiority Die to throw a pilum at a hostile pawn within 8 cells.");
-        Option("Parry", "Guard for 3 seconds. Spend one die only on blocking a melee hit.");
+        Option("Parry", "Guard for 3 seconds. Block 24 melee damage plus twice your positive DEX modifier. Spend one die on impact.");
         Option("Precision Attack", "Arm the next attack for up to 10 seconds. Spend one die at release for extra accuracy.");
         Option("Lunging Attack", "Approach a hostile pawn within 3 cells and spend one die on a melee strike.");
         Decision(Fighter, 3, "Battle Master", "Combat Superiority", "Maneuver", "Quick Toss", "Parry", "Precision Attack", "Lunging Attack");

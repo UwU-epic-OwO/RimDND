@@ -31,7 +31,7 @@ public sealed partial class OriginComp
 
     public static string ReactionText(C c,string subclass,int rank) => (c,subclass,rank) switch
     {
-        (C.Monk,_,3) => "Deflect Attacks blocks up to 8 damage from a physical hit every 6 seconds.",
+        (C.Monk,_,3) => "Deflect Attacks blocks 15 + Monk rank + positive DEX modifier in damage from a physical hit every 6 seconds.",
         (C.Barbarian,"Zealot",14) => "While raging, negate one hit of 20 or more damage before reductions. Recharges in 24 hours.",
         (C.Rogue,"Assassin",3) => "Your first physical hit on a hostile pawn deals 40% more damage. Rearms after 15 seconds without landing another hostile physical hit.",
         (C.Ranger,"Beast Master",3) => "Bonded colony animals within 12 cells take 20% less attack damage. Multiple bonds do not stack.",
@@ -88,6 +88,7 @@ public sealed partial class OriginComp
             if (attacker.openerReady <= PowerTick)
             {
                 amount *= 1.4f;
+                attacker.Cue(BattleCue.Strike);
                 MoteMaker.ThrowText(source.DrawPos,source.Map,"Assassinate");
             }
             attacker.openerReady = PowerTick + 900;
@@ -99,6 +100,7 @@ public sealed partial class OriginComp
             {
                 zealReady = PowerTick + 60000;
                 amount = 0;
+                Cue(BattleCue.Fury);
                 MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,"Rage of the Gods");
             }
         }

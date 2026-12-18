@@ -1,0 +1,104 @@
+using System;
+using RimWorld;
+using Verse;
+using Verse.Sound;
+using UnityEngine;
+
+namespace RimDND;
+
+// Base damage before equipment, body part selection and vanilla injury resolution.
+public sealed partial class OriginComp
+{
+    internal const int WardCapacity=72, ShieldCapacity=48, RayDamage=18;
+    int GuardDex => Math.Max(0,((Read()?.Scores[1]??10)-10)/2);
+    int ParryPower => 3*DiePower+2*GuardDex;
+    int DeflectPower => 15+Build.Rank(PathClass.Monk)+GuardDex;
+    static int ParryMinimum(float amount)=>amount>=20?1:amount>=12?2:amount>=5?3:4;
+    int lastWardSound=-100;
+    void Cue(BattleCue cue,bool audible=true)
+    {
+        if(Caster.Spawned)CombatFeedback.Play(cue,Caster.DrawPos,Caster.Map,audible);
+    }
+}
+
+internal enum BattleCue { Focus,Kindle,Cast,Impact,Raise,Block,Break,Guard,Parry,Strike,Dash,Grace,Heal,Fury,Haste,Release }
+
+// No gameplay timers or charges live here. Each cue uses Core assets, including on a DLC-free install.
+internal static class CombatFeedback
+{
+    static readonly Color Ice=new(.25f,.84f,1f),Gold=new(1f,.78f,.24f),Ember=new(1f,.29f,.05f),
+        Mint=new(.22f,1f,.65f),Violet=new(.71f,.5f,1f);
+    internal static (string sound,Color tint,float size,int sparks,float volume,float pitch) Style(BattleCue cue)=>cue switch {
+        BattleCue.Focus=>("Power_OnSmall",Violet,.8f,6,.32f,1.25f),
+        BattleCue.Kindle=>("Power_OnSmall",Ember,.85f,7,.34f,.86f),
+        BattleCue.Cast=>("FireSpew_Resolve",Ember,1.55f,8,.69f,1.14f),
+        BattleCue.Impact=>("Explosion_Flame",Ember,1.8f,10,.42f,1.32f),
+        BattleCue.Raise=>("EnergyShield_Reset",Ice,1.75f,12,.65f,1.08f),
+        BattleCue.Block=>("EnergyShield_AbsorbDamage",Ice,1.2f,6,.66f,1f),
+        BattleCue.Break=>("EnergyShield_Broken",Ice,1.9f,14,.72f,1.12f),
+        BattleCue.Guard=>("Interact_ChargeRifle",Gold,.65f,4,.4f,1.22f),
+        BattleCue.Parry=>("Deflect_Metal",Gold,1.7f,13,1f,.9f),
+        BattleCue.Strike=>("MeleeMiss_BionicPunch",Gold,1.3f,7,.72f,1.15f),
+        BattleCue.Dash=>("Pawn_MeleeDodge",Mint,1.1f,5,.72f,1.1f),
+        BattleCue.Grace=>("PsychicSoothePulserCast",Gold,1.6f,10,.46f,1.17f),
+        BattleCue.Heal=>("EnergyShield_Reset",Mint,1.2f,7,.5f,1.3f),
+        BattleCue.Fury=>("Longjump_Jump",new Color(1f,.09f,.06f),1.9f,12,.78f,.73f),
+        BattleCue.Haste=>("Longjump_Jump",Violet,1.6f,9,.55f,1.35f),
+        _=>("Power_OffSmall",Violet,.6f,3,.32f,1.1f)
+    };
+
+    // Keep streaks short so an intercepted bolt never appears to burn through cover.
+    internal static void Trail(Vector3 from,Vector3 to,Map map)
+    {
+        if(map==null || map!=Find.CurrentMap || !Find.CameraDriver.CurrentViewRect.Contains(from.ToIntVec3()) ||
+            !from.ToIntVec3().InBounds(map) || from.ToIntVec3().Fogged(map))return;
+        var delta=to-from;
+        if(delta.sqrMagnitude<.001f)return;
+        Stripe(map,from+delta*.5f,delta.AngleFlat(),.46f,delta.magnitude*2.2f,new Color(1f,.33f,.06f,.85f));
+    }
+    static void Stripe(Map map,Vector3 pos,float angle,float width,float length,Color color)
+    {
+        var data=FleckMaker.GetDataStatic(pos,map,FleckDefOf.LightningGlow,1f);
+        data.exactScale=new Vector3(width,1f,length);
+        data.rotation=angle;
+        data.instanceColor=color;
+        map.flecks.CreateFleck(data);
+    }
+
+    internal static void Play(BattleCue cue,Vector3 pos,Map map,bool audible=true)
+    {
+        if(map==null || map!=Find.CurrentMap || !pos.ToIntVec3().InBounds(map) || pos.ToIntVec3().Fogged(map))return;
+        var s=Style(cue);
+        Rand.PushState(GenTicks.TicksGame*397 ^ pos.GetHashCode() ^ (int)cue);
+        try {
+            if(audible && DefDatabase<SoundDef>.GetNamedSilentFail(s.sound) is SoundDef sound){
+                var info=SoundInfo.InMap(new TargetInfo(pos.ToIntVec3(),map));
+                info.volumeFactor=s.volume;
+                info.pitchFactor=s.pitch;
+                sound.PlayOneShot(info);
+            }
+            if(!Find.CameraDriver.CurrentViewRect.ExpandedBy(2).Contains(pos.ToIntVec3()))return;
+            var glow=FleckMaker.GetDataStatic(pos,map,FleckDefOf.LightningGlow,s.size);
+            glow.instanceColor=s.tint;
+            map.flecks.CreateFleck(glow);
+            bool inward=cue is BattleCue.Focus or BattleCue.Kindle or BattleCue.Guard;
+            if(s.size>=1.5f)FleckMaker.Static(pos,map,FleckDefOf.PsycastAreaEffect,.85f);
+            if(cue==BattleCue.Parry){
+                Stripe(map,pos,48,.27f,3.2f,Gold);
+                Stripe(map,pos,-48,.27f,3.2f,Color.white);
+            }
+            bool ward=cue is BattleCue.Raise or BattleCue.Block or BattleCue.Break;
+            for(int i=0;i<s.sparks;i++){
+                float angle=360f*i/s.sparks;
+                var dir=Vector3Utility.FromAngleFlat(angle);
+                if(ward)Stripe(map,pos+dir*.72f,angle+90,.2f,1.25f,Ice);
+                var spark=FleckMaker.GetDataStatic(pos+dir*(inward ? .92f : .12f),map,FleckDefOf.MicroSparksFast,.68f);
+                spark.instanceColor=s.tint;
+                spark.velocityAngle=angle+(inward?180:0);
+                spark.velocitySpeed=inward?1.65f:s.size*(i%2==0?1.45f:.95f);
+                map.flecks.CreateFleck(spark);
+            }
+        }
+        finally {Rand.PopState();}
+    }
+}

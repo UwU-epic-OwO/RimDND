@@ -93,7 +93,7 @@ public sealed partial class OriginComp
         if (CastingSpell)
             yield return new CombatAction {
                 Id="cancelCast", Name="Cancel cast", Kind=TrayKind.Spells, Icon=FeatureArt.Book, CanAuto=false,
-                Count=spells.cast+" · "+Remaining(spells.release), Description="Stop casting and release the reserved slot.", Use=CancelCast
+                Count=spells.cast+" · "+Remaining(spells.release), Description="Stop casting and release the reserved slot.", Use=()=>CancelCast()
             };
         if (Hasted)
             yield return new CombatAction {
@@ -108,7 +108,7 @@ public sealed partial class OriginComp
             bolt.CycleSource = ()=>{ if(!CastingSpell) Ledger.charisma = !UseCharisma; };
         yield return bolt;
         yield return SpellCommand("armor","Mage Armor",FeatureArt.Armor,1,
-            "Block 30 ranged damage over 6 colony hours. A shield belt suspends this ward.");
+            $"Block {WardCapacity} ranged damage over 6 colony hours. A shield belt suspends this ward.");
         if (ArcaneRank>=3)
             yield return SpellCommand("haste","Haste",FeatureArt.Haste,3,
                 "Concentrate up to 20s. Double own movement and work speed. Halve aim time and both attack cooldowns. Injury risks a CON check.");
@@ -127,7 +127,7 @@ public sealed partial class OriginComp
         yield return new CombatAction {
             Id="shield", Name="Shield", Kind=TrayKind.Reactions, Icon=FeatureArt.Armor, CanReserve=true,
             Count=$"R1  {SlotsLeft(1)}/{Capacity(1)}", Disabled=ShieldProblem(),
-            Description="Instant. Absorb up to 24 direct damage over 6s. 12s cooldown and 6s reaction lock. Manual use can spend the last slot.",
+            Description=$"Instant. Absorb up to {ShieldCapacity} direct damage over 6s. 12s cooldown and 6s reaction lock. Manual use can spend the last slot.",
             Policy="Confirmed impact after wards: at least 24 / 16 / 12 damage. Blocks the triggering hit. Ignores damage over time.",
             Use=()=>RaiseShield()
         };

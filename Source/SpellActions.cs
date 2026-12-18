@@ -29,10 +29,10 @@ public sealed partial class OriginComp
     bool UseCharisma => Sorcerer>0 && (!HasIntCasting || spells?.charisma==true);
     int SpellDamage(bool ray)
     {
-        if (ray) return 9 + (Evoker ? 2 : 0);
+        if (ray) return RayDamage + (Evoker ? 2 : 0);
         int score = Read()?.Scores[UseCharisma ? 5 : 3] ?? 10;
         int dice = Build.Level switch { >=17=>4, >=11=>3, >=5=>2, _=>1 };
-        return Math.Max(1,10 + (int)Math.Floor((score-10)/2d) + 5*(dice-1)) + (Evoker ? 2 : 0);
+        return Math.Max(1,16 + (int)Math.Floor((score-10)/2d) + 8*(dice-1)) + (Evoker ? 2 : 0);
     }
 
     internal void EndConcentration()
@@ -75,10 +75,12 @@ public sealed partial class OriginComp
     {
         if (ShieldProblem() != null) return false;
         PaySlot(1);
-        spells.shield = 24;
+        spells.shield = ShieldCapacity;
         spells.shieldUntil = reactionUntil = PowerTick+360;
         spells.shieldReady = PowerTick+720;
-        MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,"Shield +24");
+        Cue(BattleCue.Raise);
+        lastWardSound=PowerTick;
+        MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,$"Shield +{ShieldCapacity}");
         return true;
     }
     static int ShieldMinimum(float damage) => damage >= 24 ? 1 : damage >= 16 ? 2 : damage >= 12 ? 3 : 4;
@@ -141,6 +143,7 @@ public sealed partial class OriginComp
         s.hostile = target != null && target.HostileTo(Caster);
         s.automatic = automatic;
         s.origin = Caster.Position;
+        Cue(id is "bolt" or "ray"?BattleCue.Kindle:BattleCue.Focus);
         Caster.stances.SetStance(new SpellWarmup(Warmup(id),target??Caster));
         return true;
     }
@@ -149,9 +152,10 @@ public sealed partial class OriginComp
     {
         if (CastingSpell && spells.automatic && (id==null || id==CastId(spells.cast,spells.rank))) CancelCast();
     }
-    internal void CancelCast()
+    internal void CancelCast(bool released=false)
     {
         if (!CastingSpell) return;
+        if(!released && Caster.Spawned)Cue(BattleCue.Release);
         spells.cast = null;
         spells.target = null;
         spells.rank = spells.release = 0;
@@ -168,20 +172,22 @@ public sealed partial class OriginComp
             (id is not ("ray" or "bolt") || ValidSpellTarget(target) && target.HostileTo(Caster)==spells.hostile) &&
             (!spells.automatic || Auto(CastId(id,rank),1,rank>0 && SlotsLeft(rank)==0)
                 && (target==null || SafeShot(target,id=="ray")));
-        CancelCast();
+        CancelCast(valid);
         if (!valid) return false;
         PaySlot(rank);
         switch (id)
         {
             case "armor":
                 spells.armorReady = PowerTick+360;
-                barrier = 30;
+                barrier = WardCapacity;
                 armorUntil = PowerTick+15000;
-                MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,"Mage Armor +30");
+                Cue(BattleCue.Raise);
+                MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,$"Mage Armor +{WardCapacity}");
                 break;
             case "haste":
                 spells.hasteReady = PowerTick+360;
                 spells.hasteUntil = PowerTick+1200;
+                Cue(BattleCue.Haste);
                 Invalidate();
                 MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,"Haste");
                 break;
@@ -206,8 +212,11 @@ public sealed partial class OriginComp
         {
             var bolt = (ArcaneBolt)GenSpawn.Spawn(def,Caster.Position,Caster.Map);
             bolt.CastDamage = damage;
+            bolt.Secondary = i!=0;
+            bolt.HideTrail = i>=3;
             bolt.Launch(Caster, origin+spread*(i%3-1)*(ray?1:0),target,target,ProjectileHitFlags.All,false,null,null);
         }
+        Cue(BattleCue.Cast);
         if (target.HostileTo(Caster)) MarkCombat();
         MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,ray?"Scorching Ray":"Fire Bolt");
     }

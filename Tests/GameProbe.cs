@@ -72,6 +72,7 @@ public sealed partial class GameProbe : GameComponent
     Pawn spellTarget;
     float initialHealth;
     int startTick;
+    bool fired,impactShot;
     void ClassTest()
     {
         string dir=GenFilePaths.SaveDataFolderPath;
@@ -104,7 +105,7 @@ public sealed partial class GameProbe : GameComponent
                     comp.AutoPaused=false;
                     subject.drafter.Drafted=true;
                     Check(comp.Build.FighterTraining=="Athletics" && comp.Build.WizardTraining=="Scholarship","saved training");
-                    var shot=new DamageInfo(DamageDefOf.Bullet,38);
+                    var shot=new DamageInfo(DamageDefOf.Bullet,80);
                     comp.PostPreApplyDamage(ref shot,out bool blocked);
                     Check(!blocked && Math.Abs(shot.Amount-8)<0.01f,"damage overflow");
                     spellTarget=Find.CurrentMap.mapPawns.FreeColonists.Where(x=>x!=subject && !x.Dead)
@@ -116,7 +117,8 @@ public sealed partial class GameProbe : GameComponent
                     recovery.Use();
                     Check(comp.Slots==5,"recovery once per rest");
                     comp.MarkCombat();
-                    Find.TickManager.CurTimeSpeed=TimeSpeed.Superfast;
+                    Find.CameraDriver.SetRootPosAndSize((subject.DrawPos+spellTarget.DrawPos)*.5f,11f);
+                    Find.TickManager.CurTimeSpeed=TimeSpeed.Normal;
                     startTick=GenTicks.TicksGame;
                 }
                 else
@@ -330,6 +332,10 @@ public sealed partial class GameProbe : GameComponent
             if(!reload && frames==256) Shot("Level20");
             if(!reload && frames>=260){
                 var c=subject.GetComp<OriginComp>();
+                if(frames==260)foreach(BattleCue cue in Enum.GetValues(typeof(BattleCue))){
+                    var sound=DefDatabase<SoundDef>.GetNamedSilentFail(CombatFeedback.Style(cue).sound);
+                    Check(sound!=null && !sound.sustain && !sound.isUndefined && sound.subSounds.Count>0,"Core sound "+cue);
+                }
                 if(frames==260){planner.Close();subject.drafter.Drafted=true;c.TrayBuild(Check);c.ShowTray(TrayKind.Martial);}
                 if(frames==269)Shot("MartialTray");
                 if(frames==271)c.ShowTray(TrayKind.Spells,true);
@@ -339,6 +345,14 @@ public sealed partial class GameProbe : GameComponent
                 if(frames==291)c.ShowTray(TrayKind.Spells);
                 if(frames==298)Shot("QuickSpells");
                 if(frames==301){Find.WindowStack.WindowOfType<CombatTray>()?.Close();c.ProbeMartial(Check);c.ProbeCombat(Check);}
+            }
+            if(reload && frames>12 && spellTarget!=null){
+                int elapsed=GenTicks.TicksGame-startTick;
+                if(!fired && elapsed>=66){fired=true;Shot("SpellRelease");}
+                if(!impactShot && elapsed>82 && (spellTarget.Dead || spellTarget.health.summaryHealth.SummaryHealthPercent<initialHealth)){
+                    impactShot=true;Shot("SpellImpact");
+                }
+                if(elapsed>140)Find.TickManager.CurTimeSpeed=TimeSpeed.Superfast;
             }
             if(reload && frames>12 && GenTicks.TicksGame-startTick>=750)
             {

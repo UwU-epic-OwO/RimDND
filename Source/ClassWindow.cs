@@ -128,7 +128,7 @@ public sealed partial class ClassWindow : Window
         (FeatureArt.Surge,"Action Surge","Make an immediate adjacent melee attack during recovery. One use per short rest, two at Fighter 17. 6s cooldown."),
         (FeatureArt.Champion,"Champion","Gain 10% melee damage. This multiplies with Strength and Dueling."),
         (FeatureArt.Bolt,"Fire Bolt","Free cantrip. Flame damage scales with your casting ability. 6s cooldown. Allies can burn."),
-        (FeatureArt.Armor,"Mage Armor","Spend 1 slot to block 30 ranged damage for 6 hours. Ordinary armor is allowed. A shield belt suspends the barrier."),
+        (FeatureArt.Armor,"Mage Armor",$"Spend 1 slot to block {OriginComp.WardCapacity} ranged damage for 6 hours. Ordinary armor is allowed. A shield belt suspends the barrier."),
         (FeatureArt.Recovery,"Arcane Recovery","Restore one spent spell slot once per rest. Four hours of sleep refill spent slots."),
         (FeatureArt.Evocation,"Evocation","Add 2 damage to each spell hit, including each of the three bolts from Scorching Ray."),
         (FeatureArt.Ray,"Scorching Ray","Spend one rank 2 slot for three bolts. Each higher slot rank adds one bolt. Allies can burn."),

@@ -121,6 +121,7 @@ public sealed partial class OriginComp
         if (!Ready || rank == 0 || Raging) return;
         spells.used[rank]--;
         recovered = true;
+        Cue(BattleCue.Grace);
         MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,$"+1 rank {rank} slot");
     }
 }

@@ -157,14 +157,15 @@ public sealed partial class OriginComp
             !hit.Def.ExternalViolenceFor(Caster) || hit.Weapon?.IsRangedWeapon == true ||
             hit.Def.armorCategory?.defName is not ("Sharp" or "Blunt")) return false;
         int left = DiceLeft - (ArmedPrecision ? 1 : 0) - (approachJob != 0 ? 1 : 0);
-        int threshold = hit.Amount >= DiePower ? 1 : hit.Amount >= 6 ? 2 : hit.Amount >= 4 ? 3 : 4;
+        int threshold = ParryMinimum(hit.Amount);
         if (left <= 0 || !Guarding && (threshold > 3 || !Auto("parry",threshold,left==1))) return false;
         if (!SpendCharge("dice",DieMax)) return false;
         parryUntil=0;
         reactionUntil=PowerTick+360;
-        float block=Math.Min(DiePower,hit.Amount);
+        float block=Math.Min(ParryPower,hit.Amount);
         hit.SetAmount(hit.Amount-block);
-        MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,$"Parry −{block:0.#} · {hit.Amount:0.#} left");
+        Cue(BattleCue.Parry);
+        MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,hit.Amount<=0?$"Parried {block:0.#}":$"Parry −{block:0.#} · {hit.Amount:0.#} left");
         return true;
     }
 
@@ -210,6 +211,7 @@ public sealed partial class OriginComp
             if (mirror != null) tracker.curStance=mirror;
             if (!v.TryStartCastOn(victim,nonInterruptingSelfCast:true)) return false;
             MarkCombat();
+            Cue(id=="warpriest"?BattleCue.Grace:lunging?BattleCue.Dash:BattleCue.Strike);
             if (id=="surge") { SpendCharge("surge",SurgeMax); surgeReady=PowerTick+360; }
             else if (id=="warpriest") { SpendCharge("warpriest",PriestMax); priestReady=PowerTick+360; }
             else { SpendCharge("dice",DieMax); lungeReady=PowerTick+360; }
@@ -332,6 +334,7 @@ public sealed partial class OriginComp
         projectile.Launch(Caster,target,target,ProjectileHitFlags.All,false,null);
         SpendCharge("dice",DieMax);
         tossReady=PowerTick+360;
+        Cue(BattleCue.Dash);
         MarkCombat();
         return true;
     }
@@ -379,16 +382,19 @@ public sealed partial class OriginComp
             case "guidedStrike":
                 if(!SpendCharge("channel",ChannelMax)) return false;
                 guidedUntil=PowerTick+600;
+                Cue(BattleCue.Grace);
                 RefreshGuide();
                 break;
             case "parry":
                 parryUntil=Guarding ? 0 : PowerTick+180;
+                if(Guarding)Cue(BattleCue.Guard);
                 break;
             case "precision":
                 if (ArmedPrecision) { if(!automatic) CancelPrecision(); return false; }
                 preciseUntil=PowerTick+600;
 
                 autoPrecision=automatic;
+                Cue(BattleCue.Guard);
                 Invalidate();
                 break;
             default: return false;
@@ -465,8 +471,8 @@ public sealed partial class OriginComp
             {
                 "quickToss"=>Maneuver(id,name,"Throw a pilum up to 8 cells. Technique supplies the projectile. No inventory ammo consumed. Clear lane required. Moving allies risk interception. 6s cooldown.",
                     "Engaged foe in clear lane within 4 / 6 / 8 cells.",FeatureArt.Ray),
-                "parry"=>Maneuver(id,name,$"Arm or cancel 3s guard. Block up to {DiePower} melee damage on impact. Unused guard costs nothing. Locks reactions 6s.",
-                    $"Block direct melee hits of {DiePower} / 6 / 4 damage after wards.",FeatureArt.Attack),
+                "parry"=>Maneuver(id,name,$"Arm or cancel 3s guard. Block up to {ParryPower} melee damage on impact. Unused guard costs nothing. Locks reactions 6s.",
+                    "Block melee hits of at least 20 / 12 / 5 damage after wards.",FeatureArt.Attack),
                 "precision"=>Maneuver(id,name,$"Arm or cancel +{DiePower} accuracy rating for the next weapon attack in 10s. Spend on release, even on a miss. 6s cooldown.",attackPolicy,FeatureArt.Style),
                 _=>Maneuver(id,name,"Approach a foe within 3 cells and swing. Spend at the strike. No automatic chains. 6s cooldown.",
                     "After a melee defeat pursue an engaged enemy within 2 / 3 / 4 cells.",FeatureArt.Haste)

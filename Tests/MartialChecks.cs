@@ -55,14 +55,27 @@ public sealed partial class OriginComp
             check(Immediate("parry") && DiceLeft==4,"Parry arms for free");
             parryUntil=PowerTick;
             check(!TryParry(ref hit) && DiceLeft==4,"Expired guard spends nothing");
-            check(Immediate("parry") && TryParry(ref hit) && hit.Amount==5f && DiceLeft==3 &&
+            check(ParryMinimum(20)==1 && ParryMinimum(12)==2 && ParryMinimum(5)==3 && ParryMinimum(4)==4,"Parry thresholds");
+            check(ParryPower>=24 && Immediate("parry"),"Initial guard covers a 23-power sword");
+            var bullet=new DamageInfo(DamageDefOf.Bullet,16,instigator:victim);
+            check(!TryParry(ref bullet) && Guarding && DiceLeft==4,"Ranged hits leave guard intact");
+            hit.SetAmount(23);
+            check(TryParry(ref hit) && hit.Amount==0 && DiceLeft==3 &&
                 reactionUntil==PowerTick+360,"Parry consumes one d8 on impact");
+            hit.SetAmount(5);
             check(!TryParry(ref hit) && DiceLeft==3,"Reaction lock prevents double spend");
             reactionUntil=0;
             SetMode("parry",AutoMode.Balanced);
             check(!TryParry(ref hit),"Balanced Parry ignores 5 damage");
             SetMode("parry",AutoMode.Eager);
             check(TryParry(ref hit) && hit.Amount==0 && DiceLeft==2,"Eager Parry blocks 5 damage");
+            SetMode("parry",AutoMode.Off);
+            reactionUntil=0;
+            SetMode("parry",AutoMode.Balanced);
+            hit.SetAmount(ParryPower+9);
+            check(TryParry(ref hit) && hit.Amount==9 && DiceLeft==1,"Heavy melee excess passes through Parry");
+            RestoreCharge("dice",1);
+            reactionUntil=0;
             SetMode("parry",AutoMode.Off);
             check(Immediate("guidedStrike") && MartialOffset("MeleeHitChance")==4 &&
                 MartialOffset("ShootingAccuracyPawn")==4 && Balance("guidedStrike")==ChannelMax-1,
@@ -88,6 +101,20 @@ public sealed partial class OriginComp
                     Caster.stances.curStance==recovery && recovery.ticksLeft==left,
                     "Independent Action Surge preserves recovery");
 
+            var previousBuild=build;
+            var previousDeflect=(deflectUntil,deflectReady);
+            try{
+                build=new Progression{XP=10000};
+                for(int n=1;n<=3;n++)check(Build.Take(PathClass.Monk,n==1?Build.AvailableTrainings(PathClass.Monk)[0]:"","",
+                    n==3?ClassCatalog.Options(PathClass.Monk)[0]:""),"Monk "+n);
+                reactionUntil=deflectReady=deflectUntil=0;
+                DeflectAction().Use();
+                var rifle=new DamageInfo(DamageDefOf.Bullet,18,instigator:victim);
+                check(Deflect(ref rifle) && rifle.Amount==0 && reactionUntil==PowerTick+360,"Monk deflects a bolt-action rifle shot");
+            }finally{
+                build=previousBuild;
+                (deflectUntil,deflectReady)=previousDeflect;
+            }
             Build.XP=400000;
             for(int n=1;n<=14;n++)
                 Build.Take(PathClass.Wizard,n==3?"Scholarship":"","",n==3?"Evocation":"");

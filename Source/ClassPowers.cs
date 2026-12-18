@@ -137,7 +137,12 @@ public sealed partial class OriginComp
         remaining -= block;
         absorbed = block >= hit.Amount;
         hit.SetAmount(hit.Amount-block);
-        if (Caster.Spawned) MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,$"Blocked {block:0.#}");
+        if (!Caster.Spawned)return;
+        bool broken=remaining<=0;
+        bool audible=broken || PowerTick-lastWardSound>=10;
+        Cue(broken?BattleCue.Break:BattleCue.Block,audible);
+        if(audible)lastWardSound=PowerTick;
+        MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,broken?$"Ward broken · −{block:0.#}":$"Blocked {block:0.#}");
     }
 
 }
@@ -146,11 +151,29 @@ public sealed partial class OriginComp
 public sealed class ArcaneBolt : Bullet
 {
     internal int CastDamage;
+    internal bool Secondary;
+    internal bool HideTrail;
+    protected override void TickInterval(int delta)
+    {
+        var from=ExactPosition;
+        base.TickInterval(delta);
+        if(Spawned && !HideTrail && (GenTicks.TicksGame%2==0 || delta>1))
+            CombatFeedback.Trail(from,ExactPosition,Map);
+    }
+    protected override void Impact(Thing hitThing,bool blockedByShield=false)
+    {
+        var pos=ExactPosition;
+        var map=Map;
+        base.Impact(hitThing,blockedByShield);
+        if(!Secondary && !blockedByShield)CombatFeedback.Play(BattleCue.Impact,pos,map);
+    }
     public override int DamageAmount => CastDamage > 0 ? CastDamage : base.DamageAmount;
 
     public override void ExposeData()
     {
         base.ExposeData();
+        Scribe_Values.Look(ref Secondary,"rdSecondary");
+        Scribe_Values.Look(ref HideTrail,"rdHideTrail");
         Scribe_Values.Look(ref CastDamage, "rimDndCastDamage");
     }
 }
