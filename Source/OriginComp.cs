@@ -72,7 +72,7 @@ public sealed partial class OriginComp : ThingComp
             else if (template != null)
                 origin = new Block { Kind = "Species", Base = Origins.Animal(seed, template), Baseline = template };
             else origin = new Block { Kind = "Unmapped species" };
-            origin.Combine();
+            ApplySpent(origin);
         }
         if (origin.Kind == "Natural" &&
             ((child?.defName ?? "") != (origin.ChildId ?? "") || (adult?.defName ?? "") != (origin.AdultId ?? "")))
@@ -89,7 +89,7 @@ public sealed partial class OriginComp : ThingComp
                 origin.AdultId = adult?.defName;
                 origin.Adult = Bonus(adult);
             }
-            origin.Combine();
+            ApplySpent(origin);
         }
         return origin;
     }

@@ -43,6 +43,10 @@ public sealed partial class OriginComp
                 if (Armored) parts.Add(HasShield ? "Armor suspended" : $"Armor {barrier:0.#}");
                 if (Wizard >= 2) parts.Add(recovered ? "Recovery used" : "Recovery ready");
             }
+            if (inspiredUntil > PowerTick) parts.Add($"Inspired +{inspiration}% for {Remaining(inspiredUntil)}");
+            if (heroUntil?.Count > 0)
+                foreach (var c in HeroClasses)
+                    if (Running(c)) parts.Add($"{HeroName(c)} {Remaining(heroUntil[c])}");
             return string.Join(" · ", parts);
         }
     }
@@ -129,8 +133,10 @@ public sealed partial class OriginComp
         MoteMaker.ThrowText(Caster.DrawPos, Caster.Map, "+1 slot");
     }
 
+    bool Evoker => Wizard >= 3 && Build.Subclass(PathClass.Wizard) == "Evocation";
+
     int SpellDamage(bool ray) => (ray ? 9 : Math.Max(1, 10 + (int)Math.Floor(((Read()?.Scores[3] ?? 10) - 10) / 2d)))
-        + (Wizard >= 3 ? 2 : 0);
+        + (Evoker ? 2 : 0);
 
     string AttackProblem(bool ray)
     {
@@ -200,7 +206,7 @@ public sealed partial class OriginComp
         string rest = $"\n\n{Slots}/{MaxSlots} slots. Refill after 4 hours of sleep or 24 hours from first use.";
         if (refillAt > PowerTick) rest += $"\nSlept {sleepTicks / 2500f:0.0} h. Automatic refill in {Math.Max(0, refillAt - PowerTick) / 2500f:0.0} h.";
         string attack = " Aim at a pawn in sight within 24 cells. Shots can strike allies along the path and start fires. Offensive spells share a 5-second cooldown.";
-        if (Wizard >= 3) attack += " Includes +2 damage per hit from Evocation.";
+        if (Evoker) attack += " Includes +2 damage per hit from Evocation.";
         yield return Power("Fire Bolt", $"Free cantrip. Deal {SpellDamage(false)} flame damage." + attack,
             FeatureArt.Bolt, () => Aim(false), AttackProblem(false));
         yield return Power("Mage Armor", "Spend 1 slot to block up to 30 ranged damage for 6 hours. Works over clothing and armor. Wearing a shield belt suspends the barrier." + rest,

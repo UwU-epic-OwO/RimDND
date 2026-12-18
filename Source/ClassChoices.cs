@@ -108,7 +108,7 @@ public sealed partial class ClassWindow
         float y=4;
         if(!selecting && !comp.Capped)
         {
-            FeatureArt.Draw(Fighter?FeatureArt.Style:FeatureArt.Book,9,y+5,45);
+            FeatureArt.Draw(ClassIcon(path),9,y+5,45);
             TextAt(63,y,w-71,31,Summary,Gold,TextAnchor.MiddleLeft,true);
             TextAt(64,y+28,w-73,22,"Change class  ›",Theme.Muted);
             if(Widgets.ButtonInvisible(new Rect(0,y,w,54))) SetStep(Step.Class);
@@ -116,7 +116,7 @@ public sealed partial class ClassWindow
         }
         if(y>4) Rule(5,y,w-10);
         string title=step switch{
-            Step.Class=>entered==0?"Choose your class":"Choose a class",
+            Step.Feature=>Decision.Title,Step.Subclass=>"Choose a subclass",Step.Class=>entered==0?"Choose your class":"Choose a class",
             Step.Future=>$"Plan level {editing}",Step.Style=>"Fighting style",Step.Training=>"Training",
             _=>comp.Capped?"Class history":"Level rewards"};
         TextAt(12,y+7,w-18,34,title,Gold,TextAnchor.MiddleLeft,true);
@@ -124,11 +124,11 @@ public sealed partial class ClassWindow
             step==Step.Review ? (comp.Capped?"No more ranks available.":"Granted automatically with this level.") : "Choose one permanent bonus.";
         TextAt(13,y+41,w-18,25,subtitle,Theme.Muted);
         y+=73;
-        float foot=selecting ? (hasClass||step==Step.Future ? 49:0) : comp.Capped?0:103;
+        float foot=selecting ? (hasClass||step==Step.Future ? 49:0) : comp.Capped?0:NeedsSubclass&&Decision!=null&&Build.NeedsTraining(path)?136:103;
         float height=Math.Max(65,h-y-foot);
-        string[] options=step==Step.Style ? Progression.Styles : step==Step.Training ? Progression.Trainings(path) : Array.Empty<string>();
-        int count=selecting?RowNames.Length+(step==Step.Future?1:0) : step==Step.Review ? (comp.Capped?playable.Length:Features(Next).Length) : options.Length;
-        float itemH=selecting?104:step==Step.Review?101:80;
+        string[] options=step==Step.Feature?Decision.Options:step==Step.Subclass?ClassCatalog.Options(path):step==Step.Style ? Progression.Styles : step==Step.Training ? Progression.Trainings(path) : Array.Empty<string>();
+        int count=selecting?RowNames.Length+(step==Step.Future?1:0) : step==Step.Review ? (comp.Capped?Build.Classes.Count():catalog[(int)path].cells[Rank].Count) : options.Length;
+        float itemH=selecting?108:step==Step.Subclass?116:step==Step.Feature?112:step==Step.Review?144:80;
         Widgets.BeginScrollView(new Rect(0,y,w,height),ref listScroll,new Rect(0,0,w-18,count*itemH));
         try
         {
@@ -137,6 +137,20 @@ public sealed partial class ClassWindow
                 var r=new Rect(1,j*itemH,w-20,itemH);
                 if(selecting) ClassItem(r,j);
                 else if(step==Step.Review) Reward(r,j);
+                else if(step==Step.Feature){
+                    var opt=ClassCatalog.Choice(options[j]);
+                    if(Item(r,PassiveIcon(opt,path),opt.Name,Stats(opt),pick==opt.Name,true)){PickFeature(opt.Name);break;}
+                }
+                else if(step==Step.Subclass){
+                    string name=options[j];
+                    var unlocks=ClassCatalog.For(path,name).Where(f=>f.Subclass==name).ToArray();
+                    var bonus=ClassCatalog.PickAt(path,3,name);
+                    var entry=unlocks.FirstOrDefault(f=>!f.Reserved);
+                    string desc=entry==null?"Spell features reserved until spellcasting.":$"Rank {entry.Rank}   ·   {entry.Name}\n"+Stats(entry).Split('\n').Last();
+                    if(bonus!=null)desc=bonus.Title+"   ·   "+string.Join(" / ",bonus.Options);
+                    if(path==PathClass.Wizard && name=="Evocation")desc="Rank 3   ·   +2 damage per spell hit.";
+                    if(Item(r,BranchIcon(path,name),name,desc,specialty==name,true)){ChooseSubclass(name);break;}
+                }
                 else
                 {
                     var g=step==Step.Style?Gift.Style:Gift.Training;
@@ -169,13 +183,15 @@ public sealed partial class ClassWindow
             if(Widgets.ButtonInvisible(r)) SetStep(target);
             line+=42;
         }
+        if(NeedsSubclass) Edit(Step.Subclass,"Subclass",specialty);
+        if(Decision!=null) Edit(Step.Feature,Decision.Title,pick);
         if(StyleNeeded) Edit(Step.Style,"Style",style);
         if(Build.NeedsTraining(path)) Edit(Step.Training,"Training",training);
-        if(!StyleNeeded && !Build.NeedsTraining(path))
+        if(Decision==null && !NeedsSubclass && !StyleNeeded && !Build.NeedsTraining(path))
             Paragraph(new Rect(12,line,w-22,76),"No choices required. Confirm when you’re ready or change class above.",Theme.Muted);
-        else if(line<y+60) TextAt(12,line,w-20,42,Fighter?"Uses existing weapons and armor.":$"Spell slots after leveling    {Rank+1}",Theme.Muted);
+        else if(line<y+60) TextAt(12,line,w-20,42,"Selections are permanent after confirmation.",Theme.Muted);
     }
-    Step LastDecision()=>StyleNeeded && style=="" ? Step.Style : Build.NeedsTraining(path)?Step.Training:StyleNeeded?Step.Style:Step.Review;
+    Step LastDecision()=>NeedsSubclass&&specialty==""?Step.Subclass:Decision!=null&&pick==""?Step.Feature:StyleNeeded && style=="" ? Step.Style : Build.NeedsTraining(path)?Step.Training:Decision!=null?Step.Feature:NeedsSubclass?Step.Subclass:StyleNeeded?Step.Style:Step.Review;
     bool Item(Rect r,int icon,string name,string text,bool selected,bool enabled)
     {
         bool hover=enabled && Mouse.IsOver(r);
@@ -199,25 +215,38 @@ public sealed partial class ClassWindow
         bool future=step==Step.Future;
         bool available=j<playable.Length && (future||Build.CanTake(c));
         int n=1+order.Skip(1).Take((future?editing:Next)-1).Count(v=>v==c);
-        string desc=!available?"No further playable ranks." : n>3?"Proposed rank only." :
-            string.Join("   ·   ",grants[j*3+n-1].Select(g=>cards[(int)g].name))+
-            ((future ? (n==3 && order[1]!=c) : Build.NeedsTraining(c))?"   ·   Training":"");
-        if(available && n==1) desc=(j==0?"Weapons and defense":"Arcane combat and protection")+"\n"+desc;
-        if(Item(r,j==0?FeatureArt.Style:FeatureArt.Book,RowNames[j]+(available?"   /   Rank "+n:""),desc,
+        string desc=!available?"Unavailable":n==1 ? ClassDescriptions[j]:
+            string.Join("   ·   ",catalog[j].cells[n].Select(item=>item.title).Take(3));
+        if(Item(r,ClassIcon(c),RowNames[j]+(available?"   /   Rank "+n:""),desc,
             future?choices[editing]==c:hasClass&&path==c,available))
         {
             if(future) Plan(editing,c); else Select(c);
         }
     }
+    static readonly string[] ClassDescriptions={
+        "Fighting style, weapon mastery and self-healing.",
+        "Scholarship and the existing starter spells. Full spellcasting is reserved.",
+        "Rage for more melee damage and resistance to attacks.",
+        "Inspire another colonist to work and fight more effectively.",
+        "Channel healing for nearby allies and improve medical work.",
+        "Take on a bear’s strengths and master outdoor work.",
+        "Rapid strikes, mobility and projectile defense.",
+        "Heal by touch and protect nearby allies.",
+        "Tracking, wilderness survival and ranged combat.",
+        "Speed, precision and evasive movement.",
+        "Choose a bloodline at rank 3. Spell features are reserved.",
+        "Invocations and patron gifts. Pact spells are reserved."
+    };
     void Reward(Rect r,int j)
     {
         if(comp.Capped)
         {
-            Item(r,j==0?FeatureArt.Style:FeatureArt.Book,catalog[j].name,"Rank "+catalog[j].earned,false,false);
+            var c=Build.Classes.ElementAt(j);
+            Item(r,ClassIcon(c),c.ToString(),"Rank "+Build.Rank(c)+"   "+Build.Subclass(c),false,false);
             return;
         }
-        var g=Features(Next)[j];
-        var data=cards[(int)g];
-        if(Item(r,data.icon,data.name,Description(Next,g),false,true)) Inspect(Next,g);
+        var data=catalog[(int)path].cells[Rank][j];
+        if(Item(r,data.icon,data.title,data.description,inspection==Next&&selectedGift==j,!data.reserved))
+            OpenFeature(Next,j);
     }
 }

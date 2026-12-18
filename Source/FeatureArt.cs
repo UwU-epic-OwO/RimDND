@@ -21,6 +21,7 @@ internal static class FeatureArt
     internal static Rect UV(int id)=>uv[id];
     internal static void Draw(int id,float x,float y,float size,float brightness=1)
     {
+        if(id>=16){ClassArt.Draw(id-16,x,y,size,brightness);return;}
         var old=GUI.color;
         GUI.color=new Color(brightness,brightness,brightness,1);
         GUI.DrawTextureWithTexCoords(new Rect(x,y,size,size),Atlas,uv[id]);

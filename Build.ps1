@@ -13,6 +13,8 @@ New-Item -ItemType Directory -Force -Path $dest | Out-Null
 $src = (Get-ChildItem (Join-Path $PSScriptRoot 'Source') -Filter *.cs).FullName
 if ($Smoke) {
     $src += Join-Path $PSScriptRoot 'Tests\GameProbe.cs'
+    $src += Join-Path $PSScriptRoot 'Tests\PowerChecks.cs'
+    $src += Join-Path $PSScriptRoot 'Tests\AllPaths.cs'
     $dest = Join-Path $PSScriptRoot 'Tests\Probe'
     New-Item -ItemType Directory -Force -Path $dest | Out-Null
 }

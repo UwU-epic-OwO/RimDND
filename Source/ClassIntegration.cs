@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using RimWorld;
 using Verse;
@@ -14,11 +15,23 @@ public sealed partial class OriginComp
     public bool Active => build?.Level > 0 && RimDndMod.Included(Caster);
     public bool CanAdvance => Caster.Spawned && Caster.IsFreeNonSlaveColonist &&
         Caster.RaceProps.Humanlike && !Caster.Dead && RimDndMod.Included(Caster);
-    internal bool Capped => Fighter==3 && Wizard==3;
+    internal bool Capped => build?.Level>=20;
     internal bool Earned => !Capped && Build.XP>=Build.Cost;
-    internal string ClassLabel => Fighter>0 && Wizard>0 ? $"Fighter {Fighter} / Wizard {Wizard}" :
-        Fighter>0 ? $"Fighter {Fighter}" : Wizard>0 ? $"Wizard {Wizard}" : "Unclassed";
-
+    internal string ClassLabel => !Active?"Unclassed":string.Join(" / ",Build.Classes.Select(c=>$"{c} {Build.Rank(c)}"));
+    internal void OpenOverview()=>Find.WindowStack.Add(new ClassOverview(this));
+    internal bool TrySpend(int[] increments)
+    {
+        if(!CanAdvance || !Active || RimDndMod.Settings.mode==WorldMode.Neutral || Read() is not Block b ||
+           !Build.Spend(b.Scores,increments))return false;
+        ApplySpent(b);
+        Invalidate();
+        return true;
+    }
+    void ApplySpent(Block data)
+    {
+        data.Combine();
+        if(build!=null) for(int i=0;i<6;i++)data.Scores[i]+=build.Spent(i);
+    }
     int xpDay=-1, xpToday, recentCombat=-1000, elapsed;
     internal int Today => GenTicks.TicksGame/60000==xpDay ? xpToday : 0;
     void ExposeClass()
@@ -32,15 +45,17 @@ public sealed partial class OriginComp
             Scribe_Values.Look(ref xpToday,"rimDndToday");
             Scribe_Values.Look(ref recentCombat,"rimDndCombat",-1000);
             ExposePowers();
+            ExposeHeroes();
+            if(Scribe.mode==LoadSaveMode.LoadingVars && origin!=null)ApplySpent(origin);
         }
     }
     internal void Invalidate()
     {
         foreach(var stat in Registry.Affected) stat.Worker.ClearCacheForThing(parent);
     }
-    internal bool Advance(PathClass path,string training,string style)
+    internal bool Advance(PathClass path,string training,string style,string subclass="",string choice="")
     {
-        if(!CanAdvance || !Build.Take(path,training,style)) return false;
+        if(!CanAdvance || !Build.Take(path,training,style,subclass,choice)) return false;
         Invalidate();
         return true;
     }
@@ -48,7 +63,8 @@ public sealed partial class OriginComp
     public override void PostPreApplyDamage(ref DamageInfo dinfo, out bool absorbed)
     {
         absorbed=false;
-        if(!Active) return;
+        HeroDamage(ref dinfo,ref absorbed);
+        if(absorbed || !Active) return;
         if(dinfo.Instigator is Pawn attacker && attacker.HostileTo(Caster)) MarkCombat();
         Absorb(ref dinfo,out absorbed);
     }
@@ -60,6 +76,7 @@ public sealed partial class OriginComp
         elapsed%=250;
         if(!Active) return;
         CheckRest();
+        TickHeroes();
         if(!CanAdvance || Capped || Caster.Downed || Caster.InMentalState || !Caster.Awake()) return;
         int tick=GenTicks.TicksGame;
         bool fighting=tick-recentCombat<=250 || (Caster.LastAttackTargetTick>0 &&
@@ -92,7 +109,10 @@ public sealed partial class OriginComp
                     "First level is free. Keep existing attributes, skills and passions.",
                 icon=FeatureArt.Atlas,iconTexCoords=FeatureArt.UV(FeatureArt.Level),groupable=false,action=OpenPlanner
             };
-        if(Active) foreach(var power in PowerGizmos()) yield return power;
+        if(Active){
+            foreach(var power in HeroGizmos())yield return power;
+            foreach(var power in PowerGizmos())yield return power;
+        }
     }
 }
 
@@ -102,7 +122,7 @@ public sealed class ClassPart : StatPart
     double Factor(StatRequest req)
     {
         if(req.Thing is not Pawn pawn || pawn.GetComp<OriginComp>() is not OriginComp c || !c.Active) return 1;
-        return c.Build.Factor(parentStat.defName)*c.PowerFactor(parentStat.defName);
+        return c.Build.Factor(parentStat.defName)*c.PowerFactor(parentStat.defName)*c.HeroFactor(parentStat.defName);
     }
     public override void TransformValue(StatRequest req,ref float val) => val*=(float)Factor(req);
     public override string ExplanationPart(StatRequest req)

@@ -2,33 +2,25 @@
 
 RimWorld 1.7.5041, Core only. Enable **RimDND — Attributes and Classes** in Mods, restart, then select a pawn on a map and open **Attributes**. The package ID is unchanged. Make a backup before testing on a long-running save.
 
+## Class progression
+
+Select a free humanlike colonist on a map and use **Choose class**. The first level is free. Choose training and any class-specific options. Confirm to keep the level permanently. Later levels default to the last class. Use **Change class** to multiclass. A new class gains its own training at rank 3.
+
+- All twelve classes share a 20-level limit. Each class offers four subclasses at its own rank 3. See the [class guide](CLASS_GUIDE.md) for individual benefits and decisions. Native skills, passions and origins stay intact.
+- Click a named feature to inspect its effects. **Compare classes** shows independent ranks. Click future classes on the timeline to test a different route. Predictions do not spend XP. Grey reserved features have no effect.
+- Training bonuses grow at ranks 5, 9, 13 and 17. Extra Attack divides melee and ranged cooldowns by the best unlocked multiplier. Multiple classes granting Extra Attack do not multiply it again.
+- Spend two points per ASI on the Attributes page, up to 20 per ability. ASIs occur at class ranks 4, 8, 12 and 16, plus Fighter 6 and 14 and Rogue 10. Rank 19 leaves the epic feat open. Feats, ranked spell slots and spell-only features are deferred. Some caster branches have little or no immediate benefit.
+- Every 250 ticks of qualifying work grants 2 XP, or 5 XP for recent hostile combat instead. Daily cap is 240. Each level after the first costs 600 plus 90 per previous paid level. Level 20 takes 26,790 XP, about 149 days at 180 XP/day. In developer mode use **DEV +level XP** for accelerated testing.
+- Active powers appear as pawn commands. Wild Shape applies a temporary bear combat profile while keeping the pawn's race and graphics. Most passive features translate directly into vanilla stat modifiers. Enemy classes are outside this release.
+- The original Wizard playtest still has Fire Bolt, Mage Armor and Scorching Ray. Fire spells can hit allies and ignite targets. Ordinary armor works with Mage Armor. A shield belt suspends it. Wizard charges remain a single pool.
+
+[First class](Screenshots/ChooseClass.png) · [Subclass](Screenshots/Subclass.png) · [Maneuver](Screenshots/Maneuver.png) · [Spend points](Screenshots/SpendPoints.png) · [Overview](Screenshots/ClassOverview.png) · [Level 20](Screenshots/Level20.png) · [Compare classes](Screenshots/ClassPaths.png)
+
 ## Wizard interface preview
 
 Enable developer mode, open the class planner on a free colonist and choose **DEV Wizard preview**. This opens a separate sample character, Ilyra Vale. Try Wizard 8, choose two attribute points or a feat, then visit Attributes, Spellbook and Overview. The preview uses temporary data. Closing the preview discards it. Nothing is written to your pawn or save.
 
 [Level up](Screenshots/WizardLevel.png) · [Attributes](Screenshots/WizardAttributes.png) · [Learn spells](Screenshots/WizardLearn.png) · [Spellbook](Screenshots/WizardBook.png) · [Overview](Screenshots/WizardOverview.png)
-
-## First class playtest
-
-Select a free humanlike colonist on a map and use **Choose class**. The first level is free. Pick a training and, for Fighter, a style. Confirm one permanent level or cancel to discard the preview. The planner opens from the character sheet at any time. In Classes only mode an unclassed colonist uses the command at the bottom of the game screen.
-
-| Class | Rank 1 | Rank 2 | Rank 3 |
-|---|---|---|---|
-| Fighter | Archery, Dueling or Defense | Action Surge | Champion grants 10% more melee damage |
-| Wizard | Fire Bolt and Mage Armor | Arcane Recovery | Evocation adds 2 damage per spell hit and unlocks Scorching Ray |
-
-- Use the left list to choose your first class. On later levels, the planner continues the last class and opens its next decision or automatic rewards. If that class is capped, choose another class explicitly or cancel to bank XP.
-- Click **Change class** to switch. For a Fighter, choosing a style opens training when needed. Revisit a choice from the bottom-left summary or its pending feature on the right. The window keeps separate drafts until closed. Confirming spends XP and commits only the pending level.
-- The right table lists character levels in order. The numbered crest marks the current level. Click a feature to inspect it or a number to scroll to that level. Predictions continue the selected class. Click a future class name to plan a switch, or choose **Continue previous class** to remove that switch. Anything beyond a playable rank is marked **Proposed**.
-- **Compare classes** shows class ranks 1–20 independently. The emerald marks an ability score improvement (ASI) or feat, crossed swords mark Extra Attack, and blue crystals mark new spell slot tiers. Ranks above 3 are design proposals. **Back to build** returns to your pending choices.
-- Each class currently stops at rank 3. A second class grants training at its own third level. You can bank XP while waiting for more ranks in a single class.
-- Every 250 game ticks, a colonist performing a work assignment, hauling, rescuing or tending earns 2 XP. Recent hostile combat earns 5 XP instead. The daily limit is 240. Leveling spends 600 times the current character level. For a quick playtest enable developer mode and use **DEV +level XP** in the planner.
-- Action Surge boosts global work speed by 50% and cuts melee and ranged cooldowns and aiming delay by 35% for ten normal-speed seconds. It recharges after six colony hours.
-- Fire Bolt and Scorching Ray are manual shots at a visible pawn within 24 cells. Both can strike allies and ignite targets. They share a five-second cooldown. Fire Bolt is free and uses Intelligence. Scorching Ray costs two slots and launches three shots.
-- Mage Armor costs one slot and absorbs 30 ranged damage for six colony hours. Ordinary armor is allowed. A shield belt suspends the barrier. Arcane Recovery restores one spent slot once per rest cycle. Wizards have 2, 3 or 4 slots. Spent slots refill after four accumulated hours asleep on a map or one day from first use on the next map update.
-- This build uses one pool of spell charges. Spell preparation, ranked slots, feats, additional classes, enemy progression and advanced levels remain future work. No new class is assigned automatically.
-
-[First class](Screenshots/ChooseClass.png) · [Fighting style](Screenshots/Style.png) · [Fighter training](Screenshots/Fighter.png) · [Wizard](Screenshots/Wizard.png) · [Multiclass planner](Screenshots/Multiclass.png) · [Class paths](Screenshots/ClassPaths.png) · [Automatic gains](Screenshots/Automatic.png) · [Pawn commands](Screenshots/Powers.png)
 
 ## Attributes
 
@@ -54,6 +46,6 @@ The development build supports `-rimdndscreens` with a dedicated test profile co
 
 Use PowerShell and a .NET SDK (8 or newer). Run `./Build.ps1` to compile the release DLL against the local game. Pass `-GameDir` for another install. Run `./Tests/Check.ps1` in a fresh PowerShell 7.6 process for the assembly and definition checks. Use a new process after rebuilding to avoid reusing the previously loaded DLL.
 
-Deploy **About**, **Assemblies**, **Defs**, **Languages** and **Textures** under one RimDND mod folder. Keep the project and test profiles outside the game's Mods directory. No Harmony or DLC dependency. Run `./Tests/Progression.ps1` in a separate PowerShell process for XP, training, saves and all 20 possible full builds.
+Deploy **About**, **Assemblies**, **Defs**, **Languages** and **Textures** under one RimDND mod folder. Keep the project and test profiles outside the game's Mods directory. No Harmony or DLC dependency. Run `./Tests/Progression.ps1` in a separate PowerShell process for XP, training, saves and all 48 subclasses and mixed builds.
 
 `Build.ps1 -Smoke` writes a separate development DLL to Tests/Probe. The probe is for an isolated test profile only. With the explicit -rimdndprobe argument it opens the sheet, writes a test save and exits. Never ship that DLL. See DESIGN.md for balancing assumptions and planned features.

@@ -9,7 +9,7 @@ namespace RimDND;
 
 public sealed class AttributeTab : ITab
 {
-    static readonly string[] Names = {"Strength","Dexterity","Constitution","Intelligence","Wisdom","Charisma"};
+    internal static readonly string[] Names = {"Strength","Dexterity","Constitution","Intelligence","Wisdom","Charisma"};
     static readonly string[] Pages = {"Abilities","Origins","All effects"};
     static readonly string[] Signature = {"MeleeDamageFactor","ShootingAccuracyPawn","IncomingDamageFactor",
         "GlobalLearningFactor","MentalBreakThreshold","SocialImpact"};
@@ -60,7 +60,9 @@ public sealed class AttributeTab : ITab
     {
         Style.Paint(size);
         float tabs=w-366;
-        float plaque=Math.Min(275,tabs-34);
+        var comp=p.GetComp<OriginComp>();
+        bool spend=comp.CanAdvance && RimDndMod.Settings.mode!=WorldMode.Neutral && comp.Build.Points>0;
+        float plaque=Math.Min(275,tabs-(comp.Active || spend ? 184 : 34));
         Bar(32,26,plaque,66,Ink);
         Bar(32,26,66,66,Bronze);
         Bar(33,27,64,64,Ink);
@@ -72,14 +74,23 @@ public sealed class AttributeTab : ITab
         Label(109,30,plaque-82,32,p.LabelShortCap.ToString(),Gold,TextAnchor.MiddleLeft,Large);
         int age=p.ageTracker.AgeBiologicalYears;
         string years=age==0 ? "Under a year" : age==1 ? "1 year" : age+" years";
-        var comp=p.GetComp<OriginComp>();
         Label(110,61,plaque-82,24,comp.Active ? comp.ClassLabel : role+"   ·   "+years,Muted);
+        if(comp.Active && Widgets.ButtonText(new Rect(tabs-145,spend?55:36,137,37),"Overview"))
+            comp.OpenOverview();
+        if(spend)
+        {
+            Rect bank=new(tabs-145,17,137,33);
+            Widgets.DrawBoxSolid(bank,Selected);
+            Widgets.DrawHighlightIfMouseover(bank);
+            Label(bank.x,bank.y,bank.width,bank.height,comp.Build.Points==1?"Spend 1 point":$"Spend {comp.Build.Points} points",Gold,Center);
+            if(Widgets.ButtonInvisible(bank)) Find.WindowStack.Add(new SpendPoints(comp));
+        }
         if(comp.CanAdvance)
         {
             Rect level=new(tabs,17,302,33);
             Widgets.DrawBoxSolid(level,Ink);
             Widgets.DrawHighlightIfMouseover(level);
-            string title=!comp.Active ? "Choose first class   ·   Free" : comp.Capped ? "Review classes   ·   Level 6" :
+            string title=!comp.Active ? "Choose first class   ·   Free" : comp.Capped ? "Review classes   ·   Level 20" :
                 comp.Earned ? "Level up   ·   "+comp.Build.XP+" XP" : $"Classes   ·   {comp.Build.XP} / {comp.Build.Cost} XP";
             Label(level.x,level.y,level.width,level.height,title,Gold,Center);
             TooltipHandler.TipRegion(level,role+"   ·   "+years+"\nOpen the class planner.\n"+comp.PowerSummary);
@@ -154,7 +165,8 @@ public sealed class AttributeTab : ITab
         var a=(Ability)index;
         int score=b.Scores[index], baseline=b.Baseline[index];
         string summary=b.Kind switch {
-            "Natural"=>"Base "+b.Base[index]+"   /   Background "+Signed(score-b.Base[index]),
+            "Natural"=>"Base "+b.Base[index]+"   /   Background "+Signed(Math.Min(3,b.Child[index]+b.Adult[index]))+
+                "   /   Earned "+Signed(pawn.GetComp<OriginComp>().Build.Spent(index)),
             "Species"=>"Species "+baseline+"   /   Individual "+Signed(score-baseline),
             _=>b.Kind
         };
@@ -233,7 +245,7 @@ public sealed class AttributeTab : ITab
     void OriginsPanel(Rect r,Pawn pawn,Block b)
     {
         bool human=b.Kind=="Natural";
-        string[] heads=human ? new[]{"Base","Childhood","Adulthood","Score","Modifier"} :
+        string[] heads=human ? new[]{"Base","Childhood","Adulthood","Earned","Score","Modifier"} :
             new[]{"Baseline","Variation","Score","Modifier"};
         float step=(r.width-187)/heads.Length;
         Label(r.x+13,r.y,164,29,"Ability",Muted);
@@ -247,7 +259,7 @@ public sealed class AttributeTab : ITab
             float icon=Math.Min(26,row.height-3);
             AbilityMarks.Draw(i,row.x+14,row.center.y-icon/2,icon,Gold);
             Label(row.x+54,row.y,130,row.height,Names[i],Light);
-            int[] values=human ? new[]{b.Base[i],b.Child[i],b.Adult[i],b.Scores[i],Effects.Mod(b.Scores[i])} :
+            int[] values=human ? new[]{b.Base[i],b.Child[i],b.Adult[i],pawn.GetComp<OriginComp>().Build.Spent(i),b.Scores[i],Effects.Mod(b.Scores[i])} :
                 new[]{b.Baseline[i],b.Scores[i]-b.Baseline[i],b.Scores[i],Effects.Mod(b.Scores[i])};
             for(int j=0;j<values.Length;j++)
             {

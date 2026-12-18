@@ -17,7 +17,7 @@ public sealed partial class ClassWindow
     {
         TextAt(5,4,w-174,34,"Character progression",Gold,TextAnchor.MiddleLeft,true);
         TextAt(w-180,6,174,32,comp.Capped?"History":hasClass?$"Next    {path} {Rank}":$"Preview    {path}",Theme.Muted,Right);
-        TextAt(6,38,w-9,25,"Click a feature for details. Select a future class name to change the forecast.",Theme.Muted);
+        TextAt(6,38,w-9,25,"Click a feature for details. Reserved features have no effect yet.",Theme.Muted);
         float left=84, middle=w<585 ? 118:145;
         int columns=Math.Max(1,(int)((w-left-middle-18)/144));
         float width=(w-left-middle-18)/columns;
@@ -55,7 +55,6 @@ public sealed partial class ClassWindow
                 float rh=Math.Max(line,(int)Math.Ceiling(items.Count/(float)columns)*44+8);
                 if(y+rh<timeline.y || y>timeline.y+viewport){ y+=rh;continue; }
                 bool now=i==entered, next=i==Next && !comp.Capped;
-                bool proposed=unavailable[i];
                 Color tint=now?Green:next?Gold:i<Next?Green:new Color(.72f,.75f,.78f);
                 if(next) Wash(new Rect(-26,y-3,w+32,rh+6),Theme.Selected);
                 if(now){
@@ -67,7 +66,7 @@ public sealed partial class ClassWindow
                 bool editable=i>entered && !comp.Capped;
                 if(editable && Mouse.IsOver(cell)) Wash(cell,Theme.Selected);
                 TextAt(left,y+rh/2-23,middle-4,24,$"{order[i]} {rank[i]}"+(editable?"  ›":""),now?Light:tint);
-                TextAt(left,y+rh/2,middle-4,22,now?"CURRENT":proposed?"Proposed":i<Next?"Earned":next?hasClass?"Pending":"Preview":"Forecast",tint);
+                TextAt(left,y+rh/2,middle-4,22,now?"CURRENT":i<Next?"Earned":next?hasClass?"Pending":"Preview":"Forecast",tint);
                 if(editable)
                 {
                     TooltipHandler.TipRegion(cell,next?"Choose a class":"Change this prediction only. The new class continues until the next planned change.");
@@ -87,8 +86,8 @@ public sealed partial class ClassWindow
                     bool selected=inspection==i && selectedGift==j;
                     if(selected||Mouse.IsOver(r)) Wash(r,Theme.Row);
                     if(selected) Rule(r.x,r.yMax-1,r.width);
-                    FeatureArt.Draw(item.icon,r.x+2,r.y+5,33,i>Next && !selected ? .74f : 1f);
-                    Paragraph(new Rect(r.x+40,r.y,r.width-40,r.height),item.title,Accent(item.icon,selected?Gold:i>Next?new Color(.77f,.8f,.82f):Light));
+                    FeatureArt.Draw(item.icon,r.x+2,r.y+5,33,item.reserved?.46f:i>Next && !selected ? .74f : 1f);
+                    Paragraph(new Rect(r.x+40,r.y,r.width-40,r.height),item.title,item.reserved?Dim:Accent(item.icon,selected?Gold:i>Next?new Color(.77f,.8f,.82f):Light));
                     TooltipHandler.TipRegion(r,item.title+"\n"+item.description);
                     if(Widgets.ButtonInvisible(r)) OpenFeature(i,j);
                 }
@@ -96,7 +95,7 @@ public sealed partial class ClassWindow
             }
         }
         finally { Widgets.EndScrollView(); }
-        int level=inspection==0?Math.Min(Next,6):inspection;
+        int level=inspection==0?Math.Min(Next,20):inspection;
         var list=catalog[(int)order[level]].cells[rank[level]];
         if(list.Count==0) return;
         var detail=list[Math.Min(selectedGift,list.Count-1)];

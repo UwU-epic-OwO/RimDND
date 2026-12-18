@@ -18,7 +18,7 @@ internal static class ProbeStartup
 }
 
 // Only compiled by Build.ps1 -Smoke and explicitly enabled in an isolated quicktest.
-public sealed class GameProbe : GameComponent
+public sealed partial class GameProbe : GameComponent
 {
     int frames;
     AttributeTab sheet;
@@ -65,6 +65,8 @@ public sealed class GameProbe : GameComponent
     }
     public GameProbe(Game game) {}
     ClassWindow planner;
+    SpendPoints allocation;
+    ClassOverview overview;
     ClassWindow.WizardPreview sample;
     Pawn subject;
     Pawn spellTarget;
@@ -90,6 +92,13 @@ public sealed class GameProbe : GameComponent
                 if(reload)
                 {
                     Report(comp.Build.Pack()+" "+comp.PowerSummary);
+                    if(comp.Fighter==4){
+                        Check(comp.Build.Subclass(PathClass.Fighter)=="Battle Master" && comp.Build.Subclass(PathClass.Wizard)=="Evocation","saved two subclasses");
+                        Check(comp.Build.Pick(6)=="Parry" && comp.Build.Spent(0)==2 && comp.Build.Points==0,"saved maneuver and ASI");
+                        var b=comp.Read();
+                        Check(b.Scores[0]==b.Base[0]+Math.Min(3,b.Child[0]+b.Adult[0])+2,"reloaded ability allocation");
+                        Report("Complete");UnityEngine.Application.Quit();return;
+                    }
                     Check(comp.Fighter==2 && comp.Wizard==3 && comp.Slots==3 && comp.Surging,"saved levels and powers");
                     Check(comp.Build.FighterTraining=="Athletics" && comp.Build.WizardTraining=="Scholarship","saved training");
                     var shot=new DamageInfo(DamageDefOf.Bullet,38);
@@ -167,12 +176,21 @@ public sealed class GameProbe : GameComponent
                     planner=new ClassWindow(c);
                     Check(planner.Selected==PathClass.Wizard,"default last class");
                     planner.Select(PathClass.Fighter);
-                    Check(planner.Ready,"automatic level");
+                    Check(!planner.Ready,"requires subclass");
                     Find.WindowStack.Add(planner);
                 }
-                if(frames==69) Shot("Automatic");
-                if(frames==72){
+                if(frames==69) Shot("Subclass");
+                if(frames==70)planner.ChooseSubclass("Battle Master");
+                if(frames==75){
+                    Shot("Maneuver");
+                    Check(!planner.Ready,"maneuver required");
+                    planner.PickFeature("Parry");
+                    Check(planner.Ready,"maneuver confirmed");
+                }
+                if(frames==76){
                     planner.Select(PathClass.Wizard);
+                    planner.ChooseSubclass("Evocation");
+                    Check(!planner.Ready,"secondary subclass also needs training");
                     planner.Choose(ClassWindow.Gift.Training,"Scholarship");
                     planner.Inspect(5,ClassWindow.Gift.Ray);
                 }
@@ -180,23 +198,12 @@ public sealed class GameProbe : GameComponent
                 if(frames==84){
                     planner.ViewPaths();
                     Check(!planner.Confirm(),"path preview blocks confirmation");
-                    planner.Highlight(1,5,2);
+                    planner.Highlight(1,5,0);
                 }
                 if(frames==88) Shot("ClassPaths");
                 if(frames==90) planner.Highlight(1,17,0);
                 if(frames==94) Shot("LatePaths");
                 if(frames==96){
-                    string[] names={"Fighter","Wizard","Barbarian","Bard","Cleric","Druid","Monk","Paladin","Ranger","Rogue","Sorcerer","Warlock"};
-                    var rows=names.Select((name,j)=>{
-                        var row=new ClassWindow.PathRow(name,j<8 ? 2:1);
-                        for(int n=1;n<=20;n++){
-                            row.Add(n,(n+j)%12,"Layout sample","Synthetic data for testing scrolling and clipping only.","Test preview",n<=row.earned ? UnityEngine.Color.green : UnityEngine.Color.gray);
-                            if(n==3 || n==5) row.Add(n,3,"Second sample","Multiple rewards","Test preview",UnityEngine.Color.gray);
-                        }
-                        return row;
-                    }).ToArray();
-                    planner.ViewPaths(rows);
-                    planner.RowNames=names;
                     planner.ScrollPaths(2000);
                     planner.Highlight(11,20,0);
                 }
@@ -210,7 +217,7 @@ public sealed class GameProbe : GameComponent
                     planner.ClassOffset=9999;
                 }
                 if(frames==112){
-                    Check(planner.ClassOffset>700,"class picker reaches final row");
+                    Check(planner.ClassOffset>670,"class picker reaches final row");
                     Shot("CompactStress");
                 }
                 if(frames==115)
@@ -220,13 +227,15 @@ public sealed class GameProbe : GameComponent
                     Check(!planner.Confirm(),"class picker cannot accidentally commit");
                     planner.Select(PathClass.Wizard);
                     Check(planner.Confirm(),"secondary training");
-                    Check(new ClassWindow(c).PickingClass,"capped class requires explicit choice");
+                    Check(new ClassWindow(c).Selected==PathClass.Wizard,"continue to rank 4");
                     Check(c.TryArmor() && !c.TryArmor() && c.Slots==3,"armor cost");
                     float labor=subject.GetStatValue(StatDefOf.WorkSpeedGlobal);
                     Check(c.TrySurge() && !c.TrySurge() && subject.GetStatValue(StatDefOf.WorkSpeedGlobal)>labor,"surge cooldown and work");
                     Report(c.Build.Pack()+" "+c.PowerSummary);
                     Report("Commands: "+string.Join(", ",subject.GetGizmos().OfType<Command>().Select(g=>g.defaultLabel)));
                     GameDataSaveLoader.SaveGame("ClassCheck");
+                    CheckHeroes(subject,Check);
+                    c.ProbeAllPaths(Check);
                 }
                 if(frames==116) InspectPaneUtility.OpenTab(typeof(AttributeTab));
                 if(frames==126) Shot("Powers");
@@ -267,6 +276,35 @@ public sealed class GameProbe : GameComponent
                     Check(sample.Remaining==0,"feat excludes ASI");
                 }
             }
+            if(!reload && frames==224)
+            {
+                sample.Close();
+                var c=subject.GetComp<OriginComp>();
+                c.Build.XP=60000;
+                Check(c.Advance(PathClass.Fighter,"","","Battle Master",ClassCatalog.PickAt(PathClass.Fighter,3,"Battle Master").Options[1]),"second subclass");
+                Check(c.Advance(PathClass.Fighter,"","") && c.Build.Points==2,"real ASI");
+                allocation=new SpendPoints(c);
+                Find.WindowStack.Add(allocation);
+                allocation.Adjust(0,1);allocation.Adjust(0,1);
+            }
+            if(!reload && frames==232)Shot("SpendPoints");
+            if(!reload && frames==236){
+                var c=subject.GetComp<OriginComp>();
+                int before=c.Read().Scores[0];
+                Check(allocation.Apply() && c.Read().Scores[0]==before+2 && c.Build.Points==0,"live ability increase");
+                allocation.Close();
+                overview=new ClassOverview(c);Find.WindowStack.Add(overview);
+            }
+            if(!reload && frames==244)Shot("ClassOverview");
+            if(!reload && frames==248){
+                overview.Close();
+                var c=subject.GetComp<OriginComp>();
+                GameDataSaveLoader.SaveGame("AdvancedCheck");
+                for(int i=5;i<=17;i++) Check(c.Advance(PathClass.Fighter,"",""),"Fighter "+i);
+                Check(c.Capped && !c.Advance(PathClass.Fighter,"",""),"level 20 cap");
+                planner=new ClassWindow(c);Find.WindowStack.Add(planner);
+            }
+            if(!reload && frames==256) Shot("Level20");
             if(reload && frames>12 && GenTicks.TicksGame-startTick>=750)
             {
                 Check(!subject.GetComp<OriginComp>().Surging,"surge expires");
@@ -276,7 +314,7 @@ public sealed class GameProbe : GameComponent
                 Check(spellTarget.Dead || spellTarget.health.summaryHealth.SummaryHealthPercent<initialHealth,"friendly fire reduced health");
                 frames=3000;
             }
-            if(frames>=(reload ? 2500 : 223))
+            if(frames>=(reload ? 2500 : 265))
             {
                 foreach(var msg in Log.Messages.Where(m=>m.type==LogMessageType.Error)) Report("Error "+msg.text);
                 Report("Complete");UnityEngine.Application.Quit();

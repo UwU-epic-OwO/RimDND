@@ -25,6 +25,7 @@ public sealed partial class ClassWindow
         internal int icon;
         internal string title,description,state;
         internal Color color;
+        internal bool reserved;
     }
     PathRow[] paths;
     Vector2 pathScroll;
@@ -35,7 +36,7 @@ public sealed partial class ClassWindow
         paths=rows??Enum.GetValues(typeof(PathClass)).Cast<PathClass>().Select(CreateRow).ToArray();
         pathScroll=Vector2.zero;
         firstRank=1;
-        Highlight((int)path,Math.Min(3,Rank),0);
+        Highlight((int)path,Math.Min(20,Rank),0);
         if(requestedRank>0)
         {
             var cells=paths[selectedRow].cells;
@@ -53,46 +54,117 @@ public sealed partial class ClassWindow
     internal void ReturnToBuild()=>paths=null;
     internal void ScrollPaths(float offset)=>pathScroll.y=offset;
     internal float PathOffset=>pathScroll.y;
-    PathRow CreateRow(PathClass c)
+    static string Stats(ClassCatalog.Feature f)
     {
-        var row=new PathRow(c.ToString(),c==PathClass.Fighter ? Build.Fighter : Build.Wizard);
-        for(int n=1;n<=3;n++)
+        if(f.Reserved)return "Reserved for spellcasting. "+f.Description;
+        return f.Description+"\n"+string.Join("   ·   ",f.Changes.Select(p=>
+            (Registry.Affected.FirstOrDefault(s=>s.defName==p.Key)?.LabelCap.ToString()??p.Key)+" "+p.Value.ToString("+0;-0;0")+"%"));
+    }
+    static int ClassIcon(PathClass c)=>16+(int)c;
+    // Each row follows the catalog's four branches, in persisted class order.
+    static readonly int[,] branchArt={
+        {2,0,14,1},{4,14,6,11},{10,20,8,30},{13,9,14,10},
+        {28,6,25,0},{8,5,11,9},{28,25,12,22},{4,2,21,10},
+        {24,9,25,0},{8,10,14,1},{27,5,12,1},{9,28,12,14}
+    };
+    static int BranchIcon(PathClass c,string sub)
+    {
+        int index=Array.IndexOf(ClassCatalog.Options(c),sub);
+        return index<0?ClassIcon(c):branchArt[(int)c,index];
+    }
+    static int PassiveIcon(ClassCatalog.Feature f,PathClass c)
+    {
+        if(f.Reserved)return FeatureArt.Book;
+        var stat=f.Changes.Keys.FirstOrDefault();
+        return stat switch {
+            "MeleeDamageFactor"=>FeatureArt.Attack,"IncomingDamageFactor"=>FeatureArt.Armor,
+            "InjuryHealingFactor" or "MedicalTendQuality"=>28,"MoveSpeed"=>FeatureArt.Haste,
+            "MeleeCooldownFactor" or "RangedCooldownFactor"=>FeatureArt.Surge,
+            "ResearchSpeed" or "ReadingSpeed" or "GlobalLearningFactor"=>FeatureArt.Book,
+            "PainShockThreshold" or "StaggerDurationFactor"=>30,
+            "AimingDelayFactor" or "ShootingAccuracyPawn"=>24,
+            "RestFallRateFactor" or "RestRateMultiplier"=>FeatureArt.Recovery,
+            _=>ClassIcon(c)
+        };
+    }
+    internal PathRow CreateRow(PathClass c)
+    {
+        var row=new PathRow(c.ToString(),Build.Rank(c));
+        string sub=Branch(c);
+        var groups=ClassCatalog.For(c,sub).ToLookup(f=>f.Rank);
+        var levels=new int[21];
+        for(int k=1;k<=20;k++)if(order[k]==c)levels[rank[k]]=k;
+        for(int n=1;n<=20;n++)
         {
-            int i=-1;
-            for(int k=1;k<order.Length;k++) if(order[k]==c && rank[k]==n){i=k;break;}
+            int i=levels[n];
             bool earned=i>0 && i<=Build.Level;
-            string state=i<0 ? "Available class feature" : (earned?"Earned":unavailable[i]?"Proposed":i==Next && hasClass?"Next":"Forecast")+" at character level "+i;
-            Color color=earned?Green:i==Next && hasClass?Gold:Dim;
-            void Add(Gift g)
+            string state=i==0?"Class feature":(earned?"Earned":i==Next && hasClass?"Next":"Forecast")+" at level "+i;
+            Color tint=earned?Green:i==Next&&hasClass?Gold:Dim;
+            void Add(int icon,string name,string detail,bool reserved=false)
             {
-                var data=cards[(int)g];
-                row.Add(n,data.icon,data.name,i<0?data.text:Description(i,g),state,color);
+                row.Add(n,icon,name,detail,reserved?"Reserved   /   Inactive":state,reserved?Dim:tint);
+                row.cells[n].Last().reserved=reserved;
             }
-            foreach(var g in grants[(int)c*3+n-1]) Add(g);
-            if(i>0 ? TrainingAt(i) : n==(c==order[1]?1:3)) Add(Gift.Training);
-        }
-        // Design sketches only. Keep them separate from live grants and save data.
-        void Proposal(int n,int icon,string title,string text)
-            =>row.Add(n,icon,title,text,"Proposed   /   Unavailable",new Color(.47f,.49f,.54f));
-        foreach(int n in new[]{4,8,12,16})
-            Proposal(n,FeatureArt.ASI,"ASI or feat","Ability Score Improvement (ASI) raises your ability scores. Alternatively, choose a feat.");
-        if(c==PathClass.Fighter)
-        {
-            Proposal(5,FeatureArt.Attack,"Extra Attack","Shorter attack recovery for sustained weapon combat.");
-            Proposal(11,FeatureArt.Attack,"Extra Attack II","Further improve attack speed with equipped weapons.");
-            Proposal(17,FeatureArt.Surge,"Surge II","Gain another burst of speed before you need to recharge.");
-            Proposal(20,FeatureArt.Champion,"Legend","Reach the highest tier of sustained weapon attacks.");
-        }
-        else
-        {
-            Proposal(5,FeatureArt.Fireball,"Fireball","Unlock an area spell that can ignite targets and terrain. Allies in the blast are at risk.");
-            Proposal(5,FeatureArt.Haste,"Haste","Temporarily accelerate movement, work, aiming and attacks.");
-            for(int tier=3;tier<=9;tier++)
-                Proposal(2*tier-1,FeatureArt.Slot,$"Tier {tier} slots",$"Unlock tier {tier} spell slots. Ranked slots are planned. The current build uses a shared pool.");
-            Proposal(20,FeatureArt.Book,"Signature spells","Specialize in favorite spells to cast them more often.");
+            void Choice(Gift g)
+            {
+                var d=cards[(int)g];
+                string selected=i==0?"":Selection(i,g);
+                Add(d.icon,selected==""?d.name:selected,i==0?d.text:Description(i,g));
+            }
+            if(n==3)
+            {
+                var variant=OriginComp.HeroVariant(c,sub);
+                Add(BranchIcon(c,sub),sub==""?"Subclass":sub,sub==""?"Choose one of four subclasses at rank 3.":$"{c} specialization. "+variant);
+            }
+            if(c==PathClass.Fighter && n==1)Choice(Gift.Style);
+            if(n==(c==order[1]?1:3))Choice(Gift.Training);
+            if(n is 5 or 9 or 13 or 17)
+                Add(FeatureArt.Training,"Training ×"+(1+n/4),"Add another copy of this class's base training bonuses. Training percentages add together across all classes.");
+            var decision=ClassCatalog.PickAt(c,n,sub);
+            if(decision!=null){
+                string selection=earned?Build.Pick(i):i==Next && path==c?pick:"";
+                if(selection=="")Add(29,decision.Title,"Choose one of "+string.Join(", ",decision.Options)+".");
+                else Add(29,selection,Stats(ClassCatalog.Choice(selection)));
+            }
+            if(Progression.ASI(c,n))Add(FeatureArt.ASI,"ASI +2","Bank two points. Spend them on the Attributes page, up to a score of 20.");
+            if(n==19) Add(29,"Epic feat","Reserved until epic feats are available. No selection or points yet.",true);
+            if(n==ClassCatalog.ExtraAt(c,sub) || c==PathClass.Fighter && (n==11 || n==20))
+            {
+                int speed=n==20?4:n==11?3:2;
+                Add(FeatureArt.Attack,speed==2?"Extra Attack":"Extra Attack ×"+speed,$"Divide melee and ranged cooldowns by {speed}. Only the strongest Extra Attack applies.");
+            }
+            if(n==OriginComp.HeroUnlock(c) && OriginComp.HeroAvailable(c,sub))
+                Add(ClassIcon(c),OriginComp.HeroName(c),OriginComp.HeroDescription(c,Math.Max(n,Build.Rank(c)))+" "+OriginComp.HeroVariant(c,sub));
+            string reaction=OriginComp.ReactionText(c,sub,n);
+            if(!string.IsNullOrEmpty(reaction))Add(29,c switch {
+                PathClass.Monk=>"Deflect Attacks", PathClass.Barbarian=>"Rage of the Gods",
+                PathClass.Rogue=>"Assassinate", PathClass.Ranger=>"Primal Companion",
+                _=>"Aura of Protection"},reaction);
+            if(c==PathClass.Fighter && n==2)Choice(Gift.Surge);
+            if(c==PathClass.Wizard)
+            {
+                if(n==1)Add(FeatureArt.Book,"Starter magic","Fire Bolt and Mage Armor remain available in the original playtest pool.");
+                if(n==2)Choice(Gift.Recovery);
+                if(n==3)Add(FeatureArt.Ray,"Ray unlocked","Scorching Ray is available. "+(sub=="Evocation"?"Evocation adds 2 damage per hit.":""));
+            }
+            foreach(var f in groups[n].OrderBy(f=>f.Reserved))
+                Add(PassiveIcon(f,c),f.Name,Stats(f),f.Reserved);
+            int tier=SpellTier(c,sub,n);
+            if(tier>0)Add(FeatureArt.Slot,"Tier "+tier+" slots","Reserved until ranked spellcasting is implemented.",true);
+            if(row.cells[n].Count==0)
+                Add(FeatureArt.Training,"Class practice","Continue progressing toward the next class milestone. No new independent benefit this rank.");
         }
         return row;
     }
+    static int SpellTier(PathClass c,string sub,int n)
+    {
+        if(c is PathClass.Ranger or PathClass.Paladin)return (n-1)%4==0?1+(n-1)/4:0;
+        if(c is PathClass.Fighter or PathClass.Rogue)
+            return sub is "Arcane Trickster" or "Eldritch Knight" ? n switch {3=>1,7=>2,13=>3,19=>4,_=>0}:0;
+        if(c is PathClass.Monk or PathClass.Barbarian)return 0;
+        return n%2==1 && n<=(c==PathClass.Warlock?9:17)?(n+1)/2:0;
+    }
+
     void DrawPaths(float w,float h)
     {
         Wash(new Rect(-105,-140,w+210,h+280),Dark);
@@ -169,9 +241,9 @@ public sealed partial class ClassWindow
                             Widgets.DrawHighlightIfMouseover(b);
                             bool future=n>row.earned && item.color!=Gold;
                             float size=Math.Min(b.height,major?39:33);
-                            FeatureArt.Draw(item.icon,b.x+5,b.y+(b.height-size)/2,size,selected||major||!future ? 1f:.78f);
+                            FeatureArt.Draw(item.icon,b.x+5,b.y+(b.height-size)/2,size,item.reserved?.5f:selected||major||!future ? 1f:.78f);
                             Text.WordWrap=true;Text.Font=GameFont.Small;Text.Anchor=TextAnchor.MiddleLeft;
-                            GUI.color=major?accent:selected?Gold:future?new Color(.78f,.81f,.84f):item.color;
+                            GUI.color=item.reserved?Dim:major?accent:selected?Gold:future?new Color(.78f,.81f,.84f):item.color;
                             Widgets.Label(new Rect(b.x+47,b.y,b.width-48,b.height),item.title);
                             Text.WordWrap=false;GUI.color=Color.white;
                             TooltipHandler.TipRegion(b,row.name+" "+n+"   /   "+item.title+"\n"+item.state+"\n"+item.description);
@@ -192,7 +264,7 @@ public sealed partial class ClassWindow
         Key(16,FeatureArt.ASI,"ASI or feat");
         Key(151,FeatureArt.Attack,"Extra Attack");
         Key(298,FeatureArt.Slot,"Spell slots");
-        TextAt(436,bottom,w-458,30,"Ranks 4–20 are proposals only.",Theme.Muted,Right);
+        TextAt(436,bottom,w-458,30,"Dimmed magic and epic feats are reserved.",Theme.Muted,Right);
         var current=paths[selectedRow];
         var info=current.cells[selectedRank][selectedIndex];
         Rule(10,bottom+33,w-20);

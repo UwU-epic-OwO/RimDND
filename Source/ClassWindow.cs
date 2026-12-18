@@ -17,23 +17,38 @@ public sealed partial class ClassWindow : Window
     readonly PathClass?[] choices=new PathClass?[21];
     readonly PathClass[] order=new PathClass[21];
     readonly int[] rank=new int[21];
-    readonly bool[] unavailable=new bool[21];
+    readonly string[] subclasses=Enumerable.Repeat("",playable.Length).ToArray();
+    bool NeedsSubclass=>!comp.Capped && Rank==3;
+    string specialty=>NeedsSubclass?subclasses[(int)path]:"";
+    string Branch(PathClass c)=>Build.Subclass(c)!=""?Build.Subclass(c):subclasses[(int)c];
     PathClass path;
 
     int Next=>Build.Level+1;
     bool Fighter=>path==PathClass.Fighter;
     bool StyleNeeded=>Fighter && Build.Fighter==0;
-    int Rank=>1+(Fighter ? Build.Fighter : Build.Wizard);
+    int Rank=>Build.Rank(path)+1;
     static readonly Color Gold=new(1f,.82f,.51f), Light=new(.94f,.94f,.89f),
         Dark=new(.025f,.042f,.055f,.91f), Green=new(.55f,.9f,.72f), Dim=new(.55f,.60f,.64f);
     const TextAnchor Mid=TextAnchor.MiddleCenter, Right=TextAnchor.MiddleRight;
     SheetStyle Theme=>SheetStyle.For(RimDndMod.Settings.theme==SheetTheme.Classic ? SheetTheme.Classic :
-        Fighter ? SheetTheme.Ember : SheetTheme.Moonrise);
+        path is PathClass.Barbarian or PathClass.Fighter or PathClass.Monk or PathClass.Paladin or PathClass.Rogue or PathClass.Ranger ? SheetTheme.Ember : SheetTheme.Moonrise);
     public override Vector2 InitialSize=>new(Math.Min(1130,UI.screenWidth-24),Math.Min(768,UI.screenHeight-24));
     protected override float Margin=>0;
     static readonly PathClass[] playable=Enum.GetValues(typeof(PathClass)).Cast<PathClass>().ToArray();
-    enum Step { Class, Style, Training, Review, Future }
+    enum Step { Class, Feature, Subclass, Style, Training, Review, Future }
     Step step;
+    readonly string[] featurePicks=Enumerable.Repeat("",playable.Length).ToArray();
+    ClassCatalog.DecisionDef Decision=>ClassCatalog.PickAt(path,Rank,Branch(path));
+    string pick=>Decision!=null?featurePicks[(int)path]:"";
+    internal void PickFeature(string value)
+    {
+        if(Decision==null||!Decision.Options.Contains(value))return;
+        featurePicks[(int)path]=value;
+        RefreshRows();
+        inspection=Next;
+        selectedGift=Math.Max(0,catalog[(int)path].cells[Rank].FindIndex(t=>t.title==value));
+        if(Build.NeedsTraining(path)&&training=="")SetStep(Step.Training);
+    }
     bool hasClass;
     int editing;
     Vector2 listScroll, timeline;
@@ -64,8 +79,8 @@ public sealed partial class ClassWindow : Window
         if(!Build.CanTake(proposed)) return;
         path=proposed;
         hasClass=true;
-        SetStep(StyleNeeded && style=="" ? Step.Style :
-            Build.NeedsTraining(path) ? Step.Training : StyleNeeded?Step.Style:Step.Review);
+        SetStep(NeedsSubclass && specialty=="" ? Step.Subclass : StyleNeeded && style=="" ? Step.Style :
+            Decision!=null && pick=="" ? Step.Feature : LastDecision());
         Forecast();
     }
     void Forecast()
@@ -75,7 +90,7 @@ public sealed partial class ClassWindow : Window
         {
             order[i]=i<=Build.Level ? Build.ClassAt(i) : i==Next ? path : choices[i]??order[i-1];
             rank[i]=++counts[(int)order[i]];
-            unavailable[i]=unavailable[i-1] || rank[i]>3;
+
         }
         inspection=0; selectedGift=0;
         RefreshRows();
@@ -105,16 +120,20 @@ public sealed partial class ClassWindow : Window
         (FeatureArt.Ray,"Scorching Ray","Spend 2 slots to launch three bolts for 11 flame damage each. Shares Fire Bolt’s cooldown. Allies can burn."),
         (FeatureArt.Training,"Training","Choose one permanent set of stat bonuses. Your first class grants training at rank 1 and your second at rank 3.")
     };
-    static readonly Gift[][] grants={
-        new[]{Gift.Style},new[]{Gift.Surge},new[]{Gift.Champion},
-        new[]{Gift.Bolt,Gift.Armor},new[]{Gift.Recovery},new[]{Gift.Evocation,Gift.Ray}
-    };
-    Gift[] Features(int i)=>rank[i]>3 ? Array.Empty<Gift>() : grants[(int)order[i]*3+rank[i]-1];
-    bool TrainingAt(int i)=>i==1 || (order[i]!=order[1] && rank[i]==3);
+    internal void ChooseSubclass(string name)
+    {
+        if(!NeedsSubclass || !ClassCatalog.Options(path).Contains(name))return;
+        if(subclasses[(int)path]!=name)featurePicks[(int)path]="";
+        subclasses[(int)path]=name;
+        RefreshRows();
+        inspection=Next;selectedGift=0;
+        if(Decision!=null && pick=="")SetStep(Step.Feature);
+        else if(Build.NeedsTraining(path) && training=="")SetStep(Step.Training);
+    }
     readonly string[] selections=Enumerable.Repeat("",playable.Length+1).ToArray();
     string style=>StyleNeeded ? selections[0] : "";
     string training=>Build.NeedsTraining(path) ? selections[1+(int)path] : "";
-    int Missing=>(StyleNeeded && style=="" ? 1:0)+(Build.NeedsTraining(path) && training=="" ? 1:0);
+    int Missing=>(Decision!=null&&pick==""?1:0)+(NeedsSubclass && specialty==""?1:0)+(StyleNeeded && style=="" ? 1:0)+(Build.NeedsTraining(path) && training=="" ? 1:0);
     int inspection;
 
     internal PathClass Selected=>path;
@@ -124,6 +143,8 @@ public sealed partial class ClassWindow : Window
         inspection=level;selectedGift=index;
         if(level!=Next || !hasClass || comp.Capped) return;
         int icon=catalog[(int)order[level]].cells[rank[level]][index].icon;
+        if(Decision!=null && icon==29)SetStep(Step.Feature);
+        if(index==0 && NeedsSubclass)SetStep(Step.Subclass);
         if(icon==FeatureArt.Style && StyleNeeded) SetStep(Step.Style);
         if(icon==FeatureArt.Training && Build.NeedsTraining(path)) SetStep(Step.Training);
     }
@@ -138,13 +159,13 @@ public sealed partial class ClassWindow : Window
         RefreshRows();
     }
     internal bool Ready=>hasClass && step!=Step.Class && step!=Step.Future && !Comparing && !comp.Capped && comp.Earned && Missing==0;
-    internal bool Confirm()=>Ready && comp.Advance(path,training,style);
+    internal bool Confirm()=>Ready && comp.Advance(path,training,style,specialty,pick);
     string Selection(int i,Gift g)
     {
         if(i==Next) return g==Gift.Style ? style : g==Gift.Training ? training : "";
         if(i>Next) return "";
         if(g==Gift.Style) return Build.Style;
-        if(g==Gift.Training) return order[i]==PathClass.Fighter ? Build.FighterTraining : Build.WizardTraining;
+        if(g==Gift.Training) return Build.Training(order[i]);
         return "";
     }
     string Description(int i,Gift g)

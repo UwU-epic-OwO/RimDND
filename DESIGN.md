@@ -4,7 +4,7 @@ Proposed design for RimWorld 1.7.5041. All balance numbers are starting points f
 
 ## Current playtest
 
-Fighter and Wizard each have three playable ranks. This pair tests sustained weapon combat, timed buffs, manual spell targeting, fire, barriers and multiclass progression. The first level is free. Existing attributes, skills and passions stay intact. Training modifies RimWorld stats directly. Wizard uses a shared pool of spell charges for this pass. See [the playtest guide](README.md#first-class-playtest) for the live rules. The sections below describe the longer-term design.
+The [live rules](README.md#class-progression) and [class guide](CLASS_GUIDE.md) cover the twelve classes and 48 subclasses. The first level is free. The shared cap is 20. Existing abilities, skills and passions stay intact. The following notes record earlier design proposals and future plans. Where they differ, the live guide takes precedence.
 
 ## First playable story
 
