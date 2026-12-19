@@ -6,7 +6,7 @@ namespace RimDND;
 [Verse.StaticConstructorOnStartup]
 internal sealed partial class DivineArt
 {
-    internal const int Count=63;
+    internal const int Count=65;
     static readonly Texture2D[] cache=new Texture2D[Count];
     const int N=128;
     const int Ink=0x18151e,Gold=0xe8b96b,Light=0xfff5d6,Bronze=0xa46234,Mint=0xa2e1bf,
@@ -644,6 +644,25 @@ internal sealed partial class DivineArt
                 }
                 Star(32,22,11);
                 Shape(Ink,26,48,38,48,32,55);
+                break;
+            case 63: // Power Word Heal
+                foreach(int side in new[]{-1,1}){
+                    int X(int d)=>32+side*d;
+                    Shape(Mint,X(22),11,X(30),24,X(30),39,X(22),52,X(25),32);
+                }
+                Shape(Mint,11,29,13,18,23,14,32,20,41,14,51,18,53,29,48,37,32,53,16,37);
+                Shape(Ink,28,22,36,22,36,28,43,28,43,36,36,36,36,43,28,43,28,36,21,36,21,28,28,28);
+                Shape(Light,30,24,34,24,34,30,41,30,41,34,34,34,34,41,30,41,30,34,23,34,23,30,30,30);
+                break;
+            case 64: // Power Word Stun
+                foreach(int side in new[]{-1,1}){
+                    int X(int d)=>32+side*d;
+                    Shape(Violet,X(22),11,X(30),24,X(30),39,X(22),52,X(25),32);
+                }
+                Ring(32,32,19,3,Sky);
+                Shape(Gold,33,7,45,7,35,27,47,27,23,57,29,36,18,36);
+                Star(17,17,7);
+                Star(47,47,7);
                 break;
             case 62: // Power Word Kill: a skull and sound waves
                 foreach(int side in new[]{-1,1}){

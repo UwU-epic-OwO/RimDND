@@ -14,7 +14,7 @@ Each use of a short-rest resource returns after **six colony hours**. Long-rest 
 
 Warlocks have separate Pact slots and Mystic Arcana. Sorcerers can spend points on Font of Magic and Metamagic. Open **Martial** for class powers, **Spells** for prepared magic and **Reactions** for triggered defenses. See the [class guide](CLASS_GUIDE.md) for the full catalog and the [conversion notes](Design/ClassActions.md) for remaining design work.
 
-Each spent spell slot returns **24 colony hours after that cast**. A slot spent at 9 AM comes back the next morning at 9 AM, even if another slot was spent at noon. A due slot waits for the caster to be awake, not downed, at least 50% conscious and in RimWorld’s Rested category. Pawns without a Rest need skip the fatigue check. Eligibility is checked about every six game minutes, including in caravans. Hover over the slot counts in the spellbook or tray for individual timers. Arcane Recovery restores the most recently spent slot of the highest eligible rank and has its own 24-hour timer. Old saves retain their existing refill deadline for previously spent slots.
+Ordinary shared slots return **24 colony hours after casting**. Pact slots take six hours. For [long-term summons](#long-term-summons), the timer starts when the creature leaves. A slot spent at 9 AM comes back the next morning at 9 AM, even if another slot was spent at noon. A due slot waits for the caster to be awake, not downed, at least 50% conscious and in RimWorld’s Rested category. Pawns without a Rest need skip the fatigue check. Eligibility is checked about every six game minutes, including in caravans. Hover over the slot counts in the spellbook or tray for individual timers. Arcane Recovery restores the most recently spent slot of the highest eligible rank and has its own 24-hour timer. Old saves retain their existing refill deadline for previously spent slots.
 
 [Character controls](Screenshots/CharacterHub.png) · [Spellbook](Screenshots/LiveSpellbook.png) · [Mage Armor, Shield and Haste](Screenshots/Magic.png)
 
@@ -62,8 +62,8 @@ Combine School, Rank, Class and Action to narrow the book. Each menu shows choic
 | --- | --- |
 | 1 | **Mage Hand** brings up to 5 kg from a visible stack within 12 cells. It leaves forbidden, reserved and burning items alone. **Find Familiar** consumes 10 silver in a slot-free ritual. One persistent spirit cat follows the Wizard and grants +10% Sight within five cells. It can coexist with **Unseen Servant**. **Grease** slows movement for 15 seconds. **Fog Cloud** creates a bank of ordinary blinding smoke that disperses naturally. |
 | 3 | **Misty Step** jumps up to 12 cells in sight. **Web** slows movement by 90%. **Cloud of Daggers** deals 14 cutting damage on arrival and every second. Right-click to spend a higher slot for 7 more damage per rank. Use **Move Daggers** every two seconds to shift the cloud up to 12 cells without extending the spell or adding extra hits. |
-| 5 | **Summon Fey** calls a draftable woodland spirit for 24 colony hours. It performs basic chores and tends crops and cuts plants with Plants 12. Each Wizard may maintain one. |
-| 7 | **Dimension Door** travels up to 36 cells through walls to explored ground. You can bring an adjacent ally, even if downed. Both landing cells must remain clear until the spell resolves. **Black Tentacles** slows and crushes targets. [**Summon Elemental**](Screenshots/EarthElemental.png) calls one draftable earth elemental for 24 colony hours. It mines, builds, handles chores and leaves its gear behind. Keep 400 silver or its equivalent in reachable storage as a reusable focus. |
+| 5 | **Summon Fey** calls a draftable woodland spirit for 24 colony hours by default. It performs basic chores and tends crops and cuts plants with Plants 12. Each Wizard may maintain one. |
+| 7 | **Dimension Door** travels up to 36 cells through walls to explored ground. You can bring an adjacent ally, even if downed. Both landing cells must remain clear until the spell resolves. **Black Tentacles** slows and crushes targets. [**Summon Elemental**](Screenshots/EarthElemental.png) calls one draftable earth elemental for 24 colony hours by default. It mines, builds, handles chores and leaves its gear behind. Keep 400 silver or its equivalent in reachable storage as a reusable focus. |
 | 9 | [**Teleportation Circle**](Screenshots/CircleBook.png) links your colony to a permanent faction base. **Cloudkill** inflicts toxic buildup on flesh and drifts away from the caster until obstructed. Toxic resistance reduces exposure. **Steel Wind Strike** hits up to five visible enemies for 32 cutting damage each and moves you to the empty cell you chose beside a foe. |
 | 11 | [**Arcane Gate**](Screenshots/ArcaneGate.png) links your starting cell to a visible point up to 36 cells away for up to 60 seconds of concentration. Right-click an endpoint to walk through it with a carried item or rescued pawn. Use **Traverse Gate** in the spell tray to send yourself or an ally within 1.5 cells of either portal through for free. |
 | 13 | **Teleport** offers local and world travel. Locally, choose any explored landing on the map. Travel alone or bring up to eight visible, drafted or downed allies within four cells. The menu lists the passengers, prioritizing downed allies and then the nearest. If someone becomes ineligible or the party cannot land together, the spell fails without spending the slot. |
@@ -94,10 +94,10 @@ Learn advanced spells in **Spellbook** and cast manually from **Spells**. Wizard
 |---|---|
 | 1 | Chill Touch deals 8 necrotic damage at touch range and suppresses RimRealms wound healing for 6 seconds. False Life absorbs 16 damage for up to 30 seconds. |
 | 3 | Ray of Enfeeblement halves an enemy’s direct melee damage for up to 12 seconds on a failed Constitution save. Gentle Repose protects a body for ten colony days. |
-| 5 | Animate Dead binds a mobile servant for one colony day. Vampiric Touch deals 24 necrotic damage and heals recoverable wounds for half the damage dealt. |
+| 5 | Animate Dead binds a mobile servant for one colony day by default. Vampiric Touch deals 24 necrotic damage and heals recoverable wounds for half the damage dealt. |
 | 7 | Blight deals 44 necrotic damage to a flesh target within 18 cells. |
 
-**Animate Dead** takes three seconds at touch range. Choose an exposed humanlike corpse or skeleton. The body remains where it is, with all implants and apparel intact. It still decays and normal corpse reactions still apply to it. A separate thrall appears for one colony day. It shares the [servant work priorities](Design/SummonWork.md), including firefighting and basic tasks. Draft it to fight, select **Equip gear** to give it a weapon or clothing from the ground, or use **Dismiss** to end the binding. The spell also ends if the master dies or leaves the player faction, the body is destroyed or revived, or Gentle Repose is cast on it.
+**Animate Dead** takes three seconds at touch range. Choose an exposed humanlike corpse or skeleton. The body remains where it is, with all implants and apparel intact. It still decays and normal corpse reactions still apply to it. A separate thrall appears for one colony day by default. It shares the [servant work priorities](Design/SummonWork.md), including firefighting and basic tasks. Draft it to fight, select **Equip gear** to give it a weapon or clothing from the ground, or use **Dismiss** to end the binding. The spell also ends if the master dies or leaves the player faction, the body is destroyed or revived, or Gentle Repose is cast on it.
 
 A thrall has no mood or hunger. With Anomaly inactive, it uses guest status under the Ancients internally to stay out of Core’s free-colonist count. It dissolves when defeated, leaving no new corpse, funeral obligation or colonist death. It drops its gear in place. Clean apparel stays clean and tainted gear stays tainted. Successful Cleric revival clears taint from apparel still worn by the returning pawn. Loose equipment is unaffected.
 
@@ -127,6 +127,7 @@ Healing uses natural injuries, starting with the worst. Add the Wisdom modifier 
 | 11 | Heal | Heal 40 damage on one ally and clear blood loss and eligible acute conditions. |
 | 13 | Regenerate | Regrow one eligible limb or digit, heal 18 damage and heal one per second for 30 seconds. |
 | 15 | Holy Aura | Allies within 9 cells of the target at release take half external damage for 30 seconds. |
+| 17 | Power Word Heal | Close all eligible injuries on one creature, clear blood loss and end Power Word Stun. |
 | 17 | Mass Heal | Heal 55 per eligible ally within 16 cells of the target and clear blood loss and eligible acute conditions. |
 
 All cantrips and rank 1 spells arrive prepared. Learn later prayers in the spellbook. Each uses its own rank in the shared slot pool and has a six-second cooldown. Right-click Spare the Dying, Healing Word, Cure Wounds or Heal to enable triage. Cautious covers downed patients and those below 35% health. Balanced adds bleeding and health below 70%. Eager includes any eligible injury. Sacred Flame also supports Auto against engaged enemies and ordered wildlife. Group spells, wards, restoration and regeneration are manual.
@@ -179,6 +180,20 @@ The book groups spells under **All**, **Support**, **Combat** and **Death**. Eac
 | 15 | Sunburst | 54 radiant beam damage and three seconds of stun in an eight-cell radius. |
 
 ## Combat trays
+
+### Long-term summons
+
+In the [spellbook](Screenshots/LongTerm.png), select **Summon Fey**, **Summon Elemental** or **Animate Dead**. Click **Timed · 24 hours** and choose **Long-term**. You can also right-click the spell in the tray. Each caster remembers the setting separately for each spell. Changing it affects future casts.
+
+Timed summons use normal recovery. A long-term summon keeps one actual slot occupied, even while the spell is unprepared. Hover over the slot summary to see which creature holds each slot. Dismissal or loss starts a full recovery period of 24 colony hours for a shared slot or 6 for a Pact slot. Rest and consciousness checks still apply. Arcane Recovery and similar abilities cannot reclaim an occupied slot.
+
+There is no daily recast or repeated material cost. Free class casts are available in timed mode. A long-term elemental still requires its reusable focus at casting. Gentle Repose, revival or destruction of the original body also ends a sustained undead binding. Find Familiar and Unseen Servant already last until dismissed or lost.
+
+### Power words
+
+- **Power Word Heal** (rank 9, Bard and Cleric) closes eligible injuries, clears blood loss and ends Power Word Stun. Scars, implants, missing limbs and unrelated conditions remain.
+- **Power Word Stun** (rank 8, Bard, Sorcerer, Warlock and Wizard) stuns a foe for up to 24 seconds at 150 vitality or less, or 6 seconds above that. Constitution saves can end it early.
+- **Power Word Kill** (rank 9) is manual and player-only. At 100 vitality or less it kills outright. Above that it deals 45 base necrotic damage. Death Ward can stop it. Aim to see the current outcome. [How vitality works](Design/Transformations.md#spells).
 
 ### Transformations
 

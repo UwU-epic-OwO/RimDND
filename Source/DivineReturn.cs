@@ -99,10 +99,11 @@ public sealed partial class OriginComp
             var magic=body.GetComp<ReposeComp>();
             if(id=="animate"){if(!magic.Bind(Caster))return false;}
             else magic.Preserve(PowerTick);
-            PayCast(id,rank);
+            if(id=="animate")PaySummon(id,rank,magic.Servant);
+            else PayCast(id,rank);
             (divineReady??=new())[id]=PowerTick+360;
             CombatFeedback.Play(BattleCue.Grace,body.DrawPos,body.Map,true);
-            MoteMaker.ThrowText(body.DrawPos,body.Map,id=="animate"?"Animate Dead · 1 day":"Gentle Repose · 10 days");
+            MoteMaker.ThrowText(body.DrawPos,body.Map,id=="animate"?Sustain(id)?"Animate Dead · Slot held":"Animate Dead · 1 day":"Gentle Repose · 10 days");
             return true;
         }
         if(!ReturnPlan(body.InnerPawn,rank>=7,out var restore)){

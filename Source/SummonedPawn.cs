@@ -15,6 +15,23 @@ public sealed class SummonedPawn : Pawn
     const string Helper="RimRealms_UnseenServant";
     bool Peaceful=>def.defName==Helper;
     int expires;
+    string heldSlot;
+    internal bool Sustained=>heldSlot!=null;
+    internal string BondLabel=>Sustained?heldSlot+" held until dismissal or loss":null;
+    internal void SustainFor(Pawn caster,string slot){
+        summoner=caster;
+        heldSlot=slot;
+    }
+    string Lifetime=>BondLabel??$"{Math.Max(0,expires-GenTicks.TicksGame)/2500f:0.#} h left";
+    bool Expired=>!Sustained && GenTicks.TicksGame>=expires;
+    public override void Destroy(DestroyMode mode=DestroyMode.Vanish){
+        if(!dissolving && (summoner!=null || anchor!=null))Detach();
+        if(Sustained){
+            heldSlot=null;
+            summoner?.GetComp<OriginComp>()?.EndBond(this);
+        }
+        base.Destroy(mode);
+    }
     bool dissolving;
     const string Kind="RimRealms_BoundDead";
 
@@ -89,19 +106,20 @@ public sealed class SummonedPawn : Pawn
         Scribe_References.Look(ref summoner,"rrSummoner");
         Scribe_References.Look(ref anchor,"rrAnchor");
         Scribe_Values.Look(ref expires,"rrExpires");
+        Scribe_Values.Look(ref heldSlot,"rrHeldSlot");
     }
     public override string GetInspectString()=>Peaceful
         ? base.GetInspectString()+$"\nUnseen Servant · {summoner?.LabelShort} · Firefighting, basic tasks, hauling and cleaning"
-        : IsFey || IsEarth ? base.GetInspectString()+$"\n{(IsEarth?"Summon Elemental":"Summon Fey")} · {summoner?.LabelShort} · {Math.Max(0,expires-GenTicks.TicksGame)/2500f:0.#} h left"
-        : base.GetInspectString()+$"\nAnimate Dead · {Math.Max(0,expires-GenTicks.TicksGame)/2500f:0.#} h left";
+        : IsFey || IsEarth ? base.GetInspectString()+$"\n{(IsEarth?"Summon Elemental":"Summon Fey")} · {summoner?.LabelShort} · {Lifetime}"
+        : base.GetInspectString()+$"\nAnimate Dead · {Lifetime}";
     protected override void TickInterval(int delta){
         bool lost=Peaceful || IsFey || IsEarth
             ? summoner==null || summoner.Destroyed || summoner.Dead || summoner.Faction!=Faction.OfPlayer ||
-              (IsEarth ? GenTicks.TicksGame>=expires || summoner.GetComp<OriginComp>()?.OwnsEarth(this)!=true
-               : IsFey ? GenTicks.TicksGame>=expires || summoner.GetComp<OriginComp>()?.OwnsFey(this)!=true
+              (IsEarth ? Expired || summoner.GetComp<OriginComp>()?.OwnsEarth(this)!=true
+               : IsFey ? Expired || summoner.GetComp<OriginComp>()?.OwnsFey(this)!=true
                      : summoner.GetComp<OriginComp>()?.OwnsServant(this)!=true)
             : anchor==null || anchor.Destroyed || anchor.GetComp<ReposeComp>() is not {Bound:true} binding ||
-           binding.Servant!=this || GenTicks.TicksGame>=expires;
+           binding.Servant!=this || Expired;
         if(lost || Downed || Faction!=Faction.OfPlayer){
             Dissolve();
             return;
@@ -110,14 +128,17 @@ public sealed class SummonedPawn : Pawn
     }
     public override void Kill(DamageInfo? dinfo,Hediff exactCulprit=null)=>Dissolve();
 
-    internal void Dissolve(){
-        if(dissolving || Destroyed)return;
+    void Detach(){
         dissolving=true;
         if(IsEarth)summoner?.GetComp<OriginComp>()?.ForgetEarth(this);
         else if(IsFey)summoner?.GetComp<OriginComp>()?.ForgetFey(this);
         else summoner?.GetComp<OriginComp>()?.ForgetServant(this);
         if(anchor!=null && !anchor.Destroyed && anchor.GetComp<ReposeComp>() is ReposeComp binding && binding.Servant==this)
             binding.Unbind();
+    }
+    internal void Dissolve(){
+        if(dissolving || Destroyed)return;
+        Detach();
         if(MapHeld!=null){
             var cell=PositionHeld;
             if(Spawned)jobs?.StopAll();
@@ -162,7 +183,7 @@ public sealed class SummonedPawn : Pawn
                 canTargetPawns=false,canTargetBuildings=false,validator=t=>CanEquip(t.Thing)},t=>OrderGear(t.Thing))
         };
         yield return new Command_Action{
-            defaultLabel="Dismiss",defaultDesc="End the binding and drop all equipment here.",
+            defaultLabel="Dismiss",defaultDesc="End the binding and drop all equipment here."+(Sustained?" Start "+heldSlot+" recovery.":""),
             icon=FeatureArt.Atlas,iconTexCoords=FeatureArt.UV(FeatureArt.Recovery),action=Dissolve
         };
     }

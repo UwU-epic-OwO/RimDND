@@ -20,7 +20,7 @@ public sealed partial class ReposeComp
     Pawn master;
     int until;
     internal SummonedPawn Servant;
-    internal bool Bound=>Servant!=null && !Servant.Destroyed && !Servant.Dead && master!=null && !master.Destroyed && !master.Dead && master.Faction==Faction.OfPlayer && until>GenTicks.TicksGame;
+    internal bool Bound=>Servant!=null && !Servant.Destroyed && !Servant.Dead && master!=null && !master.Destroyed && !master.Dead && master.Faction==Faction.OfPlayer && (Servant.Sustained || until>GenTicks.TicksGame);
     internal bool Bind(Pawn caster){
         var body=(Corpse)parent;
         int expiry=GenTicks.TicksGame+60000;

@@ -75,8 +75,8 @@ public sealed partial class OriginComp
         if(id=="familiar" && HasFamiliar)return "Already bonded";
         if(id=="unseen" && HasServant)return "Already serving this caster";
         if(MaterialProblem(id) is string shortfall)return shortfall;
-        if(rank>0 && !Ritual(id,rank) && GiftCast(id,rank,false)==null && !PactAvailable(id,rank) && Capacity(rank)<=(spells?.Used(rank)??0))return $"Requires a rank {rank} slot";
-        return (id is "pwk" or "hold" or "steel" or "daggers" or "tentacles" or "cloudkill" or "sacred" or "guiding" or "inflict" or "strike" or "sun" or "flare" or "blade" or "weapon" or "spirits" || GraveSpell(id) && id!="falseLife") && Caster.WorkTagIsDisabled(WorkTags.Violent)?"Incapable of violence":null;
+        if(rank>0 && !Ritual(id,rank) && GiftCast(id,rank,false)==null && !PactAvailable(id,rank) && Capacity(rank)<=SharedUnavailable(rank))return $"Requires a rank {rank} slot";
+        return (id is "pwk" or "pws" or "hold" or "steel" or "daggers" or "tentacles" or "cloudkill" or "sacred" or "guiding" or "inflict" or "strike" or "sun" or "flare" or "blade" or "weapon" or "spirits" || GraveSpell(id) && id!="falseLife") && Caster.WorkTagIsDisabled(WorkTags.Violent)?"Incapable of violence":null;
     }
     bool Friendly(Pawn p)=>p!=null && p.Spawned && !p.Dead && p.Map==Caster.Map && p.Faction==Caster.Faction &&
         !p.HostileTo(Caster) && p.RaceProps.IsFlesh && RimDndMod.Included(p) && !p.Position.Fogged(p.Map);
@@ -96,7 +96,7 @@ public sealed partial class OriginComp
     }
     bool DivineTarget(string id,Pawn p,bool automatic)=>DivineCandidate(id,p,automatic) && InCastPosition(id,p);
     void AimPrayer(string id,int rank){
-        if(id=="pwk"){AimKillingWord(rank);return;}
+        if(id is "pwk" or "pws"){AimOffensiveWord(id,rank);return;}
         if(id=="hand"){AimHand();return;}
         if(GroundSpell(id)){AimGround(id,rank);return;}
         if(ReturnSpell(id)){AimReturn(id,rank);return;}
@@ -116,7 +116,7 @@ public sealed partial class OriginComp
                 Thing helper=id=="unseen"?unseenServant:id=="earth"?earth:id=="fey"?fey:familiar;
                 yield return new CombatAction{
                     Id=id,Name=page.name,Rank=rank,Kind=TrayKind.Spells,Icon=page.icon,CanAuto=false,
-                    Count="Active · Locate",Description="Select your companion to inspect or dismiss it.",
+                    Count="Active · Locate",Description=(helper as SummonedPawn)?.BondLabel??"Select your companion to inspect or dismiss it.",
                     Disabled=helper.Spawned?null:"Away from the map",
                     Use=()=>{if(helper.Spawned)CameraJumper.TryJumpAndSelect(helper);}
                 };
@@ -170,8 +170,8 @@ public sealed partial class OriginComp
         bool valid=CastProblem(id,rank,true)==null && DivineTarget(id,target,spells.automatic) &&
             (!spells.automatic || Auto(id,1,rank>0 && CastSlots(id,rank)==0));
         string form=spells.chosenForm;
-        if(valid && (FormSpell(id) || id=="pwk"))
-            valid=target.HostileTo(Caster)==spells.hostile && (id=="pwk" || ValidForm(id,target,form));
+        if(valid && (FormSpell(id) || id is "pwk" or "pws"))
+            valid=target.HostileTo(Caster)==spells.hostile && (id is "pwk" or "pws" || ValidForm(id,target,form));
         Hediff treatment=null;
         if(valid && id is ("restore" or "greater")){
             treatment=target.health.hediffSet.hediffs.FirstOrDefault(h=>h.loadID==spells.remedy && Remedy(id,h));
@@ -205,8 +205,10 @@ public sealed partial class OriginComp
             else ResolveCombatPrayer(id,releasingTwin);
         }
         PayMaterial(id);
-        PayCast(id,rank);
+        if(id is "earth" or "fey")PaySummon(id,rank,id=="earth"?earth:fey);
+        else PayCast(id,rank);
         (divineReady??=new())[id]=PowerTick+360;
+        if(id is "pwh" or "pws"){ResolveWord(id,target);return true;}
         if(FormSpell(id) || id=="pwk" || combat || GraveSpell(id) || id is "fey" or "earth")return true;
         if(id=="sacred"){
             CombatFeedback.Play(BattleCue.Grace,target.DrawPos,target.Map,true);

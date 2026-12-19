@@ -54,6 +54,8 @@ public sealed partial class OriginComp
             var lines=new List<string>{SlotSummary,"Shared slots and Arcana return after 24 colony hours."};
             PactForecast(lines);
             if(spells!=null){
+                if(spells.bonds!=null)foreach(var bond in spells.bonds)
+                    lines.Add(bond.Label+" held by "+(bond.creature?.LabelShort??"summon")+" · recovery starts on release");
                 for(int i=1;i<=9;i++)
                     if(spells.Used(i)>0)lines.Add("Rank "+i+"   ·   "+string.Join(", ",spells.returns[i].Select(t=>SlotTime(t-PowerTick))));
                 if(recovered)lines.Add("Arcane Recovery   ·   "+SlotTime(spells.arcaneDue-PowerTick));

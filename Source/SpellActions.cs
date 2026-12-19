@@ -115,7 +115,7 @@ public sealed partial class OriginComp
     }
 
     static int BaseWarmup(string id) => id switch {
-        "pwk"=>30, "truePoly" or "shapechange"=>120, "circle"=>360, "hand"=>30, "earth" or "gate" or "teleport"=>120, "misty"=>15, "door" or "tentacles" or "cloudkill"=>90, "animate"=>180, "chill"=>30, "blight"=>90, "revivify"=>90, "raise"=>240, "resurrect"=>360, "trueReturn"=>480,
+        "pwk" or "pws" or "pwh"=>30, "truePoly" or "shapechange"=>120, "circle"=>360, "hand"=>30, "earth" or "gate" or "teleport"=>120, "misty"=>15, "door" or "tentacles" or "cloudkill"=>90, "animate"=>180, "chill"=>30, "blight"=>90, "revivify"=>90, "raise"=>240, "resurrect"=>360, "trueReturn"=>480,
         "lifePrayer" or "food"=>180, "sun" or "strike"=>120,
         "word" or "massWord"=>15, "cure" or "regenerate"=>90,
         "bolt" or "spare" or "sacred"=>30, "armor"=>45, _=>60
@@ -130,6 +130,7 @@ public sealed partial class OriginComp
 
     string CastProblem(string id,int rank,bool releasing=false,bool automatic=false)
     {
+        if(id=="pwk" && (automatic || Caster.Faction!=Faction.OfPlayer))return "Manual player casting only";
         if (ComponentProblem(id) is string problem)return problem;
         if (!SpellReady) return Raging ? "Cannot cast while raging" : "Caster unavailable";
         if(DivineIndex(id)>=0)return DivineProblem(id,rank,releasing,automatic);
@@ -139,7 +140,7 @@ public sealed partial class OriginComp
         if (!releasing && Caster.stances.FullBodyBusy &&
             !((automatic || CanWeave(id)) && id is ("bolt" or "ray") && WeaponRecovery)) return "Busy with another action";
         if (Cooldown(id) > PowerTick) return "Ready in " + Remaining(Cooldown(id));
-        if (rank>0 && (rank>9 || GiftCast(id,rank,false)==null && !PactAvailable(id,rank) && Capacity(rank) <= (spells?.Used(rank)??0))) return $"Requires a rank {rank} slot";
+        if (rank>0 && (rank>9 || GiftCast(id,rank,false)==null && !PactAvailable(id,rank) && Capacity(rank) <= SharedUnavailable(rank))) return $"Requires a rank {rank} slot";
         if (id is "bolt" or "ray" && Caster.WorkTagIsDisabled(WorkTags.Violent)) return "Incapable of violence";
         if (id=="armor" && HasShield) return "Remove the shield belt first";
         if (id=="armor" && Armored) return $"Ward {barrier:0.#} · {Remaining(armorUntil)}";

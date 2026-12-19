@@ -72,14 +72,14 @@ public sealed partial class OriginComp
         else ChooseForm(id,Select);
     }
 
-    void AimKillingWord(int rank){
+    void AimOffensiveWord(string id,int rank){
         Find.Targeter.BeginTargeting(new TargetingParameters{
-            canTargetPawns=true,canTargetBuildings=false,validator=t=>ManualTarget("pwk",t.Thing)
-        },t=>OrderCast("pwk",rank,t.Thing),t=>{
-            if(t.Thing is not Pawn p || !ManualTarget("pwk",p))return;
+            canTargetPawns=true,canTargetBuildings=false,validator=t=>ManualTarget(id,t.Thing)
+        },t=>OrderCast(id,rank,t.Thing),t=>{
+            if(t.Thing is not Pawn p || !ManualTarget(id,p))return;
             var c=p.GetComp<OriginComp>();
             int vitality=c.KillWordHealth;
-            string outcome=c.deathEnd>PowerTick?"Death Ward":vitality<=100?"Instant death":"45 necrotic damage";
+            string outcome=id=="pws"?(vitality<=150?"Stun up to 24s":"Stun up to 6s"):c.deathEnd>PowerTick?"Death Ward":vitality<=100?"Instant death":"45 necrotic damage";
             GenUI.DrawMouseAttachment(null,$"{vitality} vitality  ·  {outcome}");
         });
     }

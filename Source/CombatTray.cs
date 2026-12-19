@@ -342,6 +342,8 @@ internal sealed class CombatTray : Window
                 Label(new(x,y,w,expanded?24:20),action.Name,ready?Light:Style.Muted);
                 bool meta=CanModify(action);
                 string policy=action.Toggle?"Toggle":action.ChooseRank!=null?"Right-click · Rank":action.RitualCast!=null?"Right-click · Ritual":action.CanAuto?"Auto "+owner.Mode(action.Id):"Manual";
+                bool summon=OriginComp.CanSustain(action.Id) && action.Count!="Active · Locate";
+                if(summon)policy=owner.Sustain(action.Id)?"Long-term · Hold slot":"Right-click · Duration";
                 if(action.CanReserve && owner.Reserve(action.Id))policy+=" · Reserve";
                 if(meta){
                     Meta once=owner.Requested(action.Id,true),always=owner.Requested(action.Id,false);
@@ -364,6 +366,7 @@ internal sealed class CombatTray : Window
                     if(owner.Requested(action.Id,true)!=0)tip+="\nNext manual cast   ·   "+owner.Requested(action.Id,true);
                     if(owner.Requested(action.Id,false)!=0)tip+="\nAlways   ·   "+owner.Requested(action.Id,false);
                 }
+                if(summon)tip+="\n"+owner.BondHint(action.Id);
                 if(action.Description?.Contains("h per use")==true)tip+="\n"+OriginComp.RecoveryText;
                 if(action.Toggle)tip=action.Name+"   ·   "+action.Count+"\n"+action.Description+"\nClick to toggle. Independent of Auto pause.";
                 if(hover && owner.AutoHint(action) is string reason)tip+="\n"+reason;
@@ -372,6 +375,7 @@ internal sealed class CombatTray : Window
                 {
                     Event.current.Use();
                     if(meta){metamagic=action.Id;metaScroll=Vector2.zero;editing=null;}
+                    else if(summon)owner.BondMenu(action.Id);
                     else if(action.ChooseRank!=null)action.ChooseRank();
                     else if(action.RitualCast!=null)action.RitualCast();
                     else if(action.CanAuto)EditPolicy(action.Id);
@@ -422,6 +426,7 @@ internal sealed class CombatTray : Window
         }finally{Widgets.EndScrollView();}
         Label(new(0,bottom,w,23),a.Disabled??"Next cast is manual. Unaffordable effects are skipped.",a.Disabled==null?Style.Muted:Warning);
         float x=0;
+        if(OriginComp.CanSustain(id) && Button(new(x,bottom+27,181,32),owner.Sustain(id)?"Long-term · Hold slot":"Timed · 24 hours")){owner.BondMenu(id);return;}
         if(a.CanAuto && Button(new(x,bottom+27,110,32),"Auto · "+owner.Mode(id))){metamagic=null;editing=id;return;}
         if(a.CanAuto)x+=112;
         if(a.ChooseRank!=null && Button(new(x,bottom+27,106,32),"Cast at rank")){metamagic=null;a.ChooseRank();return;}

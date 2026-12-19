@@ -8,7 +8,8 @@ namespace RimDND;
 public sealed partial class OriginComp
 {
     static bool Concentration(string id)=>FormSpell(id) || id is "gate" or "hold" or "haste" or "web" or "daggers" or "tentacles" or "cloudkill";
-    static string Duration(string id)=>id switch{
+    string Duration(string id)=>Sustain(id)?"Until dismissed or lost":id switch{
+        "pws"=>"Up to 24 seconds",
         "truePoly"=>"24 colony hours", "shapechange" or "poly" or "alterSelf" or "mistForm"=>"1 colony hour",
         "circle"=>"Until used or dismissed", "gate"=>"60 seconds", "hold"=>"24 seconds",
         "armor" or "deathWard"=>"6 colony hours",
@@ -72,6 +73,9 @@ public sealed partial class OriginComp
     }
     internal IEnumerable<(string label,string value)> SpellNotes(int i){
         string id=Pages[i].id;
+        if(id=="pwk")yield return ("Control","Manual player casts only. Aim at a foe to preview the outcome. The word checks vitality again when you finish casting.");
+        if(id is "pwk" or "pws")yield return ("Vitality","A transformed target uses the remaining vitality of its form. Classed creatures use class hit points, including Tough and Constitution, scaled by current health.");
+        if(CanSustain(id))yield return ("Long-term",BondHint(id));
         if(CanRetry(id))yield return ("Repeat saves","On a failure, the target can try again after 6 seconds. Constitution and Wisdom can shorten this interval.");
         if(Concentration(id))yield return ("Concentration","Damage can break the spell. Casting another concentration spell ends it.");
         if(FormSpell(id))yield return ("Reversion","At zero vitality, the form ends. Excess damage carries over. Instant death kills the creature outright.");

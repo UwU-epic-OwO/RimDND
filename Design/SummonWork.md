@@ -1,5 +1,9 @@
 # Summon work
 
+## Duration and recovery
+
+[Long-term casting](../README.md#long-term-summons) links each creature to a single caster slot. SpellState stores a separate bond with the summon reference, slot rank and pool. Only available capacity subtracts bonds. Recovery abilities operate on timed debts alone. A sustained thrall also keeps its corpse binding past the normal deadline. Dismissal, death, direct destruction or breaking that binding converts its bond to one ordinary recovery timer. Unseen Servant and Find Familiar remain independent of this system.
+
 Thralls and unseen servants share priorities on spawn and reload. RimWorld's
 `JobGiver_Work` chooses the actual job, including reservations, designations,
 reachability and individual work giver restrictions.

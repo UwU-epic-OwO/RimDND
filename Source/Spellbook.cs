@@ -3,6 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 using Verse;
+using RimWorld;
 
 namespace RimDND;
 
@@ -79,15 +80,18 @@ public sealed partial class OriginComp
         ("poly","Polymorph",4,159,"Transmutation","Choose a beast and transform yourself, an ally or a foe into that beast. The beast’s six ability scores replace the creature’s own, and it cannot cast spells. A hostile creature can resist the change."),
         ("shapechange","Shapechange",9,160,"Transmutation","You assume a form of your choice. You keep your training, Intelligence, Wisdom and Charisma. You can change shape every 6 seconds without regaining vitality or extending the spell. A human guise allows spellcasting."),
         ("truePoly","True Polymorph",9,161,"Transmutation","You reshape yourself, an ally or a foe into a creature of your choice. The new shape supplies all six ability scores, including Intelligence, Wisdom and Charisma. In human form the subject keeps its training and can cast spells. A hostile creature can resist the change."),
-        ("pwk","Power Word Kill",9,162,"Enchantment","You utter a word of death. If your foe has 100 vitality or less in its current form, it dies outright, even if transformed. Otherwise it takes 45 necrotic damage. Death Ward can foil the killing word.")
+        ("pwk","Power Word Kill",9,162,"Enchantment","You utter a word of death. If your foe has 100 vitality or less in its current form, it dies outright, even if transformed. Otherwise it takes 45 necrotic damage. Death Ward can foil the killing word."),
+        ("pwh","Power Word Heal",9,163,"Enchantment","Your word closes all naturally healing wounds and ends blood loss and Power Word Stun. Scars, missing limbs and implants remain unchanged."),
+        ("pws","Power Word Stun",8,164,"Enchantment","A foe with 150 vitality or less is stunned for up to 24 seconds. A hardier foe is stunned for 6 seconds. A Constitution save ends the effect early.")
     };
     internal int DivineRank=>Math.Min(9,((build?.Rank(PathClass.Cleric)??0)+1)/2);
     internal bool HasBook=>Active && build!=null && Array.Exists(SpellSources,mask=>mask!=0);
     internal static bool GraveSpell(string id)=>id is "animate" or "chill" or "falseLife" or "enfeeble" or "drain" or "blight";
-    internal bool InBook(int i)=>build!=null && build.Classes.Any(c=>SpellLists.Required(c,build.Subclass(c),i)>0);
+    internal bool InBook(int i)=>build!=null && (Pages[i].id!="pwk" || Caster.Faction==Faction.OfPlayer) && build.Classes.Any(c=>SpellLists.Required(c,build.Subclass(c),i)>0);
     internal int NewPages=>toLearn?.Count??0;
     internal string BookLabel=>NewPages==0?"Spellbook":$"Spellbook +{NewPages}";
-    internal bool AvailablePage(int i)=>Active && (uint)i<Pages.Length && SpellSources[i]!=0;
+    internal bool AvailablePage(int i)=>Active && (uint)i<Pages.Length && SpellSources[i]!=0 &&
+        (Pages[i].id!="pwk" || Caster.Faction==Faction.OfPlayer);
     internal bool Learned(int i)=>AvailablePage(i) && toLearn?.Contains(Pages[i].id)!=true;
     internal bool Prepared(string id)
     {
@@ -254,6 +258,13 @@ internal sealed partial class Spellbook
             DrawEntry(x,rw,foot,unlocked);
             string label=!owner.Learned(selected)?"Learn & prepare":owner.Prepared(page.id)?"Unprepare":"Prepare";
             var control=new Rect(x+rw*.15f,foot-48,rw*.7f,37);
+            if(unlocked && OriginComp.CanSustain(page.id)){
+                control=new Rect(x,foot-48,rw*.46f,37);
+                var toggle=new Rect(x+rw*.48f,foot-48,rw*.52f,37);
+                TooltipHandler.TipRegion(toggle,owner.BondHint(page.id));
+                if(Link(toggle,owner.Sustain(page.id)?"Long-term · Hold slot":"Timed · 24 hours",owner.Sustain(page.id)))
+                    owner.BondMenu(page.id);
+            }
             if(unlocked && owner.PreparationLock==null){
                 if(Link(control,label,true))owner.ChangePage(selected);
             }else TextLine(control,unlocked?owner.PreparationLock:"Requires a higher class rank",Style.Muted,Mid);

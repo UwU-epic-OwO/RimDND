@@ -16,6 +16,8 @@ Check existing race and backstory inference first. Exercise generated attribute 
 
 ## Classed raiders
 
+Power Word Kill is reserved for manual player casts. Exclude it from enemy loadouts and automatic choices. A future lich encounter could have an explicit exception after separate design and playtesting.
+
 Keep hostile control separate from player preferences. The current automatic actions require a drafted player pawn. A future combat controller should supply its own known spells, resource budget and target choices. Reuse target validation, time limits, concentration checks, payment and the actual effect code. Do not issue player targeting commands or use a colony’s materials on behalf of another faction.
 
 Test a hostile caster against a player group with friendly fire, partial cover and changing sight lines. Include a melee defender with a shield, multiple enemy healers competing for one casualty, retreat and surrender, and a raid whose caster has exhausted all spell slots. Measure expensive target scans with many simultaneous casters.

@@ -70,7 +70,7 @@ public sealed partial class OriginComp
     internal static int Interval(int con,int wis)=>Math.Max(180,360-15*(Math.Max(0,con)+Math.Max(0,wis)));
     internal int RetryTicks=>Interval(SaveMod(CON),SaveMod(WIS));
     static Ability? SaveAbility(string id)=>id switch{
-        "enfeeble" or "blight" or "inflict" or "sun" or "cloudkill"=>CON,
+        "pws" or "enfeeble" or "blight" or "inflict" or "sun" or "cloudkill"=>CON,
         "poly" or "truePoly" or "hold" or "spirits"=>WIS,
         "grease" or "web" or "tentacles" or "sacred" or "strike" or "flare" or "blade"=>DEX,
         _=>null
@@ -80,6 +80,7 @@ public sealed partial class OriginComp
         return 8+Proficiency+stat;
     }
     static string SaveRule(string id)=>id switch{
+        "pws"=>"No initial save. Repeat every 6 seconds or sooner with high CON and WIS.",
         "poly" or "truePoly"=>"Hostile creatures negate the transformation on a success",
         "hold" or "enfeeble" or "web" or "grease"=>"Negates the effect",
         "tentacles"=>"Half damage and no slowing",
@@ -144,6 +145,7 @@ public sealed partial class OriginComp
     int weakenNext,weakenDC,weakenSource;
     string weakenName;
     void ExposeSaves(){
+        ExposeWord();
         if(Scribe.mode==LoadSaveMode.Saving && held==null && weakenNext==0)return;
         Scribe_References.Look(ref twinHeld,"rrTwinHeld");
         Scribe_Values.Look(ref twinNext,"rrTwinNext");
@@ -198,6 +200,7 @@ public sealed partial class OriginComp
         c.weakenName=Caster.LabelShort;
     }
     void TickWeakness(){
+        if(wordEnd!=0)TickWord();
         if(weakenNext==0)return;
         if(enfeebleEnd<=PowerTick){weakenNext=0;weakenName=null;return;}
         if(PowerTick<weakenNext)return;

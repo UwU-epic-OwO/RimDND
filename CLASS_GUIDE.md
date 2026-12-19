@@ -62,7 +62,7 @@ Each ability improvement lets you take two points or choose one feat. Spend poin
 
 ## Spellcasting
 
-[Wild Shape, transformation spells and Power Word Kill](Design/Transformations.md)
+[Wild Shape and transformations](Design/Transformations.md) · [Power words](README.md#power-words)
 
 [Passive switches and combat orders](README.md#passives-and-combat-orders) · [Per-spell Metamagic](README.md#metamagic)
 
@@ -82,7 +82,7 @@ Wizard and Sorcerer unlock the first group at rank 1, Scorching Ray at 3 and Has
 
 Ordinary spells have independent six-second cooldowns. Canceling a warmup releases the reserved slot. Fire Bolt and Scorching Ray require sight within 24 cells. Shots can hit allies or ignite terrain. Automated attacks need a visible engaged hostile or explicitly targeted wild animal within 8 / 16 / 24 cells and a clear lane for shots. Shield and Mage Armor reserve the final rank 1 slot by default.
 
-Each shared slot returns 24 colony hours after use. Due slots wait until the caster is awake, standing, at least 50% conscious and rested. Pawns without a Rest need skip the rest check. Add all Wizard, Sorcerer, Bard, Cleric and Druid ranks. Add half of each Ranger and Paladin rank total rounded up. For Eldritch Knight and Arcane Trickster add one third of each rank total rounded down, or rounded up when it is the only casting class. Warlocks have a separate pool of Pact slots with six-hour returns. Eligible spells use free features first, then Pact slots, then shared slots. Mystic Arcana each return in 24 hours.
+Shared slots recover in 24 colony hours. [Long-term summons](README.md#long-term-summons) hold the slot until the creature leaves, then recovery begins. Due slots wait until the caster is awake, standing, at least 50% conscious and rested. Pawns without a Rest need skip the rest check. Add all Wizard, Sorcerer, Bard, Cleric and Druid ranks. Add half of each Ranger and Paladin rank total rounded up. For Eldritch Knight and Arcane Trickster add one third of each rank total rounded down, or rounded up when it is the only casting class. Warlocks have a separate pool of Pact slots with six-hour returns. Eligible spells use free features first, then Pact slots, then shared slots. Mystic Arcana each return in 24 hours.
 
 | Caster level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|

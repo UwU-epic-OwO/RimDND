@@ -113,6 +113,19 @@ public sealed partial class GameProbe : GameComponent
         try
         {
             frames++;
+            if(!reload && GenCommandLine.CommandLineArgPassed("rimdndbonds")){
+                if(frames==12){
+                    Find.TickManager.Pause();
+                    subject=Find.CurrentMap.mapPawns.FreeColonists.First(x=>x.Awake() && !x.Downed);
+                    var magic=subject.GetComp<OriginComp>();
+                    magic.SaveBonds(Check);
+                    magic.OpenBook();
+                    CharacterSheet.ShowFey(subject);
+                }
+                if(frames==18)Shot("LongTerm");
+                if(frames==20){Report("Complete");UnityEngine.Application.Quit();}
+                return;
+            }
             if(!reload && GenCommandLine.CommandLineArgPassed("rimdndforms")){
                 if(frames<12)return;
                 if(frames==12){
@@ -158,6 +171,10 @@ public sealed partial class GameProbe : GameComponent
                 if(reload)
                 {
                     Report(comp.Build.Pack()+" "+comp.PowerSummary);
+                    if(comp.Sustain("fey")){
+                        comp.ReloadBonds(Check);
+                        Report("Complete");UnityEngine.Application.Quit();return;
+                    }
                     if(comp.HasForm){
                         comp.CheckBodyArt(Check);
                         Check(comp.FormRace==DefDatabase<ThingDef>.GetNamed("Bear_Grizzly") && comp.Read().Scores[0]==19,"Bear restored on reload");
@@ -517,7 +534,7 @@ public sealed partial class GameProbe : GameComponent
                 }
                 if(frames==260){((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
                     c.ProbeRestoration(Check);c.ProbeLimbs(Check);c.ProbeReturns(Check);c.ProbeAutoSpells(Check);c.ProbePrayers(Check);subject.drafter.Drafted=false;c.ProbeNecro(Check);c.ProbeServant(Check);c.ProbeFamiliar(Check);c.ProbeFey(Check);c.ProbeGround(Check);c.ProbeSaves(Check);c.ProbeApproach(Check);
-                    c.ProbeResistance(Check);c.ProbePact(Check);c.ProbeTalents(Check);c.ProbeAutomation(Check);c.ProbePassives(Check);c.ProbeMeta(Check);c.ProbeFormCombat(Check);c.ProbeTransformationSpells(Check);c.ProbeForms(Check);c.ProbeMartialMagic(Check);c.ProbeTravel(Check);Messages.Clear();c.PreviewCircle();}
+                    c.ProbeResistance(Check);c.ProbePact(Check);c.ProbeTalents(Check);c.ProbeAutomation(Check);c.ProbePassives(Check);c.ProbeMeta(Check);c.ProbeWords(Check);c.ProbeBonds(Check);c.ProbeFormCombat(Check);c.ProbeTransformationSpells(Check);c.ProbeForms(Check);c.ProbeMartialMagic(Check);c.ProbeTravel(Check);Messages.Clear();c.PreviewCircle();}
                 if(frames==260 || frames==261)c.PreviewSeal();
                 if(frames==261)Shot("CirclePlacement");
                 if(frames==262)Shot("TeleportationCircle");

@@ -29,6 +29,7 @@ public sealed partial class ReposeComp : ThingComp
     }
     public override string CompInspectStringExtra(){
         int now=GenTicks.TicksGame;
+        if(Bound && Servant.Sustained)return $"Animate Dead · {Servant.BondLabel} · {Servant.LabelShort}";
         if(Bound)return $"Animate Dead · {(until-now)/2500f:0.#} h left · {Servant.LabelShort}";
         if(end==0)return null;
         int age=Math.Max(0,now-((Corpse)parent).timeOfDeath-Elapsed(now));

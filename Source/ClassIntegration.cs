@@ -37,6 +37,8 @@ public sealed partial class OriginComp
     void ExposeClass()
     {
         ExposeDefeat();
+        if(Scribe.mode!=LoadSaveMode.Saving || sustainedSpells?.Count>0)
+            Scribe_Collections.Look(ref sustainedSpells,"rrSustainedSpells",LookMode.Value);
         ExposeDivine();
         ExposeGrave();
         ExposeServant();
@@ -120,6 +122,7 @@ public sealed partial class OriginComp
         elapsed%=250;
         if(!Active) return;
 
+        if(spells?.bonds?.Count>0)EndBond(null);
         CheckRest();
         TickHeroes();
         if(!CanAdvance || Capped || Caster.Downed || Caster.InMentalState || !Caster.Awake()) return;

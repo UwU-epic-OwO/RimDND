@@ -11,6 +11,7 @@ public sealed class SpellState : IExposable
 {
     // Each entry is the absolute game tick at which one slot becomes eligible.
     internal readonly List<int>[] returns=new List<int>[10];
+    internal List<SummonBond> bonds;
     internal int Used(int rank)=>returns[rank]?.Count??0;
     internal void Spend(int rank,int due)=>(returns[rank]??=new()).Add(due);
     internal int arcaneDue,cunningDue;
@@ -33,6 +34,8 @@ public sealed class SpellState : IExposable
 
     public void ExposeData()
     {
+        if(Scribe.mode!=LoadSaveMode.Saving || bonds?.Count>0)
+            Scribe_Collections.Look(ref bonds,"rrSummonBonds",LookMode.Deep);
         Scribe_Values.Look(ref meta,"rrMeta");
         Scribe_Values.Look(ref metaPrice,"rrMetaPrice");
         Scribe_References.Look(ref twin,"rrMetaTwin");
@@ -114,7 +117,7 @@ public sealed partial class OriginComp
         return rank < 1 || rank > row.Length ? 0 : row[rank-1]-'0';
     }
     internal int SlotsLeft(int rank) => rank is <1 or >9 ? 0 :
-        Math.Max(0, Capacity(rank) - (spells?.Used(rank) ?? 0) - (spells?.rank == rank && !GiftReserved && !PactReserved && !Ritual(spells.cast,rank) ? 1 : 0));
+        Math.Max(0, Capacity(rank) - SharedUnavailable(rank) - (spells?.rank == rank && !GiftReserved && !PactReserved && !Ritual(spells.cast,rank) ? 1 : 0));
 
     public int MaxSlots => CountSlots(true);
     public int Slots => CountSlots(false);
@@ -133,6 +136,7 @@ public sealed partial class OriginComp
             for (int rank=1;rank<=SlotRows[CasterLevel].Length;rank++)
                 parts.Add($"R{rank} {SlotsLeft(rank)}/{Capacity(rank)}");
             PactSummary(parts);
+            if(spells?.bonds?.Count>0)parts.Add(spells.bonds.Count+" held");
             return string.Join(" · ",parts);
         }
     }

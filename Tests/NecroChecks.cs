@@ -46,8 +46,12 @@ public sealed partial class OriginComp
         }
         ward.Preserve(PowerTick-ReposeComp.Duration);
         if(ModsConfig.AnomalyActive)check(MutantUtility.CanResurrectAsShambler(body,true),"Deadlife after expiry");
+        ToggleBond("animate");
+        int spentBefore=spells.Used(3);
         check(BeginReturn("animate",3,body) && ReleaseSpell() && ward.Bound && SlotsLeft(3)==left-1,"Raise mobile servant");
         var minion=ward.Servant;
+        check(minion.Sustained && HeldSlots(3)==1 && spells.Used(3)==spentBefore,"Thrall holds a slot without a timer");
+        ToggleBond("animate");
         check(!minion.IsColonist && minion.IsPlayerControlled && minion.IsColonySubhuman && minion.needs.mood==null,"Non-colonist summon");
         check(!map.mapPawns.FreeColonists.Contains(minion) && !map.mapPawns.FreeColonistsSpawned.Contains(minion),"Excluded from census");
         minion.drafter.Drafted=true;
@@ -93,6 +97,7 @@ public sealed partial class OriginComp
         minion.TakeDamage(new DamageInfo(DamageDefOf.Cut,600,3f,-1,null,minion.health.hediffSet.GetBrain()));
         check(minion.Destroyed,"Lethal injury dissolves summoned pawn");
         check(!ward.Bound,"Death releases the corpse binding");
+        check(HeldSlots(3)==0 && spells.Used(3)==spentBefore+1 && spells.returns[3].Last()==PowerTick+SlotDay,"Thrall death starts one fresh cooldown");
         check(minion.Corpse==null,"No summoned corpse");
         check(memories.Count==count,"No death memory from summoned pawn");
         check(gun.Spawned && coat.Spawned && !coat.WornByCorpse,$"Drop clean gear · gun {gun.Spawned}, coat {coat.Spawned}, taint {coat.WornByCorpse}");

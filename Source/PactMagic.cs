@@ -29,12 +29,12 @@ public sealed partial class OriginComp
         return i>=0 && WarlockSpell(id) && (rank<=5 ? (id!="ray" || rank==PactTier) : Pages[i].rank==rank);
     }
     bool PactAvailable(string id,int rank)=>PactEligible(id,rank) &&
-        (rank<=5 ? PactUsed<PactCapacity : (spells?.arcanumDue[rank]??0)==0);
+        (rank<=5 ? PactUsed+HeldSlots(rank,true)<PactCapacity : (spells?.arcanumDue[rank]??0)==0);
     bool GiftReserved=>CastingSpell && spells.rank>0 && GiftCast(spells.cast,spells.rank,false)!=null;
     bool PactReserved=>spells!=null && !GiftReserved && PactAvailable(spells.cast,spells.rank);
     int PactLeft(int rank)
     {
-        int left=rank<=5 ? PactCapacity-PactUsed : (spells?.arcanumDue[rank]??0)==0?1:0;
+        int left=rank<=5 ? PactCapacity-PactUsed-HeldSlots(rank,true) : (spells?.arcanumDue[rank]??0)==0?1:0;
         if(PactReserved && (rank<=5?spells.rank<=5:spells.rank==rank))left--;
         return Math.Max(0,left);
     }

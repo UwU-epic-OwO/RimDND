@@ -37,7 +37,7 @@ public sealed partial class OriginComp
     string GiftCast(string id,int rank,bool spend)=>GiftCast(id,rank,spend,out _);
     string GiftCast(string id,int rank,bool spend,out int points){
         points=0;
-        if(rank<1 || !Active || string.IsNullOrEmpty(id) || Ritual(id,rank))return null;
+        if(rank<1 || !Active || string.IsNullOrEmpty(id) || Ritual(id,rank) || Sustain(id))return null;
         int i=SpellLists.Index(id);
         if(i<0)return null;
         if(id=="fey" && rank==3 && FeyGift(spend))return "Fey Reinforcements";
@@ -69,7 +69,7 @@ public sealed partial class OriginComp
             return "Natural Recovery";
         }
         if(PathIs(C.Sorcerer,6,"Aberrant") && id is "hold" or "tentacles" && From(C.Sorcerer) &&
-            rank==Pages[i].rank && Charges("sorcery",Sorcerer)>=rank && (spells?.Used(rank)??0)>=Capacity(rank)){
+            rank==Pages[i].rank && Charges("sorcery",Sorcerer)>=rank && SharedUnavailable(rank)>=Capacity(rank)){
             if(spend)SpendCharge("sorcery",Sorcerer,rank);
             points=rank;
             return rank+" sorcery points";

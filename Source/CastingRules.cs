@@ -8,7 +8,7 @@ public sealed partial class OriginComp
 {
     static bool NeedsVoice(string id)=>id!="steel";
     const float ComponentMinimum=.25f;
-    static bool NeedsHands(string id)=>id is not ("pwk" or "word" or "massWord" or "lifePrayer" or "misty" or "door" or "teleport" or "circle");
+    static bool NeedsHands(string id)=>id is not ("pwk" or "pws" or "pwh" or "word" or "massWord" or "lifePrayer" or "misty" or "door" or "teleport" or "circle");
     internal static bool OptionalRitual(string id)=>id is "repose" or "silence";
     internal static bool Ritual(string id,int rank)=>id is "unseen" or "familiar" || rank==0 && OptionalRitual(id);
     static bool ReusableFocus(string id)=>id is "holyAura" or "bless" or "earth";
@@ -66,6 +66,7 @@ public sealed partial class OriginComp
         (p.HostileTo(Caster) || p==OrderedTarget() && p.Faction==null && p.RaceProps.Animal);
     bool DivineCandidate(string id,Pawn p,bool automatic){
         if(!VisiblePawn(p))return false;
+        if(id is "pwh" or "pws")return !automatic && WordCandidate(id,p);
         if(FormSpell(id) || id=="pwk")return !automatic && FormCandidate(id,p);
         if(id=="earth")return !automatic && p==Caster && !HasEarth;
         if(id=="fey")return !automatic && p==Caster && !HasFey;
