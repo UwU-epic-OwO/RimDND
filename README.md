@@ -251,7 +251,7 @@ Each effect costs two sorcery points on release. Select one effect, or two from 
 - **Heightened** raises the save DC by 2, increasing to 4 at Sorcerer 17. It applies to spells with saving throws.
 - **Quickened** doubles casting speed, increasing to triple speed at Sorcerer 10. Reactions, ritual casts and world travel use their usual timing.
 
-See the [integration backlog](Design/Compatibility.md) for Combat Extended, Giddy-Up, Humanoid Alien Races and future classed raiders.
+The [development backlog](Design/Compatibility.md) prioritizes character building and magic. Later work covers monster and dragon mods, ancestries, the bestiary, adventures and optional integrations.
 
 ### Combat trays
 

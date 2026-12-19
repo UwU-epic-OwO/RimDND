@@ -1,6 +1,53 @@
-# Optional integrations
+# Development backlog
 
-These are backlog items. The current build adds no dependencies on these mods.
+## Current priority
+
+Finish character building and magic before starting the creature roadmap. Keep Core playable without optional content packs.
+
+- [ ] Review all 12 classes and 48 subclasses through level 20. Check that feat choices, training, expertise, multiclass progression and ability point spending produce the effects shown in the planner and character sheet.
+- [ ] Finish class and subclass powers alongside the spells they depend on. Review remaining temporary effects against the [class action notes](ClassActions.md).
+- [ ] Complete spell lists by class and school. Verify preparation, targeting, components, saving throws, concentration, reactions, metamagic, autocasting and resource recovery against the [ability design](Abilities.md).
+- [ ] Playtest the full path from a new character to a high-level multiclass caster. Include interrupted casts, save and reload, and clear feedback in both the spellbook and combat trays.
+
+## Later roadmap
+
+These are planned features. No external mod below is a required dependency. Keep ancestries, the bestiary and adventures independently configurable within RimRealms.
+
+### 1. Creature framework
+
+- [ ] Support profiles for Aberration, Beast, Celestial, Construct, Dragon, Elemental, Fey, Fiend, Giant, Humanoid, Monstrosity, Ooze, Plant and Undead. Preserve RimWorld biology and mechanical traits separately. Allow multiple tags where appropriate and safe defaults for unknown species.
+- [ ] Share attributes, anatomy, innate powers, resistances, immunities and AI across wild creatures, summons and transformations. Keep ownership, duration, equipment, eligibility and XP rewards specific to each context.
+- [ ] Apply profiles to Hold Person, Turn Undead, favored enemies, smites, protection spells, healing, resurrection, Wild Shape and Polymorph. Review vanilla wildlife, insects, mechanoids and Anomaly entities individually.
+- [ ] Record challenge rating, combat power, XP, habitats, encounter eligibility, taming, training and loot. Calibrate raid costs against actual combat performance. Prevent XP farming through summons and repeated transformations.
+
+### 2. Monster and dragon mod compatibility
+
+- [ ] Pilot [Mooloh’s DnD Menagerie](https://steamcommunity.com/sharedfiles/filedetails/?id=2751849453). Test golems, rust monsters and creatures with unusual anatomy or attacks. Let the original mod handle existing behavior and avoid duplicate damage, abilities, loot and raid spawns.
+- [ ] Survey dragon mods, starting with Dragon’s Descent, and other fantasy wildlife and monster packs. Record package IDs, supported game versions, dependencies, creature definitions and permissions before implementing adapters.
+- [ ] Test dragon life stages, wings and flight, breath attacks, elemental immunity, melee fallback, taming, mounts and raid value. Check native melee and ranged attacks with each pack alone and together with Menagerie. Distinguish a true dragon from a humanoid Dragonborn.
+- [ ] Register integrations by stable definitions when present. Test Core alone, each supported pack, mixed load orders and existing saves. Document tested combinations and known conflicts. Keep adapters independently authored. Check asset provenance and license notices before any redistribution.
+
+### 3. Ancestries and Biotech
+
+- [ ] Extend the existing ancestry genes. Use genes for heritable biology and extractable powers such as breath weapons. Keep learned skills and culture in backgrounds, and track blessings separately. Prototype inheritance, extraction and hybrid xenotypes before settling which powers transfer.
+- [ ] Evaluate [Joe’s DnD Xenotypes](https://steamcommunity.com/sharedfiles/filedetails/?id=3568994651) first and [Forgotten Realms](https://github.com/Outpost-21/Forgotten-Realms) when version-compatible. Map existing genes and abilities without duplicating them. Do not bundle third-party content in the adapters.
+- [ ] Resolve overlaps per ancestry. Default to supported external equivalents where present and fill gaps with RimRealms. Offer RimRealms preferred, external only, allow both and disabled modes. Preserve existing pawns when changing generation settings.
+
+### 4. Playable ancestries
+
+- [ ] Start with Dragonborn, Tiefling and Elf to exercise breath weapons, resistances, innate spells, trance and lineage choices. Keep attribute generation grounded in backgrounds.
+- [ ] Follow with Human, Dwarf, Halfling, Orc, Aasimar, Gnome and Goliath. Use distinct bodies where anatomy requires them.
+
+### 5. Original bestiary
+
+- [ ] Fill gaps left by supported mods. Candidates include regenerating trolls, disguised mimics, gelatinous cubes, owlbears, basilisks and liches with phylacteries.
+- [ ] Explore an in-game bestiary that reveals powers, resistances and weaknesses through encounters, research and corpse examination.
+
+### 6. Adventures
+
+- [ ] Build classed enemy encounters, factions, settlements, monster raids, quests, dungeons and dimensions on the shared systems. See [classed raiders](#classed-raiders) for hostile casting constraints.
+
+## Other optional integrations
 
 ## Combat Extended
 
