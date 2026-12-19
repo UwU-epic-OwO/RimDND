@@ -75,7 +75,7 @@ public sealed partial class OriginComp
         string unavailable=!SpellReady || CastingSpell?"Caster unavailable":null;
         if(PactLevel>=9){
             yield return new CombatAction{
-                Id="contactPatron",Name="Contact Patron",Kind=TrayKind.Spells,Icon=FeatureArt.Book,CanAuto=false,
+                Id="contactPatron",Name="Contact Patron",Kind=TrayKind.Spells,Icon=FeatureArt.Book,CanReserve=true,Policy=CombatPolicy,
                 Count=patronInsightEnd>PowerTick?Remaining(patronInsightEnd):$"{Charges("contactPatron",1)}/1",
                 Description="Raise spell save DC by 2 for 30 seconds. "+ChargeForecast("contactPatron"),
                 Disabled=unavailable??(Charges("contactPatron",1)==0?"Patron unavailable":null),
@@ -92,7 +92,7 @@ public sealed partial class OriginComp
         string key=hell?"hurlHell":"awakenMind";
         yield return new CombatAction{
             Id=key,Name=hell?"Hurl Through Hell":"Awakened Mind",Kind=TrayKind.Spells,Icon=hell?FeatureArt.Bolt:FeatureArt.Book,
-            CanAuto=false,Count=$"{Charges(key,1)}/1",
+            CanReserve=true,Policy=CombatPolicy,Count=$"{Charges(key,1)}/1",
             Description=(hell?"Deal 30 psychic damage and stun a visible enemy for 3 seconds.":
                 "Link to a visible enemy for 30 seconds and deal 10 psychic damage. Additional patron benefits apply as you level.")+
                 " Range 18. "+ChargeForecast(key),
@@ -100,16 +100,19 @@ public sealed partial class OriginComp
                 Charges(key,1)==0?"No uses remaining":null),
             Use=()=>Find.Targeter.BeginTargeting(new TargetingParameters{
                 canTargetPawns=true,canTargetBuildings=false,validator=t=>PatronTarget(t.Thing as Pawn)
-            },t=>{
-                if(!SpellReady || CastingSpell || Caster.WorkTagIsDisabled(WorkTags.Violent) || t.Thing is not Pawn p || !PatronTarget(p) || !SpendCharge(key,1))return;
-                if(hell)p.stances?.stunner.StunFor(180,Caster);
-                else{
-                    mindLink=p;
-                    hexEnd=PowerTick+1800;
-                    if(PactLevel>=14 && HasFey && fey.Spawned && fey.Map==Caster.Map)HealWounds(fey,20);
-                }
-                SpellHit(p,key,new DamageInfo(RadiantDamage,hell?30:PactLevel>=14 && HasFey && fey.Spawned && fey.Map==Caster.Map?24:10,.3f,-1,Caster));
-            })
+            },t=>StrikePatron(t.Thing as Pawn,hell))
         };
+    }
+    bool StrikePatron(Pawn p,bool hell){
+        string key=hell?"hurlHell":"awakenMind";
+        if(!SpellReady || CastingSpell || Caster.WorkTagIsDisabled(WorkTags.Violent) || !PatronTarget(p) || !SpendCharge(key,1))return false;
+        if(hell)p.stances?.stunner.StunFor(180,Caster);
+        else{
+            mindLink=p;
+            hexEnd=PowerTick+1800;
+            if(PactLevel>=14 && HasFey && fey.Spawned && fey.Map==Caster.Map)HealWounds(fey,20);
+        }
+        SpellHit(p,key,new DamageInfo(RadiantDamage,hell?30:PactLevel>=14 && HasFey && fey.Spawned && fey.Map==Caster.Map?24:10,.3f,-1,Caster));
+        return true;
     }
 }

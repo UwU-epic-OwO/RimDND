@@ -9,6 +9,7 @@ public sealed partial class OriginComp
 {
     internal int guidanceUntil;
     int silenceEnd, guideEnd, imagesEnd, images;
+    int spiritDC,bladeDC;
     int spiritsLeft, bladesLeft, weaponLeft;
     System.Collections.Generic.Dictionary<int,int> spiritSaves,bladeSaves;
     internal bool Silenced => silenceEnd > PowerTick;
@@ -19,6 +20,8 @@ public sealed partial class OriginComp
             Scribe_Collections.Look(ref spiritSaves,"rrSpiritSaves",LookMode.Value,LookMode.Value);
         if(Scribe.mode!=LoadSaveMode.Saving || bladeSaves!=null)
             Scribe_Collections.Look(ref bladeSaves,"rrBladeSaves",LookMode.Value,LookMode.Value);
+        Scribe_Values.Look(ref spiritDC,"rrSpiritDC");
+        Scribe_Values.Look(ref bladeDC,"rrBladeDC");
         Scribe_Values.Look(ref guidanceUntil,"rdGuidance");
         Scribe_Values.Look(ref silenceEnd,"rdSilenceEnd");
         Scribe_Values.Look(ref guideEnd,"rdGuideEnd");
@@ -89,7 +92,7 @@ public sealed partial class OriginComp
             remaining=Math.Max(0,remaining-delta);
             if((before+59)/60==(remaining+59)/60)return;
             foreach(var p in PrayerEnemies(Caster,range)){
-                bool saved=!single && (type==DamageDefOf.Cut?AreaSaved("blade",p,ref bladeSaves):AreaSaved("spirits",p,ref spiritSaves));
+                bool saved=!single && (type==DamageDefOf.Cut?AreaSaved("blade",p,ref bladeSaves,bladeDC):AreaSaved("spirits",p,ref spiritSaves,spiritDC));
                 PrayerHit(p,single?"weapon":type==DamageDefOf.Cut?"blade":"spirits",type,saved?amount/2:amount);
                 if(single)break;
             }
@@ -116,8 +119,8 @@ public sealed partial class OriginComp
                 return GenPlace.TryPlaceThing(meals,Caster.Position,Caster.Map,ThingPlaceMode.Near);
             case "mirror": images=PathIs(PathClass.Wizard,14,"Illusion")?5:3; imagesEnd=PowerTick+(PathIs(PathClass.Wizard,3,"Illusion")?2400:1200); return true;
             case "hold": StartHold(p);return true;
-            case "spirits": spiritSaves=null;spiritsLeft=600; return true;
-            case "blade": bladeSaves=null;bladesLeft=600; return true;
+            case "spirits": spiritDC=SpellDC(id);spiritSaves=null;spiritsLeft=600; return true;
+            case "blade": bladeDC=SpellDC(id);bladeSaves=null;bladesLeft=600; return true;
             case "weapon": weaponLeft=600; return true;
             case "lifePrayer":
                 foreach(var ally in Caster.Map.mapPawns.AllPawnsSpawned

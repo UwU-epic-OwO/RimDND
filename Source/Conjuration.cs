@@ -153,6 +153,7 @@ public sealed partial class OriginComp
         s.party=party?.ToList();
         s.target=passenger;s.passengerLanding=landing;
         s.cast=id;s.rank=rank;s.destination=cell;s.origin=Caster.Position;
+        PlanMeta(id,rank);
         int ticks=Warmup(id,rank);
         s.release=PowerTick+ticks;
         Caster.stances.SetStance(new SpellWarmup(ticks,Caster){focusTarg=cell});

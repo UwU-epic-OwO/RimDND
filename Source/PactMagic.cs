@@ -79,7 +79,7 @@ public sealed partial class OriginComp
     }
 
     CombatAction CunningAction()=>new(){
-        Id="magicalCunning",Name="Magical Cunning",Kind=TrayKind.Spells,Icon=FeatureArt.Recovery,CanAuto=false,
+        Id="magicalCunning",Name="Magical Cunning",Kind=TrayKind.Spells,Icon=FeatureArt.Recovery,CanReserve=true,Policy="In combat at zero slots / a full recovery worth spent / any spent slot.",
         Count=spells?.cunningDue>0?"0/1":"1/1",Disabled=CunningProblem,
         Description=$"Recover up to {CunningLimit} spent Pact slots once every 24 colony hours. Mystic Arcanum is unaffected.",
         Use=UseCunning

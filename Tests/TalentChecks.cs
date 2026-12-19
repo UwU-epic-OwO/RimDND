@@ -6,7 +6,8 @@ namespace RimDND;
 public sealed partial class OriginComp
 {
     internal Action PreviewSorcerer(){
-        var state=(build,spells,usedCharges,toLearn,unprepared);
+        var state=(build,spells,usedCharges,toLearn,unprepared,nextMeta,alwaysMeta);
+        nextMeta=alwaysMeta=null;
         spells=new SpellState();
         usedCharges=null;
         toLearn=unprepared=null;
@@ -17,10 +18,10 @@ public sealed partial class OriginComp
                 n==4?"War Caster":n==8?"Lucky":""))throw new Exception("Showcase rank "+n);
         }
         Invalidate();
-        return ()=>{(build,spells,usedCharges,toLearn,unprepared)=state;Invalidate();};
+        return ()=>{(build,spells,usedCharges,toLearn,unprepared,nextMeta,alwaysMeta)=state;Invalidate();};
     }
     internal void ProbeTalents(Action<bool,string> check){
-        var state=(build,spells,usedCharges,invoke,arcaneWard,innateEnd,quickEnd,heightEnd,tranceEnd);
+        var state=(build,spells,usedCharges,invoke,arcaneWard,innateEnd,tranceEnd,nextMeta,alwaysMeta);
         void Setup(C c,string sub,int max){
             build=new Progression{XP=355000};
             spells=new SpellState();
@@ -52,13 +53,20 @@ public sealed partial class OriginComp
             PaySlot(3);
             Use("font");
             check(spells.Used(3)==0 && Charges("sorcery",20)==16,"Font recovers a spent slot");
-            Use("innate");Use("quick");Use("height");
-            check(Charges("sorcery",20)==16 && TalentWarmup("bolt",60)==20 && CastingDCBonus==6,"Metamagic, Incarnate and Apotheosis");
+            Use("innate");
+            nextMeta=alwaysMeta=null;
+            SetMeta("hold",Meta.Quickened,2);
+            SetMeta("hold",Meta.Heightened,2);
+            PlanMeta("hold",2);
+            spells.cast="hold";
+            releasingMeta=(Meta)spells.meta;
+            check(Charges("sorcery",20)==16 && TalentWarmup("hold",60)==20 && CastingDCBonus==6 && spells.metaPrice==0,"Metamagic, Incarnate and Apotheosis");
+            releasingMeta=0;CancelCast();
             ReturnCharges(PowerTick+15000,true);
             check(Charges("sorcery",20)==20 && Charges("innate",2)==1,"Short and long resources recover independently");
         }
         finally{
-            (build,spells,usedCharges,invoke,arcaneWard,innateEnd,quickEnd,heightEnd,tranceEnd)=state;
+            (build,spells,usedCharges,invoke,arcaneWard,innateEnd,tranceEnd,nextMeta,alwaysMeta)=state;
         }
     }
 }

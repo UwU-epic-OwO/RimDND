@@ -180,6 +180,28 @@ The book groups spells under **All**, **Support**, **Combat** and **Death**. Eac
 
 ## Combat trays
 
+### Passives and combat orders
+
+In **Martial**, click a passive to switch it on or off. Free effects such as Sneak Attack, Frenzy, Assassinate, Battle Magic, Beguiling Magic, Eldritch Strike, Share Spells and Radiant Strikes start on. Reckless Attack starts off because the extra 35% melee damage comes with 20% more incoming attack damage. The passive switches are independent of the Auto pause.
+
+Radiant Strikes adds an 8-damage radiant hit after a damaging melee weapon attack. Paladin’s Smite spends a rank 1 slot for another 18 radiant damage. Its automation can wait for at least three, two or one available slot. Sneak Attack works with ranged and melee hits against a distracted or unsuspecting foe once every six seconds.
+
+For Trance of Order, an automatic caster checks the required roll **before** rolling. Trance raises rolls below 10 to 10. Cautious triggers if a natural roll of 8–10 is needed, Balanced covers 5–10 and Eager covers 2–10. An already certain success or a required roll of 11 or higher leaves the charge intact. Reserving the last use keeps this single-use ability manual.
+
+### Metamagic
+
+[Right-click a spell in the Spells tray](Screenshots/Metamagic.png) from Sorcerer level 2. Pick **Next cast** for a manual order or **Always** for both manual and automatic casts of that spell. You can cast from the panel. To change automatic targeting, use its **Auto** button. Unavailable effects are skipped. Canceling a cast keeps the points and the one-shot request.
+
+Each effect costs two sorcery points on release. Select one effect, or two from Sorcerer level 7. When short of points, the caster tries Twinned, Heightened and Quickened in that order. At level 20, Innate Sorcery waives the cost.
+
+- **Twinned** adds the nearest eligible hostile to the first target, within the caster’s range and line of sight. Hold Person, Ray of Enfeeblement, Blight, Sacred Flame, Guiding Bolt and Inflict Wounds qualify. Both Hold Person targets share concentration and roll separate saves and retries. If the second target becomes invalid, only the first is affected and Twinned costs nothing.
+- **Heightened** raises the save DC by 2, increasing to 4 at Sorcerer 17. It applies to spells with saving throws.
+- **Quickened** doubles casting speed, increasing to triple speed at Sorcerer 10. Reactions, ritual casts and world travel use their usual timing.
+
+See the [integration backlog](Design/Compatibility.md) for Combat Extended, Giddy-Up, Humanoid Alien Races and future classed raiders.
+
+### Combat trays
+
 Select a classed colonist and open **Martial**, **Spells** or **Reactions** beside the draft command. Only available categories appear. **Details** expands the compact controls into a decorated panel with descriptions. Neither view pauses combat. With multiple pawns selected, click the name to switch the acting pawn.
 
 - Left-click an ability to use it. Right-click to choose Off, Cautious, Balanced or Eager. Each menu explains the trigger. **Reserve last** protects the last charge or eligible slot from automatic use.

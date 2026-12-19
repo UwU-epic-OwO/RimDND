@@ -41,6 +41,7 @@ public sealed partial class OriginComp
         if(CastProblem("hand",0)!=null || HandCount(item)==0 || !HandLanding(item).IsValid)return false;
         var s=Ledger;
         s.cast="hand";s.rank=0;s.handItem=item;s.destination=item.Position;s.origin=Caster.Position;
+        PlanMeta("hand",0);
         int ticks=Warmup("hand",0);
         s.release=PowerTick+ticks;
         Caster.stances.SetStance(new SpellWarmup(ticks,Caster){focusTarg=item});

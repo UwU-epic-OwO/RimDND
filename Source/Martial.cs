@@ -49,7 +49,7 @@ public static partial class ClassCatalog
         Add(Barbarian, 1, "Unarmored Defense", "Soften incoming hits in any outfit.", "IncomingDamageFactor", -6);
         Add(Barbarian, 1, "Weapon Mastery", "Put more weight behind each melee hit.", "MeleeDamageFactor", 8);
         Add(Barbarian, 2, "Danger Sense", "Spring fewer traps and recover sooner from stagger.", "PawnTrapSpringChance", -20, "StaggerDurationFactor", -10);
-        MartialFeature(Barbarian, 2, "Reckless Attack", "For 3 seconds, deal 35% more melee damage and take 20% more attack damage.");
+        MartialFeature(Barbarian, 2, "Reckless Attack", "While enabled, deal 35% more melee damage and take 20% more attack damage.");
         Add(Barbarian, 3, "Primal Knowledge", "Mine faster and forage more food on the road.", "MiningSpeed", 20, "ForagedNutritionPerDay", 25);
         Add(Barbarian, 5, "Fast Movement", "Cross open ground faster.", "MoveSpeed", 12);
         Add(Barbarian, 7, "Feral Instinct", "Shake off impacts sooner.", "StaggerDurationFactor", -20);
@@ -131,7 +131,7 @@ public static partial class ClassCatalog
         Add(Rogue, 1, "Expertise", "Work faster at benches and hack systems sooner.", "GeneralLaborSpeed", 12, "HackingSpeed", 20);
         Add(Rogue, 1, "Thieves' Cant", "Make a stronger impression in conversation.", "SocialImpact", 12);
         Add(Rogue, 1, "Weapon Mastery", "Ready the next swing or aimed shot sooner.", "MeleeCooldownFactor", -5, "AimingDelayFactor", -5);
-        MartialFeature(Rogue, 1, "Sneak Attack", "Every 6 seconds, add 3 plus half your Rogue rank rounded up to a melee hit against a foe who has not attacked in 5 seconds or last attacked an ally.");
+        MartialFeature(Rogue, 1, "Sneak Attack", "Every 6 seconds, add 3 plus half your Rogue rank rounded up to a melee or ranged weapon hit against a foe who has not attacked in 5 seconds or last attacked an ally.");
         Add(Rogue, 3, "Steady Aim", "Spend less time lining up shots.", "AimingDelayFactor", -12);
         Add(Rogue, 5, "Cunning Strike", "Strike harder in close combat.", "MeleeDamageFactor", 15);
         Add(Rogue, 5, "Uncanny Dodge", "Take less damage from incoming hits.", "IncomingDamageFactor", -10);
@@ -217,7 +217,7 @@ public static partial class ClassCatalog
         TypedSub(Paladin, "", 6, "Aura of Protection", "While awake and ready, you and allies within 6 cells gain your Charisma modifier on saves (at least +1) and take 10% less attack damage. Only the strongest copy applies.");
         Add(Paladin, 9, "Abjure Foes", "Regain balance sooner and hit harder.", "StaggerDurationFactor", -20, "MeleeDamageFactor", 10);
         TypedSub(Paladin, "", 10, "Aura of Courage", "You and allies in your aura gain 15% pain shock tolerance.");
-        Add(Paladin, 11, "Radiant Strikes", "Add force to every melee strike.", "MeleeDamageFactor", 22);
+        MartialFeature(Paladin, 11, "Radiant Strikes", "While enabled, deal 8 extra radiant damage on damaging melee weapon hits without spending a spell slot.");
         Add(Paladin, 14, "Restoring Touch", "Improve tend quality and perform operations faster.", "MedicalTendQuality", 18, "MedicalOperationSpeed", 25);
         TypedSub(Paladin, "", 18, "Aura Expansion", "Extend the reach of your passive auras from 6 to 12 cells.");
 

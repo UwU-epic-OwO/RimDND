@@ -64,6 +64,7 @@ public sealed partial class OriginComp
         }
         check(false,"Find clear range for rifle test");
     }
+    internal string WeaveStatus=>$"Rifle: {Caster.CurJobDef} / {Caster.stances.curStance.GetType().Name} · {AutoHint(new CombatAction{Id="bolt"})} · {OrderedTarget()?.LabelShort} · {spells.cast} · {Caster.Drafted}";
     internal bool Woven=>CastingSpell && spells.weaving;
     internal bool Released=>spells?.boltReady>0;
     internal bool RifleBurst=>Caster.equipment?.PrimaryEq?.PrimaryVerb?.Bursting==true;

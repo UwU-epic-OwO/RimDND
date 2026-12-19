@@ -18,13 +18,29 @@ public sealed partial class OriginComp
     bool AutoTarget(Pawn target) => ValidSpellTarget(target) && !target.Downed &&
         (target.HostileTo(Caster) || target == OrderedTarget() && target.Faction == null && target.RaceProps.Animal);
 
+    int nextThreatCheck;
+    Pawn nearbyAttacker;
     Pawn EngagedTarget()
     {
         if (OrderedTarget() is Pawn order) return AutoTarget(order) ? order : null;
         if (Caster.LastAttackTargetTick > 0 && PowerTick-Caster.LastAttackTargetTick <= 300 &&
             Caster.LastAttackedTarget.Thing is Pawn recent && AutoTarget(recent)) return recent;
         var enemy = Caster.mindState?.enemyTarget as Pawn;
-        return AutoTarget(enemy) ? enemy : null;
+        if(AutoTarget(enemy))return enemy;
+        // Idle defenders may have no weapon target. Only assist against an actual attacker.
+        if(!Caster.Drafted || !Caster.Spawned)return null;
+        if(PowerTick>=nextThreatCheck){
+            nextThreatCheck=PowerTick+30;
+            nearbyAttacker=null;
+            int best=int.MaxValue;
+            foreach(var p in Caster.Map.mapPawns.AllPawnsSpawned){
+                if(p==Caster || p.Faction==Caster.Faction || !FightingUs(p))continue;
+                int distance=Caster.Position.DistanceToSquared(p.Position);
+                if(distance>=best || !AutoTarget(p))continue;
+                nearbyAttacker=p;best=distance;
+            }
+        }
+        return AutoTarget(nearbyAttacker) && FightingUs(nearbyAttacker)?nearbyAttacker:null;
     }
 
     // Direct projectiles have no blast radius. Check nearby bystanders for secondary fire.
@@ -50,7 +66,8 @@ public sealed partial class OriginComp
 
     internal string AutoHint(CombatAction action)
     {
-        if(action.Id!="bolt" && !action.Id.StartsWith("ray",StringComparison.Ordinal))return null;
+        bool offense=AutoOffense(action.Id);
+        if(!offense && action.Id!="bolt" && !action.Id.StartsWith("ray",StringComparison.Ordinal))return null;
         if(Mode(action.Id)==AutoMode.Off)return null;
         if(AutoPaused)return "Auto paused";
         if(!Caster.Drafted)return "Waiting for draft";
@@ -59,6 +76,12 @@ public sealed partial class OriginComp
         var target=EngagedTarget();
         if(target==null)return "Waiting for a visible target or attack order";
         if(!Caster.Position.InHorDistOf(target.Position,8f*(int)Mode(action.Id)))return "Target beyond Auto range";
+        if(offense){
+            if(action.CanReserve && Reserve(action.Id) && CastSlots(action.Id,action.Rank)<=1)return "Holding the last slot";
+            if(action.Id=="hold" && !FocusFree)return "Keeping current concentration";
+            if(!DivineTarget(action.Id,target,true))return "Waiting for an eligible target in spell range";
+            return CastProblem(action.Id,action.Rank,automatic:true)??"Tracking "+target.LabelShortCap;
+        }
         if(action.CanReserve && Reserve(action.Id) && CastSlots("ray",action.Id=="ray"?2:int.Parse(action.Id.Substring(3)))<=1)
             return "Holding the last slot";
         if(!SafeShot(target,action.Id!="bolt"))return "Unsafe line or impact area";
@@ -104,7 +127,7 @@ public sealed partial class OriginComp
         int danger = enemy.Position.InHorDistOf(Caster.Position,8f) ? 1 :
             enemy.Position.InHorDistOf(Caster.Position,16f) ? 2 : 3;
         if (Auto("armor",danger,CastSlots("armor",1)<=1) && BeginSpell("armor",1,null,true)) return;
-        if (AvailablePage(4) && Auto("haste",danger,CastSlots("haste",3)<=1) && BeginSpell("haste",3,null,true)) return;
+        if (FocusFree && AvailablePage(4) && Auto("haste",danger,CastSlots("haste",3)<=1) && BeginSpell("haste",3,null,true)) return;
         if (Caster.WorkTagIsDisabled(WorkTags.Violent)) return;
         if (AvailablePage(3))
             foreach (int rank in RayRanks)
@@ -142,7 +165,7 @@ public sealed partial class OriginComp
         foreach(var entry in DivineActions())yield return entry;
         if(held!=null)yield return new CombatAction{
             Id="endHold",Name="End Hold Person",Kind=TrayKind.Spells,Icon=151,CanAuto=false,
-            Count=held.LabelShort+" · "+Remaining(holdEnd),Description="Release your concentration and let the creature move again.",Use=EndConcentration
+            Count=held.LabelShort+(twinHeld==null?"":" + "+twinHeld.LabelShort)+" · "+Remaining(holdEnd),Description="Release your concentration and let the creature move again.",Use=EndConcentration
         };
 
         if(focusField!=null){

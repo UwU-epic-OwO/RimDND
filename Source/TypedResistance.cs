@@ -45,7 +45,8 @@ internal sealed class TypedResistance : IDisposable
         =>new(victim,source,wound,id);
     public void Dispose()=>current=previous;
 
-    internal static bool TaggedImpact(Thing target,DamageInfo hit)=>current!=null && !current.consumed &&
+    internal static bool TaggedImpact(Thing target,DamageInfo hit)=>IsSpellImpact(target,hit) && !current.consumed;
+    internal static bool IsSpellImpact(Thing target,DamageInfo hit)=>current!=null &&
         current.victim==target && current.source==hit.Instigator && current.wound==hit.Def;
 
     internal static D Classify(Thing target,DamageInfo hit)
@@ -58,7 +59,7 @@ internal sealed class TypedResistance : IDisposable
                 "pactPsychic"=>D.Psychic,
                 "steel" or "weapon"=>D.Force,
                 "bolt" or "ray"=>D.Fire,
-                "sacred" or "spirits" or "sun" or "guiding" or "smite" or "flare"=>D.Radiant,
+                "sacred" or "spirits" or "sun" or "guiding" or "smite" or "radiantStrike" or "flare"=>D.Radiant,
                 "strike"=>D.Fire|D.Radiant,
                 _=>Family(hit.Def)
             });

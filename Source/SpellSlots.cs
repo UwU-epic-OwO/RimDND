@@ -24,7 +24,8 @@ public sealed class SpellState : IExposable
     internal Thing handItem;
     internal List<Pawn> party;
     internal IntVec3 origin, destination=IntVec3.Invalid;
-    internal Pawn target;
+    internal Pawn target,twin;
+    internal int meta,metaPrice;
     internal IntVec3 passengerLanding=IntVec3.Invalid;
     internal Corpse body;
     internal int remedy=-1;
@@ -32,6 +33,9 @@ public sealed class SpellState : IExposable
 
     public void ExposeData()
     {
+        Scribe_Values.Look(ref meta,"rrMeta");
+        Scribe_Values.Look(ref metaPrice,"rrMetaPrice");
+        Scribe_References.Look(ref twin,"rrMetaTwin");
         if(Scribe.mode!=LoadSaveMode.Saving || pactDue?.Count>0)
             Scribe_Collections.Look(ref pactDue,"rrPactDue",LookMode.Value);
         for(int rank=6;rank<=9;rank++)Scribe_Values.Look(ref arcanumDue[rank],"rrArcanumDue"+rank);

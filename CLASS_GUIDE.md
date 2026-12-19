@@ -62,6 +62,8 @@ Each ability improvement lets you take two points or choose one feat. Spend poin
 
 ## Spellcasting
 
+[Passive switches and combat orders](README.md#passives-and-combat-orders) · [Per-spell Metamagic](README.md#metamagic)
+
 Wizard 1 can call one persistent **Unseen Servant** to fight fires, handle basic tasks, haul and clean. Right-click Gentle Repose or Silence to cast as a ritual. See [casting and rituals](README.md#casting-and-rituals) for component costs, target restrictions and walking into range.
 
 Clerics start with three cantrips and five rank 1 spells. Learn higher prayers every odd Cleric level through 17, including a domain prayer, Gentle Repose and poison protection at 3, Greater Restoration at 9 and four tiers of resurrection starting at 5. See [Cleric magic](README.md#cleric-magic) for the full progression, ranges and healing rules.
@@ -171,7 +173,7 @@ When loading an older save, duplicate training changes to an available proficien
 | Rank | Features and effects |
 |---:|---|
 | 1 | **Rage** (active). While raging, you deal 30% more melee damage and halve bludgeoning, piercing and slashing damage.<br>Duration   ·   30 seconds   ·   Ends concentration and blocks spells. Activate again to end early. Fighting can extend Rage up to 60s.<br>**Unarmored Defense** · Soften incoming hits in any outfit. Incoming Damage Factor -6%<br>**Weapon Mastery** · Put more weight behind each melee hit. Melee Damage Factor +8% |
-| 2 | **Danger Sense** · Spring fewer traps and recover sooner from stagger. Pawn Trap Spring Chance -20%, Stagger Duration Factor -10%<br>**Reckless Attack** · For 3 seconds, deal 35% more melee damage and take 20% more attack damage. |
+| 2 | **Danger Sense** · Spring fewer traps and recover sooner from stagger. Pawn Trap Spring Chance -20%, Stagger Duration Factor -10%<br>**Reckless Attack** · While enabled, deal 35% more melee damage and take 20% more attack damage. |
 | 3 | **Choose a subclass** · Berserker, Wild Heart, World Tree, Zealot<br>**Primal Knowledge** · Mine faster and forage more food on the road. Mining Speed +20%, Foraged Nutrition Per Day +25% |
 | 4 | [Feat or two ability points](#feats-and-epic-boons) |
 | 5 | **Extra Attack** · cooldowns ÷2<br>**Fast Movement** · Cross open ground faster. Move Speed +12% |
@@ -266,7 +268,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | **Beguiling Magic** · After Hold Person or Mirror Image, attempt to daze one visible hostile humanlike for 2 seconds. Wisdom negates.<br>**Mantle of Inspiration** · Spend 1 Inspiration to speed nearby classed colonists by 40% for 6 seconds. |
+| 3 | **Beguiling Magic** · While enabled, Hold Person and Mirror Image let you daze one engaged humanlike for 2 seconds. Wisdom negates.<br>**Mantle of Inspiration** · Spend 1 Inspiration to speed nearby classed colonists by 40% for 6 seconds. |
 | 6 | **Mantle of Majesty** · Command a hostile humanlike to halt for 2 seconds every 6 seconds for 20 seconds. Wisdom negates. |
 | 14 | **Unbreakable Majesty** · Reduce damage and lower the break threshold. Incoming Damage Factor -15%, Mental Break Threshold -20% |
 
@@ -284,7 +286,7 @@ When loading an older save, duplicate training changes to an available proficien
 |---:|---|
 | 3 | Inspiration lasts 15 seconds longer.<br>**Martial Training** · Increase melee damage and shorten aim time. Melee Damage Factor +12%, Aiming Delay Factor -10% |
 | 6 | **Extra Attack** · cooldowns ÷2 |
-| 14 | **Battle Magic** · Make one extra melee attack within 6 seconds of casting a spell. |
+| 14 | **Battle Magic** · While enabled, make one extra melee attack against an engaged foe within 6 seconds of casting a ranked spell. |
 
 ## Cleric
 
@@ -555,7 +557,7 @@ When loading an older save, duplicate training changes to an available proficien
 | 8 | [Feat or two ability points](#feats-and-epic-boons) |
 | 9 | **Abjure Foes** · Regain balance sooner and hit harder. Stagger Duration Factor -20%, Melee Damage Factor +10% |
 | 10 | **Aura of Courage** · You and allies in your aura gain 15% pain shock tolerance. |
-| 11 | **Radiant Strikes** · Add force to every melee strike. Melee Damage Factor +22% |
+| 11 | **Radiant Strikes** · While enabled, deal 8 extra radiant damage on damaging melee weapon hits without spending a spell slot. |
 | 12 | [Feat or two ability points](#feats-and-epic-boons) |
 | 13 | No new base feature. Check your subclass below. |
 | 14 | **Restoring Touch** · Improve tend quality and perform operations faster. Medical Tend Quality +18%, Medical Operation Speed +25% |
@@ -672,7 +674,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 1 | **Expertise** · Double one known proficiency that lacks expertise, if available.<br>**Thieves' Cant** · Make a stronger impression in conversation. Social Impact +12%<br>**Weapon Mastery** · Ready the next swing or aimed shot sooner. Melee Cooldown Factor -5%, Aiming Delay Factor -5%<br>**Sneak Attack** · Every 6 seconds, add 3 plus half your Rogue rank rounded up to a melee hit against a foe who has not attacked in 5 seconds or last attacked an ally. |
+| 1 | **Expertise** · Double one known proficiency that lacks expertise, if available.<br>**Thieves' Cant** · Make a stronger impression in conversation. Social Impact +12%<br>**Weapon Mastery** · Ready the next swing or aimed shot sooner. Melee Cooldown Factor -5%, Aiming Delay Factor -5%<br>**Sneak Attack** · Every 6 seconds, add 3 plus half your Rogue rank rounded up to a melee or ranged weapon hit against a foe who has not attacked in 5 seconds or last attacked an ally. |
 | 2 | **Cunning Action** (active). Dash to move 50% faster and take 25% less ranged damage. Evasive Retreat instead grants 25% movement speed and 30% protection from all attacks.<br>Duration   ·   6–15 seconds   ·   Recharges in 6 hours. |
 | 3 | **Choose a subclass** · Thief, Assassin, Arcane Trickster, Soulknife<br>**Steady Aim** · Spend less time lining up shots. Aiming Delay Factor -12% |
 | 4 | [Feat or two ability points](#feats-and-epic-boons) |
@@ -737,12 +739,12 @@ When loading an older save, duplicate training changes to an available proficien
 | Rank | Features and effects |
 |---:|---|
 | 1 | [Fire Bolt, Mage Armor and Shield](#spellcasting)<br>**Innate Sorcery** · For 30 seconds, raise spell save DCs by 2 and fire projectile damage by 4. Two uses per day. |
-| 2 | **Font of Magic** · Gain one sorcery point per Sorcerer level. Spend rank + 1 points to recover the highest affordable spent slot up to rank 5.<br>**Metamagic** · Spend two sorcery points to double casting speed or add 2 to spell save DCs for 12 seconds. |
+| 2 | **Font of Magic** · Gain one sorcery point per Sorcerer level. Spend rank + 1 points to recover the highest affordable spent slot up to rank 5.<br>**Metamagic** · Right-click a spell to quicken it, raise its save DC or target a second foe. Each modifier costs 2 sorcery points on release. |
 | 3 | **Choose a subclass** · Aberrant, Clockwork, Draconic, Wild Magic<br>[Scorching Ray](#spellcasting) |
 | 4 | [Feat or two ability points](#feats-and-epic-boons) |
 | 5 | [Haste](#spellcasting)<br>**Sorcerous Restoration** · Each used sorcery point now returns after six hours. |
 | 6 | No new base feature. Check your subclass below. |
-| 7 | **Sorcery Incarnate** · Quickened Spell and Heightened Spell can run together. |
+| 7 | **Sorcery Incarnate** · Combine two different Metamagic options on one spell. |
 | 8 | [Feat or two ability points](#feats-and-epic-boons) |
 | 9 | No new base feature. Check your subclass below. |
 | 10 | **Quickened Mastery** · Quickened Spell now triples casting speed. |

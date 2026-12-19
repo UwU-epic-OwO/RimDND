@@ -81,7 +81,7 @@ public sealed partial class OriginComp
     CombatAction OathAction(){
         var power=OathPower(Oath);
         return new CombatAction{
-            Id="oathPower",Name=power.title,Kind=TrayKind.Martial,Icon=power.icon,CanAuto=false,
+            Id="oathPower",Name=power.title,Kind=TrayKind.Martial,Icon=power.icon,CanReserve=true,Policy=CombatPolicy,
             Description=power.text+" Lasts 60 seconds. "+ChargeForecast("oathPower"),
             Disabled=OathProblem(),Count=oathEnd>PowerTick?Remaining(oathEnd):Charges("oathPower",1)+"/1",
             Use=()=>{

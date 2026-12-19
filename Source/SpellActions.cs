@@ -42,7 +42,7 @@ public sealed partial class OriginComp
     internal void EndConcentration()
     {
         EndMark();
-        held=null;
+        held=twinHeld=null;
         ClearFocusField();
         if (spells == null || spells.hasteUntil == 0) return;
         spells.hasteUntil = 0;
@@ -62,7 +62,7 @@ public sealed partial class OriginComp
     {
         base.PostPostApplyDamage(dinfo,totalDamageDealt);
         if(totalDamageDealt>0 && dinfo.Instigator is Pawn attacker && attacker!=Caster &&
-           dinfo.Def.armorCategory?.defName is "Sharp" or "Blunt" && dinfo.Weapon!=null)
+           dinfo.Def.armorCategory?.defName is "Sharp" or "Blunt" && dinfo.Weapon!=null && !dinfo.Def.isExplosive && !TypedResistance.IsSpellImpact(Caster,dinfo))
             attacker.GetComp<OriginComp>()?.WeaponMagic(Caster,!dinfo.Def.isRanged &&
                 !dinfo.Weapon.IsRangedWeapon && attacker.Position.AdjacentTo8WayOrInside(Caster.Position));
         CheckMarkDamage(totalDamageDealt);
@@ -170,6 +170,7 @@ public sealed partial class OriginComp
         s.remedy=remedy;
         s.cast = id;
         s.rank = rank;
+        PlanMeta(id,rank,target,automatic);
         s.release = PowerTick+Warmup(id,rank);
         s.target = target;
         s.hostile = target != null && target.HostileTo(Caster);
@@ -190,6 +191,8 @@ public sealed partial class OriginComp
     {
         if (!CastingSpell) return;
         if(!released && Caster.Spawned)Cue(BattleCue.Release);
+        spells.meta=spells.metaPrice=0;
+        spells.twin=null;
         spells.cast = null;
         spells.target = null;
         spells.body = null;
@@ -203,7 +206,7 @@ public sealed partial class OriginComp
         if (Caster.stances?.curStance is SpellWarmup) Caster.stances.SetStance(new Stance_Mobile());
     }
 
-    bool ReleaseSpell()
+    bool ResolveSpell()
     {
         string id = spells.cast;
         int rank = spells.rank;

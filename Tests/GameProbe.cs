@@ -123,6 +123,11 @@ public sealed partial class GameProbe : GameComponent
                 if(reload)
                 {
                     Report(comp.Build.Pack()+" "+comp.PowerSummary);
+                    if(comp.Build.Rank(PathClass.Sorcerer)==20){
+                        Check(comp.Requested("hold",true)==Meta.Heightened && comp.Requested("hold",false)==Meta.Twinned,"Saved manual and always Metamagic");
+                        Check(comp.Mode("trance")==AutoMode.Balanced,"Saved Trance sensitivity");
+                        Report("Complete");UnityEngine.Application.Quit();return;
+                    }
                     if(comp.Wizard==13){
                         comp.ProbeTravelReload(Check);
                         return;
@@ -382,6 +387,20 @@ public sealed partial class GameProbe : GameComponent
                     c.ShowTray(TrayKind.Martial,true);
                 }
                 if(frames==158)Shot("SorcererPowers");
+                if(frames==159){
+                    var c=subject.GetComp<OriginComp>();
+                    c.SetMeta("hold",Meta.Twinned,2);
+                    c.SetMeta("hold",Meta.Heightened,1);
+                    c.ShowTray(TrayKind.Spells,true);
+                    Find.WindowStack.WindowOfType<CombatTray>().metamagic="hold";
+                }
+                if(frames==167)Shot("Metamagic");
+                if(frames==168){
+                    var c=subject.GetComp<OriginComp>();
+                    c.SetMode("trance",AutoMode.Balanced);
+                    GameDataSaveLoader.SaveGame("MetamagicCheck");
+                    c.SetMode("trance",AutoMode.Off);
+                }
                 if(frames==170){
                     Find.WindowStack.WindowOfType<CombatTray>()?.Close();
                     CharacterSheet.Open(subject,SheetPage.Features);
@@ -454,8 +473,8 @@ public sealed partial class GameProbe : GameComponent
                     Check(sound!=null && !sound.sustain && !sound.isUndefined && sound.subSounds.Count>0,"Core sound "+cue);
                 }
                 if(frames==260){((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
-                    c.ProbeRestoration(Check);c.ProbeLimbs(Check);c.ProbeReturns(Check);c.ProbePrayers(Check);subject.drafter.Drafted=false;c.ProbeNecro(Check);c.ProbeServant(Check);c.ProbeFamiliar(Check);c.ProbeFey(Check);c.ProbeGround(Check);c.ProbeSaves(Check);c.ProbeApproach(Check);
-                    c.ProbeResistance(Check);c.ProbePact(Check);c.ProbeTalents(Check);c.ProbeMartialMagic(Check);c.ProbeTravel(Check);Messages.Clear();c.PreviewCircle();}
+                    c.ProbeRestoration(Check);c.ProbeLimbs(Check);c.ProbeReturns(Check);c.ProbeAutoSpells(Check);c.ProbePrayers(Check);subject.drafter.Drafted=false;c.ProbeNecro(Check);c.ProbeServant(Check);c.ProbeFamiliar(Check);c.ProbeFey(Check);c.ProbeGround(Check);c.ProbeSaves(Check);c.ProbeApproach(Check);
+                    c.ProbeResistance(Check);c.ProbePact(Check);c.ProbeTalents(Check);c.ProbeAutomation(Check);c.ProbePassives(Check);c.ProbeMeta(Check);c.ProbeMartialMagic(Check);c.ProbeTravel(Check);Messages.Clear();c.PreviewCircle();}
                 if(frames==260 || frames==261)c.PreviewSeal();
                 if(frames==261)Shot("CirclePlacement");
                 if(frames==262)Shot("TeleportationCircle");
@@ -503,6 +522,7 @@ public sealed partial class GameProbe : GameComponent
                 if(frames>321 && endDemo==0){
                     gunFired|=c.RifleBurst;
                     woven|=c.Woven;
+                    if(frames%60==0 && !c.Released)Report(c.WeaveStatus);
                     if((gunFired && c.Released && woven) || GenTicks.TicksGame-startTick>550 || frames>1600){
                         Check(gunFired,"Live rifle burst");
                         Check(woven && c.Released,"Fire Bolt interleaves with live rifle recovery");

@@ -69,21 +69,7 @@ public sealed partial class OriginComp
 
     void ReactToHit(ref DamageInfo hit,ref bool absorbed)
     {
-        bool physical = hit.Def.armorCategory == DamageArmorCategoryDefOf.Sharp ||
-                        hit.Def.armorCategory?.defName == "Blunt";
         float amount = hit.Amount;
-        if (physical && hit.Instigator is Pawn source && source != Caster &&
-            source.GetComp<OriginComp>() is OriginComp attacker &&
-            attacker.build?.Subclass(C.Rogue) == "Assassin" && attacker.Ready && source.HostileTo(Caster))
-        {
-            if (attacker.openerReady <= PowerTick)
-            {
-                amount *= 1.4f;
-                attacker.Cue(BattleCue.Strike);
-                MoteMaker.ThrowText(source.DrawPos,source.Map,"Assassinate");
-            }
-            attacker.openerReady = PowerTick + 900;
-        }
         if (Active && Ready)
         {
             if (amount >= 20 && zealReady == 0 && !AutoPaused && Running(C.Barbarian) &&

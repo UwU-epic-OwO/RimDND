@@ -14,7 +14,8 @@ public sealed partial class OriginComp
 {
     internal void ProbeHeroes(Action<bool,string> check)
     {
-        var timers=(defenseReady,stepReady,shiftReady,recklessReady,indomitableUntil,reactionUntil,retreat);
+        var timers=(defenseReady,stepReady,shiftReady,indomitableUntil,reactionUntil,retreat);
+        var riders=(sneakReady,openerReady,sneakAttack,assassinate);
         var nature=(spells,natureReady,beguileUntil);
         var hunt=(markedPrey,markUntil,markReady,markHitReady,stunningUntil,stunningReady,held,focusField);
         Pawn prey=null;
@@ -24,7 +25,7 @@ public sealed partial class OriginComp
         var until = heroUntil;
         try
         {
-            defenseReady=stepReady=shiftReady=recklessReady=indomitableUntil=reactionUntil=0;
+            defenseReady=stepReady=shiftReady=indomitableUntil=reactionUntil=0;
             usedCharges=null;
             heroReady = heroUntil = null;
             foreach (var c in new[]{PathClass.Fighter,PathClass.Paladin,PathClass.Cleric,PathClass.Rogue})
@@ -78,7 +79,7 @@ public sealed partial class OriginComp
             check(TryIndomitable(2) && reactionUntil>PowerTick && !TryIndomitable(1),"Indomitable spends reaction");
             shiftReady=0;
             Train(PathClass.Barbarian,2);
-            check(StartTechnique(Reckless) && TechniqueProtection()>1 && HeroFactor("MeleeDamageFactor")>1,"Reckless Attack tradeoff");
+
             Train(PathClass.Druid,6,"Land");
             spells=new SpellState();
             natureReady=null;
@@ -129,6 +130,20 @@ public sealed partial class OriginComp
             check(MarkPrey(prey) && SlotsLeft(1)==slots-1,"Mark falls back to a rank 1 slot");
             EndMark();
 
+            Train(PathClass.Rogue,3,"Assassin");
+            sneakReady=openerReady=0;
+            sneakAttack=assassinate=true;
+            var rifle=DefDatabase<ThingDef>.GetNamed("Gun_AssaultRifle");
+            var bullet=new DamageInfo(DamageDefOf.Bullet,10,0,-1,Caster,null,rifle);
+            target.ApplyOpeningStrike(ref bullet);
+            check(Math.Abs(bullet.Amount-26.6f)<.01f,"Ranged Sneak Attack and Assassinate");
+            target.ApplyOpeningStrike(ref bullet);
+            check(Math.Abs(bullet.Amount-26.6f)<.01f,"No repeated ranged bonuses during cooldown");
+            sneakAttack=assassinate=false;
+            sneakReady=openerReady=0;
+            target.ApplyOpeningStrike(ref bullet);
+            check(sneakReady==0 && openerReady==0,"Disabled riders do not consume cooldowns");
+
             Train(PathClass.Monk,5,"Warrior of Mercy");
             HuntActions().Single(a=>a.Id=="stunningStrike").Use();
             check(stunningUntil>PowerTick && Charges("focus",5)==5,"Stunning Strike arms for free");
@@ -139,8 +154,9 @@ public sealed partial class OriginComp
         {
             if(prey?.Spawned==true)prey.DeSpawn();
             (markedPrey,markUntil,markReady,markHitReady,stunningUntil,stunningReady,held,focusField)=hunt;
+            (sneakReady,openerReady,sneakAttack,assassinate)=riders;
             (spells,natureReady,beguileUntil)=nature;
-            (defenseReady,stepReady,shiftReady,recklessReady,indomitableUntil,reactionUntil,retreat)=timers;
+            (defenseReady,stepReady,shiftReady,indomitableUntil,reactionUntil,retreat)=timers;
             usedCharges=charges;
             build = original;
             heroReady = ready;

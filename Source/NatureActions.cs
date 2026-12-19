@@ -24,8 +24,8 @@ public sealed partial class OriginComp
     bool BardFeature(string sub,int rank)=>Build.Rank(C.Bard)>=rank && Build.Subclass(C.Bard)==sub;
     void NatureRelease(string id,int rank){
         if(build==null || !Caster.Spawned)return;
-        if(BardFeature("Valor",14))battleMagicUntil=PowerTick+360;
-        if(BardFeature("Glamour",3) && id is "hold" or "mirror")beguileUntil=PowerTick+360;
+        if(valorFollow && BardFeature("Valor",14))battleMagicUntil=PowerTick+360;
+        if(glamourFollow && BardFeature("Glamour",3) && id is "hold" or "mirror")beguileUntil=PowerTick+360;
     }
     int ShapeLeft=>Charges("shape",HeroCapacity(C.Druid));
     int SongLeft=>Charges("inspire",HeroCapacity(C.Bard));
@@ -80,30 +80,40 @@ public sealed partial class OriginComp
         c.inspiringMoveUntil=PowerTick+360;
         c.Invalidate();
     }
+    bool DazeTarget(Pawn p)=>MartialEnemy(p,12) && p.RaceProps.Humanlike && !p.stances.stunner.Stunned &&
+        p.GetStatValue(StatDefOf.PsychicSensitivity)>0 && p.GetComp<OriginComp>()!=null;
+    bool DazeFoe(string id,Pawn p){
+        if(NatureProblem(id)!=null || !DazeTarget(p))return false;
+        if(id=="beguile")beguileUntil=0;
+        else{
+            if(majestyUntil<=PowerTick){
+                if(!SpendCharge("majesty",1))return false;
+                majestyUntil=PowerTick+1200;
+            }
+            commandReady=PowerTick+360;
+        }
+        if(!p.GetComp<OriginComp>().RollSave(Caster.thingIDNumber,Caster.LabelShort,Ability.WIS,
+            8+Proficiency+SaveMod(Ability.CHA),id=="beguile"?"Beguiling Magic":"Mantle of Majesty"))
+            p.stances.stunner.StunFor(120,Caster);
+        Cue(BattleCue.Grace);
+        return true;
+    }
+    void BardFollowUp(){
+        if(!Caster.Drafted || !Ready || CastingSpell || Caster.jobs.jobQueue.Count>0 ||
+            !(glamourFollow && beguileUntil>PowerTick || valorFollow && battleMagicUntil>PowerTick))return;
+        var foe=EngagedTarget();
+        if(foe==null || !foe.HostileTo(Caster))return;
+        if(glamourFollow && beguileUntil>PowerTick)DazeFoe("beguile",foe);
+        if(valorFollow && battleMagicUntil>PowerTick && !ArmedPrecision)ExtraSwing("battleMagic",foe);
+    }
     void NatureUse(string id){
         if(NatureProblem(id)!=null)return;
         switch(id){
             case "cutting":cuttingUntil=PowerTick+180;return;
             case "beguile":case "commandFoe":
-                bool Legal(Pawn p)=>MartialEnemy(p,12) && p.RaceProps.Humanlike && p.GetStatValue(StatDefOf.PsychicSensitivity)>0 &&
-                    p.GetComp<OriginComp>()!=null;
                 Find.Targeter.BeginTargeting(new TargetingParameters{
-                    canTargetBuildings=false,canTargetPawns=true,validator=t=>Legal(t.Thing as Pawn)
-                },t=>{
-                    if(NatureProblem(id)!=null || t.Thing is not Pawn p || !Legal(p))return;
-                    if(id=="beguile")beguileUntil=0;
-                    else{
-                        if(majestyUntil<=PowerTick){
-                            if(!SpendCharge("majesty",1))return;
-                            majestyUntil=PowerTick+1200;
-                        }
-                        commandReady=PowerTick+360;
-                    }
-                    if(!p.GetComp<OriginComp>().RollSave(Caster.thingIDNumber,Caster.LabelShort,Ability.WIS,
-                        8+Proficiency+SaveMod(Ability.CHA),id=="beguile"?"Beguiling Magic":"Mantle of Majesty"))
-                        p.stances.stunner.StunFor(120,Caster);
-                    Cue(BattleCue.Grace);
-                });
+                    canTargetBuildings=false,canTargetPawns=true,validator=t=>DazeTarget(t.Thing as Pawn)
+                },t=>DazeFoe(id,t.Thing as Pawn));
                 return;
             case "mantle":
                 if(!SpendSong())return;
@@ -143,8 +153,8 @@ public sealed partial class OriginComp
                 id=="commandFoe" && majestyUntil>PowerTick?Remaining(majestyUntil):
                 id=="cutting" && cuttingUntil>PowerTick?Remaining(cuttingUntil):
                 pool==null?$"R1 · {SlotsLeft(1)}":$"{Charges(pool,max)}/{max}",
-            CanAuto=id=="cutting",CanReserve=id=="cutting",
-            Policy="Reduce direct hostile hits of at least 20 / 12 / 8 damage.",
+            CanAuto=TalentPolicy(id)!=null,CanReserve=TalentPolicy(id)!=null,
+            Policy=TalentPolicy(id),
             Disabled=NatureProblem(id),Use=()=>NatureUse(id)
         };
     }
@@ -173,14 +183,8 @@ public sealed partial class OriginComp
         if(BardFeature("Lore",3))yield return NatureCommand("cutting","Cutting Words","Arm for 3s. Spend 1 Bardic Inspiration to reduce a direct hostile hit by up to 12. Uses your reaction for 6s.","inspire",FeatureArt.Armor);
         if(BardFeature("Glamour",3)){
             yield return NatureCommand("mantle","Mantle of Inspiration","Spend 1 Bardic Inspiration. Classed friendly colonists in sight within 5 cells move 40% faster for 6s.","inspire",FeatureArt.Haste);
-            yield return NatureCommand("beguile","Beguiling Magic","Within 6s after Hold Person or Mirror Image, daze one visible hostile humanlike within 12 cells for 2s. Wisdom negates.",null,FeatureArt.Book);
             if(BardFeature("Glamour",6))yield return NatureCommand("commandFoe","Mantle of Majesty","For 20s, issue a command every 6s. Daze one visible hostile humanlike within 12 cells for 2s. Wisdom negates.","majesty",FeatureArt.Book);
         }
-        if(BardFeature("Valor",14))yield return new CombatAction{
-            Id="battleMagic",Name="Battle Magic",Kind=TrayKind.Martial,Icon=FeatureArt.Attack,
-            Description="Make one additional melee attack within 6s after casting a ranked spell.",CanAuto=false,
-            Count=battleMagicUntil>PowerTick?Remaining(battleMagicUntil):"—",Disabled=Blocked("battleMagic"),Use=()=>SelectMartial("battleMagic")
-        };
     }
 
     void CuttingWords(ref DamageInfo hit,ref bool absorbed){

@@ -11,7 +11,7 @@ The [generated guide](../CLASS_GUIDE.md) lists the shipped features, including e
 - Short-rest charges return individually after six colony hours. Long-rest charges take 24 hours. A due charge waits for the same rest and consciousness conditions as a spell slot.
 - The spellbook uses existing spells for subclass lists. Divination Savant accelerates spells that force saves. Dragon Companion grants a ward on Summon Elemental, and Create Thrall enhances an existing Fey summon.
 - Faithful Steed grants movement and carrying capacity for a day. Wild Shape uses a bear aspect. Wild Heart’s speaker features affect colony work. Separate mounts, more animal forms and direct conversations with animals remain design work.
-- Innate Sorcery and Metamagic are manual timed effects. Portent rerolls a failed save. Choosing exact dice, tailoring a reaction policy for every new action, and selecting from a larger maneuver list are future work.
+- Innate Sorcery has an optional combat trigger. Metamagic applies per spell, either once on a manual cast or whenever affordable. Portent rerolls a failed save. Choosing exact dice, tailoring a reaction policy for every new action, and selecting from a larger maneuver list are future work.
 - Typed mitigation uses the [damage family rules](TypedResistance.md). Draconic resistance is fire and Fiend resistance is piercing. An affinity picker remains open.
 
 ## Command rules for every class

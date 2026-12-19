@@ -84,9 +84,9 @@ public static partial class ClassCatalog
         Subclasses(Sorcerer, "Aberrant", "Clockwork", "Draconic", "Wild Magic");
         TypedSub(Sorcerer, "", 1, "Innate Sorcery", "For 30 seconds, raise spell save DCs by 2 and fire projectile damage by 4. Two uses per day.");
         TypedSub(Sorcerer, "", 2, "Font of Magic", "Gain one sorcery point per Sorcerer level. Spend rank + 1 points to recover the highest affordable spent slot up to rank 5.");
-        TypedSub(Sorcerer, "", 2, "Metamagic", "Spend two sorcery points to double casting speed or add 2 to spell save DCs for 12 seconds.");
+        TypedSub(Sorcerer, "", 2, "Metamagic", "Right-click a spell to quicken it, raise its save DC or target a second foe. Each modifier costs 2 sorcery points on release.");
         TypedSub(Sorcerer, "", 5, "Sorcerous Restoration", "Each used sorcery point now returns after six hours.");
-        TypedSub(Sorcerer, "", 7, "Sorcery Incarnate", "Quickened Spell and Heightened Spell can run together.");
+        TypedSub(Sorcerer, "", 7, "Sorcery Incarnate", "Combine two different Metamagic options on one spell.");
         TypedSub(Sorcerer, "", 10, "Quickened Mastery", "Quickened Spell now triples casting speed.");
         TypedSub(Sorcerer, "", 17, "Heightened Mastery", "Heightened Spell now adds 4 to spell save DCs.");
         TypedSub(Sorcerer, "", 20, "Arcane Apotheosis", "During Innate Sorcery, both Metamagic abilities cost no points.");
@@ -130,7 +130,7 @@ public static partial class ClassCatalog
         Sub(Bard, "Dance", 6, "Tandem Footwork", "Set the tempo by taking aim sooner.", "AimingDelayFactor", -12);
         Sub(Bard, "Dance", 14, "Leading Evasion", "Move faster and take less damage.", "MoveSpeed", 12, "IncomingDamageFactor", -15);
 
-        TypedSub(Bard, "Glamour", 3, "Beguiling Magic", "After Hold Person or Mirror Image, attempt to daze one visible hostile humanlike for 2 seconds. Wisdom negates.");
+        TypedSub(Bard, "Glamour", 3, "Beguiling Magic", "While enabled, Hold Person and Mirror Image let you daze one engaged humanlike for 2 seconds. Wisdom negates.");
         TypedSub(Bard, "Glamour", 3, "Mantle of Inspiration", "Spend 1 Inspiration to speed nearby classed colonists by 40% for 6 seconds.");
         TypedSub(Bard, "Glamour", 6, "Mantle of Majesty", "Command a hostile humanlike to halt for 2 seconds every 6 seconds for 20 seconds. Wisdom negates.");
         Sub(Bard, "Glamour", 14, "Unbreakable Majesty", "Reduce damage and lower the break threshold.", "IncomingDamageFactor", -15, "MentalBreakThreshold", -20);
@@ -141,7 +141,7 @@ public static partial class ClassCatalog
         Sub(Bard, "Lore", 14, "Peerless Skill", "Work and learn faster.", "WorkSpeedGlobal", 15, "GlobalLearningFactor", 25);
 
         Sub(Bard, "Valor", 3, "Martial Training", "Increase melee damage and shorten aim time.", "MeleeDamageFactor", 12, "AimingDelayFactor", -10);
-        TypedSub(Bard, "Valor", 14, "Battle Magic", "Make one extra melee attack within 6 seconds of casting a spell.");
+        TypedSub(Bard, "Valor", 14, "Battle Magic", "While enabled, make one extra melee attack against an engaged foe within 6 seconds of casting a ranked spell.");
 
         Subclasses(Cleric, "Life", "Light", "Trickery", "War");
         Add(Cleric, 1, "Divine Order", "Improve tend quality and social impact.", "MedicalTendQuality", 12, "SocialImpact", 10);

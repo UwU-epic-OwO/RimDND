@@ -101,7 +101,7 @@ public sealed partial class OriginComp
                     if(HeroTarget(c,pawn)&&RecentTarget(pawn)!=null && PowerTick-pawn.LastAttackTargetTick<=setting*100){target=pawn;break;}
                 if(target==null)continue;
             }else if(c==C.Ranger){
-                if(Caster.needs.rest.CurLevel>=setting*.15f)continue;
+                if(Caster.needs.rest==null || Caster.needs.rest.CurLevel>=setting*.15f)continue;
             }else{
                 if(c==C.Barbarian && (Hasted || held!=null || focusField!=null || MarkActive))continue;
                 var foe=RecentTarget(Caster);

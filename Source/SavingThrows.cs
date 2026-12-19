@@ -94,6 +94,7 @@ public sealed partial class OriginComp
             defender.RollSave(Caster.thingIDNumber,Caster.LabelShort,a,(dc??SpellDC(id))+(retry?0:MartialSpellDC(victim)+PatronDC(victim)),Pages[DivineIndex(id)].name,retry);
     }
     bool RollSave(int actorId,string actor,Ability ability,int dc,string effect,bool retry=false,bool rerolled=false){
+        if(Active && CanAutomate && !rerolled)AutoBeforeSave(dc,ability);
         var roll=new SaveRoll{
             tick=PowerTick,actorId=actorId,actor=actor,targetId=Caster.thingIDNumber,target=Caster.LabelShort,
             ability=ability,die=Rand.RangeInclusive(1,20),modifier=SaveMod(ability)+FeatSaveBonus+PaladinSaveBonus,
@@ -136,12 +137,15 @@ public sealed partial class OriginComp
         return success;
     }
     // Concentration belongs to the caster. A short, renewed stun leaves other stuns intact.
-    Pawn held;
+    Pawn held,twinHeld;
+    int twinNext;
     int holdEnd,holdNext,holdDC;
     int weakenNext,weakenDC,weakenSource;
     string weakenName;
     void ExposeSaves(){
         if(Scribe.mode==LoadSaveMode.Saving && held==null && weakenNext==0)return;
+        Scribe_References.Look(ref twinHeld,"rrTwinHeld");
+        Scribe_Values.Look(ref twinNext,"rrTwinNext");
         Scribe_References.Look(ref held,"rrHeld");
         Scribe_Values.Look(ref holdEnd,"rrHoldEnd");
         Scribe_Values.Look(ref holdNext,"rrHoldNext");
@@ -153,25 +157,35 @@ public sealed partial class OriginComp
     }
     void StartHold(Pawn p){
         EndConcentration();
-        if(SpellSaved("hold",p))return;
-        held=p;
         holdEnd=PowerTick+1440;
         holdDC=SpellDC("hold");
-        holdNext=PowerTick+p.GetComp<OriginComp>().RetryTicks;
-        p.GetComp<OriginComp>().CancelCast();
+        void Attempt(Pawn target,ref Pawn bound,ref int next){
+            if(target==null || SpellSaved("hold",target))return;
+            bound=target;
+            var c=target.GetComp<OriginComp>();
+            next=PowerTick+c.RetryTicks;
+            c.CancelCast();
+        }
+        Attempt(p,ref held,ref holdNext);
+        Attempt(releasingTwin,ref twinHeld,ref twinNext);
         TickHold();
     }
     void TickHold(){
-        if(held==null)return;
-        if(!Ready || !held.Spawned || held.Map!=Caster.Map || held.Dead || held.Downed || PowerTick>=holdEnd){
-            EndConcentration();return;
+        if(held==null && twinHeld==null)return;
+        if(!Ready || PowerTick>=holdEnd){EndConcentration();return;}
+        void Maintain(ref Pawn target,ref int next){
+            if(target==null)return;
+            if(!target.Spawned || target.Map!=Caster.Map || target.Dead || target.Downed){target=null;return;}
+            if(PowerTick>=next){
+                if(SpellSaved("hold",target,true,holdDC)){target=null;return;}
+                next=PowerTick+target.GetComp<OriginComp>().RetryTicks;
+            }
+            if(target.stances.stunner.StunTicksLeft<=4)
+                target.stances.stunner.StunFor(Math.Min(12,holdEnd-PowerTick),Caster,false,false);
         }
-        if(PowerTick>=holdNext){
-            if(SpellSaved("hold",held,true,holdDC)){EndConcentration();return;}
-            holdNext=PowerTick+held.GetComp<OriginComp>().RetryTicks;
-        }
-        if(held.stances.stunner.StunTicksLeft<=4)
-            held.stances.stunner.StunFor(Math.Min(12,holdEnd-PowerTick),Caster,false,false);
+        Maintain(ref held,ref holdNext);
+        Maintain(ref twinHeld,ref twinNext);
+        if(held==null){held=twinHeld;holdNext=twinNext;twinHeld=null;}
     }
     void Weaken(Pawn victim){
         if(SpellSaved("enfeeble",victim))return;

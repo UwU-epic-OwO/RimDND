@@ -8,35 +8,35 @@ namespace RimDND;
 
 public sealed partial class OriginComp
 {
-    int innateEnd,quickEnd,heightEnd,overEnd,tranceEnd,fleshEnd;
+    int innateEnd,overEnd,tranceEnd,fleshEnd;
     float arcaneWard;
     bool invoke,blessing;
     void ExposeTalents(){
         Scribe_Values.Look(ref tranceEnd,"rrTrance");
         Scribe_Values.Look(ref fleshEnd,"rrFlesh");
         Scribe_Values.Look(ref innateEnd,"rrInnate");
-        Scribe_Values.Look(ref quickEnd,"rrQuick");
-        Scribe_Values.Look(ref heightEnd,"rrHeight");
         Scribe_Values.Look(ref overEnd,"rrOver");
         Scribe_Values.Look(ref arcaneWard,"rrArcaneWard");
         Scribe_Values.Look(ref invoke,"rrInvoke");
         Scribe_Values.Look(ref blessing,"rrBlessing");
     }
     bool PathIs(C c,int level,string sub)=>build?.Rank(c)>=level && build.Subclass(c)==sub;
-    int CastingDCBonus=>(innateEnd>PowerTick?2:0)+(heightEnd>PowerTick?(Sorcerer>=17?4:2):0);
+    int CastingDCBonus=>(innateEnd>PowerTick?2:0)+((releasingMeta&Meta.Heightened)!=0?HeightBonus:0);
     int EvocationBonus=>(Evoker?(Wizard>=10?Math.Max(5,SaveMod(Ability.INT)):2):0)
         +(innateEnd>PowerTick?4:0)+(overEnd>PowerTick?12:0);
     int TalentWarmup(string id,int ticks){
         if(ticks<=0 || !Active)return ticks;
         int i=SpellLists.Index(id);
-        if(quickEnd>PowerTick)ticks=Math.Max(1,ticks/(Sorcerer>=10?3:2));
+        if(spells?.cast==id && (spells.meta&(int)Meta.Quickened)!=0)ticks=Math.Max(1,ticks/(Sorcerer>=10?3:2));
         if(i>=0 && Wizard>=3 && (Build.Subclass(C.Wizard)==Pages[i].school ||
             Build.Subclass(C.Wizard)=="Divination" && SaveAbility(id)!=null))
             ticks=Math.Max(1,ticks*3/4);
         return ticks;
     }
     // Queries never consume a use. Only a successful release commits the gift.
-    string GiftCast(string id,int rank,bool spend){
+    string GiftCast(string id,int rank,bool spend)=>GiftCast(id,rank,spend,out _);
+    string GiftCast(string id,int rank,bool spend,out int points){
+        points=0;
         if(rank<1 || !Active || string.IsNullOrEmpty(id) || Ritual(id,rank))return null;
         int i=SpellLists.Index(id);
         if(i<0)return null;
@@ -71,6 +71,7 @@ public sealed partial class OriginComp
         if(PathIs(C.Sorcerer,6,"Aberrant") && id is "hold" or "tentacles" && From(C.Sorcerer) &&
             rank==Pages[i].rank && Charges("sorcery",Sorcerer)>=rank && (spells?.Used(rank)??0)>=Capacity(rank)){
             if(spend)SpendCharge("sorcery",Sorcerer,rank);
+            points=rank;
             return rank+" sorcery points";
         }
         return null;
@@ -131,7 +132,7 @@ public sealed partial class OriginComp
             string problem=null,int end=0,bool armed=false,int price=1){
             string Problem()=>!Ready || CastingSpell?"Finish current action":end>PowerTick?"Active · "+Remaining(end):
                 problem??(Charges(pool,max)<price?"No uses left":null);
-            return new CombatAction{Id=key,Name=name,Icon=icon,Kind=TrayKind.Martial,CanAuto=false,
+            return new CombatAction{Id=key,Name=name,Icon=icon,Kind=TrayKind.Martial,CanAuto=TalentPolicy(key)!=null,CanReserve=TalentPolicy(key)!=null,Policy=TalentPolicy(key),
                 Count=armed?"Ready · cancel":end>PowerTick?Remaining(end):$"{Charges(pool,max)}/{max}",
                 Description=detail+"\n"+ChargeForecast(pool),Disabled=Problem(),
                 Use=()=>{
@@ -175,14 +176,6 @@ public sealed partial class OriginComp
                 $"Recover the highest affordable shared slot up to rank 5. Cost is rank + 1 sorcery points."+(r==0?"":$" Restore rank {r} for {r+1}."),
                 "sorcery",Sorcerer,()=>{var timers=spells.returns[r];timers.RemoveAt(timers.Count-1);},
                 r==0?"No affordable spent slots":null,price:r+1);
-            int cost=Sorcerer>=20 && innateEnd>PowerTick?0:2;
-            string exclusive=Sorcerer<7 && Math.Max(quickEnd,heightEnd)>PowerTick?"Metamagic already active":null;
-            yield return Talent("quick","Quickened Spell",FeatureArt.Haste,
-                $"Cast {(Sorcerer>=10?"three":"two")} times as fast for 12 seconds. Costs {cost} sorcery points.",
-                "sorcery",Sorcerer,()=>quickEnd=PowerTick+720,exclusive,quickEnd,price:cost);
-            yield return Talent("height","Heightened Spell",FeatureArt.Slot,
-                $"Raise spell save DCs by {(Sorcerer>=17?4:2)} for 12 seconds. Costs {cost} sorcery points.",
-                "sorcery",Sorcerer,()=>heightEnd=PowerTick+720,exclusive,heightEnd,price:cost);
         }
         if(Build.Rank(C.Cleric)>=10)yield return Talent("intervention","Divine Intervention",FeatureArt.Recovery,
             $"Your next Cleric spell up to rank {(Build.Rank(C.Cleric)>=20?9:5)} costs no slot. Materials still apply. Press again to cancel.",

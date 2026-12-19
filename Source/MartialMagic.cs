@@ -83,7 +83,8 @@ public sealed partial class OriginComp
             bool armed=smiteEnd>PowerTick;
             yield return new CombatAction{
                 Id="paladinSmite",Name=armed?"Cancel Smite":"Paladin's Smite",Kind=TrayKind.Martial,
-                Icon=127,CanAuto=false,Count=armed?Remaining(smiteEnd):$"R1  {SlotsLeft(1)}/{Capacity(1)}",
+                Icon=127,CanAuto=true,CanReserve=true,Policy="Smite on melee hits with 3 / 2 / 1 slots left.",
+                Count=armed?Remaining(smiteEnd):$"R1  {SlotsLeft(1)}/{Capacity(1)}",
                 Disabled=armed?null:SmiteProblem(),
                 Description="Arm for 30 seconds. The next damaging melee weapon hit against a hostile pawn spends a rank 1 slot to deal 18 extra radiant damage.",
                 Use=()=>{if(smiteEnd>PowerTick)smiteEnd=0;else if(SmiteProblem()==null)smiteEnd=PowerTick+1800;}
@@ -92,7 +93,7 @@ public sealed partial class OriginComp
     }
 
     void ShareCure(){
-        if(build?.Rank(C.Ranger)<15 || build?.Subclass(C.Ranger)!="Beast Master" || Caster.relations==null)return;
+        if(!shareCure || build?.Rank(C.Ranger)<15 || build?.Subclass(C.Ranger)!="Beast Master" || Caster.relations==null)return;
         foreach(var bond in Caster.relations.DirectRelations){
             var animal=bond.otherPawn;
             if(bond.def!=PawnRelationDefOf.Bond || animal?.Spawned!=true || !animal.RaceProps.Animal ||
@@ -108,13 +109,22 @@ public sealed partial class OriginComp
         Caster.WorkTagIsDisabled(WorkTags.Violent)?"Incapable of violence":
         SlotsLeft(1)<1?"Requires a rank 1 slot":null;
 
+    bool RadiantStrikeEnabled=>radiantStrikes && build?.Rank(C.Paladin)>=11;
     void WeaponMagic(Pawn target,bool melee){
         if(!Active || !Caster.Spawned || !target.Spawned || target.Dead || !target.HostileTo(Caster))return;
-        if(ArcaneFighter>=10){
+        if(melee && RadiantStrikeEnabled && !target.Downed){
+            SpellHit(target,"radiantStrike",new DamageInfo(RadiantDamage,8,.5f,-1,Caster));
+            if(!target.Spawned || target.Dead || target.Downed)return;
+        }
+        if(eldritchRider && ArcaneFighter>=10){
             markedFoe=target.thingIDNumber;
             markEnd=PowerTick+600;
         }
-        if(!melee || smiteEnd<=PowerTick || SmiteProblem()!=null)return;
+        if(!melee || build.Rank(C.Paladin)<2 || SmiteProblem()!=null)return;
+        if(smiteEnd<=PowerTick){
+            int slots=SlotsLeft(1);
+            if(target.Downed || !Auto("paladinSmite",Math.Max(1,4-slots),slots==1))return;
+        }
         smiteEnd=0;
         PaySlot(1);
         if(build.Rank(C.Paladin)>=15 && build.Subclass(C.Paladin)=="Oath of Devotion")

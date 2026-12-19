@@ -9,17 +9,16 @@ namespace RimDND;
 public sealed partial class OriginComp
 {
     // Each deadline covers 3 seconds of activity and 3 seconds of recovery.
-    int defenseReady,stepReady,shiftReady,recklessReady,indomitableUntil,sneakReady,frenzyReady;
+    int defenseReady,stepReady,shiftReady,indomitableUntil,sneakReady,frenzyReady;
     bool retreat;
     int lastTechniqueTick;
-    const string Defense="patientDefense", Step="windStep", Shift="tacticalShift", Reckless="reckless";
-    static readonly string[] TechniqueIds={Defense,Step,Shift,Reckless};
+    const string Defense="patientDefense", Step="windStep", Shift="tacticalShift";
+    static readonly string[] TechniqueIds={Defense,Step,Shift};
 
     void ExposeTechniques(){
         Scribe_Values.Look(ref defenseReady,"rrDefenseReady");
         Scribe_Values.Look(ref stepReady,"rrStepReady");
         Scribe_Values.Look(ref shiftReady,"rrShiftReady");
-        Scribe_Values.Look(ref recklessReady,"rrRecklessReady");
         Scribe_Values.Look(ref indomitableUntil,"rrIndomitable");
         Scribe_Values.Look(ref sneakReady,"rrSneakReady");
         Scribe_Values.Look(ref frenzyReady,"rrFrenzyReady");
@@ -27,22 +26,22 @@ public sealed partial class OriginComp
     }
     void TickTechniques(){
         TickHunt();
-        if(stepReady==0 && recklessReady==0 && shiftReady==0 && defenseReady==0)return;
+        if(stepReady==0 && shiftReady==0 && defenseReady==0)return;
         int now=PowerTick;
         bool changed=false;
         void Clear(ref int deadline){
             if(deadline-180>lastTechniqueTick && deadline-180<=now)changed=true;
             if(deadline<=now)deadline=0;
         }
-        Clear(ref defenseReady);Clear(ref stepReady);Clear(ref shiftReady);Clear(ref recklessReady);
+        Clear(ref defenseReady);Clear(ref stepReady);Clear(ref shiftReady);
         lastTechniqueTick=now;
         if(changed)Invalidate();
     }
     int TechniqueReady(string id)=>id switch {
-        Defense=>defenseReady,Step=>stepReady,Shift=>shiftReady,_=>recklessReady
+        Defense=>defenseReady,Step=>stepReady,_=>shiftReady
     };
     bool KnownTechnique(string id)=>id switch {
-        Defense or Step=>Build.Rank(C.Monk)>=2,Shift=>Fighter>=5,_=>Build.Rank(C.Barbarian)>=2
+        Defense or Step=>Build.Rank(C.Monk)>=2,Shift=>Fighter>=5,_=>false
     };
     static string TechniquePool(string id)=>id switch {
         Defense or Step=>"focus",Shift=>"wind",_=>null
@@ -51,7 +50,6 @@ public sealed partial class OriginComp
     string TechniqueProblem(string id){
         if(!Ready || !KnownTechnique(id) || Caster.stances?.stunner?.Stunned==true)return "Unavailable.";
         if(CastingSpell)return "Casting a spell.";
-        if(id==Reckless && Caster.WorkTagIsDisabled(WorkTags.Violent))return "Incapable of violence.";
         if(TechniqueReady(id)>PowerTick)return "Ready in "+Remaining(TechniqueReady(id));
         if(TechniquePool(id) is string pool && Charges(pool,TechniqueCapacity(id))==0)return "No uses left.";
         return null;
@@ -64,14 +62,14 @@ public sealed partial class OriginComp
             case Defense:defenseReady=deadline;break;
             case Step:stepReady=deadline;break;
             case Shift:shiftReady=deadline;break;
-            case Reckless:recklessReady=deadline;break;
         }
         Invalidate();
-        Cue(id==Defense?BattleCue.Guard:id==Reckless?BattleCue.Fury:BattleCue.Dash);
+        Cue(id==Defense?BattleCue.Guard:BattleCue.Dash);
         return true;
     }
     double TechniqueFactor(string stat){
-        if(stat=="MeleeDamageFactor" && recklessReady>PowerTick+180)return 1.35;
+        if(stat=="MeleeDamageFactor")
+            return RecklessActive?1.35:1;
         if(stat=="MoveSpeed"){
             if(stepReady>PowerTick+180)return 1.75;
             if(shiftReady>PowerTick+180)return 1.5;
@@ -80,7 +78,7 @@ public sealed partial class OriginComp
     }
     float TechniqueProtection(){
         float factor=1;
-        if(recklessReady>PowerTick+180)factor*=1.20f;
+        if(RecklessActive)factor*=1.20f;
         if(defenseReady>PowerTick+180)factor*=.65f;
         if(shiftReady>PowerTick+180)factor*=.85f;
         return factor;
@@ -94,13 +92,8 @@ public sealed partial class OriginComp
             if(TechniquePool(id) is string pool && Reserve(id) && Charges(pool,TechniqueCapacity(id))<=1)continue;
             int mode=(int)Mode(id);
             float health=Caster.health.summaryHealth.SummaryHealthPercent;
-            if(id==Reckless){
-                var foe=RecentTarget(Caster);
-                if(foe==null || !Caster.Position.AdjacentTo8WayOrInside(foe.Position) || health<1.05f-.15f*mode)continue;
-            }else{
-                if(recentCombat<0 || PowerTick-recentCombat>300 || health>.30f+.2f*mode)continue;
-                if(id is Step or Shift && (!Caster.pather.Moving || stepReady>PowerTick+180 || shiftReady>PowerTick+180))continue;
-            }
+            if(recentCombat<0 || PowerTick-recentCombat>300 || health>.30f+.2f*mode)continue;
+            if(id is Step or Shift && (!Caster.pather.Moving || stepReady>PowerTick+180 || shiftReady>PowerTick+180))continue;
             if(StartTechnique(id))return true;
         }
         return false;
@@ -126,8 +119,7 @@ public sealed partial class OriginComp
             var (name,detail,icon)=id switch {
                 Defense=>("Patient Defense","Take 35% less attack damage. Costs 1 Focus.",30),
                 Step=>("Step of the Wind","Move 75% faster along your chosen route. Costs 1 Focus.",FeatureArt.Haste),
-                Shift=>("Tactical Shift","Move 50% faster and take 15% less attack damage. Costs 1 Second Wind.",29),
-                _=>("Reckless Attack","Deal 35% more melee damage and take 20% more attack damage.",FeatureArt.Attack)
+                _=>("Tactical Shift","Move 50% faster and take 15% less attack damage. Costs 1 Second Wind.",29),
             };
             string pool=TechniquePool(id);
             int cap=TechniqueCapacity(id),end=TechniqueReady(id)-180;
@@ -136,8 +128,7 @@ public sealed partial class OriginComp
                 Description=detail+" Duration 3s. Cooldown 6s."+(pool==null?"":"\n"+ChargeForecast(pool)),
                 Count=end>PowerTick?Remaining(end):pool==null?"∞":$"{Charges(pool,cap)}/{cap}",
                 CanReserve=pool!=null,Disabled=TechniqueProblem(id),Use=()=>StartTechnique(id),
-                Policy=id==Reckless?"Engaged in melee with at least 90 / 75 / 60% health.":
-                    "Within 5s of combat at or below 50 / 70 / 90% health."+(id==Defense?"":" Only while moving.")
+                Policy="Within 5s of combat at or below 50 / 70 / 90% health."+(id==Defense?"":" Only while moving.")
             };
         }
         if(Fighter>=9)yield return new CombatAction{
@@ -149,7 +140,7 @@ public sealed partial class OriginComp
         };
         if(Build.Rank(C.Rogue)>=HeroUnlock(C.Rogue))yield return new CombatAction{
             Id="evade",Name="Evasive Retreat",Kind=TrayKind.Martial,Icon=FeatureArt.Haste,
-            Description=$"Move 25% faster and take 30% less attack damage for {Duration(C.Rogue,Build.Rank(C.Rogue))}s. Shares Cunning Action’s 2h cooldown.\n"+RecoveryText,
+            Description=$"Move 25% faster and take 30% less attack damage for {Duration(C.Rogue,Build.Rank(C.Rogue))}s. Shares Cunning Action’s 6h cooldown.\n"+RecoveryText,
             Count=heroReady?.ContainsKey(C.Rogue)==true?"0/1":"1/1",Disabled=HeroProblem(C.Rogue),
             Policy="Moving within 5s of combat at or below 50 / 70 / 90% health.",Use=()=>TryHero(C.Rogue,evasive:true)
         };
@@ -161,26 +152,34 @@ public sealed partial class OriginComp
         };
     }
 
-    void OpeningStrike(Pawn victim,ref DamageInfo hit){
+    void OpeningStrike(Pawn victim,ref DamageInfo hit,bool melee){
         if(!Active || !Ready || victim.Downed || victim.Dead)return;
-        StunningHit(victim,hit.Amount);
+        if(melee)StunningHit(victim,hit.Amount);
         int extra=0;
-        if(Raging && frenzyReady<=PowerTick && Build.Subclass(C.Barbarian)=="Berserker"){
+        if(melee && frenzy && Raging && frenzyReady<=PowerTick && Build.Subclass(C.Barbarian)=="Berserker"){
             extra=3+Build.Rank(C.Barbarian)/3;
             frenzyReady=PowerTick+360;
         }
         int rogue=Build.Rank(C.Rogue);
-        if(rogue>0 && sneakReady<=PowerTick){
+        if(sneakAttack && rogue>0 && sneakReady<=PowerTick){
             bool unaware=victim.LastAttackTargetTick<=0 || PowerTick-victim.LastAttackTargetTick>300;
             if(unaware || victim.LastAttackedTarget.Thing is Pawn foe && foe!=Caster && foe.Faction==Caster.Faction){
                 extra+=3+(rogue+1)/2;
-                if(unaware && Build.Subclass(C.Rogue)=="Assassin")extra+=4;
+                if(assassinate && unaware && Build.Subclass(C.Rogue)=="Assassin")extra+=4;
                 sneakReady=PowerTick+360;
             }
         }
         if(extra>0){
             hit.SetAmount(hit.Amount+extra);
-            MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,"+"+extra+" melee");
+            MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,"+"+extra+(melee?" melee":" ranged"));
+        }
+        if(assassinate && Build.Subclass(C.Rogue)=="Assassin"){
+            if(openerReady<=PowerTick){
+                hit.SetAmount(hit.Amount*1.4f);
+                Cue(BattleCue.Strike);
+                MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,"Assassinate");
+            }
+            openerReady=PowerTick+900;
         }
     }
 }

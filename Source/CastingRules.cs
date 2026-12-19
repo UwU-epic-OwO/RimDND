@@ -67,6 +67,8 @@ public sealed partial class OriginComp
         if(id=="fey")return !automatic && p==Caster && !HasFey;
         if(id=="familiar")return !automatic && p==Caster && !HasFamiliar;
         if(id=="unseen")return !automatic && p==Caster && !HasServant;
+        if(automatic && AutoDefense(id))return AutoDefenseCandidate(id,p);
+        if(automatic && AutoOffense(id))return AutoOffenseCandidate(id,p);
         if(GraveSpell(id))return !automatic && id!="animate" && GraveCandidate(id,p);
         if(CombatPrayer(id))return !automatic && PrayerCandidate(id,p);
         if(id=="sacred")return OffensiveCandidate(p) && (!automatic || p.Position.InHorDistOf(Caster.Position,8*(int)Mode(id)));

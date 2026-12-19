@@ -12,7 +12,7 @@ internal enum AutoMode { Off, Cautious, Balanced, Eager }
 internal sealed class CombatAction
 {
     public string Id, Name, Description, Count, Disabled, Policy;
-    public bool CanReserve, CanAuto=true;
+    public bool Toggle,CanReserve, CanAuto=true;
     public TrayKind Kind;
     public int Icon, Rank=-1;
     public string Source;
@@ -45,13 +45,15 @@ public sealed partial class OriginComp
     }
     internal bool Reserve(string id)=>reserves!=null && reserves.TryGetValue(id,out bool r)?r:id is "shield" or "armor";
     internal void SetReserve(string id,bool value)=>(reserves??=new())[id]=value;
+    // The player policy gate lives here. A future raider controller can supply its own orders.
+    internal bool CanAutomate=>!pausedAutomation && Caster.Drafted && Ready && Caster.stances?.stunner?.Stunned!=true;
     internal bool Auto(string id,int minimum=1,bool last=false)=>
-        !pausedAutomation && Mode(id)!=AutoMode.Off && (int)Mode(id)>=minimum && (!last || !Reserve(id))
-        && Caster.Drafted && Ready && Caster.stances?.stunner?.Stunned!=true;
+        CanAutomate && Mode(id)!=AutoMode.Off && (int)Mode(id)>=minimum && (!last || !Reserve(id));
 
     internal IEnumerable<CombatAction> Actions()
     {
         if(!CanAdvance || !Active)yield break;
+        foreach(var a in PassiveActions())yield return a;
         foreach(var a in PatronActions())yield return a;
         foreach(var a in NatureActions())yield return a;
         foreach(var a in TalentActions())yield return a;
@@ -69,6 +71,8 @@ public sealed partial class OriginComp
         Scribe_Collections.Look(ref reserves,"rdReserves",LookMode.Value,LookMode.Value);
         ExposeCharges();
         ExposeTalents();
+        ExposeMetamagic();
+        ExposePassives();
         Scribe_Values.Look(ref pausedAutomation,"rdAutoPaused");
         Scribe_Values.Look(ref reactionUntil,"rdReactionUntil");
         Scribe_Values.Look(ref rageLimit,"rdRageLimit");
@@ -85,9 +89,10 @@ public sealed partial class OriginComp
         TickMartial(delta);
         TickTechniques();
         if(Raging && (!Ready || Caster.Downed))EndRage();
-        if(PowerTick>=nextHeroCheck && policies?.Count>0 && !AutoPaused && Caster.Drafted){
+        if(PowerTick>=nextHeroCheck && Caster.Drafted){
             nextHeroCheck=PowerTick+30;
-            if(!AutoTechnique())AutoHero();
+            BardFollowUp();
+            if(policies?.Count>0 && CanAutomate && !AutoTalents() && !AutoTechnique())AutoHero();
         }
     }
 }

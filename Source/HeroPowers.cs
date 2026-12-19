@@ -154,8 +154,9 @@ public sealed partial class OriginComp
             !attacker.HostileTo(Caster) || attacker.GetComp<OriginComp>() is not OriginComp source || !source.Active)return;
         bool melee=!dinfo.Def.isRanged && dinfo.Weapon?.IsRangedWeapon!=true &&
             attacker.Position.AdjacentTo8WayOrInside(Caster.Position);
-        if(melee || dinfo.Weapon?.IsRangedWeapon==true)source.MarkHit(Caster,ref dinfo);
-        if(melee)source.OpeningStrike(Caster,ref dinfo);
+        if(!melee && dinfo.Weapon?.IsRangedWeapon!=true)return;
+        source.MarkHit(Caster,ref dinfo);
+        source.OpeningStrike(Caster,ref dinfo,melee);
     }
 
     public void HeroDamage(ref DamageInfo dinfo, ref bool absorbed)

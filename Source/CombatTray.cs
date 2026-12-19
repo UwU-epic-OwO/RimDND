@@ -71,6 +71,7 @@ internal sealed class CombatTray : Window
     float compactHeight=268;
     const float CompactRow=62;
     string editing;
+    internal string metamagic;
     int spellRank=-1;
     internal void EditPolicy(string id)=>editing=editing==id?null:id;
     Pawn Actor=>(Pawn)owner.parent;
@@ -96,7 +97,7 @@ internal sealed class CombatTray : Window
         if(tray==null)Find.WindowStack.Add(new CombatTray(c,k,fancy));
         else
         {
-            tray.owner=c;tray.kind=k;tray.expanded=fancy;tray.editing=null;tray.spellRank=-1;
+            tray.owner=c;tray.kind=k;tray.expanded=fancy;tray.editing=tray.metamagic=null;tray.spellRank=-1;
             tray.SetInitialSizeAndPosition();
         }
     }
@@ -159,7 +160,7 @@ internal sealed class CombatTray : Window
             if(Event.current.type==EventType.KeyDown && Event.current.keyCode==KeyCode.Escape)
             {
                 Event.current.Use();
-                if(editing!=null)editing=null;else Close();
+                if(metamagic!=null)metamagic=null;else if(editing!=null)editing=null;else Close();
                 return;
             }
             GUI.color=Color.white;Text.WordWrap=false;Text.Font=GameFont.Small;
@@ -198,7 +199,7 @@ internal sealed class CombatTray : Window
                 {
                     var next=actors[(start+i)%actors.Length];
                     if(!(kind==TrayKind.Spells && next.HasBook) && !next.Actions().Any(a=>a.Kind==kind))continue;
-                    owner=next;editing=null;spellRank=-1;break;
+                    owner=next;editing=metamagic=null;spellRank=-1;break;
                 }
                 return;
             }
@@ -214,6 +215,15 @@ internal sealed class CombatTray : Window
             if(Button(new(w-202,y,98,27),"Pause all"))foreach(var c in actors)c.AutoPaused=true;
             if(Button(new(w-103,y,103,27),"Resume all"))foreach(var c in actors)c.AutoPaused=false;
             y+=29;
+        }
+        if(metamagic!=null){
+            var spell=list.FirstOrDefault(a=>a.Id==metamagic);
+            if(spell!=null && CanModify(spell)){DrawMeta(spell,w,h,y);return;}
+            metamagic=null;
+        }
+        if(book && owner.SorceryCapacity>=2){
+            Label(new(0,y,w,24),$"Sorcery   {owner.SorceryLeft}/{owner.SorceryCapacity}    ·    Right-click a spell for Metamagic",Gold);
+            y+=24;
         }
         string slots=kind==TrayKind.Martial?null:owner.SlotSummary;
         if(!string.IsNullOrWhiteSpace(slots))
@@ -330,8 +340,13 @@ internal sealed class CombatTray : Window
                 FeatureArt.Draw(action.Icon,r.x+3,r.y+6,icon,ready?1:.58f);
                 float x=r.x+icon+8,w=r.xMax-x;
                 Label(new(x,y,w,expanded?24:20),action.Name,ready?Light:Style.Muted);
-                string policy=action.ChooseRank!=null?"Right-click · Rank":action.RitualCast!=null?"Right-click · Ritual":action.CanAuto?"Auto "+owner.Mode(action.Id):"Manual";
+                bool meta=CanModify(action);
+                string policy=action.Toggle?"Toggle":action.ChooseRank!=null?"Right-click · Rank":action.RitualCast!=null?"Right-click · Ritual":action.CanAuto?"Auto "+owner.Mode(action.Id):"Manual";
                 if(action.CanReserve && owner.Reserve(action.Id))policy+=" · Reserve";
+                if(meta){
+                    Meta once=owner.Requested(action.Id,true),always=owner.Requested(action.Id,false);
+                    if((once|always)!=0)policy=once!=0 && always!=0?"Next + Always":(once!=0?"Next · ":"Always · ")+(once|always);
+                }
                 Label(new(x,y+(expanded?23:19),expanded?w*.58f:w,expanded?23:20),action.Count,Gold);
                 if(expanded)
                 {
@@ -344,13 +359,20 @@ internal sealed class CombatTray : Window
                 string tip=action.Name+"   ·   "+action.Count+"\n"+action.Description+
                     (ready?"":"\n\n"+action.Disabled)+"\n\nAutomation   ·   "+policy+
                     (action.CanAuto?"\nRight-click to configure.":"");
+                if(meta){
+                    tip+="\nRight-click for Metamagic, casting and automation.";
+                    if(owner.Requested(action.Id,true)!=0)tip+="\nNext manual cast   ·   "+owner.Requested(action.Id,true);
+                    if(owner.Requested(action.Id,false)!=0)tip+="\nAlways   ·   "+owner.Requested(action.Id,false);
+                }
                 if(action.Description?.Contains("h per use")==true)tip+="\n"+OriginComp.RecoveryText;
+                if(action.Toggle)tip=action.Name+"   ·   "+action.Count+"\n"+action.Description+"\nClick to toggle. Independent of Auto pause.";
                 if(hover && owner.AutoHint(action) is string reason)tip+="\n"+reason;
                 TooltipHandler.TipRegion(r,tip);
                 if(hover && Event.current.type==EventType.MouseDown && Event.current.button==1)
                 {
                     Event.current.Use();
-                    if(action.ChooseRank!=null)action.ChooseRank();
+                    if(meta){metamagic=action.Id;metaScroll=Vector2.zero;editing=null;}
+                    else if(action.ChooseRank!=null)action.ChooseRank();
                     else if(action.RitualCast!=null)action.RitualCast();
                     else if(action.CanAuto)EditPolicy(action.Id);
                     break;
@@ -361,6 +383,54 @@ internal sealed class CombatTray : Window
         finally {Widgets.EndScrollView();owner.TrayScroll[kind]=scroll;}
     }
 
+    bool CanModify(CombatAction action)=>action.Kind==TrayKind.Spells && SpellRank(action)>=0 &&
+        action.Count!="Active · Locate" && owner.OptionsFor(action.Id)!=Meta.None;
+
+    static readonly Meta[] modifiers={Meta.Quickened,Meta.Heightened,Meta.Twinned};
+    void DrawMeta(CombatAction a,float w,float h,float y)
+    {
+        if(!expanded)compactHeight=390;
+        string id=a.Id;
+        ClassWindow.OverviewRule(0,y,w);
+        FeatureArt.Draw(a.Icon,1,y+8,46);
+        Label(new(54,y+4,w-156,26),a.Name+"   /   Metamagic",Gold);
+        Label(new(54,y+29,w-55,24),$"{owner.SorceryLeft}/{owner.SorceryCapacity} sorcery points   ·   {owner.MetaPrice} per effect   ·   Pick {owner.MetaLimit}",Style.Muted);
+        if(Button(new(w-89,y+3,89,27),"‹  Spells")){metamagic=null;return;}
+        y+=60;
+        Meta options=owner.OptionsFor(id);
+        float bottom=h-76;
+        var view=new Rect(0,y,w,Math.Max(40,bottom-y));
+        float width=w-18;
+        float row=65;
+        float height=modifiers.Count(m=>(options&m)!=0)*row;
+        Widgets.BeginScrollView(view,ref metaScroll,new Rect(0,0,width,height));
+        try{
+            float top=0;
+            foreach(var m in modifiers){
+                if((options&m)==0)continue;
+                int mode=(owner.Requested(id,true)&m)!=0?1:(owner.Requested(id,false)&m)!=0?2:0;
+                FeatureArt.Draw(m==Meta.Quickened?FeatureArt.Haste:m==Meta.Heightened?56:FeatureArt.Ray,0,top+3,30);
+                Label(new(37,top,width-268,30),m.ToString(),mode==0?Light:Gold);
+                for(int i=0;i<=2;i++)
+                    if(Button(new(width-228+i*76,top,75,30),i==0?"Off":i==1?"Next cast":"Always",i==mode))owner.SetMeta(id,m,i);
+                string detail=m==Meta.Quickened?(owner.SorceryCapacity>=10?"Cast three times as fast.":"Cast twice as fast."):
+                    m==Meta.Heightened?$"Raise the save DC by {owner.HeightBonus}, including retries.":"Also target the nearest eligible foe to your target.";
+                Label(new(37,top+30,width-37,26),detail,Style.Muted);
+                top+=row;
+                ClassWindow.OverviewRule(0,top-6,width);
+            }
+        }finally{Widgets.EndScrollView();}
+        Label(new(0,bottom,w,23),a.Disabled??"Next cast is manual. Unaffordable effects are skipped.",a.Disabled==null?Style.Muted:Warning);
+        float x=0;
+        if(a.CanAuto && Button(new(x,bottom+27,110,32),"Auto · "+owner.Mode(id))){metamagic=null;editing=id;return;}
+        if(a.CanAuto)x+=112;
+        if(a.ChooseRank!=null && Button(new(x,bottom+27,106,32),"Cast at rank")){metamagic=null;a.ChooseRank();return;}
+        if(a.RitualCast!=null && Button(new(x,bottom+27,106,32),"Cast ritual")){metamagic=null;a.RitualCast();return;}
+        if(Button(new(w-153,bottom+27,153,32),"Cast spell   ›",a.Disabled==null) && a.Disabled==null){
+            metamagic=null;a.Use();
+        }
+    }
+    Vector2 metaScroll;
     void Settings(CombatAction a,float w,float y)
     {
         ClassWindow.OverviewRule(0,y+1,w);

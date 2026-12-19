@@ -60,7 +60,7 @@ public sealed partial class OriginComp
     static int Limit(string id)=>id switch{"bless"=>3,"massWord" or "massCure"=>6,_=>int.MaxValue};
     static DamageDef RadiantDamage=>DefDatabase<DamageDef>.GetNamed("Beam");
     static float Reach(string id)=>id switch{"cure" or "regenerate" or "deathWard" or "antidote" or "restore" or "greater"=>1.5f,"spare"=>6,"sacred"=>24,_=>18};
-    static bool AutomaticPrayer(string id)=>id is "word" or "cure" or "spare" or "heal" or "sacred";
+    static bool AutomaticPrayer(string id)=>id is "word" or "cure" or "spare" or "heal" || AutoOffense(id) || AutoDefense(id);
     string DivineProblem(string id,int rank,bool releasing,bool automatic)
     {
         int i=DivineIndex(id);
@@ -125,7 +125,7 @@ public sealed partial class OriginComp
                 Count=(Ritual(id,rank)?"Ritual":rank==0?"Free":CastCost(id,rank))+$" · {Warmup(id,rank)/60f:0.##}s · "+(MentalCast(id)?"Mental":Components(id)),
                 Description=SpellSummary(i),Disabled=CastProblem(id,rank)??(self && !DivineTarget(id,Caster,false)?"Already active":null),
                 CanAuto=AutomaticPrayer(id),CanReserve=rank>0 && AutomaticPrayer(id),
-                Policy=id=="sacred"?SpellPolicy:"Downed or critical / also bleeding or below 70% / any eligible injury. Drafted allies and civilians are eligible.",
+                Policy=AutoDefense(id)?DefensePolicy(id):AutoOffense(id)?OffensePolicy(id):"Downed or critical / also bleeding or below 70% / any eligible injury. Drafted allies and civilians are eligible.",
                 ChooseRank=id=="daggers" && Capacity(3)>0?ChooseDaggers:null,
                 RitualCast=OptionalRitual(id)?()=>{
                     var problem=CastProblem(id,0);
@@ -159,7 +159,7 @@ public sealed partial class OriginComp
             }
             if(patient!=null && BeginSpell(choice,Pages[DivineIndex(choice)].rank,patient,true))return true;
         }
-        return Auto("sacred") && BeginSpell("sacred",0,EngagedTarget(),true);
+        return AutoOffensiveSpell(EngagedTarget());
     }
     bool ReleaseDivine(string id,int rank,Pawn target)
     {
@@ -182,6 +182,7 @@ public sealed partial class OriginComp
         if(id=="earth" && !SummonEarth())return false;
         if(id=="fey" && !SummonFey())return false;
         if(StolenBy(target,rank)){
+            releasingMeta&=~Meta.Twinned;
             PayMaterial(id);
             PayCast(id,rank);
             (divineReady??=new())[id]=PowerTick+360;
@@ -190,6 +191,12 @@ public sealed partial class OriginComp
         bool combat=CombatPrayer(id);
         if(GraveSpell(id) && !ResolveGrave(id,target))return false;
         if(combat && !ResolveCombatPrayer(id,target))return false;
+        if(releasingTwin!=null && id!="hold"){
+            if(id=="sacred"){
+                if(!SpellSaved(id,releasingTwin))SpellHit(releasingTwin,id,new DamageInfo(RadiantDamage,SacredPower,.3f,-1,Caster));
+            }else if(GraveSpell(id))ResolveGrave(id,releasingTwin);
+            else ResolveCombatPrayer(id,releasingTwin);
+        }
         PayMaterial(id);
         PayCast(id,rank);
         (divineReady??=new())[id]=PowerTick+360;

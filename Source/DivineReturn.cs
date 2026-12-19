@@ -81,6 +81,7 @@ public sealed partial class OriginComp
         }
         var s=Ledger;
         s.cast=id;s.rank=rank;s.body=body;s.target=null;
+        PlanMeta(id,rank);
         s.release=PowerTick+Warmup(id,rank);s.origin=Caster.Position;
         s.automatic=s.hostile=s.weaving=false;
         Caster.stances.SetStance(new SpellWarmup(Warmup(id,rank),Caster));
