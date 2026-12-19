@@ -100,7 +100,7 @@ A spell has a stable ID, source, rank, cast profile, target rule, cost, effects,
 - A cantrip is free with a real cast time. Scale damaging cantrips at character levels 5, 11 and 17. Use class rank for feature upgrades. Intelligence powers Wizard and martial arcane subclasses, Wisdom powers Cleric, Druid and Ranger, Charisma powers Bard, Paladin, Sorcerer and Warlock.
 - Keep weapon attacks and ordinary projectile collision on vanilla paths. Use a save only when an effect genuinely needs one. For an initial spell-only test use DC 8 + D&D proficiency bonus + casting modifier, and a target ability save with the corresponding modifier. This bonus is 2 to 6, separate from the sheet's ×1 to ×5 training tiers. Do not add a second avoidance check to a shot already resolved by vanilla. Show odds before targeting. Reserve psychic sensitivity for mental effects.
 - Only one concentration effect per caster across classes. After actual injury, test CON against the greater of 10 or half the damage rounded down, once per attack. End on death, downing, Rage, intentional dismissal or failed check. Transient map-bound effects end when the caster leaves the map. No checks for absorbed hits. Do not erase the previous spell on a canceled replacement.
-- Prepared spells change outside combat after a long rest. Learning choices remain available until spent. A newly granted domain spell is always prepared and does not use a normal preparation choice. Access to spells, prepared lists, slot capacity and remaining casts must be visible separately.
+- Learn, prepare or store spells freely while undrafted and between casts. A stored spell keeps its automation policy.
 
 | First spells | Purpose and test |
 |---|---|
@@ -117,8 +117,8 @@ A spell has a stable ID, source, rank, cast profile, target rule, cost, effects,
 
 Keep one authoritative balance per resource. Never give each maneuver its own copy of the same four dice. Store spent amounts, recharge progress, next-use ticks and current effect owners with the pawn. Recompute capacity from class rank, attributes and choices. A temporary modifier expiring must not refill spent charges.
 
-- Short rest in the first prototype means 2,500 consecutive ticks without hostile activity, below a combat alert for that pawn, and resting or doing recreation. It may trigger once per 15,000 ticks. An interrupted rest resets its progress. No mandatory manual Rest button.
-- Long rest follows the existing accumulated 10,000 sleeping ticks or one-day fallback from first expenditure for sleepless pawns. Limit a long refill to once per 60,000 ticks. A long rest includes short-rest recovery once. No rebuild, caravan transition, downing, save/load or level-up refill. Show progress and the reason a clock is stopped.
+- Each short-rest use returns 15,000 ticks after spending it. Each long-rest use returns after 60,000 ticks. Pools retain separate deadlines even for two uses of the same action.
+- Return due resources once the pawn is awake, standing, at least 50% conscious and Rested. Skip the fatigue condition for pawns without a Rest need. Ordinary combat cooldowns run independently.
 - An action checks legality at selection, reserves only when the job starts, then rechecks resources, equipment, range, sight, allegiance and target at release. Cancel before release frees the reservation. A miss after release costs the use. Save the job and reservation together. Release orphaned reservations on load. A new order cannot double-spend the last slot.
 - Resolve competing same-tick claims in a stable order. Recheck the pool after each spend. Count each attack once, including volleys and multi-packet hits. A shared reaction lock cannot be bypassed by changing the policy or switching trays.
 

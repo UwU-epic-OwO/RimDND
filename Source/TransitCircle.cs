@@ -97,7 +97,7 @@ public sealed class TransitCircle : Building,IRenameable
     float Load=>CollectionsMassCalculator.MassUsage(Hold.innerContainer,IgnorePawnsInventoryMode.DontIgnore,false,false);
     float Limit=>CollectionsMassCalculator.Capacity(Hold.innerContainer.OfType<Pawn>().ToList(),null);
     public override string GetInspectString(){
-        var note=gathering?"Board "+(wizard?.LabelShort??"the Wizard")+" and up to eight companions.":"";
+        var note=gathering?"Board "+(wizard?.LabelShort??"the caster")+" and up to eight companions.":"";
         if(gathering)note+=$"\nCaravan load {Load:0.#} / {Limit:0.#} kg";
         else note=(bound?"Permanent":"Single use")+(charged?" · Ready":" · Requires a new inscription");
         if(due>0)note+=" · Departing in "+Math.Max(0,(due-GenTicks.TicksGame+59)/60)+"s";
@@ -120,7 +120,7 @@ public sealed class TransitCircle : Building,IRenameable
         var people=contents.OfType<Pawn>().ToList();
         if(people.Any(p=>p.Dead || p is SummonedPawn))return "Unload dead or magically bound passengers.";
         if(gathering){
-            if(wizard==null || !people.Contains(wizard))return "Include the casting Wizard in the load.";
+            if(wizard==null || !people.Contains(wizard))return "Include the caster in the load.";
             if(wizard.GetComp<OriginComp>().JourneyProblem() is string issue)return issue;
             if(people.Count>9)return "Choose at most eight companions.";
             if(Load>Limit+.001f)return $"Caravan overloaded by {Load-Limit:0.#} kg.";
@@ -210,14 +210,14 @@ public sealed class TransitCircle : Building,IRenameable
             yield break;
         }
         yield return Button("Destination","Choose a new destination and preview the odds.",()=>WorldDestinations.Choose(Map.Tile,!gathering,t=>{if(Spawned)target=t;}));
-        yield return Button("Load",gathering?"Select the casting Wizard, up to eight companions and their supplies.":"Choose passengers and supplies. Supplies alone are a gift at foreign bases.",LoadParty);
+        yield return Button("Load",gathering?"Select the caster, up to eight companions and their supplies.":"Choose passengers and supplies. Supplies alone are a gift at foreign bases.",LoadParty);
         string problem=Problem();
         yield return Button(problem==null && Gift?"Send gift":gathering?"Cast Teleport":"Send",Route,Confirm,problem);
         if(Hold.LoadingInProgressOrReadyToLaunch || Hold.innerContainer.Count>0)
             yield return Button("Unload","Cancel all loading jobs and release the passengers and cargo.",Unload);
         if(!gathering && (!bound || !charged)){
             bool bind=!bound;
-            yield return Button(bind?"Bind circle":"Recharge",bind?"A Wizard works for four colony hours and spends 500 silver to make this circle permanent.":"Spend one rank 5 slot and 50 silver for another journey.",()=>Assign(bind));
+            yield return Button(bind?"Bind circle":"Recharge",bind?"A caster works for four colony hours and spends 500 silver to make this circle permanent.":"Spend one rank 5 slot and 50 silver for another journey.",()=>Assign(bind));
         }
         yield return Button("Rename","Name this seal.",()=>Find.WindowStack.Add(new Rename(this)));
         yield return Button("Dismiss","Unload everything and erase this seal.",()=>Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
@@ -226,7 +226,7 @@ public sealed class TransitCircle : Building,IRenameable
     void Assign(bool bind){
         var list=new List<FloatMenuOption>();
         foreach(var p in Map.mapPawns.FreeColonistsSpawned){
-            if(p.GetComp<OriginComp>() is not {Wizard:>=9} c)continue;
+            if(p.GetComp<OriginComp>() is not OriginComp c || !c.AvailablePage(SpellLists.Index("circle")) || !c.Prepared("circle"))continue;
             string issue=p.Drafted?"Undraft first":c.InscriptionProblem(bind);
             list.Add(new FloatMenuOption(p.LabelShortCap+(issue==null?"":" · "+issue),issue!=null?null:()=>{
                 var job=JobMaker.MakeJob(DefDatabase<JobDef>.GetNamed("RimRealms_Inscribe"),this);
@@ -235,7 +235,7 @@ public sealed class TransitCircle : Building,IRenameable
             }));
         }
         if(list.Count>0)Find.WindowStack.Add(new FloatMenu(list));
-        else Messages.Message("Requires a Wizard of level 9 or higher.",MessageTypeDefOf.RejectInput,false);
+        else Messages.Message("Requires a caster with Teleportation Circle prepared.",MessageTypeDefOf.RejectInput,false);
     }
 }
 

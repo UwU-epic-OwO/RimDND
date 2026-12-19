@@ -19,11 +19,21 @@ public sealed partial class ClassWindow : Window
     readonly bool hasScores;
     internal double BaseResistance(int points)=>1-conFactor*(1-Progression.Resistance(points));
     string ResistanceLabel=>hasScores?"Base resistance":"Level resistance";
+    int PreviewGain(int level,PathClass c)
+    {
+        int gain=Progression.HitGain(c,level);
+        for(int i=1;i<=Math.Min(level,Next);i++){
+            string taken=i<=Build.Level?Build.FeatAt(i):hasClass && (i!=level||c==path)?feat:"";
+            if(taken=="Tough")gain+=i==level?2*level:2;
+            if(taken=="Boon of Fortitude" && i==level)gain+=35;
+        }
+        return gain;
+    }
     string ResistancePreview(int level,PathClass next)
     {
         int points=0;
-        for(int k=1;k<level;k++)points+=Progression.HitGain(order[k],k);
-        return $"{ResistanceLabel}   {BaseResistance(points):0.##%} → {BaseResistance(points+Progression.HitGain(next,level)):0.##%}";
+        for(int k=1;k<level;k++)points+=PreviewGain(k,order[k]);
+        return $"{ResistanceLabel}   {BaseResistance(points):0.##%} → {BaseResistance(points+PreviewGain(level,next)):0.##%}";
     }
     readonly PathClass?[] choices=new PathClass?[21];
     readonly PathClass[] order=new PathClass[21];
@@ -45,11 +55,22 @@ public sealed partial class ClassWindow : Window
     public override Vector2 InitialSize=>new(Math.Min(1130,UI.screenWidth-24),Math.Min(768,UI.screenHeight-24));
     protected override float Margin=>0;
     static readonly PathClass[] playable=Enum.GetValues(typeof(PathClass)).Cast<PathClass>().ToArray();
-    enum Step { Class, Feature, Subclass, Style, Training, Review, Future }
+    enum Step { Class, Feat, Feature, Subclass, Style, Training, Review, Future }
     Step step;
     readonly string[] featurePicks=Enumerable.Repeat("",playable.Length).ToArray();
     ClassCatalog.DecisionDef Decision=>Build.NextDecision(path,Branch(path),training);
     string pick=>Decision!=null?featurePicks[(int)path]:"";
+    readonly string[] featPicks=Enumerable.Repeat("",playable.Length).ToArray();
+    bool HasFeatStep=>!comp.Capped && (Progression.ASI(path,Rank)||Rank==19);
+    string feat=>HasFeatStep?featPicks[(int)path]:"";
+    internal void PickFeat(string value)
+    {
+        if(!HasFeatStep||!Build.FeatOptions(path).Contains(value))return;
+        featPicks[(int)path]=value;
+        RefreshRows();
+        inspection=Next;
+        selectedGift=Math.Max(0,catalog[(int)path].cells[Rank].FindIndex(t=>t.icon is >=40 and <=62 or FeatureArt.Feat or FeatureArt.Boon or FeatureArt.ASI));
+    }
     internal void PickFeature(string value)
     {
         if(Decision==null||!Decision.Options.Contains(value))return;
@@ -58,6 +79,7 @@ public sealed partial class ClassWindow : Window
         inspection=Next;
         selectedGift=Math.Max(0,catalog[(int)path].cells[Rank].FindIndex(t=>Decision.Expertise ? t.icon==29 : t.title==value));
         if(Build.NeedsTraining(path)&&training=="")SetStep(Step.Training);
+        else if(HasFeatStep)SetStep(Step.Feat);
     }
     bool hasClass;
     int editing;
@@ -146,7 +168,7 @@ public sealed partial class ClassWindow : Window
     readonly string[] selections=Enumerable.Repeat("",playable.Length+1).ToArray();
     string style=>StyleNeeded ? selections[0] : "";
     string training=>Build.NeedsTraining(path) ? selections[1+(int)path] : "";
-    int Missing=>(Decision!=null&&pick==""?1:0)+(NeedsSubclass && specialty==""?1:0)+(StyleNeeded && style=="" ? 1:0)+(Build.NeedsTraining(path) && training=="" ? 1:0);
+    int Missing=>(HasFeatStep&&feat==""?1:0)+(Decision!=null&&pick==""?1:0)+(NeedsSubclass && specialty==""?1:0)+(StyleNeeded && style=="" ? 1:0)+(Build.NeedsTraining(path) && training=="" ? 1:0);
     int inspection;
 
     internal PathClass Selected=>path;
@@ -156,6 +178,7 @@ public sealed partial class ClassWindow : Window
         inspection=level;selectedGift=index;
         if(level!=Next || !hasClass || comp.Capped) return;
         int icon=catalog[(int)order[level]].cells[rank[level]][index].icon;
+        if(HasFeatStep && icon is FeatureArt.ASI or >=40 and <=62 or FeatureArt.Feat or FeatureArt.Boon)SetStep(Step.Feat);
         if(Decision!=null && icon==29)SetStep(Step.Feature);
         if(index==0 && NeedsSubclass)SetStep(Step.Subclass);
         if(icon==FeatureArt.Style && StyleNeeded) SetStep(Step.Style);
@@ -180,7 +203,7 @@ public sealed partial class ClassWindow : Window
         RefreshRows();
     }
     internal bool Ready=>hasClass && step!=Step.Class && step!=Step.Future && !Comparing && !comp.Capped && comp.Earned && Missing==0;
-    internal bool Confirm()=>Ready && comp.Advance(path,training,style,specialty,pick);
+    internal bool Confirm()=>Ready && comp.Advance(path,training,style,specialty,pick,feat);
     string Selection(int i,Gift g)
     {
         if(i==Next) return g==Gift.Style ? style : g==Gift.Training ? training : "";

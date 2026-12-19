@@ -25,7 +25,7 @@ public sealed partial class OriginComp
         check(!BeginSpell("fey",3,Caster) && !SummonFey() && fey==spirit && SlotsLeft(3)==left-1,"One fey per Wizard");
         const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
         var expiry=typeof(SummonedPawn).GetField("expires",flags);
-        check((int)expiry.GetValue(spirit)==GenTicks.TicksGame+15000,"Fey lasts six hours");
+        check((int)expiry.GetValue(spirit)==GenTicks.TicksGame+60000,"Fey lasts 24 hours");
         expiry.SetValue(spirit,GenTicks.TicksGame);
         typeof(SummonedPawn).GetMethod("TickInterval",flags).Invoke(spirit,new object[]{1});
         check(spirit.Destroyed && spirit.Corpse==null && fey==null,"Fey expires without corpse");

@@ -10,7 +10,8 @@ public sealed partial class OriginComp
     static bool Concentration(string id)=>id is "gate" or "hold" or "haste" or "web" or "daggers" or "tentacles" or "cloudkill";
     static string Duration(string id)=>id switch{
         "circle"=>"Until used or dismissed", "gate"=>"60 seconds", "hold"=>"24 seconds",
-        "armor" or "deathWard" or "earth" or "fey"=>"6 colony hours",
+        "armor" or "deathWard"=>"6 colony hours",
+        "earth" or "fey"=>"24 colony hours",
         "shield" or "chill"=>"6 seconds",
         "haste" or "mirror"=>"20 seconds",
         "bless" or "regenerate" or "holyAura" or "falseLife"=>"30 seconds",
@@ -33,6 +34,8 @@ public sealed partial class OriginComp
     internal string SpellProse(int index){
         var page=Pages[index];
         string id=page.id;
+        if(id=="hand")return page.detail.Replace("5 kg",HandLimit+" kg");
+        if(id=="misty" && CanCarryPassenger(id))return page.detail+" You may bring one adjacent ally.";
         if(id=="regenerate")return $"You immediately heal up to {MendAmount(id)} points of injury damage. "+page.detail;
         if(MendAmount(id)>0)return page.detail+" "+(id is "massCure" or "massWord" or "massHeal" or "lifePrayer"?"Each creature heals":"The creature heals")+
             $" up to {MendAmount(id)} points of injury damage.";
@@ -61,7 +64,7 @@ public sealed partial class OriginComp
         if(OptionalRitual(id))time+=$"   ·   {Warmup(id,0)/60f:0.##} s as a ritual";
         yield return ("Casting time",time);
         yield return ("Range",SpellRange(id));
-        yield return ("Components",Components(id)+"   ·   "+(!NeedsVoice(id)?"25% Manipulation":NeedsHands(id)?"25% Talking and Manipulation":"25% Talking"));
+        yield return ("Components",MentalCast(id)?"Mental · no voice or gesture":Components(id)+"   ·   "+(!NeedsVoice(id)?"25% Manipulation":NeedsHands(id)?"25% Talking and Manipulation":"25% Talking"));
         yield return ("Duration",(Concentration(id)?"Concentration, up to ":"")+Duration(id));
         if(SaveAbility(id) is Ability save)yield return ("Saving throw",$"{save}   ·   DC {SpellDC(id)}   ·   {SaveRule(id)}");
         if(!ritual)yield return ("Cooldown",id=="shield"?"12 seconds   ·   6 seconds between reactions":id=="hand"?"2 seconds":"6 seconds");
@@ -104,7 +107,6 @@ internal sealed partial class Spellbook
         FeatureArt.Draw(page.icon,x+2,28,58);
         TextLine(new(x+70,24,w-72,35),page.name,Gold,TextAnchor.MiddleLeft,true);
         string subtitle=(page.rank==0?"Cantrip":"Rank "+page.rank)+"   ·   "+page.school+"   ·   "+string.Join(", ",tags[selected][2]);
-        if(OriginComp.DomainFor(page.id) is string domain)subtitle+=" ("+domain+")";
         TextLine(new(x+70,58,w-72,24),subtitle,Style.Muted);
         ClassWindow.OverviewRule(x,90,w);
         var view=new Rect(x,98,w,Math.Max(48,foot-150));
@@ -131,10 +133,7 @@ internal sealed partial class Spellbook
         }
         if(!unlocked){
             y+=10;
-            string source=page.id is "repose" or "hold"?"Wizard or Cleric":OriginComp.WizardOnly(page.id)?"Wizard":"Cleric";
-            Row(null,selected<OriginComp.ArcanePages?
-                $"Requires Wizard or Sorcerer level {page.rank*2-1}, or Eldritch Knight or Arcane Trickster level {page.rank*6-5}.":
-                $"Requires {source} level {page.rank*2-1}.",Style.Muted);
+            Row(null,"Requires "+string.Join(" or ",owner.SpellClasses(selected,true))+".",Style.Muted);
         }
         Widgets.BeginScrollView(view,ref scroll,new Rect(0,0,width,y+6));
         try{

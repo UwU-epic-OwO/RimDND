@@ -98,7 +98,7 @@ public sealed partial class OriginComp
             var magic=body.GetComp<ReposeComp>();
             if(id=="animate"){if(!magic.Bind(Caster))return false;}
             else magic.Preserve(PowerTick);
-            PaySlot(rank);
+            PayCast(id,rank);
             (divineReady??=new())[id]=PowerTick+360;
             CombatFeedback.Play(BattleCue.Grace,body.DrawPos,body.Map,true);
             MoteMaker.ThrowText(body.DrawPos,body.Map,id=="animate"?"Animate Dead · 1 day":"Gentle Repose · 10 days");
@@ -128,7 +128,7 @@ public sealed partial class OriginComp
         if(!revived)return false;
         PayMaterial(id);
         ApparelCare.ClearTaint(p);
-        PaySlot(rank);
+        PayCast(id,rank);
         (divineReady??=new())[id]=PowerTick+360;
         if(p.Spawned){
             CombatFeedback.Play(BattleCue.Grace,p.DrawPos,p.Map,true);

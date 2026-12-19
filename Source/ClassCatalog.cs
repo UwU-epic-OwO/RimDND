@@ -18,7 +18,43 @@ public static partial class ClassCatalog
     static readonly Dictionary<PathClass,List<Feature>> features=new();
     static ClassCatalog()
     {
-        Martial(); MagicClasses(); Decisions();
+        Martial(); MagicClasses(); Decisions(); RegisterFeats();
+    }
+    public const string Improvement="Ability improvement";
+    public static readonly List<string> Feats=new(), Boons=new();
+    public static int PointsFor(string name)=>name switch {
+        Improvement=>2, "" or "Tough" or "Lucky" or "Skilled" or "Healer"=>0, _=>1
+    };
+    static void RegisterFeats()
+    {
+        void Grant(string name,string text,params object[] changes)
+        {
+            (name.StartsWith("Boon of ")?Boons:Feats).Add(name);
+            Option(name,text+(PointsFor(name)==1?"\n+1 ability point":""),changes);
+        }
+        Grant(Improvement,"Spend two points on your attributes, up to 20 in each score.");
+        Grant("Alert","Ready your weapon in a heartbeat.","AimingDelayFactor",-35);
+        Grant("Athlete","Carry heavier loads and recover your footing.","CarryingCapacity",45,"StaggerDurationFactor",-40);
+        Grant("Crafter","Work faster at the bench and on the building site.","GeneralLaborSpeed",25,"ConstructionSpeed",30);
+        Grant("Dungeon Delver","Spot traps before you spring them.","PawnTrapSpringChance",-75,"MiningSpeed",30);
+        Grant("Durable","Mend injuries and fight off infection.","InjuryHealingFactor",60,"ImmunityGainSpeed",25);
+        Grant("Great Weapon Master","Trade speed for crushing melee blows.","MeleeDamageFactor",55,"MeleeCooldownFactor",15);
+        Grant("Healer","Operate quickly and dress wounds with exceptional care.","MedicalTendQuality",35,"MedicalOperationSpeed",60,"MedicalSurgerySuccessChance",20);
+        Grant("Keen Mind","Absorb new knowledge at an extraordinary pace.","ResearchSpeed",35,"GlobalLearningFactor",25);
+        Grant("Lucky","Reroll a failed save automatically. Three uses, each returning after 24 hours.");
+        Grant("Observant","Anticipate incoming blows and avoid hidden traps.","MeleeDodgeChance",30,"PawnTrapSpringChance",-50);
+        Grant("Resilient","Gain +2 on all six saving throws.");
+        Grant("Sharpshooter","Land difficult shots more often.","ShootingAccuracyPawn",30);
+        Grant("Skilled","Perform every kind of work more quickly.","WorkSpeedGlobal",20);
+        Grant("Speedy","Outrun your pursuers.","MoveSpeed",25);
+        Grant("Tough","Gain damage resistance for each character level, including those already earned.");
+        Grant("War Caster","Roll twice on saves to maintain concentration and keep the higher result.");
+        Grant("Boon of Fortitude","Gain the damage resistance of five extra Barbarian ranks and endure greater pain.","PainShockThreshold",35);
+        Grant("Boon of Speed","Move twice as fast.","MoveSpeed",100);
+        Grant("Boon of Recovery","Heal wounds four times as quickly and recover from illness faster.","InjuryHealingFactor",300,"ImmunityGainSpeed",75);
+        Grant("Boon of Fate","Gain +5 on every saving throw.");
+        Grant("Boon of Combat Prowess","Strike with preternatural precision.","MeleeHitChance",60,"ShootingAccuracyPawn",60);
+        Grant("Boon of the Night Spirit","Evade melee blows and slip past traps.","MeleeDodgeChance",80,"PawnTrapSpringChance",-95);
     }
     public sealed class DecisionDef
     {
@@ -59,6 +95,11 @@ public static partial class ClassCatalog
         var f=new Feature{Rank=rank,Subclass=sub,Name=name,Description=text,Reserved=changes.Length==0};
         for(int i=0;i<changes.Length;i+=2)f.Changes.Add((string)changes[i],(int)changes[i+1]);
         features[c].Add(f);
+    }
+    static void TypedSub(PathClass c,string sub,int rank,string name,string text)
+    {
+        Sub(c,sub,rank,name,text);
+        features[c].Last().Reserved=false;
     }
     static void Hold(PathClass c,int rank,string name,string text)=>Add(c,rank,name,text);
     static void HoldSub(PathClass c,string sub,int rank,string name,string text)=>Sub(c,sub,rank,name,text);

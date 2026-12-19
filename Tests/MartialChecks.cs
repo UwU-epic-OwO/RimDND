@@ -27,7 +27,7 @@ public sealed partial class OriginComp
             return;
         }
         var state=(build,usedCharges,extraTechniques,policies,reserves,pausedAutomation);
-        var clocks=(reactionUntil,parryUntil,preciseUntil,preciseReady,priestReady,guidedUntil,surgeReady,longDue,preciseVolley);
+        var clocks=(reactionUntil,parryUntil,preciseUntil,preciseReady,priestReady,guidedUntil,surgeReady,preciseVolley);
         var oldStance=Caster.stances.curStance;
         bool drafted=Caster.Drafted;
         Pawn victim=null;
@@ -135,7 +135,7 @@ public sealed partial class OriginComp
             if(victim?.Spawned==true) victim.DeSpawn();
             guidedUntil=0; RefreshGuide();
             (build,usedCharges,extraTechniques,policies,reserves,pausedAutomation)=state;
-            (reactionUntil,parryUntil,preciseUntil,preciseReady,priestReady,guidedUntil,surgeReady,longDue,preciseVolley)=clocks;
+            (reactionUntil,parryUntil,preciseUntil,preciseReady,priestReady,guidedUntil,surgeReady,preciseVolley)=clocks;
             Caster.drafter.Drafted=drafted;
             Caster.stances.curStance=oldStance;
             Invalidate();

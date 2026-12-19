@@ -59,7 +59,16 @@ namespace RimDND
         }
         public static bool ASI(PathClass path,int n)=>n is 4 or 8 or 12 or 16 ||
             path==PathClass.Fighter && n is 6 or 14 || path==Rogue && n==10;
-        public bool Take(PathClass path,string training,string style,string subclass="",string choice=null)
+        readonly string[] feats=Enumerable.Repeat("",20).ToArray();
+        public string FeatAt(int level)=>feats[level-1];
+        public bool HasFeat(string name)=>Array.IndexOf(feats,name)>=0;
+        public string[] FeatOptions(PathClass path){
+            if(!CanTake(path))return Array.Empty<string>();
+            int n=Rank(path)+1;
+            if(n==19)return ClassCatalog.Boons.ToArray();
+            return ASI(path,n)?ClassCatalog.Feats.Where(x=>!HasFeat(x)).ToArray():Array.Empty<string>();
+        }
+        public bool Take(PathClass path,string training,string style,string subclass="",string choice=null,string feat="")
         {
             if(!CanTake(path) || XP<Cost) return false;
             int n=Rank(path)+1;
@@ -69,13 +78,33 @@ namespace RimDND
             var decision=NextDecision(path,subclass,training);
             choice??=decision?.Options[0]??"";
             if(decision==null?choice!="":!decision.Options.Contains(choice))return false;
+            if(feat!="" && !FeatOptions(path).Contains(feat))return false;
+            feats[Level]=feat==ClassCatalog.Improvement?"":feat;
             picks.Add(choice);
             XP-=Cost;
             levels.Add(path);ranks[(int)path]++;
             if(training!="")trainingByClass[(int)path]=training;
             if(style!="")Style=style;
             if(n==3)specialties[(int)path]=subclass;
-            if(ASI(path,n))Points+=2;
+            Points+=feat=="" && ASI(path,n)?2:ClassCatalog.PointsFor(feat);
+            Refresh();
+            return true;
+        }
+        public int UnclaimedBoon {
+            get{
+                if(Level<19)return 0;
+                foreach(var c in Classes)if(Rank(c)>=19){
+                    int n=0;
+                    for(int i=1;i<=Level;i++)if(ClassAt(i)==c && ++n==19)return FeatAt(i)==""?i:0;
+                }
+                return 0;
+            }
+        }
+        public bool ClaimBoon(string name){
+            int i=UnclaimedBoon;
+            if(i==0 || !ClassCatalog.Boons.Contains(name))return false;
+            feats[i-1]=name;
+            Points+=ClassCatalog.PointsFor(name);
             Refresh();
             return true;
         }
@@ -93,8 +122,11 @@ namespace RimDND
             Points-=total;
             return true;
         }
-        public string Pack()=>string.Join("|","3",XP,string.Join(",",levels.Select(v=>(int)v)),Style,
+        public string Pack(){
+            string data=string.Join("|","3",XP,string.Join(",",levels.Select(v=>(int)v)),Style,
             string.Join(",",trainingByClass),string.Join(",",specialties),string.Join(",",picks),string.Join(",",spent));
+            return feats.Any(x=>x!="")?"4"+data.Substring(1)+"|"+string.Join(",",feats.Take(Level)):data;
+        }
 
         public static Progression Unpack(string packed)
         {
@@ -103,8 +135,11 @@ namespace RimDND
             var f=packed.Split('|');
             bool legacy=f[0]=="1";
             bool migrate=f[0]=="2" || legacy;
-            if((legacy?f.Length!=6:!migrate && f[0]!="3" || f.Length!=8)||!int.TryParse(f[1],out var bank)||bank<0)return b;
+            bool v4=f[0]=="4";
+            if((legacy?f.Length!=6:v4?f.Length!=9:!migrate && f[0]!="3" || f.Length!=8)||!int.TryParse(f[1],out var bank)||bank<0)return b;
             var order=legacy?f[2].Select(ch=>ch=='F'?"0":ch=='W'?"1":"?").ToArray():f[2]==""?Array.Empty<string>():f[2].Split(',');
+            var chosen=v4?f[8].Split(','):null;
+            if(v4 && chosen.Length!=order.Length)return b;
             var trainings=legacy?new[]{f[4],f[5]}:f[4].Split(',');
             var subs=legacy?new[]{"Champion","Evocation"}:f[5].Split(',');
             var picked=legacy?null:f[6].Split(',');
@@ -122,7 +157,7 @@ namespace RimDND
                     training=b.AvailableTrainings(c).FirstOrDefault()??"";
                 if(migrate && ClassCatalog.PickAt(c,b.Rank(c)+1,sub)?.Expertise==true)
                     choice=b.NextDecision(c,sub,training)?.Options.FirstOrDefault()??"";
-                if(!b.Take(c,training,id==0&&b.Fighter==0?f[3]:"",sub,choice))return new Progression();
+                if(!b.Take(c,training,id==0&&b.Fighter==0?f[3]:"",sub,choice,v4?chosen[b.Level]:""))return new Progression();
             }
             if(!legacy){
                 var values=f[7].Split(',');
@@ -180,6 +215,10 @@ namespace RimDND
             factors.Clear();
             HitPoints=0;
             for(int i=1;i<=Level;i++)HitPoints+=HitGain(ClassAt(i),i);
+            if(HasFeat("Tough"))HitPoints+=2*Level;
+            if(HasFeat("Boon of Fortitude"))HitPoints+=35;
+            foreach(string feat in feats)if(feat!="")
+                foreach(var pair in ClassCatalog.Choice(feat).Changes)Apply(pair.Key,pair.Value);
             void Apply(string stat,int pct)=>factors[stat]=Factor(stat)*(1+pct/100d);
             var training=new Dictionary<string,int>();
             foreach(var c in Classes){

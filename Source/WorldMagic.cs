@@ -48,12 +48,12 @@ public sealed partial class OriginComp
     }
     void SpendPassage(string id,int rank){
         PayMaterial(id);
-        PaySlot(rank);
+        PayCast(id,rank);
         (divineReady??=new())[id]=PowerTick+360;
     }
     internal string InscriptionProblem(bool bind){
-        if(!Ready || Raging || CastingSpell || Wizard<9 || !Prepared("circle"))return "Requires a Wizard with Teleportation Circle prepared.";
-        if(!bind && SlotsLeft(5)==0)return "Requires a rank 5 slot.";
+        if(!Ready || Raging || CastingSpell || !AvailablePage(DivineIndex("circle")) || !Prepared("circle"))return "Requires a caster with Teleportation Circle prepared.";
+        if(!bind && CastSlots("circle",5)==0)return "Requires a rank 5 slot.";
         if(!bind && divineReady?.TryGetValue("circle",out var end)==true && end>PowerTick)return "Ready in "+Remaining(end);
         return ComponentProblem("circle")??MaterialProblem(bind?"bindCircle":"circle");
     }
@@ -63,9 +63,9 @@ public sealed partial class OriginComp
     }
     internal int JourneyTime=>Warmup("teleport");
     internal string JourneyProblem(){
-        if(!Active || Wizard<13 || !Prepared("teleport") || Caster.Faction!=Faction.OfPlayer || Caster.IsPrisoner ||
-           Caster.Dead || Caster.Downed || !Caster.Awake() || Caster.InMentalState || Raging || CastingSpell)return "A conscious Wizard must have Teleport prepared.";
-        if(SlotsLeft(7)==0)return "Requires a rank 7 slot.";
+        if(!Active || !AvailablePage(DivineIndex("teleport")) || !Prepared("teleport") || Caster.Faction!=Faction.OfPlayer || Caster.IsPrisoner ||
+           Caster.Dead || Caster.Downed || !Caster.Awake() || Caster.InMentalState || Raging || CastingSpell)return "A conscious caster must have Teleport prepared.";
+        if(CastSlots("teleport",7)==0)return "Requires a rank 7 slot.";
         if(divineReady?.TryGetValue("teleport",out var end)==true && end>PowerTick)return "Ready in "+Remaining(end);
         return ComponentProblem("teleport");
     }
@@ -85,7 +85,7 @@ public sealed class CaravanMagic : WorldObjectComp
         Scribe_Values.Look(ref due,"rrJourneyEnd");
     }
     string Problem(Pawn p){
-        if(!Party.Spawned || !Party.IsPlayerControlled || p==null || !Party.ContainsPawn(p))return "Wizard unavailable.";
+        if(!Party.Spawned || !Party.IsPlayerControlled || p==null || !Party.ContainsPawn(p))return "Caster unavailable.";
         if(Party.PawnsListForReading.Count>9)return "Split the caravan to take up to eight companions.";
         if(Party.ImmobilizedByMass)return "The caravan is over capacity.";
         return p.GetComp<OriginComp>().JourneyProblem();
@@ -122,7 +122,7 @@ public sealed class CaravanMagic : WorldObjectComp
             yield break;
         }
         foreach(var p in Party.PawnsListForReading){
-            if(p.GetComp<OriginComp>() is not {Wizard:>=13} c || !c.Prepared("teleport"))continue;
+            if(p.GetComp<OriginComp>() is not OriginComp c || !c.AvailablePage(SpellLists.Index("teleport")) || !c.Prepared("teleport"))continue;
             yield return TransitCircle.Button("Teleport · "+p.LabelShort,
                 "Move this caravan and its inventory to another tile on the same layer. Costs one rank 7 slot.",
                 ()=>WorldDestinations.Choose(Party.Tile,false,t=>Start(p,t),c.PawnStyle),Problem(p));

@@ -13,7 +13,7 @@ public static partial class ClassCatalog
         Option("Lunging Attack", "You close the distance to a foe within 3 cells and make a melee attack.\nCost   ·   1 Superiority Die when you strike");
         Decision(Fighter, 3, "Battle Master", "Combat Superiority", "Maneuver", "Quick Toss", "Parry", "Precision Attack", "Lunging Attack");
 
-        Option("Bear", "Take less damage from incoming attacks.", "IncomingDamageFactor", -10);
+        Option("Bear", "While raging, also halve acid, cold, fire, lightning, poison and thunder damage.");
         Option("Eagle", "Cross ground quickly and shake off stagger.", "MoveSpeed", 13, "StaggerDurationFactor", -20);
         Option("Wolf", "Strike harder and follow up sooner.", "MeleeDamageFactor", 12, "MeleeCooldownFactor", -8);
         Decision(Barbarian, 3, "Wild Heart", "Rage of the Wilds", "Rage of the Wilds", "Bear", "Eagle", "Wolf");

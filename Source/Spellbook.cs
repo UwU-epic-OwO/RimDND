@@ -38,13 +38,13 @@ public sealed partial class OriginComp
         ("inflict", "Inflict Wounds", 1, 118, "Necromancy", "A touch of grave magic deals 28 necrotic damage to a foe, bypassing armor."),
         ("silence", "Silence", 2, 119, "Illusion", "You steal the voices of enemies within 4 cells of your target. Spells that require speech are interrupted and cannot be cast while the silence lasts."),
         ("spirits", "Spirit Guardians", 3, 120, "Conjuration", "Guardian spirits circle you. Each second, they deal 5 radiant damage to every enemy within 4 cells of you."),
-        ("strike", "Flame Strike", 5, 121, "Evocation", "A pillar of flame engulfs your foe, dealing 36 burn damage to the target and other enemies within 4 cells."),
+        ("strike", "Flame Strike", 5, 121, "Evocation", "A pillar of flame engulfs your foe, dealing 18 fire and 18 radiant damage to the target and other enemies within 4 cells."),
         ("blade", "Blade Barrier", 6, 122, "Evocation", "A ring of blades follows you. Each second, the blades deal 12 cutting damage to every enemy within 3 cells of you."),
         ("sun", "Sunburst", 8, 123, "Evocation", "Light erupts around your foe. The target and other enemies within 8 cells take 54 radiant damage and are stunned for 3 seconds."),
         ("lifePrayer", "Prayer of Healing", 2, 124, "Abjuration", "You offer a prayer for a wounded creature and up to five wounded allies within 6 cells of it."),
         ("flare", "Scorching Light", 2, 125, "Evocation", "A flash of sunlight deals 22 radiant damage to your foe and other enemies within 3 cells of it."),
         ("mirror", "Mirror Image", 2, 126, "Illusion", "Three illusory doubles appear beside you. Each intercepts one direct hit before it vanishes."),
-        ("weapon", "Spiritual Weapon", 2, 127, "Evocation", "You call forth a spectral weapon. Each second it strikes the nearest enemy within 8 cells of you for 7 blunt damage."),
+        ("weapon", "Spiritual Weapon", 2, 127, "Evocation", "You call forth a spectral weapon. Each second it strikes the nearest enemy within 8 cells of you for 7 force damage."),
         ("guidance", "Guidance", 0, 128, "Divination", "You touch an ally and guide their hands. Their global work speed increases by 25% for the duration."),
         ("food", "Create Food and Water", 3, 129, "Conjuration", "You conjure three simple meals nearby. They spoil as ordinary food does."),
         ("repose", "Gentle Repose", 2, 130, "Necromancy", "You ward a body against decay and reanimation, ending any existing binding. Time spent under the ward does not count toward a resurrection deadline. An expired deadline cannot be renewed."),
@@ -67,7 +67,7 @@ public sealed partial class OriginComp
         ("cloudkill","Cloudkill",5,147,"Conjuration","You conjure a bank of poisonous vapor. Creatures of flesh in the cloud gain 12% toxic buildup each second, reduced by toxic resistance. The cloud drifts one cell away from you every 2 seconds until obstructed."),
         ("fog","Fog Cloud",1,148,"Conjuration","You fill the air with thick fog. The smoke obscures shots through it and blocks automated turrets’ sight. The smoke disperses naturally."),
         ("fey","Summon Fey",3,149,"Conjuration","You call a woodland spirit to aid your colony. It tends crops, cuts plants and performs simple chores. You may draft it for battle and give it equipment. You can have one such spirit at a time."),
-        ("steel","Steel Wind Strike",5,150,"Conjuration","You vanish in a flurry of steel. You strike up to five visible enemies within 12 cells of you for 32 cutting damage each, then reappear in an empty space beside one of them."),
+        ("steel","Steel Wind Strike",5,150,"Conjuration","You vanish in a flurry of steel. You strike up to five visible enemies within 12 cells of you for 32 force damage each, then reappear in an empty space beside one of them."),
         ("hold","Hold Person",2,151,"Enchantment","You bind a humanlike foe in place. While held, the creature cannot move, attack or cast spells. A successful Wisdom save frees it."),
         ("hand","Mage Hand",0,152,"Conjuration","A spectral hand brings you a loose item you can see. It carries up to 5 kg from a stack and leaves the rest in place. You cannot take corpses, forbidden goods, burning items or supplies reserved for a job."),
         ("earth","Summon Elemental",4,153,"Conjuration","You call an earth elemental to mine, build and defend your colony. You can draft it and give it equipment. You can have only one earth elemental at a time."),
@@ -76,20 +76,12 @@ public sealed partial class OriginComp
         ("circle","Teleportation Circle",5,156,"Conjuration","In a clear 3×3 area, you inscribe a circle linked to a permanent settlement on this layer. Load travelers and supplies, then send them together. You may stay behind.")
     };
     internal int DivineRank=>Math.Min(9,((build?.Rank(PathClass.Cleric)??0)+1)/2);
-    internal bool HasBook=>Active && (ArcaneRank>0 || DivineRank>0);
-    internal static string DomainFor(string id)=>id switch{
-        "lifePrayer"=>"Life","flare"=>"Light","mirror"=>"Trickery","weapon"=>"War",_=>null
-    };
+    internal bool HasBook=>Active && build!=null && Array.Exists(SpellSources,mask=>mask!=0);
     internal static bool GraveSpell(string id)=>id is "animate" or "chill" or "falseLife" or "enfeeble" or "drain" or "blight";
-    internal static bool WizardOnly(string id)=>id is "unseen" or "familiar" or "fey" or "hand" or "earth" || GroundSpell(id) || GraveSpell(id);
-    int WizardRank=>Math.Min(9,(Wizard+1)/2);
-    static int PageRank(int i,int arcane,int divine,int wizard)=>i<ArcanePages?arcane:
-        Pages[i].id is "hold" or "repose"?Math.Max(wizard,divine):WizardOnly(Pages[i].id)?wizard:divine;
-    internal bool InBook(int i)=>PageRank(i,ArcaneRank,DivineRank,WizardRank)>0 &&
-        (DomainFor(Pages[i].id) is not string domain || build.Subclass(PathClass.Cleric)==domain);
+    internal bool InBook(int i)=>build!=null && build.Classes.Any(c=>SpellLists.Required(c,build.Subclass(c),i)>0);
     internal int NewPages=>toLearn?.Count??0;
     internal string BookLabel=>NewPages==0?"Spellbook":$"Spellbook +{NewPages}";
-    internal bool AvailablePage(int i)=>HasBook && InBook(i) && Pages[i].rank<=PageRank(i,ArcaneRank,DivineRank,WizardRank);
+    internal bool AvailablePage(int i)=>Active && (uint)i<Pages.Length && SpellSources[i]!=0;
     internal bool Learned(int i)=>AvailablePage(i) && toLearn?.Contains(Pages[i].id)!=true;
     internal bool Prepared(string id)
     {
@@ -109,10 +101,10 @@ public sealed partial class OriginComp
             if((stored&(1<<i))!=0)(unprepared??=new()).Add(legacy[i]);
         }
     }
-    void UnlockPages(int previous,int divine,int wizard){
-        // The initial kit is ready immediately. Advanced unlocks wait in the book.
+    void UnlockPages(int[] previous){
+        var current=SpellSources;
         for(int i=0;i<Pages.Length;i++)
-            if(Pages[i].rank>Math.Max(PageRank(i,previous,divine,wizard),1) && AvailablePage(i))(toLearn??=new()).Add(Pages[i].id);
+            if(Pages[i].rank>1 && previous[i]==0 && current[i]!=0)(toLearn??=new()).Add(Pages[i].id);
     }
     internal string PreparationLock=>Caster.Drafted?"Undraft to change prepared spells":CastingSpell?"Finish casting first":null;
     internal bool ChangePage(int i)
@@ -140,18 +132,6 @@ internal sealed partial class Spellbook
     static readonly string[] Labels={"School","Rank","Class","Action"};
     readonly string[] filters=new string[Labels.Length];
     readonly string[][][] tags=new string[OriginComp.Pages.Length][][];
-    IEnumerable<string> Classes(int i){
-        var id=OriginComp.Pages[i].id;
-        bool arcane=i<OriginComp.ArcanePages;
-        if(owner.Wizard>0 && (arcane || id is "hold" or "repose" || OriginComp.WizardOnly(id)))yield return "Wizard";
-        if(!arcane){
-            if(owner.DivineRank>0 && !OriginComp.WizardOnly(id))yield return "Cleric";
-            yield break;
-        }
-        if(owner.Build.Rank(PathClass.Sorcerer)>0)yield return "Sorcerer";
-        if(owner.Build.Subclass(PathClass.Fighter)=="Eldritch Knight")yield return "Eldritch Knight";
-        if(owner.Build.Subclass(PathClass.Rogue)=="Arcane Trickster")yield return "Arcane Trickster";
-    }
     static IEnumerable<string> Actions(string id,int rank){
         if(!OriginComp.Ritual(id,rank))yield return id=="shield"?"Reaction":"Regular";
         if(OriginComp.OptionalRitual(id) || OriginComp.Ritual(id,rank))yield return "Ritual";
@@ -198,7 +178,7 @@ internal sealed partial class Spellbook
         foreach(int i in all){
             var page=OriginComp.Pages[i];
             tags[i]=new[]{new[]{page.school},new[]{page.rank==0?"Cantrip":"Rank "+page.rank},
-                Classes(i).ToArray(),Actions(page.id,page.rank).ToArray()};
+                owner.SpellClasses(i).ToArray(),Actions(page.id,page.rank).ToArray()};
         }
         selected=-1;
         for(int i=0;i<OriginComp.Pages.Length;i++)if(c.AvailablePage(i)&&!c.Learned(i)){selected=i;break;}
@@ -229,7 +209,12 @@ internal sealed partial class Spellbook
             for(int i=0;i<OriginComp.Pages.Length;i++)if(owner.Learned(i)){
                 learned++;if(owner.Prepared(OriginComp.Pages[i].id))ready++;
             }
-            if(indices.Length==all.Length && filters.All(f=>f==null))
+            if(owner.Wizard>=5 && owner.NewPages>0 && owner.PreparationLock==null && filters.All(f=>f==null)){
+                TextLine(new(2,0,left-129,29),$"{ready} ready · {owner.NewPages} new",Style.Muted);
+                if(Link(new(left-129,0,125,27),"Memorize all"))
+                    for(int j=0;j<OriginComp.Pages.Length;j++)if(owner.AvailablePage(j) && !owner.Learned(j))owner.ChangePage(j);
+            }
+            else if(indices.Length==all.Length && filters.All(f=>f==null))
                 TextLine(new(2,0,left,29),$"{learned} learned   ·   {ready} prepared   ·   {owner.NewPages} new",Style.Muted);
             else{
                 TextLine(new(2,0,left-94,29),$"{indices.Length} of {all.Length} spells",Style.Muted);

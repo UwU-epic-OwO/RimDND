@@ -13,7 +13,9 @@ public sealed class SpellState : IExposable
     internal readonly List<int>[] returns=new List<int>[10];
     internal int Used(int rank)=>returns[rank]?.Count??0;
     internal void Spend(int rank,int due)=>(returns[rank]??=new()).Add(due);
-    internal int arcaneDue;
+    internal int arcaneDue,cunningDue;
+    internal List<int> pactDue;
+    internal readonly int[] arcanumDue=new int[10];
     internal int boltReady, rayReady, armorReady, hasteReady, shieldReady, hasteUntil, shieldUntil;
     internal float shield;
     internal string cast;
@@ -30,6 +32,10 @@ public sealed class SpellState : IExposable
 
     public void ExposeData()
     {
+        if(Scribe.mode!=LoadSaveMode.Saving || pactDue?.Count>0)
+            Scribe_Collections.Look(ref pactDue,"rrPactDue",LookMode.Value);
+        for(int rank=6;rank<=9;rank++)Scribe_Values.Look(ref arcanumDue[rank],"rrArcanumDue"+rank);
+        Scribe_Values.Look(ref cunningDue,"rrCunningDue");
         Scribe_Values.Look(ref arcaneDue,"rrArcaneDue");
         for(int i=1;i<returns.Length;i++){
             if(Scribe.mode==LoadSaveMode.Saving && Used(i)==0)continue;
@@ -103,13 +109,13 @@ public sealed partial class OriginComp
         return rank < 1 || rank > row.Length ? 0 : row[rank-1]-'0';
     }
     internal int SlotsLeft(int rank) => rank is <1 or >9 ? 0 :
-        Math.Max(0, Capacity(rank) - (spells?.Used(rank) ?? 0) - (spells?.rank == rank && !Ritual(spells.cast,rank) ? 1 : 0));
+        Math.Max(0, Capacity(rank) - (spells?.Used(rank) ?? 0) - (spells?.rank == rank && !GiftReserved && !PactReserved && !Ritual(spells.cast,rank) ? 1 : 0));
 
     public int MaxSlots => CountSlots(true);
     public int Slots => CountSlots(false);
     int CountSlots(bool capacity)
     {
-        int count = 0;
+        int count = PactCount(capacity);
         for (int rank=1;rank<=SlotRows[CasterLevel].Length;rank++)
             count += capacity ? Capacity(rank) : SlotsLeft(rank);
         return count;
@@ -121,6 +127,7 @@ public sealed partial class OriginComp
             var parts = new List<string>();
             for (int rank=1;rank<=SlotRows[CasterLevel].Length;rank++)
                 parts.Add($"R{rank} {SlotsLeft(rank)}/{Capacity(rank)}");
+            PactSummary(parts);
             return string.Join(" · ",parts);
         }
     }

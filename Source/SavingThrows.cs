@@ -65,7 +65,8 @@ public sealed partial class OriginComp
         };
     }
     int SaveMod(Ability a)=>Effects.Mod(Read()?.Scores[(int)a]??10);
-    internal int SaveBonus(Ability a)=>SaveMod(a)+(SaveTrained(a)?Proficiency:0);
+    int FeatSaveBonus=>!Active?0:(Build.HasFeat("Resilient")?2:0)+(Build.HasFeat("Boon of Fate")?5:0);
+    internal int SaveBonus(Ability a)=>SaveMod(a)+FeatSaveBonus+PaladinSaveBonus+(SaveTrained(a)?Proficiency:0);
     internal static int Interval(int con,int wis)=>Math.Max(180,360-15*(Math.Max(0,con)+Math.Max(0,wis)));
     internal int RetryTicks=>Interval(SaveMod(CON),SaveMod(WIS));
     static Ability? SaveAbility(string id)=>id switch{
@@ -75,8 +76,7 @@ public sealed partial class OriginComp
         _=>null
     };
     int SpellDC(string id){
-        int stat=SaveMod(WizardOnly(id)?INT:WIS);
-        if(id=="hold" && WizardRank>=2)stat=DivineRank>=2?Math.Max(stat,SaveMod(INT)):SaveMod(INT);
+        int stat=SpellCastingMod(id)+CastingDCBonus+(patronInsightEnd>PowerTick?2:0);
         return 8+Proficiency+stat;
     }
     static string SaveRule(string id)=>id switch{
@@ -91,15 +91,35 @@ public sealed partial class OriginComp
     bool SpellSaved(string id,Pawn victim,bool retry=false,int? dc=null){
         var defender=victim.GetComp<OriginComp>();
         return defender!=null && SaveAbility(id) is Ability a &&
-            defender.RollSave(Caster.thingIDNumber,Caster.LabelShort,a,dc??SpellDC(id),Pages[DivineIndex(id)].name,retry);
+            defender.RollSave(Caster.thingIDNumber,Caster.LabelShort,a,(dc??SpellDC(id))+(retry?0:MartialSpellDC(victim)+PatronDC(victim)),Pages[DivineIndex(id)].name,retry);
     }
-    bool RollSave(int actorId,string actor,Ability ability,int dc,string effect,bool retry=false){
+    bool RollSave(int actorId,string actor,Ability ability,int dc,string effect,bool retry=false,bool rerolled=false){
         var roll=new SaveRoll{
             tick=PowerTick,actorId=actorId,actor=actor,targetId=Caster.thingIDNumber,target=Caster.LabelShort,
-            ability=ability,die=Rand.RangeInclusive(1,20),modifier=SaveMod(ability),
+            ability=ability,die=Rand.RangeInclusive(1,20),modifier=SaveMod(ability)+FeatSaveBonus+PaladinSaveBonus,
             proficiency=SaveTrained(ability)?Proficiency:0,dc=dc,effect=effect,retry=retry
         };
+        if(Active && Build.HasFeat("War Caster") && effect.StartsWith("Concentration")){
+            int second=Rand.RangeInclusive(1,20);
+            roll.effect+=$" ({roll.die}/{second})";
+            roll.die=Math.Max(roll.die,second);
+        }
+        if(!roll.Passed && Active && !AutoPaused && Patron("Fiend",6) && !rerolled &&
+            SpendCharge("darkLuck",Math.Max(1,SaveMod(CHA)))){
+            roll.modifier+=Rand.RangeInclusive(1,10);
+            roll.effect+=" · Dark One's Own Luck";
+        }
+        if(tranceEnd>PowerTick && roll.die<10){
+            roll.effect+=$" · Trance ({roll.die} → 10)";
+            roll.die=10;
+        }
         if(RimDndMod.Settings.showSaveHistory)SaveHistory.Current?.Record(roll);
+        if(!roll.Passed && !rerolled && Active && !AutoPaused){
+            string source=TryIndomitable(dc-roll.die-roll.modifier-roll.proficiency)?"Indomitable":
+                Wizard>=3 && Build.Subclass(PathClass.Wizard)=="Divination" && SpendCharge("portent",Wizard>=14?3:2)?"Portent":
+                Build.HasFeat("Lucky") && SpendCharge("lucky",3)?"Lucky":null;
+            if(source!=null)return RollSave(actorId,actor,ability,dc,effect+" · "+source,true,true);
+        }
         if(RimDndMod.Settings.showSaveText && Caster.Spawned && Caster.Map==Find.CurrentMap && !Caster.Position.Fogged(Caster.Map))
             MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,ability+(roll.Passed?" saved":" failed"),
                 roll.Passed?new Color(.53f,1f,.76f):new Color(1f,.62f,.45f),.85f);

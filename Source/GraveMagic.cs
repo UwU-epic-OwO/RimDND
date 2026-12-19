@@ -61,16 +61,16 @@ public sealed partial class OriginComp
                 break;
             case "chill":
                 target.GetComp<OriginComp>().chillEnd=PowerTick+360;
-                PrayerHit(target,NecroticDamage,8);
+                PrayerHit(target,id,NecroticDamage,8);
                 break;
             case "drain":
                 CombatFeedback.Play(BattleCue.Impact,target.DrawPos,target.Map,false);
-                var result=target.TakeDamage(new DamageInfo(NecroticDamage,24,0f,-1,Caster));
+                var result=SpellHit(target,id,new DamageInfo(NecroticDamage,24,0f,-1,Caster));
                 int amount=(int)(result.totalDamageDealt/2);
                 if(amount>0 && Caster.Spawned && !Caster.Dead)HealWounds(Caster,amount);
                 break;
             case "blight":
-                PrayerHit(target,NecroticDamage,SpellSaved(id,target)?22:44);
+                PrayerHit(target,id,NecroticDamage,SpellSaved(id,target)?22:44);
                 break;
             default:return false;
         }

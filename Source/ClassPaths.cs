@@ -54,7 +54,7 @@ public sealed partial class ClassWindow
     internal void ReturnToBuild()=>paths=null;
     internal void ScrollPaths(float offset)=>pathScroll.y=offset;
     internal float PathOffset=>pathScroll.y;
-    static string Stats(ClassCatalog.Feature f)
+    internal static string Stats(ClassCatalog.Feature f)
     {
         if(f.Reserved)return "Reserved for spellcasting. "+f.Description;
         if(f.Changes.Count==0)return f.Description;
@@ -75,7 +75,19 @@ public sealed partial class ClassWindow
     }
     static int PassiveIcon(ClassCatalog.Feature f,PathClass c)
     {
-        if(f.Name=="Ritual Adept")return 139;
+        int emblem=f.Name switch {
+            "Ritual Adept"=>139,"Arcane Ward" or "Bastion of Law" or "Projected Ward"=>FeatureArt.Armor,
+            "Clockwork Cavalcade" or "Natural Recovery" or "Wild Resurgence"=>FeatureArt.Recovery,
+            "Metamagic" or "Trance of Order"=>56,"Innate Sorcery" or "Overchannel"=>FeatureArt.Bolt,
+            "Quickened Mastery" or "War Magic" or "Battle Magic"=>FeatureArt.Haste,
+            "Heightened Mastery" or "Expert Divination" or "Portent"=>49,
+            "Arcane Apotheosis" or "Divine Intervention" or "Greater Divine Intervention"=>FeatureArt.Boon,
+            "Mystic Arcanum VI" or "Mystic Arcanum VII" or "Mystic Arcanum VIII" or "Mystic Arcanum IX"=>FeatureArt.Slot,
+            "Stunning Strike" or "Eldritch Strike"=>45,"Magical Ambush"=>51,
+            "Spellcasting" or "Memorize Spell" or "Magical Secrets" or "Signature Spells"=>FeatureArt.Book,
+            _=>-1
+        };
+        if(emblem>=0)return emblem;
         if(f.Reserved)return FeatureArt.Book;
         if(c==PathClass.Cleric && f.Rank==3)
             foreach(var p in OriginComp.Pages)if(p.name==f.Name)return p.icon;
@@ -143,8 +155,13 @@ public sealed partial class ClassWindow
                 else if(selection=="")Add(29,decision.Title,"Choose one of "+string.Join(", ",decision.Options)+".");
                 else Add(29,selection,Stats(ClassCatalog.Choice(selection)));
             }
-            if(Progression.ASI(c,n))Add(FeatureArt.ASI,"ASI +2","You gain two ability points. Increase one score by 2 or two scores by 1, up to 20.\nSpend your points on the Abilities page whenever you’re ready.");
-            if(n==19) Add(29,"Epic feat","This level will grant an epic feat when those feats become available.",true);
+            if(Progression.ASI(c,n)||n==19){
+                string selected=earned?Build.FeatAt(i):i==Next&&c==path?feat:"";
+                if(selected!="")Add(FeatureArt.FeatIcon(selected),selected,Stats(ClassCatalog.Choice(selected)));
+                else if(n==19)Add(FeatureArt.Boon,earned?"Unclaimed boon":"Epic boon",earned?"Choose your boon at the top of Class features.":"Choose an epic boon and gain one ability point.");
+                else Add(FeatureArt.ASI,earned?"ASI +2":"ASI or feat",earned?"You gained two ability points.":"Choose two ability points or a unique feat. Spend points on the Abilities page.");
+            }
+
             if(n==ClassCatalog.ExtraAt(c,sub) || c==PathClass.Fighter && (n==11 || n==20))
             {
                 int speed=n==20?4:n==11?3:2;
@@ -159,31 +176,15 @@ public sealed partial class ClassWindow
                 _=>"Aura of Protection"},reaction);
             if(c==PathClass.Fighter && n==2)Choice(Gift.Surge);
             int tier=SpellTier(c,sub,n);
-            if(c==PathClass.Wizard && tier is >=1 and <=4){
-                var entries=OriginComp.Pages.Where(p=>(OriginComp.GraveSpell(p.id) || p.id=="repose") && Math.Max(p.rank,1)==tier);
-                Add(entries.First().icon,"Necromancy",string.Join(", ",entries.Select(p=>p.name))+(tier==1?". Prepared at level 1.":". Learn and prepare in Spellbook."));
-            }
-            if(c==PathClass.Wizard && tier==2)Add(151,"Hold Person","You can learn to bind a humanlike foe with a Wisdom saving throw. See the Spellbook for details.");
-            if(c==PathClass.Wizard && tier>0){
-                var conjurations=OriginComp.Pages.Where(p=>p.school=="Conjuration" && OriginComp.WizardOnly(p.id) && Math.Max(1,p.rank)==tier).ToArray();
-                if(conjurations.Length>0)Add(conjurations[0].icon,"Conjuration",string.Join(", ",conjurations.Select(p=>p.name))+(tier==1?". Prepared at level 1.":". Learn and prepare in Spellbook."));
-            }
-            if(c==PathClass.Cleric && tier>0){
-                if(tier==1)Add(102,"Divine magic",string.Join(", ",OriginComp.Pages.Where(p=>p.icon>=100 && !OriginComp.WizardOnly(p.id) && p.rank<=1).Select(p=>p.name))+". Prepared at level 1.");
-                else foreach(var prayer in OriginComp.Pages.Where(p=>p.icon>=100 && !OriginComp.WizardOnly(p.id) && p.rank==tier && OriginComp.DomainFor(p.id)==null))
-                    Add(prayer.icon,prayer.name,prayer.detail+" Learn and prepare in Spellbook.");
-            }
+            var spells=OriginComp.Pages.Where((page,index)=>SpellLists.Required(c,sub,index)==n).ToArray();
+            foreach(var group in spells.GroupBy(p=>p.rank<=1))
+                Add(group.First().icon,group.Key?"Prepared spells":"Spellbook",string.Join(", ",group.Select(p=>p.name))+
+                    (group.Key?". Prepared immediately.":". Learn and prepare in Spellbook."));
             if(c==PathClass.Wizard && n==2)Choice(Gift.Recovery);
-            if(c is PathClass.Wizard or PathClass.Sorcerer || sub is "Arcane Trickster" or "Eldritch Knight")
-            {
-                if(tier==1)Add(FeatureArt.Book,"Arcane magic","Fire Bolt, Mage Armor and Shield unlock in the combat trays.");
-                if(tier==2)Choice(Gift.Ray);
-                if(tier==3)Add(FeatureArt.Haste,"Haste","You move and work twice as fast. Aiming and attack recovery take half as long.\nConcentration, up to 20 seconds.");
-            }
             foreach(var f in groups[n].OrderBy(f=>f.Reserved))
                 Add(PassiveIcon(f,c),f.Name,Stats(f),f.Reserved);
-            if(tier>0)Add(FeatureArt.Slot,"Rank "+tier+" slots",c==PathClass.Warlock?"Pact Magic is reserved.":
-                "Your combined caster levels determine how many spell slots you have. Each class unlocks its own spells as you advance.",c==PathClass.Warlock);
+            if(tier>0)Add(FeatureArt.Slot,"Rank "+tier+" slots",c==PathClass.Warlock?"Pact slots return six hours after use.":
+                "Your combined caster levels determine how many spell slots you have. Each class unlocks its own spells as you advance.");
             if(row.cells[n].Count==0)
                 Add(FeatureArt.Armor,"Resistance",i>0?ResistancePreview(i,c):"This rank improves base damage resistance. The amount depends on your previous levels.");
         }
@@ -297,7 +298,7 @@ public sealed partial class ClassWindow
         Key(16,FeatureArt.ASI,"ASI or feat");
         Key(151,FeatureArt.Attack,"Extra Attack");
         Key(298,FeatureArt.Slot,"Spell slots");
-        TextAt(436,bottom,w-458,30,"Dimmed magic and epic feats are reserved.",Theme.Muted,Right);
+        TextAt(436,bottom,w-458,30,"Select a feature to inspect it.",Theme.Muted,Right);
         var current=paths[selectedRow];
         var info=current.cells[selectedRank][selectedIndex];
         Rule(10,bottom+33,w-20);

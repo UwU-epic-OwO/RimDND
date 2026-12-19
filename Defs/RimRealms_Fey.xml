@@ -2,7 +2,7 @@
   <ThingDef ParentName="RRBoundBody">
     <defName>RimRealms_Fey</defName>
     <label>woodland fey</label>
-    <description>A woodland spirit called to tend crops and defend the colony for six hours.</description>
+    <description>A woodland spirit called to tend crops and defend the colony for 24 hours.</description>
   </ThingDef>
   <PawnKindDef ParentName="BasePlayerPawnKind">
     <defName>RimRealms_Fey</defName>

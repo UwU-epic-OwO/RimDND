@@ -4,13 +4,15 @@ namespace RimDND;
 
 public static partial class ClassCatalog
 {
+    static void MartialFeature(PathClass c,int rank,string name,string description,string sub="")=>
+        features[c].Add(new Feature{Rank=rank,Name=name,Description=description,Subclass=sub});
     static void Martial()
     {
         Subclasses(Fighter, "Champion", "Battle Master", "Eldritch Knight", "Psi Warrior");
         Add(Fighter, 1, "Weapon Mastery", "Strike harder and sight a target sooner.", "MeleeDamageFactor", 5, "AimingDelayFactor", -5);
         Add(Fighter, 2, "Tactical Mind", "Learn drills faster and put them to work on the production line.", "GlobalLearningFactor", 10, "GeneralLaborSpeed", 10);
-        Add(Fighter, 5, "Tactical Shift", "Move faster and recover sooner from staggering blows.", "MoveSpeed", 8, "StaggerDurationFactor", -10);
-        Add(Fighter, 9, "Indomitable", "Take less damage and stay upright through greater pain.", "IncomingDamageFactor", -8, "PainShockThreshold", 10);
+        MartialFeature(Fighter, 5, "Tactical Shift", "Spend 1 Second Wind to move 50% faster and take 15% less attack damage for 3 seconds.");
+        MartialFeature(Fighter, 9, "Indomitable", "Arm a retry of a failed save in Reactions. Gain a second use at rank 13 and a third at rank 17.");
         Add(Fighter, 9, "Tactical Master", "Recover sooner between swings and bursts.", "MeleeCooldownFactor", -8, "RangedCooldownFactor", -8);
         Add(Fighter, 13, "Studied Attacks", "Read openings for stronger blows and shorter aim times.", "MeleeDamageFactor", 18, "AimingDelayFactor", -15);
         Add(Fighter, 17, "Unbroken Guard", "Absorb punishment with less damage and shorter staggers.", "IncomingDamageFactor", -10, "StaggerDurationFactor", -20);
@@ -29,25 +31,25 @@ public static partial class ClassCatalog
         Sub(Fighter, "Battle Master", 15, "Relentless", "Shorten staggers and bring sights on target faster.", "StaggerDurationFactor", -30, "AimingDelayFactor", -15);
         Sub(Fighter, "Battle Master", 18, "Master of Maneuvers", "Land heavier blows and shorten the pause between bursts.", "MeleeDamageFactor", 22, "RangedCooldownFactor", -15);
 
-        HoldSub(Fighter, "Eldritch Knight", 3, "Spellcasting", "Study arcane spells alongside weapon drills.");
+        TypedSub(Fighter, "Eldritch Knight", 3, "Spellcasting", "Use Intelligence to cast Wizard spells up to rank 4.");
         Sub(Fighter, "Eldritch Knight", 3, "War Bond", "Hit harder and absorb lessons faster.", "MeleeDamageFactor", 10, "GlobalLearningFactor", 12);
-        HoldSub(Fighter, "Eldritch Knight", 7, "War Magic", "Weave a cantrip into a weapon attack.");
-        HoldSub(Fighter, "Eldritch Knight", 10, "Eldritch Strike", "Weaken resistance to follow-up spells.");
+        TypedSub(Fighter, "Eldritch Knight", 7, "War Magic", "Cast Fire Bolt manually during weapon recovery. Fire Bolt takes half the usual time when woven into recovery.");
+        TypedSub(Fighter, "Eldritch Knight", 10, "Eldritch Strike", "Damage a foe with a weapon to raise the DC of your next spell save against it by 3 for 10 seconds. Only the latest foe is marked.");
         Sub(Fighter, "Eldritch Knight", 15, "Arcane Charge", "Cross ground faster with less time lost to stagger.", "MoveSpeed", 17, "StaggerDurationFactor", -20);
-        HoldSub(Fighter, "Eldritch Knight", 18, "Improved War Magic", "Weave a leveled spell into an attack.");
+        TypedSub(Fighter, "Eldritch Knight", 18, "Improved War Magic", "Extend War Magic to Scorching Ray, including higher ranks.");
 
         Sub(Fighter, "Psi Warrior", 3, "Psionic Power", "Soften blows and haul heavier stacks.", "IncomingDamageFactor", -7, "CarryingCapacity", 15);
         Sub(Fighter, "Psi Warrior", 7, "Telekinetic Adept", "Move faster and add force to melee attacks.", "MoveSpeed", 12, "MeleeDamageFactor", 10);
         Sub(Fighter, "Psi Warrior", 10, "Guarded Mind", "Tolerate more pain and regain rest faster.", "PainShockThreshold", 15, "RestRateMultiplier", 20);
         Sub(Fighter, "Psi Warrior", 15, "Bulwark of Force", "Reduce damage reaching the body.", "IncomingDamageFactor", -14);
-        HoldSub(Fighter, "Psi Warrior", 18, "Telekinetic Master", "Use telekinesis while fighting.");
+        TypedSub(Fighter, "Psi Warrior", 18, "Telekinetic Master", "Gain Mage Hand and lift up to 25 kg per cast.");
 
 
         Subclasses(Barbarian, "Berserker", "Wild Heart", "World Tree", "Zealot");
         Add(Barbarian, 1, "Unarmored Defense", "Soften incoming hits in any outfit.", "IncomingDamageFactor", -6);
         Add(Barbarian, 1, "Weapon Mastery", "Put more weight behind each melee hit.", "MeleeDamageFactor", 8);
         Add(Barbarian, 2, "Danger Sense", "Spring fewer traps and recover sooner from stagger.", "PawnTrapSpringChance", -20, "StaggerDurationFactor", -10);
-        Add(Barbarian, 2, "Reckless Attack", "Trade greater exposure to damage for heavier strikes.", "MeleeDamageFactor", 18, "IncomingDamageFactor", 5);
+        MartialFeature(Barbarian, 2, "Reckless Attack", "For 3 seconds, deal 35% more melee damage and take 20% more attack damage.");
         Add(Barbarian, 3, "Primal Knowledge", "Mine faster and forage more food on the road.", "MiningSpeed", 20, "ForagedNutritionPerDay", 25);
         Add(Barbarian, 5, "Fast Movement", "Cross open ground faster.", "MoveSpeed", 12);
         Add(Barbarian, 7, "Feral Instinct", "Shake off impacts sooner.", "StaggerDurationFactor", -20);
@@ -60,15 +62,15 @@ public static partial class ClassCatalog
         Add(Barbarian, 18, "Indomitable Might", "Carry heavier loads and cut through rock faster.", "CarryingCapacity", 50, "MiningSpeed", 45);
         Add(Barbarian, 20, "Primal Champion", "Hit harder, take less damage and heal faster.", "MeleeDamageFactor", 40, "IncomingDamageFactor", -18, "InjuryHealingFactor", 50);
 
-        Sub(Barbarian, "Berserker", 3, "Frenzy", "Shorten the interval between swings.", "MeleeCooldownFactor", -12);
+        MartialFeature(Barbarian, 3, "Frenzy", "While raging, add 3 plus one per three Barbarian ranks to a melee hit every 6 seconds.", "Berserker");
         Sub(Barbarian, "Berserker", 6, "Mindless Rage", "Stay upright through pain and shorten staggers.", "PainShockThreshold", 15, "StaggerDurationFactor", -20);
         Sub(Barbarian, "Berserker", 10, "Retaliation", "Hit harder and return to guard sooner.", "MeleeDamageFactor", 18, "MeleeCooldownFactor", -6);
         Sub(Barbarian, "Berserker", 14, "Intimidating Presence", "Make a stronger social impression and strike harder.", "SocialImpact", 35, "MeleeDamageFactor", 25);
 
-        HoldSub(Barbarian, "Wild Heart", 3, "Animal Speaker", "Speak with beasts and sense their presence.");
-        Sub(Barbarian, "Wild Heart", 3, "Rage of the Wilds", "Weather hits with less damage.", "IncomingDamageFactor", -10);
+        Sub(Barbarian, "Wild Heart", 3, "Animal Speaker", "Communicate with animals to improve taming and training.", "TameAnimalChance", 20, "TrainAnimalChance", 20);
+        TypedSub(Barbarian, "Wild Heart", 3, "Rage of the Wilds", "Choose a wild aspect.");
         Sub(Barbarian, "Wild Heart", 6, "Aspect of the Wilds", "Move faster and forage more on caravan routes.", "MoveSpeed", 12, "ForagedNutritionPerDay", 35);
-        HoldSub(Barbarian, "Wild Heart", 10, "Nature Speaker", "Consult the surrounding wilderness.");
+        Sub(Barbarian, "Wild Heart", 10, "Nature Speaker", "Read the land to forage more food and tend plants faster.", "ForagedNutritionPerDay", 45, "PlantWorkSpeed", 20);
         Sub(Barbarian, "Wild Heart", 14, "Power of the Wilds", "Strike harder while taking less damage.", "MeleeDamageFactor", 25, "IncomingDamageFactor", -12);
 
         Sub(Barbarian, "World Tree", 3, "Vitality of the Tree", "Mend wounds faster and soften incoming hits.", "InjuryHealingFactor", 25, "IncomingDamageFactor", -5);
@@ -86,10 +88,12 @@ public static partial class ClassCatalog
         Subclasses(Monk, "Warrior of Mercy", "Warrior of Shadow", "Warrior of the Elements", "Warrior of the Open Hand");
         Add(Monk, 1, "Martial Arts", "Strike faster and harder with any melee weapon.", "MeleeCooldownFactor", -8, "MeleeDamageFactor", 6);
         Add(Monk, 1, "Unarmored Defense", "Reduce damage in any outfit.", "IncomingDamageFactor", -5);
+        MartialFeature(Monk, 2, "Patient Defense", "Spend 1 Focus to take 35% less attack damage for 3 seconds.");
+        MartialFeature(Monk, 2, "Step of the Wind", "Spend 1 Focus to move 75% faster for 3 seconds.");
         Add(Monk, 2, "Unarmored Movement", "Move faster in any outfit.", "MoveSpeed", 10);
         Add(Monk, 2, "Uncanny Metabolism", "Recover rest and heal wounds faster.", "RestRateMultiplier", 15, "InjuryHealingFactor", 15);
         Add(Monk, 4, "Slow Fall", "Find footing sooner after a staggering hit.", "StaggerDurationFactor", -25);
-        Add(Monk, 5, "Stunning Strike", "Drive harder blows into vulnerable spots.", "MeleeDamageFactor", 15);
+        TypedSub(Monk, "", 5, "Stunning Strike", "Arm a 6-second window. Spend 1 Focus on the next eligible melee hit to attempt a 2-second stun. A Constitution save negates it.");
         Add(Monk, 6, "Empowered Strikes", "Add force to each melee strike.", "MeleeDamageFactor", 12);
         Add(Monk, 7, "Evasion", "Spring fewer traps and take less damage.", "PawnTrapSpringChance", -25, "IncomingDamageFactor", -5);
         Add(Monk, 9, "Acrobatic Movement", "Cover difficult journeys faster.", "MoveSpeed", 12);
@@ -127,7 +131,7 @@ public static partial class ClassCatalog
         Add(Rogue, 1, "Expertise", "Work faster at benches and hack systems sooner.", "GeneralLaborSpeed", 12, "HackingSpeed", 20);
         Add(Rogue, 1, "Thieves' Cant", "Make a stronger impression in conversation.", "SocialImpact", 12);
         Add(Rogue, 1, "Weapon Mastery", "Ready the next swing or aimed shot sooner.", "MeleeCooldownFactor", -5, "AimingDelayFactor", -5);
-        Add(Rogue, 1, "Sneak Attack", "Exploit openings for greater average melee damage.", "MeleeDamageFactor", 10);
+        MartialFeature(Rogue, 1, "Sneak Attack", "Every 6 seconds, add 3 plus half your Rogue rank rounded up to a melee hit against a foe who has not attacked in 5 seconds or last attacked an ally.");
         Add(Rogue, 3, "Steady Aim", "Spend less time lining up shots.", "AimingDelayFactor", -12);
         Add(Rogue, 5, "Cunning Strike", "Strike harder in close combat.", "MeleeDamageFactor", 15);
         Add(Rogue, 5, "Uncanny Dodge", "Take less damage from incoming hits.", "IncomingDamageFactor", -10);
@@ -146,16 +150,16 @@ public static partial class ClassCatalog
         Sub(Rogue, "Thief", 13, "Use Magic Device", "Hack systems and acquire skills faster.", "HackingSpeed", 40, "GlobalLearningFactor", 25);
         Sub(Rogue, "Thief", 17, "Thief's Reflexes", "Shorten recovery after melee attacks and bursts.", "MeleeCooldownFactor", -18, "RangedCooldownFactor", -18);
 
-        Sub(Rogue, "Assassin", 3, "Assassinate", "Aim sooner and land heavier melee hits.", "AimingDelayFactor", -10, "MeleeDamageFactor", 12);
+        MartialFeature(Rogue, 3, "Assassinate", "Sneak Attack deals 4 additional damage against a foe with no recent target.", "Assassin");
         Sub(Rogue, "Assassin", 9, "Infiltration Expertise", "Move faster and approach prey quietly.", "HuntingStealth", 35, "MoveSpeed", 10);
         Sub(Rogue, "Assassin", 13, "Envenom Weapons", "Increase melee damage through precise cuts.", "MeleeDamageFactor", 20);
         Sub(Rogue, "Assassin", 17, "Death Strike", "Strike much harder and acquire targets sooner.", "MeleeDamageFactor", 35, "AimingDelayFactor", -18);
 
-        HoldSub(Rogue, "Arcane Trickster", 3, "Spellcasting", "Study arcane spells for stealth and deception.");
-        HoldSub(Rogue, "Arcane Trickster", 3, "Mage Hand Legerdemain", "Manipulate objects with a magical hand.");
-        HoldSub(Rogue, "Arcane Trickster", 9, "Magical Ambush", "Cast from hiding to hinder resistance.");
-        HoldSub(Rogue, "Arcane Trickster", 13, "Versatile Trickster", "Distract an opponent with a magical hand.");
-        HoldSub(Rogue, "Arcane Trickster", 17, "Spell Thief", "Intercept another caster's spell.");
+        TypedSub(Rogue, "Arcane Trickster", 3, "Spellcasting", "Use Intelligence to cast Wizard spells up to rank 4, including Mage Hand.");
+        TypedSub(Rogue, "Arcane Trickster", 3, "Mage Hand Legerdemain", "Mage Hand can carry up to 10 kg.");
+        TypedSub(Rogue, "Arcane Trickster", 9, "Magical Ambush", "Your initial spell save DC increases by 2 against foes that have not attacked in the last 5 seconds.");
+        TypedSub(Rogue, "Arcane Trickster", 13, "Versatile Trickster", "After retrieving an item with Mage Hand, gain +2 DC on your next initial spell save within 10 seconds.");
+        TypedSub(Rogue, "Arcane Trickster", 17, "Spell Thief", "Once per day, automatically intercept a hostile rank 1–4 spell aimed at you. Spend your reaction and regain one spent slot of its rank if available.");
 
         Sub(Rogue, "Soulknife", 3, "Psionic Power", "Learn faster and make a stronger social impression.", "GlobalLearningFactor", 15, "SocialImpact", 15);
         Sub(Rogue, "Soulknife", 3, "Psychic Blades", "Add force to melee strikes.", "MeleeDamageFactor", 12);
@@ -165,75 +169,76 @@ public static partial class ClassCatalog
 
 
         Subclasses(Ranger, "Beast Master", "Fey Wanderer", "Gloom Stalker", "Hunter");
+        TypedSub(Ranger, "", 1, "Favored Enemy", "Hunter’s Mark deals 4 extra damage once per second for 60 seconds. Transfer it when prey falls. Gain 2 free uses every 24 hours, plus one at ranks 5, 9, 13 and 17. Further casts use a rank 1 slot.");
         Add(Ranger, 1, "Weapon Mastery", "Aim sooner and shorten melee recovery.", "AimingDelayFactor", -6, "MeleeCooldownFactor", -5);
         Add(Ranger, 2, "Deft Explorer", "Forage more on the road and spring fewer traps.", "ForagedNutritionPerDay", 25, "PawnTrapSpringChance", -12);
         Add(Ranger, 6, "Roving", "Cover more ground on foot.", "MoveSpeed", 15);
         Add(Ranger, 9, "Expertise", "Approach prey quietly and tame animals more readily.", "HuntingStealth", 30, "TameAnimalChance", 20);
         Add(Ranger, 10, "Tireless", "Regain rest faster and shorten staggers.", "RestRateMultiplier", 25, "StaggerDurationFactor", -20);
-        Add(Ranger, 13, "Relentless Hunter", "Recover sooner after bursts and hit harder in melee.", "RangedCooldownFactor", -12, "MeleeDamageFactor", 15);
+        TypedSub(Ranger, "", 13, "Relentless Hunter", "Damage can no longer break concentration on Hunter’s Mark.");
         Add(Ranger, 14, "Nature's Veil", "Hunt more quietly and take less damage.", "HuntingStealth", 35, "IncomingDamageFactor", -10);
-        Add(Ranger, 17, "Precise Hunter", "Aim sooner and recover faster between swings.", "AimingDelayFactor", -18, "MeleeCooldownFactor", -12);
+        TypedSub(Ranger, "", 17, "Precise Hunter", "Hunter’s Mark now adds damage every half-second instead of every second.");
         Add(Ranger, 18, "Feral Senses", "Spring fewer traps and move faster.", "PawnTrapSpringChance", -30, "MoveSpeed", 12);
-        Add(Ranger, 20, "Foe Slayer", "Strike harder and shorten recovery between bursts.", "MeleeDamageFactor", 38, "RangedCooldownFactor", -20);
+        TypedSub(Ranger, "", 20, "Foe Slayer", "Hunter’s Mark adds 6 damage per eligible hit instead of 4.");
 
         Sub(Ranger, "Beast Master", 3, "Primal Companion", "Improve the odds of taming and training animals.", "TameAnimalChance", 25, "TrainAnimalChance", 25);
         Sub(Ranger, "Beast Master", 7, "Exceptional Training", "Train animals more reliably and move faster.", "TrainAnimalChance", 30, "MoveSpeed", 10);
         Sub(Ranger, "Beast Master", 11, "Bestial Fury", "Hit harder and recover faster between bursts.", "MeleeDamageFactor", 20, "RangedCooldownFactor", -8);
-        HoldSub(Ranger, "Beast Master", 15, "Share Spells", "Extend personal spells to a beast companion.");
+        TypedSub(Ranger, "Beast Master", 15, "Share Spells", "Casting Cure Wounds on yourself also heals one wounded bonded animal within 12 cells.");
 
-        HoldSub(Ranger, "Fey Wanderer", 3, "Fey Wanderer Spells", "Learn magic of charm and travel.");
+        TypedSub(Ranger, "Fey Wanderer", 3, "Fey Wanderer Spells", "Learn Misty Step at level 5, Summon Fey at 9 and Dimension Door at 13.");
         Sub(Ranger, "Fey Wanderer", 3, "Dreadful Strikes", "Land heavier melee hits.", "MeleeDamageFactor", 12);
         Sub(Ranger, "Fey Wanderer", 3, "Otherworldly Glamour", "Make a stronger social impression.", "SocialImpact", 20);
         Sub(Ranger, "Fey Wanderer", 7, "Beguiling Twist", "Shorten staggers and soften incoming hits.", "StaggerDurationFactor", -20, "IncomingDamageFactor", -7);
-        HoldSub(Ranger, "Fey Wanderer", 11, "Fey Reinforcements", "Summon a fey ally.");
-        HoldSub(Ranger, "Fey Wanderer", 15, "Misty Wanderer", "Bring an ally along on a magical step.");
+        TypedSub(Ranger, "Fey Wanderer", 11, "Fey Reinforcements", "Cast a prepared Summon Fey once every 24 colony hours without spending a slot.");
+        TypedSub(Ranger, "Fey Wanderer", 15, "Misty Wanderer", "Misty Step can bring one adjacent ally, including a downed ally.");
 
-        HoldSub(Ranger, "Gloom Stalker", 3, "Gloom Stalker Spells", "Learn spells of concealment and fear.");
+        TypedSub(Ranger, "Gloom Stalker", 3, "Gloom Stalker Spells", "Learn Mirror Image at level 5 and Haste at 9.");
         Sub(Ranger, "Gloom Stalker", 3, "Dread Ambusher", "Move faster and line up shots sooner.", "AimingDelayFactor", -12, "MoveSpeed", 6);
         Sub(Ranger, "Gloom Stalker", 3, "Umbral Sight", "Approach prey more quietly.", "HuntingStealth", 20);
         Sub(Ranger, "Gloom Stalker", 7, "Iron Mind", "Tolerate more pain and recover balance sooner.", "PainShockThreshold", 15, "StaggerDurationFactor", -20);
         Sub(Ranger, "Gloom Stalker", 11, "Stalker's Flurry", "Recover sooner between bursts and swings.", "RangedCooldownFactor", -15, "MeleeCooldownFactor", -10);
         Sub(Ranger, "Gloom Stalker", 15, "Shadowy Dodge", "Take less damage and move faster.", "IncomingDamageFactor", -15, "MoveSpeed", 10);
 
-        Sub(Ranger, "Hunter", 3, "Hunter's Lore", "Stalk prey more quietly.", "HuntingStealth", 20);
-        Sub(Ranger, "Hunter", 3, "Hunter's Prey", "Strike harder and recover faster between bursts.", "MeleeDamageFactor", 10, "RangedCooldownFactor", -6);
+        TypedSub(Ranger, "Hunter", 3, "Hunter's Lore", "Inspect the health and known resistances of visible marked prey in the Hunter’s Mark tooltip.");
+        TypedSub(Ranger, "Hunter", 3, "Hunter's Prey", "Hunter’s Mark adds another 3 damage against wounded prey.");
         Sub(Ranger, "Hunter", 7, "Defensive Tactics", "Soften incoming hits.", "IncomingDamageFactor", -10);
-        Sub(Ranger, "Hunter", 11, "Superior Hunter's Prey", "Increase melee damage and shorten burst recovery.", "MeleeDamageFactor", 18, "RangedCooldownFactor", -12);
+        TypedSub(Ranger, "Hunter", 11, "Superior Hunter's Prey", "Increase the extra Hunter’s Prey damage against wounded prey from 3 to 6.");
         Sub(Ranger, "Hunter", 15, "Superior Hunter's Defense", "Take less damage and shorten staggers.", "IncomingDamageFactor", -14, "StaggerDurationFactor", -25);
 
 
         Subclasses(Paladin, "Oath of Devotion", "Oath of Glory", "Oath of the Ancients", "Oath of Vengeance");
         foreach (string oath in new[] { "Oath of Devotion", "Oath of Glory", "Oath of the Ancients", "Oath of Vengeance" })
-            HoldSub(Paladin, oath, 3, "Oath Spells", "Prepare the spells of the chosen oath.");
+            TypedSub(Paladin, oath, 3, "Oath Spells", "Your oath adds spells to the spellbook as your Paladin level rises.");
         Add(Paladin, 1, "Weapon Mastery", "Put more weight behind each melee attack.", "MeleeDamageFactor", 8);
-        Hold(Paladin, 2, "Paladin's Smite", "Channel divine magic through a melee hit.");
+        TypedSub(Paladin, "", 2, "Paladin's Smite", "Arm Smite for 30 seconds. Your next damaging melee weapon hit on a foe spends one rank 1 slot to deal 18 extra radiant damage.");
         Add(Paladin, 3, "Channel Divinity", "Build immunity faster and make a stronger impression.", "ImmunityGainSpeed", 15, "SocialImpact", 15);
-        Hold(Paladin, 5, "Faithful Steed", "Summon a mount.");
-        Add(Paladin, 6, "Aura of Protection", "Reduce the paladin's own incoming damage.", "IncomingDamageFactor", -10);
+        TypedSub(Paladin, "", 5, "Faithful Steed", "Call a spirit mount for 24 colony hours. Gain 35% movement speed and 50% carrying capacity. The mount travels as an effect on its rider.");
+        TypedSub(Paladin, "", 6, "Aura of Protection", "While awake and ready, you and allies within 6 cells gain your Charisma modifier on saves (at least +1) and take 10% less attack damage. Only the strongest copy applies.");
         Add(Paladin, 9, "Abjure Foes", "Regain balance sooner and hit harder.", "StaggerDurationFactor", -20, "MeleeDamageFactor", 10);
-        Add(Paladin, 10, "Aura of Courage", "Raise the paladin's own pain tolerance.", "PainShockThreshold", 15);
+        TypedSub(Paladin, "", 10, "Aura of Courage", "You and allies in your aura gain 15% pain shock tolerance.");
         Add(Paladin, 11, "Radiant Strikes", "Add force to every melee strike.", "MeleeDamageFactor", 22);
         Add(Paladin, 14, "Restoring Touch", "Improve tend quality and perform operations faster.", "MedicalTendQuality", 18, "MedicalOperationSpeed", 25);
-        Add(Paladin, 18, "Aura Expansion", "Further reduce personal damage taken and gain immunity faster.", "IncomingDamageFactor", -12, "ImmunityGainSpeed", 30);
+        TypedSub(Paladin, "", 18, "Aura Expansion", "Extend the reach of your passive auras from 6 to 12 cells.");
 
         Sub(Paladin, "Oath of Devotion", 3, "Sacred Weapon", "Strike harder in melee.", "MeleeDamageFactor", 15);
-        Sub(Paladin, "Oath of Devotion", 7, "Aura of Devotion", "Withstand more pain and recover balance faster.", "PainShockThreshold", 12, "StaggerDurationFactor", -15);
-        HoldSub(Paladin, "Oath of Devotion", 15, "Smite of Protection", "Grant cover through a divine smite.");
-        Sub(Paladin, "Oath of Devotion", 20, "Holy Nimbus", "Strike harder and heal injuries faster.", "MeleeDamageFactor", 35, "InjuryHealingFactor", 50);
+        TypedSub(Paladin, "Oath of Devotion", 7, "Aura of Devotion", "You and allies in your aura recover from staggers 20% sooner and have a 20% lower mental break threshold.");
+        TypedSub(Paladin, "Oath of Devotion", 15, "Smite of Protection", "Smite grants you and allies within 4 cells half damage from external attacks for 6 seconds.");
+        TypedSub(Paladin, "Oath of Devotion", 20, "Holy Nimbus", "Once per day, deal 8 radiant damage each second to visible foes within 6 cells for 60 seconds.");
 
         Sub(Paladin, "Oath of Glory", 3, "Peerless Athlete", "Move faster and carry more.", "MoveSpeed", 10, "CarryingCapacity", 25);
-        Sub(Paladin, "Oath of Glory", 7, "Aura of Alacrity", "Increase the paladin's own movement speed.", "MoveSpeed", 12);
+        TypedSub(Paladin, "Oath of Glory", 7, "Aura of Alacrity", "You and allies in your aura move 12% faster.");
         Sub(Paladin, "Oath of Glory", 15, "Glorious Defense", "Take less damage and recover faster after swings.", "IncomingDamageFactor", -12, "MeleeCooldownFactor", -8);
-        Sub(Paladin, "Oath of Glory", 20, "Living Legend", "Make a commanding impression and land heavier blows.", "SocialImpact", 60, "MeleeDamageFactor", 35);
+        TypedSub(Paladin, "Oath of Glory", 20, "Living Legend", "Once per day for 60 seconds, gain +5 on saves, deal 60% more melee damage and reduce attack recovery time by 40%.");
 
         Sub(Paladin, "Oath of the Ancients", 3, "Nature's Wrath", "Hit harder and forage more on caravan routes.", "MeleeDamageFactor", 10, "ForagedNutritionPerDay", 25);
-        Sub(Paladin, "Oath of the Ancients", 7, "Aura of Warding", "Reduce the paladin's own incoming damage.", "IncomingDamageFactor", -10);
+        TypedSub(Paladin, "Oath of the Ancients", 7, "Aura of Warding", "You and allies in your aura take half necrotic, psychic and radiant damage.");
         Sub(Paladin, "Oath of the Ancients", 15, "Undying Sentinel", "Mend injuries faster and withstand greater pain.", "InjuryHealingFactor", 50, "PainShockThreshold", 15);
-        Sub(Paladin, "Oath of the Ancients", 20, "Elder Champion", "Swing sooner, gain immunity faster and hit harder.", "MeleeCooldownFactor", -18, "ImmunityGainSpeed", 40, "MeleeDamageFactor", 20);
+        TypedSub(Paladin, "Oath of the Ancients", 20, "Elder Champion", "Once per day for 60 seconds, heal 4 injury points each second and reduce melee recovery time by 40%.");
 
         Sub(Paladin, "Oath of Vengeance", 3, "Vow of Enmity", "Deliver stronger blows in quicker succession.", "MeleeCooldownFactor", -10, "MeleeDamageFactor", 8);
         Sub(Paladin, "Oath of Vengeance", 7, "Relentless Avenger", "Close the distance faster.", "MoveSpeed", 14);
         Sub(Paladin, "Oath of Vengeance", 15, "Soul of Vengeance", "Increase the force of melee attacks.", "MeleeDamageFactor", 25);
-        Sub(Paladin, "Oath of Vengeance", 20, "Avenging Angel", "Move faster, hit harder and take less damage.", "MoveSpeed", 20, "MeleeDamageFactor", 30, "IncomingDamageFactor", -10);
+        TypedSub(Paladin, "Oath of Vengeance", 20, "Avenging Angel", "Once per day for 60 seconds, move 80% faster, deal 50% more melee damage and take 35% less damage.");
     }
 }

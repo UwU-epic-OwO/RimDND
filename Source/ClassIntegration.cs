@@ -51,9 +51,11 @@ public sealed partial class OriginComp
             Scribe_Values.Look(ref xpDay,"rimDndDay",-1);
             Scribe_Values.Look(ref xpToday,"rimDndToday");
             Scribe_Values.Look(ref combatToday,"rimDndCombatToday");
-            if(Scribe.mode==LoadSaveMode.LoadingVars && saved!=null && !saved.StartsWith("3|"))xpToday=Math.Min(Experience.WorkCap,xpToday*10);
+            if(Scribe.mode==LoadSaveMode.LoadingVars && saved!=null && (saved.StartsWith("1|") || saved.StartsWith("2|")))xpToday=Math.Min(Experience.WorkCap,xpToday*10);
             Scribe_Values.Look(ref recentCombat,"rimDndCombat",-1000);
             ExposeBook();
+            ExposePatron();
+            ExposeMartialMagic();
             ExposePowers();
             ExposeHeroes();
             ExposeCombat();
@@ -64,17 +66,17 @@ public sealed partial class OriginComp
     {
         foreach(var stat in Registry.Affected) stat.Worker.ClearCacheForThing(parent);
     }
-    internal bool Advance(PathClass path,string training,string style,string subclass="",string choice="")
+    internal bool Advance(PathClass path,string training,string style,string subclass="",string choice="",string feat="")
     {
-        int prior=ArcaneRank, divine=DivineRank, wizard=WizardRank;
-        if(!CanAdvance || !Build.Take(path,training,style,subclass,choice)) return false;
-        UnlockPages(prior,divine,wizard);
+        var prior=SpellSources;
+        if(!CanAdvance || !Build.Take(path,training,style,subclass,choice,feat)) return false;
+        UnlockPages(prior);
         Invalidate();
         return true;
     }
     internal void MarkCombat()
     {
-        recentCombat=lastExchange=PowerTick;
+        recentCombat=PowerTick;
         if(Raging && rageLimit>PowerTick)
             heroUntil[PathClass.Barbarian]=Math.Min(rageLimit,Math.Max(heroUntil[PathClass.Barbarian],PowerTick+360));
     }
@@ -82,6 +84,13 @@ public sealed partial class OriginComp
     {
         absorbed=false;
         Contact(dinfo.Instigator as Pawn);
+        ApplyOpeningStrike(ref dinfo);
+        TypedDamage(ref dinfo,ref absorbed);
+        if(absorbed)return;
+        PatronHit(ref dinfo,ref absorbed);
+        if(absorbed)return;
+        WardImpact(ref dinfo,ref absorbed);
+        if(absorbed)return;
         GraveDamage(ref dinfo,ref absorbed);
         if(absorbed)return;
         PrayerDamage(ref dinfo,ref absorbed);
@@ -105,7 +114,7 @@ public sealed partial class OriginComp
         int sampled=elapsed-elapsed%250;
         elapsed%=250;
         if(!Active) return;
-        RestCharges(sampled);
+
         CheckRest();
         TickHeroes();
         if(!CanAdvance || Capped || Caster.Downed || Caster.InMentalState || !Caster.Awake()) return;
@@ -138,7 +147,7 @@ public sealed partial class OriginComp
                 defaultLabel=!Active ? "Choose class" : Earned ? "Level up" : "Classes",
                 defaultDesc=Active ? "Open the class planner. Review features and plan your next level." :
                     "First level is free. Keep existing attributes, skills and passions.",
-                icon=FeatureArt.Atlas,iconTexCoords=FeatureArt.UV(FeatureArt.Level),groupable=false,action=OpenPlanner
+                icon=FeatureArt.Atlas,iconTexCoords=FeatureArt.UV(Earned?FeatureArt.ASI:FeatureArt.Champion),groupable=false,action=OpenPlanner
             };
         if(Active){
             foreach(var gizmo in TrayGizmos())yield return gizmo;
@@ -154,6 +163,7 @@ public sealed class ClassPart : StatPart
         if(req.Thing is not Pawn pawn || pawn.GetComp<OriginComp>() is not OriginComp c) return 1;
         double guidance=parentStat.defName=="WorkSpeedGlobal" && c.guidanceUntil>0 &&
             c.guidanceUntil>GenTicks.TicksGame && RimDndMod.Included(pawn)?1.25:1;
+        guidance*=c.PaladinFactor(parentStat.defName);
         if(!c.Active)return guidance;
         return guidance*c.Build.Factor(parentStat.defName)*c.PowerFactor(parentStat.defName)*c.HeroFactor(parentStat.defName);
     }

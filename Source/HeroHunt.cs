@@ -1,0 +1,138 @@
+using System;
+using System.Collections.Generic;
+using RimWorld;
+using Verse;
+using C=RimDND.PathClass;
+
+namespace RimDND;
+
+public sealed partial class OriginComp
+{
+    Pawn markedPrey;
+    int markUntil,markReady,markHitReady,stunningUntil,stunningReady;
+    int RangerLevel=>build?.Rank(C.Ranger)??0;
+    int FavoredMax=>RangerLevel switch {>=17=>6,>=13=>5,>=9=>4,>=5=>3,>0=>2,_=>0};
+    int FavoredLeft=>Charges("huntersMark",FavoredMax);
+    bool MarkActive=>markUntil>PowerTick;
+    bool LivePrey=>markedPrey!=null && !markedPrey.Dead && !markedPrey.Downed && markedPrey.Spawned &&
+        markedPrey.Map==Caster.Map && markedPrey.HostileTo(Caster);
+    int MarkBonus=>RangerLevel>=20?6:4;
+    int MarkInterval=>RangerLevel>=17?30:60;
+    void ExposeHunt(){
+        Scribe_References.Look(ref markedPrey,"rrMarkedPrey");
+        Scribe_Values.Look(ref markUntil,"rrMarkUntil");
+        Scribe_Values.Look(ref markReady,"rrMarkReady");
+        Scribe_Values.Look(ref markHitReady,"rrMarkHitReady");
+        Scribe_Values.Look(ref stunningUntil,"rrStunningUntil");
+        Scribe_Values.Look(ref stunningReady,"rrStunningReady");
+    }
+    void EndMark(){
+        markedPrey=null;
+        markUntil=markHitReady=0;
+    }
+    void TickHunt(){
+        if(markUntil==0)return;
+        if(!MarkActive || !Ready || RangerLevel==0)EndMark();
+        else if(markedPrey!=null && !LivePrey)markedPrey=null;
+    }
+    void CheckMarkDamage(float damage){
+        if(!MarkActive || damage<=0 || RangerLevel>=13)return;
+        if(!Ready || !RollSave(Caster.thingIDNumber,Caster.LabelShort,Ability.CON,
+            Math.Clamp((int)(damage/2),10,30),"Concentration · Hunter's Mark"))EndMark();
+    }
+    string MarkProblem(){
+        if(!SpellReady || RangerLevel==0 || CastingSpell || Silenced || Caster.WorkTagIsDisabled(WorkTags.Violent))return "Unavailable.";
+        if(MarkActive && LivePrey)return "Transfer when your target falls or leaves the map.";
+        if(markReady>PowerTick)return "Ready in "+Remaining(markReady);
+        return MarkActive || FavoredLeft>0 || SlotsLeft(1)>0?null:"Requires a free use or rank 1 slot.";
+    }
+    bool PayMark(){
+        if(MarkActive)return true;
+        if(!SpendCharge("huntersMark",FavoredMax)){
+            if(SlotsLeft(1)==0)return false;
+            PaySlot(1);
+        }
+        EndConcentration();
+        markUntil=PowerTick+3600;
+        return true;
+    }
+    bool MarkPrey(Pawn prey,bool automatic=false){
+        if(MarkProblem()!=null || !MartialEnemy(prey,30))return false;
+        if(automatic){
+            if(!Auto("huntersMark",1,!MarkActive && (FavoredLeft>0?FavoredLeft:SlotsLeft(1))==1) ||
+                Hasted || held!=null || focusField!=null || RecentTarget(Caster)!=prey ||
+                PowerTick-Caster.LastAttackTargetTick>100*(int)Mode("huntersMark"))return false;
+        }
+        if(!PayMark())return false;
+        markedPrey=prey;
+        markReady=PowerTick+360;
+        Cue(BattleCue.Grace);
+        MoteMaker.ThrowText(prey.DrawPos,prey.Map,"Marked");
+        return true;
+    }
+    void MarkHit(Pawn victim,ref DamageInfo hit){
+        if(!MarkActive || markedPrey!=victim || markHitReady>PowerTick || !Ready || !LivePrey)return;
+        int extra=MarkBonus;
+        if(Build.Subclass(C.Ranger)=="Hunter" && victim.health.summaryHealth.SummaryHealthPercent<1f)
+            extra+=RangerLevel>=11?6:3;
+        hit.SetAmount(hit.Amount+extra);
+        markHitReady=PowerTick+MarkInterval;
+        MoteMaker.ThrowText(victim.DrawPos,victim.Map,$"Mark +{extra}");
+    }
+
+    string StunProblem(){
+        if(!ValidMartialUser || Build.Rank(C.Monk)<5 || Caster.WorkTagIsDisabled(WorkTags.Violent))return "Unavailable.";
+        if(stunningReady>PowerTick)return "Ready in "+Remaining(stunningReady);
+        if(stunningUntil>PowerTick)return "Armed.";
+        return Charges("focus",Build.Rank(C.Monk))==0?"Requires 1 Focus.":null;
+    }
+    void StunningHit(Pawn victim,float amount){
+        int rank=Build.Rank(C.Monk);
+        if(rank<5 || stunningReady>PowerTick || victim.stances?.stunner==null || victim.stances.stunner.Stunned ||
+            Caster.stances.stunner.Stunned || Caster.WorkTagIsDisabled(WorkTags.Violent) ||
+            victim.GetComp<OriginComp>() is not OriginComp target)return;
+        if(stunningUntil<=PowerTick && !Auto("stunningStrike",amount>=18?1:amount>=10?2:3,Charges("focus",rank)==1))return;
+        if(!SpendCharge("focus",rank))return;
+        stunningUntil=0;
+        stunningReady=PowerTick+360;
+        if(!target.RollSave(Caster.thingIDNumber,Caster.LabelShort,Ability.CON,8+Proficiency+SaveMod(Ability.WIS),"Stunning Strike"))
+            victim.stances.stunner.StunFor(120,Caster);
+        Cue(BattleCue.Strike);
+    }
+    IEnumerable<CombatAction> HuntActions(){
+        if(RangerLevel>0){
+            bool active=MarkActive,live=active && LivePrey;
+            string status=live?markedPrey.LabelShort+" · "+Remaining(markUntil):active?"Transfer · "+Remaining(markUntil):"";
+            if(live && Build.Subclass(C.Ranger)=="Hunter" && !markedPrey.Position.Fogged(Caster.Map) &&
+                GenSight.LineOfSight(Caster.Position,markedPrey.Position,Caster.Map,true)){
+                string defense=markedPrey.GetComp<OriginComp>()?.ResistanceSummary;
+                status+=$"\nHunter's Lore · {markedPrey.health.summaryHealth.SummaryHealthPercent:P0} health. "+
+                    (string.IsNullOrEmpty(defense)?"No known resistances.":defense);
+            }
+            yield return new CombatAction{
+                Id="huntersMark",Name=active && !live?"Transfer Mark":"Hunter’s Mark",Kind=TrayKind.Martial,Icon=FeatureArt.Attack,
+                Description=$"Mark a visible hostile within 30 cells for 60s. Your physical weapon and melee hits deal +{MarkBonus} damage once per {MarkInterval/60f:0.#}s. Replaces concentration. Transfer for free after the target falls. 6s cooldown.\nSpend a Favored Enemy use first, then a rank 1 slot. "+ChargeForecast("huntersMark")+"\n"+status,
+                Count=active?Remaining(markUntil):$"{FavoredLeft}/{FavoredMax} · R1 {SlotsLeft(1)}",
+                Disabled=MarkProblem(),CanReserve=true,Policy="Mark or transfer to your last hostile target within 1.7 / 3.3 / 5s of attacking. Preserve concentration.",
+                Use=()=>{
+                    if(MarkProblem()!=null)return;
+                    Find.Targeter.BeginTargeting(new TargetingParameters{
+                        canTargetPawns=true,canTargetBuildings=false,validator=t=>MartialEnemy(t.Thing as Pawn,30)
+                    },t=>MarkPrey(t.Thing as Pawn));
+                }
+            };
+            if(active)yield return new CombatAction{
+                Id="endMark",Name="End Hunter’s Mark",Kind=TrayKind.Martial,Icon=FeatureArt.Attack,CanAuto=false,
+                Count=Remaining(markUntil),Description="Release concentration without refunding the use.",Use=EndMark
+            };
+        }
+        int monk=Build.Rank(C.Monk);
+        if(monk>=5)yield return new CombatAction{
+            Id="stunningStrike",Name="Stunning Strike",Kind=TrayKind.Martial,Icon=30,CanReserve=true,
+            Description="Arm for 6s. Spend 1 Focus on the next physical melee hit against a hostile who is not stunned. Stun for 2s unless the target passes a Constitution save. 6s cooldown on impact.\n"+ChargeForecast("focus"),
+            Count=stunningUntil>PowerTick?Remaining(stunningUntil):$"{Charges("focus",monk)}/{monk}",
+            Policy="Attempt a stun on melee hits for at least 18 / 10 / any damage.",
+            Disabled=StunProblem(),Use=()=>{if(StunProblem()==null)stunningUntil=PowerTick+360;}
+        };
+    }
+}

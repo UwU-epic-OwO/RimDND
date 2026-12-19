@@ -1,0 +1,129 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using C=RimDND.PathClass;
+
+namespace RimDND;
+
+// Stable spell IDs, independent of atlas positions and localized labels.
+// Where a signature spell is absent, the subclass uses an existing thematic analogue.
+internal static class SpellLists
+{
+    static HashSet<string> List(string ids)=>new(ids.Split(' '));
+    static readonly Dictionary<C,HashSet<string>> common=new(){
+        [C.Wizard]=List("bolt armor shield ray haste hold repose mirror chill falseLife enfeeble animate drain blight unseen familiar grease misty web daggers door tentacles cloudkill fog fey steel hand earth gate teleport circle sun"),
+        [C.Cleric]=List("spare sacred word cure bless restore massWord deathWard massCure heal regenerate holyAura massHeal revivify raise resurrect trueReturn guiding inflict silence spirits strike blade sun guidance food repose greater antidote hold"),
+        [C.Druid]=List("guidance spare word cure restore massCure heal regenerate revivify trueReturn sun greater antidote blight fog fey hold earth"),
+        [C.Bard]=List("hand word cure restore massWord massCure regenerate raise resurrect silence mirror greater unseen daggers door hold teleport circle"),
+        [C.Sorcerer]=List("bolt armor shield ray haste chill falseLife blight misty web daggers door cloudkill fog hold hand gate teleport circle mirror sun"),
+        [C.Paladin]=List("cure bless restore deathWard revivify raise food repose antidote"),
+        [C.Ranger]=List("cure restore revivify silence greater antidote fog fey steel earth"),
+        [C.Warlock]=List("chill hand falseLife unseen enfeeble misty daggers hold mirror drain fey blight door circle gate teleport sun trueReturn")
+    };
+    static readonly Dictionary<(C,string),HashSet<string>> bonus=new(){
+        [(C.Cleric,"Life")]=List("lifePrayer"),
+        [(C.Cleric,"Light")]=List("flare"),
+        [(C.Cleric,"Trickery")]=List("mirror"),
+        [(C.Cleric,"War")]=List("weapon"),
+        [(C.Druid,"Land")]=List("ray web haste cloudkill"),
+        [(C.Druid,"Moon")]=List("sacred misty"),
+        [(C.Druid,"Sea")]=List("ray misty"),
+        [(C.Druid,"Stars")]=List("guiding"),
+        [(C.Ranger,"Fey Wanderer")]=List("misty fey door"),
+        [(C.Ranger,"Gloom Stalker")]=List("mirror haste"),
+        [(C.Paladin,"Oath of Devotion")]=List("shield lifePrayer"),
+        [(C.Paladin,"Oath of Glory")]=List("guiding weapon haste"),
+        [(C.Paladin,"Oath of the Ancients")]=List("fog misty fey"),
+        [(C.Paladin,"Oath of Vengeance")]=List("inflict hold misty haste door"),
+        [(C.Sorcerer,"Aberrant")]=List("unseen tentacles"),
+        [(C.Sorcerer,"Clockwork")]=List("antidote restore greater"),
+        [(C.Sorcerer,"Draconic")]=List("guiding earth"),
+        [(C.Warlock,"Archfey")]=List("fog web haste"),
+        [(C.Warlock,"Celestial")]=List("sacred guiding cure restore revivify strike greater"),
+        [(C.Warlock,"Fiend")]=List("ray inflict strike"),
+        [(C.Warlock,"Great Old One")]=List("grease tentacles")
+    };
+
+    internal static int Required(C c,string sub,int i)
+    {
+        var page=OriginComp.Pages[i];
+        string id=page.id;
+        int rank=Math.Max(1,page.rank);
+        if(c==C.Fighter && sub=="Psi Warrior" && id=="hand")return 18;
+        if(c is C.Fighter or C.Rogue){
+            if(sub!=(c==C.Fighter?"Eldritch Knight":"Arcane Trickster") || !common[C.Wizard].Contains(id))return 0;
+            return rank switch{1=>3,2=>7,3=>13,4=>19,_=>0};
+        }
+        if(!common.TryGetValue(c,out var spells))return 0;
+        bool half=c is C.Paladin or C.Ranger;
+        if(half && rank>5)return 0;
+        int level=1+(rank-1)*(half?4:2);
+        if(spells.Contains(id))return level;
+        if(c==C.Bard){
+            if(sub=="Lore" && id is "shield" or "spirits")return 6;
+            if(common[C.Wizard].Contains(id)||common[C.Cleric].Contains(id)||common[C.Druid].Contains(id))
+                return Math.Max(10,level);
+        }
+        return bonus.TryGetValue((c,sub),out var extra) && extra.Contains(id)?Math.Max(3,level):0;
+    }
+
+    internal static string Label(C c,string sub)=>c is C.Fighter or C.Rogue?sub:c.ToString();
+    internal static Ability Stat(C c)=>c switch{
+        C.Fighter or C.Rogue or C.Wizard=>Ability.INT,
+        C.Druid or C.Cleric or C.Ranger=>Ability.WIS,
+        _=>Ability.CHA
+    };
+    static readonly Dictionary<string,int> index=OriginComp.Pages.Select((p,i)=>(p.id,i)).ToDictionary(p=>p.id,p=>p.i);
+    internal static int Index(string id)=>index.TryGetValue(id,out int i)?i:-1;
+}
+
+public sealed partial class OriginComp
+{
+    // Store every eligible source for shared spells. Recompute on advancement or save replacement.
+    Progression spellBuild;
+    int spellLevel=-1;
+    int[] sources;
+    int[] SpellSources{
+        get{
+            if(spellBuild==build && spellLevel==(build?.Level??0))return sources;
+            spellBuild=build;
+            spellLevel=build?.Level??0;
+            sources=new int[Pages.Length];
+            if(build!=null)foreach(var c in build.Classes){
+                int level=build.Rank(c);
+                string sub=build.Subclass(c);
+                for(int i=0;i<Pages.Length;i++){
+                    int need=SpellLists.Required(c,sub,i);
+                    if(need>0 && level>=need)sources[i]|=1<<(int)c;
+                }
+            }
+            return sources;
+        }
+    }
+
+    internal bool WarlockSpell(string id){
+        int i=SpellLists.Index(id.StartsWith("ray",StringComparison.Ordinal)?"ray":id);
+        return i>=0 && (SpellSources[i] & (1<<(int)C.Warlock))!=0;
+    }
+    int SpellCastingMod(string id){
+        int i=SpellLists.Index(id);
+        int mask=i<0?0:SpellSources[i];
+        // Locked spellbook entries preview the modifier of a future eligible source.
+        if(mask==0 && i>=0 && build!=null)
+            foreach(var c in build.Classes)
+                if(SpellLists.Required(c,build.Subclass(c),i)>0)mask|=1<<(int)c;
+        if(mask==0)return 0;
+        int best=int.MinValue;
+        for(int bit=0;mask!=0;bit++,mask>>=1)
+            if((mask&1)!=0)best=Math.Max(best,SaveMod(SpellLists.Stat((C)bit)));
+        return best;
+    }
+
+    internal IEnumerable<string> SpellClasses(int i,bool requirements=false){
+        foreach(var c in Build.Classes){
+            string sub=Build.Subclass(c);
+            int n=SpellLists.Required(c,sub,i);
+            if(n>0)yield return SpellLists.Label(c,sub)+(requirements?" level "+n:"");
+        }
+    }
+}

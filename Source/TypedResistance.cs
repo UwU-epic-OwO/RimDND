@@ -1,0 +1,172 @@
+using System;
+using System.Collections.Generic;
+using Verse;
+using RimWorld;
+using C = RimDND.PathClass;
+using D = RimDND.DamageFamily;
+
+namespace RimDND;
+
+[Flags]
+public enum DamageFamily
+{
+    Unknown=0, Bludgeoning=1, Piercing=2, Slashing=4, Acid=8, Cold=16, Fire=32,
+    Force=64, Lightning=128, Necrotic=256, Poison=512, Psychic=1024, Radiant=2048, Thunder=4096,
+    Spell=8192
+}
+
+// Optional modExtensions entry on a DamageDef. Each individual hit has one family.
+public sealed class DamageFamilyExtension : DefModExtension
+{
+    public DamageFamily family;
+}
+
+// DamageInfo has no spell field. Scope the tag to one synchronous impact, matching
+// source, victim and wound type so triggered hits don't inherit it.
+internal sealed class TypedResistance : IDisposable
+{
+    [ThreadStatic] static TypedResistance current;
+    readonly TypedResistance previous;
+    readonly Thing victim, source;
+    readonly DamageDef wound;
+    readonly string spell;
+    bool consumed;
+
+    TypedResistance(Thing victim,Thing source,DamageDef wound,string spell)
+    {
+        previous=current;
+        this.victim=victim;
+        this.source=source;
+        this.wound=wound;
+        this.spell=spell;
+        current=this;
+    }
+    internal static TypedResistance Spell(Thing victim,Thing source,DamageDef wound,string id)
+        =>new(victim,source,wound,id);
+    public void Dispose()=>current=previous;
+
+    internal static bool TaggedImpact(Thing target,DamageInfo hit)=>current!=null && !current.consumed &&
+        current.victim==target && current.source==hit.Instigator && current.wound==hit.Def;
+
+    internal static D Classify(Thing target,DamageInfo hit)
+    {
+        var tag=current;
+        if(TaggedImpact(target,hit)){
+            tag.consumed=true;
+            if(tag.spell is "hurlHell" or "awakenMind")return D.Psychic;
+            return D.Spell | (tag.spell switch {
+                "pactPsychic"=>D.Psychic,
+                "steel" or "weapon"=>D.Force,
+                "bolt" or "ray"=>D.Fire,
+                "sacred" or "spirits" or "sun" or "guiding" or "smite" or "flare"=>D.Radiant,
+                "strike"=>D.Fire|D.Radiant,
+                _=>Family(hit.Def)
+            });
+        }
+        return Family(hit.Def);
+    }
+
+    internal static D Family(DamageDef def)=>def?.GetModExtension<DamageFamilyExtension>()?.family ??
+        (def?.defName switch {
+            "Blunt" or "Crush"=>D.Bludgeoning,
+            "Bullet" or "Stab" or "Bite" or "Arrow" or "RangedStab" or "ArrowHighVelocity" or "Poke" or "ToxicBite"=>D.Piercing,
+            "Cut" or "Scratch" or "ScratchToxic"=>D.Slashing,
+            "Flame" or "Burn"=>D.Fire,
+            "Frostbite"=>D.Cold,
+            "AcidBurn"=>D.Acid,
+            "TornadoScratch"=>D.Slashing,
+            "RimRealms_Necrotic"=>D.Necrotic,
+            _=>D.Unknown
+        });
+}
+
+public sealed partial class OriginComp
+{
+    DamageWorker.DamageResult SpellHit(Pawn target,string id,DamageInfo hit)
+    {
+        if(Patron("Great Old One") && id is "chill" or "drain" or "blight")id="pactPsychic";
+        using(TypedResistance.Spell(target,hit.Instigator,hit.Def,id))
+            return target.TakeDamage(hit);
+    }
+
+    struct Protections
+    {
+        internal D half,immune;
+        internal List<string> lines;
+        internal void Grant(D types,string name,bool immunity=false,string duration="permanent")
+        {
+            if(immunity)immune|=types;
+            else half|=types;
+            if(lines!=null){
+                string label=types==(D.Bludgeoning|D.Piercing|D.Slashing)?"Physical":types.ToString();
+                lines.Add($"{name} ({duration}) · {label} {(immunity?"immune":"½ damage")}");
+            }
+        }
+        internal float Factor(D type)
+        {
+            // Flame Strike is one wound with two equal components. Reactions fire once.
+            if(type==(D.Spell|D.Fire|D.Radiant))
+                return .5f*(Factor(D.Spell|D.Fire)+Factor(D.Spell|D.Radiant));
+            return (immune&type)!=0?0f:(half&type)!=0?.5f:1f;
+        }
+    }
+
+    Protections Protection(List<string> lines=null)
+    {
+        var result=new Protections{lines=lines};
+        if(!RimDndMod.Included(Caster))return result;
+        if(AncientsWard)result.Grant(D.Necrotic|D.Psychic|D.Radiant,"Aura of Warding");
+        if(PoisonWard)result.Grant(D.Poison,"Protection from Poison",false,lines==null?null:Remaining(poisonWardEnd));
+        if(build==null || build.Level==0)return result;
+        bool Has(C c,int rank,string sub)=>build.Rank(c)>=rank && build.Subclass(c)==sub;
+        const D physical=D.Bludgeoning|D.Piercing|D.Slashing;
+        if(Running(C.Barbarian)){
+            string duration=lines==null?null:Remaining(heroUntil[C.Barbarian]);
+            result.Grant(physical,"Rage",false,duration);
+            if(Has(C.Barbarian,3,"Wild Heart")){
+                for(int i=1;i<=build.Level;i++)
+                    if(build.Pick(i)=="Bear"){
+                        result.Grant(D.Acid|D.Cold|D.Fire|D.Lightning|D.Poison|D.Thunder,"Bear",false,duration);
+                        break;
+                    }
+            }
+        }
+        if(Has(C.Cleric,17,"War"))result.Grant(physical,"Avatar of Battle");
+        if(Has(C.Wizard,14,"Abjuration"))result.Grant(D.Spell,"Spell Resistance");
+        if(Has(C.Sorcerer,6,"Draconic"))result.Grant(D.Fire,"Elemental Affinity");
+        if(Has(C.Sorcerer,6,"Aberrant"))result.Grant(D.Psychic,"Psychic Defenses");
+        if(Has(C.Warlock,10,"Great Old One"))result.Grant(D.Psychic,"Thought Shield");
+        if(Has(C.Warlock,6,"Celestial"))result.Grant(D.Radiant,"Radiant Soul");
+        if(Has(C.Warlock,10,"Fiend"))result.Grant(D.Piercing,"Fiendish Resilience");
+        if(Has(C.Druid,10,"Land"))result.Grant(D.Poison,"Nature's Ward",true);
+        return result;
+    }
+
+    // ToxicResistance already includes Protection from Poison.
+    internal float CloudkillFactor
+    {
+        get{
+            float factor=Protection().Factor(D.Spell|D.Poison);
+            return PoisonWard && factor>0 ? 1f : factor;
+        }
+    }
+
+    internal string ResistanceSummary
+    {
+        get{
+            var lines=new List<string>();
+            Protection(lines);
+            if(lines.Count>1)lines.Add("Immunity takes priority. Matching resistances halve damage once.");
+            return string.Join("\n",lines);
+        }
+    }
+
+    void TypedDamage(ref DamageInfo hit,ref bool absorbed)
+    {
+        var type=TypedResistance.Classify(Caster,hit);
+        if(type==D.Unknown || hit.Amount<=0)return;
+        float factor=Protection().Factor(type);
+        if(factor<1f)hit.SetAmount(hit.Amount*factor);
+        if(factor==0f)absorbed=true;
+    }
+}

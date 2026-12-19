@@ -6,42 +6,6 @@ namespace RimDND;
 [StaticConstructorOnStartup]
 internal static class IconFinish
 {
-    // Keep command icons and sheet art on the same palette without modifying
-    // ContentFinder's shared textures. Some texture loaders discard CPU data.
-    internal static Texture2D Atlas(string name)
-    {
-        var source=ContentFinder<Texture2D>.Get("RimDND/"+name);
-        if(!source || !source.isReadable) return source;
-        var pixels=source.GetPixels32();
-        if(pixels==null || pixels.Length!=source.width*source.height) return source;
-        for(int i=0;i<pixels.Length;i++)
-        {
-            var c=pixels[i];
-            if(c.a==0) continue;
-            // Ink, burnished bronze, gold and ivory. Retain more of the original
-            // hue on saturated enamel details so spell schools remain distinct.
-            int value=(c.r*54+c.g*183+c.b*19)>>8;
-            int chroma=Mathf.Max(c.r,Mathf.Max(c.g,c.b))-Mathf.Min(c.r,Mathf.Min(c.g,c.b));
-            int hue=40+chroma/2;
-            int t=value<80?value:value<176?value-80:value-176;
-            int span=value<80?80:value<176?96:79;
-            byte Channel(int original,int ink,int bronze,int gold,int ivory)
-            {
-                int a=value<80?ink:value<176?bronze:gold;
-                int b=value<80?bronze:value<176?gold:ivory;
-                int metal=a+(b-a)*t/span;
-                return (byte)((original*hue+metal*(256-hue))>>8);
-            }
-            pixels[i]=new Color32(Channel(c.r,19,111,227,255),Channel(c.g,18,75,181,249),
-                Channel(c.b,26,48,101,222),c.a);
-        }
-        var result=new Texture2D(source.width,source.height,TextureFormat.RGBA32,true)
-            {wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Trilinear};
-        result.SetPixels32(pixels);
-        result.Apply(true,true);
-        return result;
-    }
-
     // A common struck-metal setting ties painted and line-art symbols together.
     static Texture2D seal;
     static Texture2D Seal(){

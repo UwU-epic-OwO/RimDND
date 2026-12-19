@@ -10,7 +10,8 @@ public sealed partial class ClassWindow
     Vector2 detailScroll;
     string lastDetail;
     static Color Accent(int icon,Color fallback)=>icon switch {
-        FeatureArt.ASI=>new Color(.52f,1f,.69f),
+        >=57 and <=62 or FeatureArt.Boon=>new Color(1f,.76f,.33f),
+        >=40 and <=55 or FeatureArt.Feat or FeatureArt.ASI=>new Color(.52f,1f,.69f),
         FeatureArt.Attack=>new Color(1f,.72f,.45f),
         FeatureArt.Slot=>new Color(.54f,.84f,1f),
         _=>fallback
@@ -19,7 +20,7 @@ public sealed partial class ClassWindow
     {
         TextAt(5,4,w-174,34,"Character progression",Gold,TextAnchor.MiddleLeft,true);
         TextAt(w-180,6,174,32,comp.Capped?"History":hasClass?$"Next    {path} {Rank}":$"Preview    {path}",Theme.Muted,Right);
-        TextAt(6,38,w-9,25,"Click a feature for details. Reserved features have no effect yet.",Theme.Muted);
+        TextAt(6,38,w-9,25,"Select a feature for details. Click a future class to change your plan.",Theme.Muted);
         float left=84, middle=w<585 ? 118:145;
         int columns=Math.Max(1,(int)((w-left-middle-18)/144));
         float width=(w-left-middle-18)/columns;

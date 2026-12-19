@@ -1,10 +1,27 @@
 # Typed resistance and immunity
 
-**Scheduled with the spell-dependent class features.** Revisit as a single balance pass when the spell damage families are in place. This work is separate from the permanent hit-die and Constitution calculation.
+A hit passes through typed protection before finite wards and reactions. Matching immunity cancels damage. Otherwise one or more matching resistances halve the hit once. Ordinary armor, general incoming damage, Constitution and hit dice remain separate.
 
-- [ ] Tag the source, spell and damage family when the effect is created. Preserve these through projectiles, delayed hits, pulses and save/load. A vanilla laser and a radiant spell can both make beam wounds. Only the latter is inherently radiant. Allow explicit mappings for modded damage. Leave unrecognized sources unchanged.
-- [ ] Cover physical damage (bludgeoning, piercing, slashing), acid, cold, fire, force, lightning, necrotic, poison, psychic, radiant and thunder. Distinguish spell resistance from a resistance to every source of an element.
-- [ ] Apply matching immunity first (zero), otherwise matching resistance once (half). Duplicate sources never quarter damage. Scale each component of a mixed hit separately. Apply before finite wards and expensive reactions. Preserve ordinary armor, hit-die resistance and Constitution exactly once.
-- [ ] Audit any secondary buildup, ignition, stun and exposure. Avoid both halving a payload twice and silently granting immunity to unrelated conditions. Protection from Poison already halves remaining vanilla toxic exposure.
-- [ ] Review Rage (currently 25% off all external violence), Wild Heart, draconic Elemental Affinity, Aberrant Psychic Defenses, Fiendish Resilience (currently 14% general reduction), Celestial Radiant Soul, Nature’s Ward, Abjuration Spell Resistance and other spell-dependent features. Replace overlapping stand-ins as each rule is wired. Keep unrelated bonuses. Immunity gain is a disease stat.
-- [ ] List type, source, duration and effective protection together on the sheet. Show general resistance separately. Test single and duplicate effects, immunity over resistance, multiclassing, vanilla and modded weapons, mixed damage, ongoing effects, source death, reloads and unclassified hits.
+## Sources
+
+* Rage halves bludgeoning, piercing and slashing damage. Bear adds acid, cold, fire, lightning, poison and thunder for the same duration. Avatar of Battle grants physical resistance permanently.
+* Elemental Affinity uses fire and Fiendish Resilience uses piercing, including bullets. These are fixed choices to preserve saved class decisions. Psychic Defenses protects against psychic damage and Radiant Soul against radiant damage. Aura of Warding protects its owner against necrotic, psychic and radiant damage.
+* Spell Resistance applies to tagged spells. Nature's Ward grants poison damage immunity. Protection from Poison grants poison resistance. Immunity gain still affects disease progression.
+
+## Attribution
+
+Direct effects and pulses scope a spell ID to one matching victim, instigator and wound type. Arcane bolts save the spell ID alongside their existing launcher and damage data. Legacy bolts default to Fire Bolt. A missing launcher does not remove spell attribution. Field IDs and prayer timers reconstruct pulse identity on load. Existing concentration termination rules still apply.
+
+A beam is radiant only when a matching spell labels it. Steel Wind Strike and Spiritual Weapon deal force damage. Flame Strike scales equal fire and radiant components individually before passing a single burn wound to armor and reactions. Ground fires and subsequent burns use ordinary fire rules. Stuns, ignition, healing prevention and unrelated health conditions keep their own rules. Cloudkill checks the remaining toxic exposure after vanilla protection and avoids halving it twice. Nature's Ward blocks Cloudkill exposure without preventing food poisoning or fallout.
+
+A mod can add a family to a DamageDef using its modExtensions list. Use one DamageFamily value per wound. For example,
+
+```xml
+<modExtensions>
+  <li Class="RimDND.DamageFamilyExtension">
+    <family>Lightning</family>
+  </li>
+</modExtensions>
+```
+
+Unknown damage definitions remain unchanged. ResistanceChecks covers inactive and active Bear, multiclass overlap after progression reload, mixed damage, tagged pulses and projectiles without a source, unmapped beams, mod mappings and poison overlap. Live projectile save/load, source death during flight and secondary ignition still warrant in-game verification.

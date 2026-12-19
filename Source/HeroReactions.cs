@@ -35,8 +35,8 @@ public sealed partial class OriginComp
         (C.Barbarian,"Zealot",14) => "While raging, negate one hit of 20 or more damage before reductions. Recharges in 24 hours.",
         (C.Rogue,"Assassin",3) => "Your first physical hit on a hostile pawn deals 40% more damage. Rearms after 15 seconds without landing another hostile physical hit.",
         (C.Ranger,"Beast Master",3) => "Bonded colony animals within 12 cells take 20% less attack damage. Multiple bonds do not stack.",
-        (C.Paladin,_,6) => "Other colony pawns within 6 cells take 10% less attack damage. Multiple paladin auras do not stack.",
-        (C.Paladin,_,18) => "Aura of Protection reaches other colony pawns within 12 cells.",
+        (C.Paladin,_,6) => "You and allied colony pawns within 6 cells take 10% less attack damage. Multiple copies do not stack.",
+        (C.Paladin,_,18) => "Paladin auras reach allies within 12 cells.",
         _ => ""
     };
 
@@ -63,16 +63,7 @@ public sealed partial class OriginComp
                 f = .8f;
                 break;
             }
-        var auras = Caster.Map.GetComponent<PaladinAuras>();
-        if (auras == null) return f;
-        foreach (var paladin in auras.Sources())
-        {
-            var pawn = paladin.Caster;
-            if (pawn == Caster || !pawn.Spawned || pawn.Map != Caster.Map) continue;
-            int level = paladin.build?.Rank(C.Paladin) ?? 0;
-            if (level >= 6 && pawn.Position.InHorDistOf(Caster.Position,level >= 18 ? 12f : 6f) && paladin.Ready)
-                return f * .9f;
-        }
+        if(HasAura(6))return f*.9f;
         return f;
     }
 
@@ -95,7 +86,7 @@ public sealed partial class OriginComp
         }
         if (Active && Ready)
         {
-            if (amount >= 20 && zealReady <= PowerTick && Running(C.Barbarian) &&
+            if (amount >= 20 && zealReady == 0 && !AutoPaused && Running(C.Barbarian) &&
                 build.Rank(C.Barbarian) >= 14 && build.Subclass(C.Barbarian) == "Zealot")
             {
                 zealReady = PowerTick + 60000;

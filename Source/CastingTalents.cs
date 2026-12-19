@@ -1,0 +1,197 @@
+using System;
+using System.Collections.Generic;
+using RimWorld;
+using Verse;
+using C=RimDND.PathClass;
+
+namespace RimDND;
+
+public sealed partial class OriginComp
+{
+    int innateEnd,quickEnd,heightEnd,overEnd,tranceEnd,fleshEnd;
+    float arcaneWard;
+    bool invoke,blessing;
+    void ExposeTalents(){
+        Scribe_Values.Look(ref tranceEnd,"rrTrance");
+        Scribe_Values.Look(ref fleshEnd,"rrFlesh");
+        Scribe_Values.Look(ref innateEnd,"rrInnate");
+        Scribe_Values.Look(ref quickEnd,"rrQuick");
+        Scribe_Values.Look(ref heightEnd,"rrHeight");
+        Scribe_Values.Look(ref overEnd,"rrOver");
+        Scribe_Values.Look(ref arcaneWard,"rrArcaneWard");
+        Scribe_Values.Look(ref invoke,"rrInvoke");
+        Scribe_Values.Look(ref blessing,"rrBlessing");
+    }
+    bool PathIs(C c,int level,string sub)=>build?.Rank(c)>=level && build.Subclass(c)==sub;
+    int CastingDCBonus=>(innateEnd>PowerTick?2:0)+(heightEnd>PowerTick?(Sorcerer>=17?4:2):0);
+    int EvocationBonus=>(Evoker?(Wizard>=10?Math.Max(5,SaveMod(Ability.INT)):2):0)
+        +(innateEnd>PowerTick?4:0)+(overEnd>PowerTick?12:0);
+    int TalentWarmup(string id,int ticks){
+        if(ticks<=0 || !Active)return ticks;
+        int i=SpellLists.Index(id);
+        if(quickEnd>PowerTick)ticks=Math.Max(1,ticks/(Sorcerer>=10?3:2));
+        if(i>=0 && Wizard>=3 && (Build.Subclass(C.Wizard)==Pages[i].school ||
+            Build.Subclass(C.Wizard)=="Divination" && SaveAbility(id)!=null))
+            ticks=Math.Max(1,ticks*3/4);
+        return ticks;
+    }
+    // Queries never consume a use. Only a successful release commits the gift.
+    string GiftCast(string id,int rank,bool spend){
+        if(rank<1 || !Active || string.IsNullOrEmpty(id) || Ritual(id,rank))return null;
+        int i=SpellLists.Index(id);
+        if(i<0)return null;
+        if(id=="fey" && rank==3 && FeyGift(spend))return "Fey Reinforcements";
+        if(PatronFree(id,rank,spend) is string patron)return patron;
+        bool From(C c)=>(SpellSources[i]&(1<<(int)c))!=0;
+        if(PathIs(C.Wizard,6,"Divination") && id=="hold" && rank==2 && Charges("foreseen",1)>0){
+            if(spend)SpendCharge("foreseen",1);
+            return "Expert Divination";
+        }
+        if(Wizard>=18 && (rank==1 && id=="armor" || rank==2 && id=="misty"))return "Mastery · free";
+        if(Wizard>=20 && rank==3 && id is "haste" or "animate"){
+            string key=id=="haste"?"signature":"signature2";
+            if(Charges(key,1)>0){
+                if(spend)SpendCharge(key,1);
+                return "Signature · free";
+            }
+        }
+        if(blessing && id is "weapon" or "bless" && From(C.Cleric) && rank==Pages[i].rank && Charges("channel",ChannelMax)>0){
+            if(spend){SpendCharge("channel",ChannelMax);blessing=false;}
+            return "War God's Blessing";
+        }
+        if(invoke && From(C.Cleric) && rank<=(Build.Rank(C.Cleric)>=20?9:5) && Charges("intervention",1)>0){
+            if(spend){SpendCharge("intervention",1);invoke=false;}
+            return "Divine Intervention";
+        }
+        if(PathIs(C.Druid,6,"Land") && id is "ray" or "web" or "haste" or "cloudkill" &&
+            From(C.Druid) && rank==Pages[i].rank && Charges("landGift",1)>0){
+            if(spend)SpendCharge("landGift",1);
+            return "Natural Recovery";
+        }
+        if(PathIs(C.Sorcerer,6,"Aberrant") && id is "hold" or "tentacles" && From(C.Sorcerer) &&
+            rank==Pages[i].rank && Charges("sorcery",Sorcerer)>=rank && (spells?.Used(rank)??0)>=Capacity(rank)){
+            if(spend)SpendCharge("sorcery",Sorcerer,rank);
+            return rank+" sorcery points";
+        }
+        return null;
+    }
+    void WardImpact(ref DamageInfo hit,ref bool absorbed){
+        if(!DirectImpact(hit))return;
+        if(Active && PathIs(C.Wizard,10,"Illusion") && (images==0 || imagesEnd<=PowerTick) && hit.Amount>=15 && !AutoPaused && SpendCharge("double",1)){
+            hit.SetAmount(0);
+            absorbed=true;
+            if(Caster.Spawned)Cue(BattleCue.Block);
+            return;
+        }
+        if(Active && arcaneWard>0)BlockImpact(ref hit,ref absorbed,ref arcaneWard);
+        if(absorbed || !Caster.Spawned || Caster.Faction!=Faction.OfPlayer || !RimDndMod.Included(Caster))return;
+        foreach(var cell in GenRadial.RadialCellsAround(Caster.Position,4,true)){
+            if(!cell.InBounds(Caster.Map))continue;
+            var p=cell.GetFirstPawn(Caster.Map);
+            if(p==null || p==Caster || p.Faction!=Caster.Faction || p.Downed)continue;
+            var ally=p.GetComp<OriginComp>();
+            if(ally?.arcaneWard>0 && ally.PathIs(C.Wizard,6,"Abjuration") && ally.Ready && !ally.AutoPaused){
+                BlockImpact(ref hit,ref absorbed,ref ally.arcaneWard);
+                break;
+            }
+        }
+    }
+    void TalentRelease(string id,int rank){
+        if(!Active || rank<=0 || Ritual(id,rank))return;
+        int i=SpellLists.Index(id);
+        if(i<0)return;
+        if(PathIs(C.Wizard,3,"Abjuration") && Pages[i].school=="Abjuration"){
+            arcaneWard=Math.Min(10+Wizard*4,arcaneWard+rank*12);
+            if(Wizard>=10 && id=="shield")silenceEnd=0;
+        }
+        if(id=="fey" && PathIs(C.Wizard,6,"Illusion")){
+            images=Math.Max(images,2);
+            imagesEnd=Math.Max(imagesEnd,PowerTick+1200);
+        }
+        if(id=="earth" && PathIs(C.Sorcerer,18,"Draconic"))arcaneWard=Math.Max(arcaneWard,70);
+        if(PathIs(C.Sorcerer,3,"Wild Magic") && Rand.Chance(Sorcerer>=18?.5f:.2f)){
+            bool restore=Charges("sorcery",Sorcerer)<Sorcerer && (Sorcerer>=14 || Rand.Bool);
+            if(restore)RestoreCharge("sorcery",1);
+            else {images=Math.Max(images,2);imagesEnd=Math.Max(imagesEnd,PowerTick+720);}
+            MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,restore?"Wild Magic · +1 point":"Wild Magic · doubles");
+            Cue(BattleCue.Kindle);
+        }
+        WarlockRelease(id,rank);
+        NatureRelease(id,rank);
+    }
+    int FontRank{
+        get{
+            if(spells!=null)for(int r=5;r>0;r--)
+                if(spells.Used(r)>0 && Charges("sorcery",Sorcerer)>=r+1)return r;
+            return 0;
+        }
+    }
+    IEnumerable<CombatAction> TalentActions(){
+        CombatAction Talent(string key,string name,int icon,string detail,string pool,int max,Action activate,
+            string problem=null,int end=0,bool armed=false,int price=1){
+            string Problem()=>!Ready || CastingSpell?"Finish current action":end>PowerTick?"Active · "+Remaining(end):
+                problem??(Charges(pool,max)<price?"No uses left":null);
+            return new CombatAction{Id=key,Name=name,Icon=icon,Kind=TrayKind.Martial,CanAuto=false,
+                Count=armed?"Ready · cancel":end>PowerTick?Remaining(end):$"{Charges(pool,max)}/{max}",
+                Description=detail+"\n"+ChargeForecast(pool),Disabled=Problem(),
+                Use=()=>{
+                    if(Problem()!=null || price>0 && !SpendCharge(pool,max,price))return;
+                    activate();Cue(BattleCue.Focus);
+                }};
+        }
+        if(PathIs(C.Sorcerer,6,"Clockwork"))
+            yield return Talent("bastion","Bastion of Law",FeatureArt.Armor,
+                "Spend 2 sorcery points to raise a barrier that absorbs 50 direct damage. Replaces a weaker ward.",
+                "sorcery",Sorcerer,()=>arcaneWard=50,arcaneWard>=50?"Ward already stronger":null,price:2);
+        if(PathIs(C.Sorcerer,14,"Clockwork"))
+            yield return Talent("trance","Trance of Order",56,
+                "For 30 seconds, treat saving throw rolls below 10 as 10.",
+                "trance",1,()=>tranceEnd=PowerTick+1800,end:tranceEnd);
+        if(PathIs(C.Sorcerer,18,"Clockwork"))
+            yield return Talent("cavalcade","Clockwork Cavalcade",FeatureArt.Recovery,
+                "Restore up to 40 injury points to each visible friendly colonist within 5 cells.",
+                "cavalcade",1,()=>{foreach(var p in NearbyInjured())HealWounds(p,40);},
+                System.Linq.Enumerable.Any(NearbyInjured())?null:"No injured allies in range");
+        if(PathIs(C.Sorcerer,14,"Aberrant"))
+            yield return Talent("flesh","Revelation in Flesh",FeatureArt.Haste,
+                "Spend 1 sorcery point to double movement speed and halve stagger duration for 30 seconds.",
+                "sorcery",Sorcerer,()=>{fleshEnd=PowerTick+1800;Invalidate();},end:fleshEnd);
+        if(PathIs(C.Sorcerer,18,"Aberrant"))
+            yield return Talent("implosion","Warping Implosion",FeatureArt.Ray,
+                "Blast visible hostiles within 7 cells for 45 blunt damage. A successful Strength save halves damage.",
+                "implosion",1,()=>{
+                    foreach(var p in PrayerEnemies(Caster,7)){
+                        bool saved=p.GetComp<OriginComp>()?.RollSave(Caster.thingIDNumber,Caster.LabelShort,Ability.STR,
+                            8+Proficiency+SaveMod(Ability.CHA),"Warping Implosion")==true;
+                        PrayerHit(p,"implosion",DamageDefOf.Blunt,saved?22:45);
+                    }
+                },PrayerEnemies(Caster,7).Length==0?"No enemies in range":null);
+        if(Sorcerer>0)yield return Talent("innate","Innate Sorcery",FeatureArt.Bolt,
+            "For 30 seconds, add 2 to spell save DCs and 4 damage to fire bolts and rays.",
+            "innate",2,()=>innateEnd=PowerTick+1800,end:innateEnd);
+        if(Sorcerer>=2){
+            int r=FontRank;
+            yield return Talent("font","Font of Magic",FeatureArt.Recovery,
+                $"Recover the highest affordable shared slot up to rank 5. Cost is rank + 1 sorcery points."+(r==0?"":$" Restore rank {r} for {r+1}."),
+                "sorcery",Sorcerer,()=>{var timers=spells.returns[r];timers.RemoveAt(timers.Count-1);},
+                r==0?"No affordable spent slots":null,price:r+1);
+            int cost=Sorcerer>=20 && innateEnd>PowerTick?0:2;
+            string exclusive=Sorcerer<7 && Math.Max(quickEnd,heightEnd)>PowerTick?"Metamagic already active":null;
+            yield return Talent("quick","Quickened Spell",FeatureArt.Haste,
+                $"Cast {(Sorcerer>=10?"three":"two")} times as fast for 12 seconds. Costs {cost} sorcery points.",
+                "sorcery",Sorcerer,()=>quickEnd=PowerTick+720,exclusive,quickEnd,price:cost);
+            yield return Talent("height","Heightened Spell",FeatureArt.Slot,
+                $"Raise spell save DCs by {(Sorcerer>=17?4:2)} for 12 seconds. Costs {cost} sorcery points.",
+                "sorcery",Sorcerer,()=>heightEnd=PowerTick+720,exclusive,heightEnd,price:cost);
+        }
+        if(Build.Rank(C.Cleric)>=10)yield return Talent("intervention","Divine Intervention",FeatureArt.Recovery,
+            $"Your next Cleric spell up to rank {(Build.Rank(C.Cleric)>=20?9:5)} costs no slot. Materials still apply. Press again to cancel.",
+            "intervention",1,()=>invoke=!invoke,Charges("intervention",1)==0?"Divine aid spent":null,armed:invoke,price:0);
+        if(PathIs(C.Cleric,6,"War"))yield return Talent("blessing","War God's Blessing",FeatureArt.Attack,
+            "Spend one Channel Divinity instead of a slot on your next Bless or Spiritual Weapon at base rank. Press again to cancel.",
+            "channel",ChannelMax,()=>blessing=!blessing,!blessing && Charges("channel",ChannelMax)==0?"No Channel Divinity":null,armed:blessing,price:0);
+        if(PathIs(C.Wizard,14,"Evocation"))yield return Talent("over","Overchannel",FeatureArt.Ray,
+            "Add 12 damage to every Fire Bolt and Scorching Ray projectile for 12 seconds.",
+            "over",1,()=>overEnd=PowerTick+720,end:overEnd);
+    }
+}

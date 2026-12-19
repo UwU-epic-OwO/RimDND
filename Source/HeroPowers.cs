@@ -34,9 +34,7 @@ public sealed partial class OriginComp
     };
     static int HeroHours(C c) => c switch
     {
-        C.Fighter or C.Paladin or C.Cleric or C.Warlock => 12,
-        C.Monk or C.Rogue => 2,
-        C.Bard => 4, C.Ranger => 12,
+        C.Warlock or C.Ranger => 24,
         _ => 6
     };
     static int Duration(C c,int rank) => c switch
@@ -51,14 +49,14 @@ public sealed partial class OriginComp
         string detail = c switch
         {
             C.Fighter => $"You draw on a reserve of stamina to heal up to {5+r} points of injury damage.",
-            C.Barbarian => "While raging, you deal 30% more melee damage and take 25% less damage from attacks.",
+            C.Barbarian => "While raging, you deal 30% more melee damage and halve bludgeoning, piercing and slashing damage.",
             C.Monk => "Reduce melee cooldown by 45% and increase melee hit chance by 15%.",
-            C.Rogue => "Move 50% faster and take 25% less damage from ranged attacks.",
+            C.Rogue => "Dash to move 50% faster and take 25% less ranged damage. Evasive Retreat instead grants 25% movement speed and 30% protection from all attacks.",
             C.Ranger => $"You catch your breath and recover {20+r}% Rest.",
-            C.Paladin => $"Your touch heals up to {8+2*r} points of injury damage on yourself or an ally.",
+            C.Paladin => $"Heal yourself or an adjacent ally for up to 5 injury points. Spend 1 point per damage healed, rounded up. Your pool holds {5*r} points.",
             C.Bard => $"Inspire another classed colonist in sight within 12 cells. Improve work speed and melee and shooting accuracy by {10+r}%.",
             C.Cleric => $"You and each ally you can see within 5 cells heal up to {3+r/2} points of injury damage.",
-            C.Druid => "Assume a bear's aspect. Gain 40% melee damage and 20% movement speed. Take 15% less attack damage. Appearance and equipment stay unchanged.",
+            C.Druid => "Assume a bear's aspect. Gain 40% melee damage and 20% movement speed. Take 15% less attack damage. Appearance and equipment stay unchanged. Casting in this form requires Druid level 18.",
             C.Sorcerer => "Draconic scales reduce damage from attacks by 25%.",
             C.Warlock => $"You heal up to {4+r} points of injury damage on yourself or an ally you can see within 12 cells.",
             _ => ""
@@ -75,7 +73,8 @@ public sealed partial class OriginComp
         (C.Monk,"Warrior of Mercy") => "Flurry also heals up to 3 damage on yourself.",
         (C.Rogue,"Thief") => "Cunning Action also speeds work by 30%.",
         (C.Ranger,"Hunter") => "Tireless restores an additional 10% rest.",
-        (C.Paladin,"Oath of Devotion") => "Lay on Hands heals 5 more damage.",
+        (C.Paladin,"Oath of Devotion") => "Spend 5 points at once to heal 1 additional damage.",
+        (C.Bard,"Dance") => "From level 6, the recipient moves 40% faster for 6 seconds.",
         (C.Bard,"Valor") => "Inspiration lasts 15 seconds longer.",
         (C.Cleric,"Life") => "Channel Divinity heals 3 more damage per pawn.",
         (C.Druid,"Moon") => "Wild Shape lasts 20 seconds longer.",
@@ -85,6 +84,9 @@ public sealed partial class OriginComp
     public void ExposeHeroes()
     {
         ExposeReactions();
+        ExposeTechniques();
+        ExposeHunt();
+        ExposeNature();
         Scribe_Collections.Look(ref heroReady,"rimDndHeroReady",LookMode.Value,LookMode.Value);
         Scribe_Collections.Look(ref heroUntil,"rimDndHeroUntil",LookMode.Value,LookMode.Value);
 
@@ -103,6 +105,7 @@ public sealed partial class OriginComp
                     heroUntil.Remove(c);
                     changed = true;
                 }
+        if(inspiringMoveUntil>0 && inspiringMoveUntil<=PowerTick){inspiringMoveUntil=0;changed=true;}
         if (inspiredUntil > 0 && inspiredUntil <= PowerTick)
         {
             inspiration = inspiredUntil = 0;
@@ -113,7 +116,8 @@ public sealed partial class OriginComp
 
     public double HeroFactor(string stat)
     {
-        double f = 1;
+        double f = TechniqueFactor(stat);
+        if(stat=="MoveSpeed" && inspiringMoveUntil>PowerTick)f*=1.4;
         if (inspiredUntil > PowerTick && stat is "WorkSpeedGlobal" or "MeleeHitChance" or "ShootingAccuracyPawn")
             f *= 1 + inspiration/100d;
         if (heroUntil == null || heroUntil.Count == 0) return f;
@@ -127,7 +131,7 @@ public sealed partial class OriginComp
                 if (Running(C.Druid)) f *= 1.40;
                 break;
             case "MoveSpeed":
-                if (Running(C.Rogue)) f *= 1.50;
+                if (Running(C.Rogue)) f *= retreat?1.25:1.50;
                 if (Running(C.Druid)) f *= 1.20;
                 break;
             case "MeleeHitChance":
@@ -141,17 +145,31 @@ public sealed partial class OriginComp
         return f;
     }
 
+    void ApplyOpeningStrike(ref DamageInfo dinfo)
+    {
+        if(!Caster.Spawned || dinfo.Amount<=0 || !dinfo.Def.ExternalViolenceFor(Caster) ||
+            TypedResistance.TaggedImpact(Caster,dinfo))return;
+        if(dinfo.Instigator is not Pawn attacker || attacker==Caster || !attacker.Spawned || attacker.Map!=Caster.Map ||
+            dinfo.Def.isExplosive || dinfo.Def.armorCategory?.defName is not ("Sharp" or "Blunt") ||
+            !attacker.HostileTo(Caster) || attacker.GetComp<OriginComp>() is not OriginComp source || !source.Active)return;
+        bool melee=!dinfo.Def.isRanged && dinfo.Weapon?.IsRangedWeapon!=true &&
+            attacker.Position.AdjacentTo8WayOrInside(Caster.Position);
+        if(melee || dinfo.Weapon?.IsRangedWeapon==true)source.MarkHit(Caster,ref dinfo);
+        if(melee)source.OpeningStrike(Caster,ref dinfo);
+    }
+
     public void HeroDamage(ref DamageInfo dinfo, ref bool absorbed)
     {
         if (absorbed || !Caster.Spawned || !RimDndMod.Included(Caster) ||
             dinfo.Amount <= 0 || !dinfo.Def.ExternalViolenceFor(Caster)) return;
         ReactToHit(ref dinfo,ref absorbed);
-        if (absorbed || heroUntil == null || heroUntil.Count == 0 || !Active) return;
-        float f = 1;
-        if (Running(C.Barbarian)) f *= .75f;
+        if (absorbed || !Active) return;
+        CuttingWords(ref dinfo,ref absorbed);
+        if(absorbed)return;
+        float f = TechniqueProtection();
         if (Running(C.Druid)) f *= .85f;
         if (Running(C.Sorcerer)) f *= .75f;
-        if (Running(C.Rogue) && dinfo.Def.isRanged) f *= .75f;
+        if (Running(C.Rogue)) f *= retreat?.70f:dinfo.Def.isRanged?.75f:1f;
         if (f != 1) dinfo.SetAmount(dinfo.Amount * f);
     }
 
@@ -202,6 +220,7 @@ public sealed partial class OriginComp
         if(HeroPool(c) is string pool && Charges(pool,HeroCapacity(c))==0)return "No uses remaining.";
         if (heroReady != null && heroReady.TryGetValue(c,out int next) && next > PowerTick)
             return (Running(c) ? $"Active for {Remaining(heroUntil[c])}. " : "") + $"Ready in {Remaining(next)}.";
+        if(HeroPool(c)==null && heroReady?.ContainsKey(c)==true)return RecoveryBlock??"Ready shortly.";
         if (c is C.Monk or C.Barbarian && Caster.WorkTagIsDisabled(WorkTags.Violent))
             return "Incapable of violence.";
         if (c == C.Ranger && (Caster.needs?.rest == null || Caster.needs.rest.CurLevel >= 1f)) return "No rest needed.";
@@ -209,15 +228,19 @@ public sealed partial class OriginComp
         return null;
     }
 
-    internal bool TryHero(C c,Pawn target = null)
+    internal bool TryHero(C c,Pawn target = null,int handLimit=5,bool evasive=false)
     {
         if (HeroName(c) == "" || HeroProblem(c) != null) return false;
         if(c==C.Barbarian && Raging){EndRage();return true;}
+        int cost=1;
         int r = Build.Rank(c);
         string sub = Build.Subclass(c);
         int end = PowerTick + 60 * (Duration(c,r) + (sub == "Valor" ? 15 : sub == "Moon" ? 20 : 0));
         switch (c)
         {
+            case C.Rogue:
+                retreat=evasive;
+                break;
             case C.Barbarian:
                 EndConcentration();rageLimit=PowerTick+3600;
                 break;
@@ -228,7 +251,12 @@ public sealed partial class OriginComp
                 if (sub == "Warrior of Mercy") HealWounds(Caster,3);
                 break;
             case C.Paladin:
-                if (!HeroTarget(c,target) || !HealWounds(target,8+2*r+(sub == "Oath of Devotion" ? 5 : 0))) return false;
+                if (!HeroTarget(c,target) || handLimit<=0)return false;
+                float injury=0;
+                foreach(var h in target.health.hediffSet.hediffs)
+                    if(h is Hediff_Injury wound && SafeInjury(wound))injury+=wound.Severity;
+                cost=Math.Min(Math.Min(5,handLimit),Math.Min(Charges("hands",HeroCapacity(c)),(int)Math.Ceiling(injury)));
+                if(cost<=0 || !HealWounds(target,cost+(cost==5 && sub=="Oath of Devotion"?1:0)))return false;
                 break;
             case C.Cleric:
                 bool healed = false;
@@ -243,6 +271,7 @@ public sealed partial class OriginComp
             case C.Bard:
                 if (!HeroTarget(c,target)) return false;
                 var ally = target.GetComp<OriginComp>();
+                if(BardFeature("Dance",6))InspireMovement(target);
                 ally.inspiredUntil = end;
                 ally.inspiration = 10+r;
                 ally.Invalidate();
@@ -257,7 +286,7 @@ public sealed partial class OriginComp
         }
         if (end > PowerTick) (heroUntil ??= new())[c] = end;
         var key=HeroPool(c);
-        if(key!=null)SpendCharge(key,HeroCapacity(c));
+        if(key!=null)SpendCharge(key,HeroCapacity(c),cost);
         (heroReady ??= new())[c] = PowerTick + (key==null?2500*HeroHours(c):360);
         Invalidate();
         Cue(c switch {
@@ -269,14 +298,14 @@ public sealed partial class OriginComp
         return true;
     }
 
-    void ActivateHero(C c)
+    void ActivateHero(C c,int handLimit=5)
     {
         if (HeroProblem(c) != null) return;
         if (c is C.Paladin or C.Bard or C.Warlock)
             Find.Targeter.BeginTargeting(new TargetingParameters {
                 canTargetPawns = true, canTargetBuildings = false, canTargetSelf = c is C.Paladin or C.Warlock,
                 validator = t => HeroTarget(c,t.Thing as Pawn)
-            },t => TryHero(c,t.Thing as Pawn));
+            },t => TryHero(c,t.Thing as Pawn,handLimit));
         else TryHero(c);
     }
 

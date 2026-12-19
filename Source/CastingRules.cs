@@ -20,11 +20,12 @@ public sealed partial class OriginComp
     }
     static float CastingSpeed(string id,float talking,float hands)=>
         Math.Min(1.5f,!NeedsVoice(id)?hands:NeedsHands(id)?Math.Min(talking,hands):talking);
-    float CapacityForSpell(string id)=>CastingSpeed(id,
+    float CapacityForSpell(string id)=>MentalCast(id)?1f:CastingSpeed(id,
         Caster.health.capacities.GetLevel(PawnCapacityDefOf.Talking),
         Caster.health.capacities.GetLevel(PawnCapacityDefOf.Manipulation));
     string ComponentProblem(string id){
-        if(NeedsVoice(id) && Silenced)return "Silenced · "+Remaining(silenceEnd);
+        if(MentalCast(id))return null;
+        if(NeedsVoice(id) && Silenced && !(id=="shield" && PathIs(PathClass.Wizard,10,"Abjuration")))return "Silenced · "+Remaining(silenceEnd);
         if(NeedsVoice(id) && Caster.health.capacities.GetLevel(PawnCapacityDefOf.Talking)<ComponentMinimum)
             return "Verbal · requires 25% Talking";
         if(NeedsHands(id) && Caster.health.capacities.GetLevel(PawnCapacityDefOf.Manipulation)<ComponentMinimum)
@@ -33,6 +34,7 @@ public sealed partial class OriginComp
     }
     int Warmup(string id,int rank=-1){
         int ticks=Ritual(id,rank)?600:BaseWarmup(id);
+        ticks=TalentWarmup(id,ticks);
         return (int)Math.Ceiling(ticks/Math.Max(ComponentMinimum,CapacityForSpell(id)));
     }
 

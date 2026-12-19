@@ -10,145 +10,146 @@ public static partial class ClassCatalog
         Add(Wizard, 1, "Ritual Adept", "Unseen Servant hauls and cleans indefinitely. Cast rituals without a spell slot.");
         features[Wizard][^1].Reserved=false;
         Add(Wizard, 2, "Scholar", "Extract more research from each session.", "ResearchSpeed", 15);
-        Hold(Wizard, 5, "Memorize Spell", "Change a prepared spell after study.");
-        Hold(Wizard, 18, "Spell Mastery", "Cast selected low-level spells without spending slots.");
-        Hold(Wizard, 20, "Signature Spells", "Keep two chosen spells ready for free casts.");
+        TypedSub(Wizard, "", 5, "Memorize Spell", "While undrafted, use Memorize all in your unfiltered spellbook to learn and prepare every new spell.");
+        TypedSub(Wizard, "", 18, "Spell Mastery", "Cast Mage Armor and Misty Step at their base ranks without spending slots.");
+        TypedSub(Wizard, "", 20, "Signature Spells", "Cast Haste and Animate Dead once each without a slot. Each free casting returns after six hours.");
 
-        HoldSub(Wizard, "Abjuration", 3, "Abjuration Savant", "Add spells of this school to the spellbook.");
-        Sub(Wizard, "Abjuration", 3, "Arcane Ward", "Reduce incoming damage.", "IncomingDamageFactor", -10);
-        Sub(Wizard, "Abjuration", 6, "Projected Ward", "Steady the hands during treatment and surgery.", "MedicalTendQuality", 15, "MedicalSurgerySuccessChance", 8);
-        HoldSub(Wizard, "Abjuration", 10, "Spell Breaker", "Enhance countering and dispelling magic.");
-        Sub(Wizard, "Abjuration", 14, "Spell Resistance", "Further reduce damage and improve immunity gain.", "IncomingDamageFactor", -15, "ImmunityGainSpeed", 25);
+        TypedSub(Wizard, "Abjuration", 3, "Abjuration Savant", "Abjuration spells take 25% less time to cast.");
+        TypedSub(Wizard, "Abjuration", 3, "Arcane Ward", "Abjuration spells build a ward against direct hits. Each spell adds 12 protection per spell rank, up to 10 + four times your Wizard level.");
+        TypedSub(Wizard, "Abjuration", 6, "Projected Ward", "Your ward also shields members of your faction within four cells. Pause automation to keep it for yourself.");
+        TypedSub(Wizard, "Abjuration", 10, "Spell Breaker", "You can cast Shield in magical silence. Doing so ends the silence on you.");
+        Sub(Wizard, "Abjuration", 14, "Spell Resistance", "Halve spell damage and improve immunity gain.", "ImmunityGainSpeed", 25);
 
-        HoldSub(Wizard, "Divination", 3, "Divination Savant", "Add spells of this school to the spellbook.");
-        Sub(Wizard, "Divination", 3, "Portent", "Anticipate traps and line up shots faster.", "PawnTrapSpringChance", -25, "AimingDelayFactor", -10);
-        HoldSub(Wizard, "Divination", 6, "Expert Divination", "Recover spell slots through divination.");
+        TypedSub(Wizard, "Divination", 3, "Divination Savant", "Spells that require a saving throw take 25% less time to cast.");
+        TypedSub(Wizard, "Divination", 3, "Portent", "Automatically reroll a failed saving throw. Each of your two uses returns after 24 hours.");
+        TypedSub(Wizard, "Divination", 6, "Expert Divination", "Foresee the moment to bind your opponent. Cast Hold Person without a slot once every six hours.");
         Sub(Wizard, "Divination", 10, "Third Eye", "Spot safe paths and stalk prey more quietly.", "PawnTrapSpringChance", -30, "HuntingStealth", 25);
-        Sub(Wizard, "Divination", 14, "Greater Portent", "Anticipate blows and recover faster between shots.", "IncomingDamageFactor", -12, "RangedCooldownFactor", -15);
+        TypedSub(Wizard, "Divination", 14, "Greater Portent", "Gain a third use of Portent.");
 
-        HoldSub(Wizard, "Evocation", 3, "Evocation Savant", "Add spells of this school to the spellbook.");
-        HoldSub(Wizard, "Evocation", 3, "Potent Cantrip", "Deal partial damage with unsuccessful cantrips.");
-        HoldSub(Wizard, "Evocation", 6, "Sculpt Spells", "Shield allies caught inside evocations.");
-        HoldSub(Wizard, "Evocation", 10, "Empowered Evocation", "Increase damage from evocation spells.");
-        HoldSub(Wizard, "Evocation", 14, "Overchannel", "Maximize spell damage at personal risk.");
+        TypedSub(Wizard, "Evocation", 3, "Evocation Savant", "Evocation spells take 25% less time to cast.");
+        TypedSub(Wizard, "Evocation", 3, "Potent Cantrip", "Each Fire Bolt and each beam of Scorching Ray deals 2 extra damage.");
+        TypedSub(Wizard, "Evocation", 6, "Sculpt Spells", "Fire Bolt and Scorching Ray spare pawns of your faction on direct impact. Fires can still spread.");
+        TypedSub(Wizard, "Evocation", 10, "Empowered Evocation", "Replace the +2 damage bonus to fire projectiles with your Intelligence modifier, with a minimum of +5.");
+        TypedSub(Wizard, "Evocation", 14, "Overchannel", "For 12 seconds, your fire projectiles deal 12 extra damage apiece. One use per day.");
 
-        HoldSub(Wizard, "Illusion", 3, "Illusion Savant", "Add spells of this school to the spellbook.");
-        HoldSub(Wizard, "Illusion", 3, "Improved Illusions", "Extend illusion casting range.");
-        HoldSub(Wizard, "Illusion", 6, "Phantasmal Creatures", "Summon creatures made of illusion.");
-        Sub(Wizard, "Illusion", 10, "Illusory Double", "Reduce incoming damage and stagger duration.", "IncomingDamageFactor", -12, "StaggerDurationFactor", -20);
-        HoldSub(Wizard, "Illusion", 14, "Illusory Reality", "Give objects in illusions temporary substance.");
+        TypedSub(Wizard, "Illusion", 3, "Illusion Savant", "Illusion spells take 25% less time to cast.");
+        TypedSub(Wizard, "Illusion", 3, "Improved Illusions", "Mirror Image lasts 40 seconds instead of 20.");
+        TypedSub(Wizard, "Illusion", 6, "Phantasmal Creatures", "Summoning a fey also creates two illusory doubles for 20 seconds.");
+        TypedSub(Wizard, "Illusion", 10, "Illusory Double", "When no images remain, automatically negate a direct hit of at least 15 damage once per day.");
+        TypedSub(Wizard, "Illusion", 14, "Illusory Reality", "Mirror Image now creates five doubles.");
 
         Subclasses(Warlock, "Archfey", "Celestial", "Fiend", "Great Old One");
+        TypedSub(Warlock, "", 1, "Pact Magic", "Cast Warlock spells with separate Pact slots. Each slot returns after six colony hours once rested.");
         Add(Warlock, 1, "Eldritch Invocations", "Read faster and exert more social influence.", "ReadingSpeed", 15, "SocialImpact", 10);
         Add(Warlock, 2, "Field Invocations", "Stalk prey more quietly and spring fewer traps.", "HuntingStealth", 15, "PawnTrapSpringChance", -10);
-        Hold(Warlock, 2, "Magical Cunning", "Recover spent Pact Magic slots through a short ritual.");
+        TypedSub(Warlock, "", 2, "Magical Cunning", "Restore half your Pact capacity, rounded up, once per 24 colony hours.");
         Add(Warlock, 5, "Further Invocations", "Carry heavier loads and strike harder.", "CarryingCapacity", 15, "MeleeDamageFactor", 12);
         Add(Warlock, 7, "Eldritch Insight", "Learn faster from experience.", "GlobalLearningFactor", 12);
         Add(Warlock, 9, "Invocations of Insight", "Gain insight at the bench and bargaining table.", "ResearchSpeed", 18, "NegotiationAbility", 15);
-        Hold(Warlock, 9, "Contact Patron", "Use divination magic to consult the patron directly.");
-        Hold(Warlock, 11, "Mystic Arcanum VI", "Gain a sixth-circle spell.");
+        TypedSub(Warlock, "", 9, "Contact Patron", "Raise your spell save DC by 2 for 30 seconds once per day.");
+        TypedSub(Warlock, "", 11, "Mystic Arcanum VI", "Cast Arcane Gate once per 24 colony hours using its own Arcanum.");
         Add(Warlock, 12, "Deepened Invocations", "Recover faster between attacks.", "MeleeCooldownFactor", -10, "RangedCooldownFactor", -10);
-        Hold(Warlock, 13, "Mystic Arcanum VII", "Gain a seventh-circle spell.");
-        Hold(Warlock, 15, "Mystic Arcanum VIII", "Gain an eighth-circle spell.");
+        TypedSub(Warlock, "", 13, "Mystic Arcanum VII", "Cast Teleport once per 24 colony hours using its own Arcanum.");
+        TypedSub(Warlock, "", 15, "Mystic Arcanum VIII", "Cast Sunburst once per 24 colony hours using its own Arcanum.");
         Add(Warlock, 15, "Protective Invocations", "Resist physical harm and fatigue.", "IncomingDamageFactor", -10, "RestFallRateFactor", -12);
-        Hold(Warlock, 17, "Mystic Arcanum IX", "Gain a ninth-circle spell.");
+        TypedSub(Warlock, "", 17, "Mystic Arcanum IX", "Cast True Resurrection once per 24 colony hours using its own Arcanum.");
         Add(Warlock, 18, "Final Invocation", "Shrug off pain and recover quickly from stagger.", "PainShockThreshold", 18, "StaggerDurationFactor", -30);
-        Hold(Warlock, 20, "Eldritch Master", "Restore more pact slots with Magical Cunning.");
+        TypedSub(Warlock, "", 20, "Eldritch Master", "Magical Cunning restores every spent Pact slot.");
 
-        HoldSub(Warlock, "Archfey", 3, "Archfey Spells", "Unlock the Archfey spell list.");
-        HoldSub(Warlock, "Archfey", 3, "Steps of the Fey", "Add effects to short-range teleportation magic.");
-        HoldSub(Warlock, "Archfey", 6, "Misty Escape", "Use teleportation magic in response to damage.");
+        TypedSub(Warlock, "Archfey", 3, "Archfey Spells", "Unlock the Archfey spell list.");
+        TypedSub(Warlock, "Archfey", 3, "Steps of the Fey", "Cast Misty Step free once per positive Charisma modifier point each day, minimum one. Gain an 8-point ward for 30 seconds after each step.");
+        TypedSub(Warlock, "Archfey", 6, "Misty Escape", "A direct hit opens a 10-second window for one free Misty Step.");
         Sub(Warlock, "Archfey", 10, "Beguiling Defenses", "Lower the break threshold and improve negotiation.", "MentalBreakThreshold", -15, "NegotiationAbility", 20);
-        HoldSub(Warlock, "Archfey", 14, "Bewitching Magic", "Follow enchantment or illusion magic with a teleport.");
+        TypedSub(Warlock, "Archfey", 14, "Bewitching Magic", "Hold Person or Mirror Image grants one free Misty Step within 10 seconds.");
 
-        HoldSub(Warlock, "Celestial", 3, "Celestial Spells", "Unlock the Celestial spell list.");
-        Sub(Warlock, "Celestial", 6, "Radiant Soul", "Build immunity faster and hit harder in melee.", "ImmunityGainSpeed", 18, "MeleeDamageFactor", 12);
-        Sub(Warlock, "Celestial", 10, "Celestial Resilience", "Heal injuries faster and withstand more pain.", "InjuryHealingFactor", 30, "PainShockThreshold", 12);
-        Sub(Warlock, "Celestial", 14, "Searing Vengeance", "Reduce incoming damage and shorten melee cooldown.", "IncomingDamageFactor", -12, "MeleeCooldownFactor", -15);
+        TypedSub(Warlock, "Celestial", 3, "Celestial Spells", "Unlock the Celestial spell list.");
+        Sub(Warlock, "Celestial", 6, "Radiant Soul", "Halve radiant damage, build immunity faster and hit harder in melee.", "ImmunityGainSpeed", 18, "MeleeDamageFactor", 12);
+        Sub(Warlock, "Celestial", 10, "Celestial Resilience", "Ranked Warlock spells grant a 30-second ward equal to your Warlock level. Heal faster and withstand more pain.", "InjuryHealingFactor", 30, "PainShockThreshold", 12);
+        Sub(Warlock, "Celestial", 14, "Searing Vengeance", "Once per day, automatically block a direct hit of at least 20 damage and heal 12 injury points. Shorten melee cooldown.", "MeleeCooldownFactor", -15);
 
-        HoldSub(Warlock, "Fiend", 3, "Fiend Spells", "Unlock the Fiend spell list.");
-        Sub(Warlock, "Fiend", 3, "Dark One's Blessing", "Raise the pain shock threshold and accelerate healing.", "PainShockThreshold", 10, "InjuryHealingFactor", 15);
-        Sub(Warlock, "Fiend", 6, "Dark One's Own Luck", "Spring fewer traps and resist stagger.", "PawnTrapSpringChance", -30, "StaggerDurationFactor", -20);
-        Sub(Warlock, "Fiend", 10, "Fiendish Resilience", "Reduce incoming damage.", "IncomingDamageFactor", -14);
-        Sub(Warlock, "Fiend", 14, "Hurl Through Hell", "Increase melee damage and shorten aim time.", "MeleeDamageFactor", 30, "AimingDelayFactor", -18);
+        TypedSub(Warlock, "Fiend", 3, "Fiend Spells", "Unlock the Fiend spell list.");
+        Sub(Warlock, "Fiend", 3, "Dark One's Blessing", "Gain a 30-second ward after defeating an enemy, equal to Warlock level plus Charisma modifier (minimum bonus 1). Improve pain tolerance and healing.", "PainShockThreshold", 10, "InjuryHealingFactor", 15);
+        Sub(Warlock, "Fiend", 6, "Dark One's Own Luck", "Automatically add 1d10 to a failed save once per Charisma modifier point per day, minimum one. Spring fewer traps and resist stagger.", "PawnTrapSpringChance", -30, "StaggerDurationFactor", -20);
+        TypedSub(Warlock, "Fiend", 10, "Fiendish Resilience", "Halve piercing damage, including bullets.");
+        Sub(Warlock, "Fiend", 14, "Hurl Through Hell", "Once daily, deal 30 psychic damage and stun a foe for 3 seconds. Increase melee damage and shorten aim time.", "MeleeDamageFactor", 30, "AimingDelayFactor", -18);
 
-        HoldSub(Warlock, "Great Old One", 3, "Great Old One Spells", "Unlock the Great Old One spell list.");
-        Sub(Warlock, "Great Old One", 3, "Awakened Mind", "Strengthen social impact and learning.", "SocialImpact", 15, "GlobalLearningFactor", 10);
-        HoldSub(Warlock, "Great Old One", 3, "Psychic Spells", "Alter the damage and components of pact spells.");
-        Sub(Warlock, "Great Old One", 6, "Clairvoyant Combatant", "Aim faster and take less damage.", "AimingDelayFactor", -15, "IncomingDamageFactor", -6);
-        Sub(Warlock, "Great Old One", 10, "Thought Shield", "Lower the break threshold and tolerate more pain.", "MentalBreakThreshold", -22, "PainShockThreshold", 10);
-        HoldSub(Warlock, "Great Old One", 10, "Eldritch Hex", "Weaken a hexed target's resistance to magic.");
-        HoldSub(Warlock, "Great Old One", 14, "Create Thrall", "Strengthen a summoned aberration against a hexed foe.");
+        TypedSub(Warlock, "Great Old One", 3, "Great Old One Spells", "Unlock the Great Old One spell list.");
+        Sub(Warlock, "Great Old One", 3, "Awakened Mind", "Link to a foe for 30 seconds and deal 10 psychic damage once per day. Improve social impact and learning.", "SocialImpact", 15, "GlobalLearningFactor", 10);
+        TypedSub(Warlock, "Great Old One", 3, "Psychic Spells", "Cast Hold Person and Mirror Image mentally. Chill Touch, Vampiric Touch and Blight deal psychic damage.");
+        Sub(Warlock, "Great Old One", 6, "Clairvoyant Combatant", "Aim faster and take 25% less direct damage from the linked foe.", "AimingDelayFactor", -15);
+        Sub(Warlock, "Great Old One", 10, "Thought Shield", "Halve psychic damage, lower the break threshold and tolerate more pain.", "MentalBreakThreshold", -22, "PainShockThreshold", 10);
+        TypedSub(Warlock, "Great Old One", 10, "Eldritch Hex", "Increase the initial save DC against your spells by 2 for the linked foe.");
+        TypedSub(Warlock, "Great Old One", 14, "Create Thrall", "When your summoned Fey is on the map, Awakened Mind heals it for 20 injury points and deals 24 psychic damage instead of 10.");
 
         Subclasses(Sorcerer, "Aberrant", "Clockwork", "Draconic", "Wild Magic");
-        Hold(Sorcerer, 1, "Innate Sorcery", "Improve sorcerer spell attacks and make spells harder to resist.");
-        Hold(Sorcerer, 2, "Font of Magic", "Exchange sorcery points and spell slots.");
-        Hold(Sorcerer, 2, "Metamagic", "Modify spells with sorcery points.");
-        Hold(Sorcerer, 5, "Sorcerous Restoration", "Regain sorcery points on a short rest.");
-        Hold(Sorcerer, 7, "Sorcery Incarnate", "Combine multiple Metamagic options.");
-        Hold(Sorcerer, 10, "Additional Metamagic", "Learn two more ways to modify spells.");
-        Hold(Sorcerer, 17, "Additional Metamagic", "Expand the available Metamagic options.");
-        Hold(Sorcerer, 20, "Arcane Apotheosis", "Waive a Metamagic cost during Innate Sorcery.");
+        TypedSub(Sorcerer, "", 1, "Innate Sorcery", "For 30 seconds, raise spell save DCs by 2 and fire projectile damage by 4. Two uses per day.");
+        TypedSub(Sorcerer, "", 2, "Font of Magic", "Gain one sorcery point per Sorcerer level. Spend rank + 1 points to recover the highest affordable spent slot up to rank 5.");
+        TypedSub(Sorcerer, "", 2, "Metamagic", "Spend two sorcery points to double casting speed or add 2 to spell save DCs for 12 seconds.");
+        TypedSub(Sorcerer, "", 5, "Sorcerous Restoration", "Each used sorcery point now returns after six hours.");
+        TypedSub(Sorcerer, "", 7, "Sorcery Incarnate", "Quickened Spell and Heightened Spell can run together.");
+        TypedSub(Sorcerer, "", 10, "Quickened Mastery", "Quickened Spell now triples casting speed.");
+        TypedSub(Sorcerer, "", 17, "Heightened Mastery", "Heightened Spell now adds 4 to spell save DCs.");
+        TypedSub(Sorcerer, "", 20, "Arcane Apotheosis", "During Innate Sorcery, both Metamagic abilities cost no points.");
 
-        HoldSub(Sorcerer, "Aberrant", 3, "Aberrant Spells", "Unlock the Aberrant spell list.");
+        TypedSub(Sorcerer, "Aberrant", 3, "Aberrant Spells", "Add Unseen Servant and Black Tentacles to your spell list.");
         Sub(Sorcerer, "Aberrant", 3, "Telepathic Speech", "Strengthen negotiation and social impact.", "NegotiationAbility", 15, "SocialImpact", 12);
-        HoldSub(Sorcerer, "Aberrant", 6, "Psionic Sorcery", "Use sorcery points to cast psionic spells directly.");
-        Sub(Sorcerer, "Aberrant", 6, "Psychic Defenses", "Lower the break threshold and raise pain tolerance.", "MentalBreakThreshold", -18, "PainShockThreshold", 10);
-        Sub(Sorcerer, "Aberrant", 14, "Revelation in Flesh", "Move faster and heal injuries more quickly.", "MoveSpeed", 15, "InjuryHealingFactor", 30);
-        Sub(Sorcerer, "Aberrant", 18, "Warping Implosion", "Reduce damage and stagger duration.", "IncomingDamageFactor", -16, "StaggerDurationFactor", -35);
+        TypedSub(Sorcerer, "Aberrant", 6, "Psionic Sorcery", "When out of slots, cast Hold Person or Black Tentacles for one sorcery point per spell rank.");
+        Sub(Sorcerer, "Aberrant", 6, "Psychic Defenses", "Halve psychic damage, lower the break threshold and raise pain tolerance.", "MentalBreakThreshold", -18, "PainShockThreshold", 10);
+        TypedSub(Sorcerer, "Aberrant", 14, "Revelation in Flesh", "Spend one sorcery point to double movement speed and halve stagger duration for 30 seconds.");
+        TypedSub(Sorcerer, "Aberrant", 18, "Warping Implosion", "Blast visible enemies within seven cells for 45 blunt damage once per day. A Strength save halves damage.");
 
-        HoldSub(Sorcerer, "Clockwork", 3, "Clockwork Spells", "Unlock the Clockwork spell list.");
+        TypedSub(Sorcerer, "Clockwork", 3, "Clockwork Spells", "Add Protection from Poison, Lesser Restoration and Greater Restoration to your spell list.");
         Sub(Sorcerer, "Clockwork", 3, "Restore Balance", "Reduce food poisoning from cooking and improve surgical success.", "FoodPoisonChance", -20, "MedicalSurgerySuccessChance", 8);
-        Sub(Sorcerer, "Clockwork", 6, "Bastion of Law", "Reduce incoming damage.", "IncomingDamageFactor", -10);
-        Sub(Sorcerer, "Clockwork", 14, "Trance of Order", "Accelerate general labor and construction.", "GeneralLaborSpeed", 25, "ConstructionSpeed", 30);
-        Sub(Sorcerer, "Clockwork", 18, "Clockwork Cavalcade", "Increase global work speed and shorten ranged cooldown.", "WorkSpeedGlobal", 18, "RangedCooldownFactor", -15);
+        TypedSub(Sorcerer, "Clockwork", 6, "Bastion of Law", "Spend two sorcery points to ward yourself against 50 direct damage.");
+        TypedSub(Sorcerer, "Clockwork", 14, "Trance of Order", "Once per day, treat saving throw rolls below 10 as 10 for 30 seconds.");
+        TypedSub(Sorcerer, "Clockwork", 18, "Clockwork Cavalcade", "Once per day, mend up to 40 injury points on each visible friendly colonist within five cells.");
 
-        HoldSub(Sorcerer, "Draconic", 3, "Draconic Spells", "Unlock the Draconic spell list.");
-        Sub(Sorcerer, "Draconic", 6, "Elemental Affinity", "Increase melee damage and mining speed.", "MeleeDamageFactor", 18, "MiningSpeed", 20);
+        TypedSub(Sorcerer, "Draconic", 3, "Draconic Spells", "Add Guiding Bolt and Summon Elemental to your spell list.");
+        Sub(Sorcerer, "Draconic", 6, "Elemental Affinity", "Halve fire damage and increase melee damage and mining speed.", "MeleeDamageFactor", 18, "MiningSpeed", 20);
         Sub(Sorcerer, "Draconic", 14, "Dragon Wings", "Move faster and avoid traps more often.", "MoveSpeed", 18, "PawnTrapSpringChance", -25);
-        HoldSub(Sorcerer, "Draconic", 18, "Dragon Companion", "Enhance a summoned dragon.");
+        TypedSub(Sorcerer, "Draconic", 18, "Dragon Companion", "Summon Elemental also grants a draconic ward that absorbs 70 damage from direct hits.");
 
         Sub(Sorcerer, "Wild Magic", 3, "Tides of Chaos", "Aim faster and recover from stumbles sooner.", "AimingDelayFactor", -12, "StaggerDurationFactor", -12);
-        HoldSub(Sorcerer, "Wild Magic", 3, "Wild Magic Surge", "Trigger unpredictable magic after spellcasting.");
+        TypedSub(Sorcerer, "Wild Magic", 3, "Wild Magic Surge", "Each ranked nonritual spell has a 20% chance to conjure two illusory doubles for 12 seconds or restore a sorcery point.");
         Sub(Sorcerer, "Wild Magic", 6, "Bend Luck", "Spring fewer traps and improve surgery success.", "PawnTrapSpringChance", -25, "MedicalSurgerySuccessChance", 10);
-        HoldSub(Sorcerer, "Wild Magic", 14, "Controlled Chaos", "Choose between two surge outcomes.");
-        HoldSub(Sorcerer, "Wild Magic", 18, "Tamed Surge", "Select a surge outcome directly.");
+        TypedSub(Sorcerer, "Wild Magic", 14, "Controlled Chaos", "When you have spent sorcery points, a surge always restores one.");
+        TypedSub(Sorcerer, "Wild Magic", 18, "Tamed Surge", "Wild Magic now surges on half your ranked nonritual casts.");
 
         Subclasses(Bard, "Dance", "Glamour", "Lore", "Valor");
         Add(Bard, 2, "Expertise", "Increase negotiation and social impact.", "NegotiationAbility", 12, "SocialImpact", 12);
         Add(Bard, 2, "Jack of All Trades", "Work faster across tasks.", "WorkSpeedGlobal", 5);
-        Add(Bard, 5, "Font of Inspiration", "Regain rest faster.", "RestRateMultiplier", 20);
+        TypedSub(Bard, "", 5, "Font of Inspiration", "Each use of Bardic Inspiration returns after 6 hours instead of 24.");
         Add(Bard, 7, "Countercharm", "Lower the mental break threshold.", "MentalBreakThreshold", -15);
         Add(Bard, 9, "Expertise", "Improve negotiation and arrest success.", "NegotiationAbility", 15, "ArrestSuccessChance", 20);
-        Hold(Bard, 10, "Magical Secrets", "Learn magic from other classes.");
+        TypedSub(Bard, "", 10, "Magical Secrets", "Prepare eligible Wizard, Cleric and Druid spells at the appropriate Bard level.");
         Add(Bard, 18, "Superior Inspiration", "Learn faster and recover rest faster.", "GlobalLearningFactor", 20, "RestRateMultiplier", 20);
-        Hold(Bard, 20, "Words of Creation", "Extend the reach of life and death magic.");
+        TypedSub(Bard, "", 20, "Words of Creation", "Heal each visible friendly colonist within 5 cells for up to 40 injury points once per 24 hours.");
 
         Sub(Bard, "Dance", 3, "Dazzling Footwork", "Move faster and shorten melee cooldown.", "MoveSpeed", 10, "MeleeCooldownFactor", -8);
-        Sub(Bard, "Dance", 6, "Inspiring Movement", "Shorten stagger and spring fewer traps.", "StaggerDurationFactor", -25, "PawnTrapSpringChance", -20);
+        TypedSub(Bard, "Dance", 6, "Inspiring Movement", "Bardic Inspiration grants its recipient 40% more movement speed for 6 seconds.");
         Sub(Bard, "Dance", 6, "Tandem Footwork", "Set the tempo by taking aim sooner.", "AimingDelayFactor", -12);
         Sub(Bard, "Dance", 14, "Leading Evasion", "Move faster and take less damage.", "MoveSpeed", 12, "IncomingDamageFactor", -15);
 
-        HoldSub(Bard, "Glamour", 3, "Beguiling Magic", "Follow illusion or enchantment magic with a charm or scare.");
-        Sub(Bard, "Glamour", 3, "Mantle of Inspiration", "Move faster and withstand more pain.", "MoveSpeed", 8, "PainShockThreshold", 10);
-        HoldSub(Bard, "Glamour", 6, "Mantle of Majesty", "Issue repeated magical commands.");
+        TypedSub(Bard, "Glamour", 3, "Beguiling Magic", "After Hold Person or Mirror Image, attempt to daze one visible hostile humanlike for 2 seconds. Wisdom negates.");
+        TypedSub(Bard, "Glamour", 3, "Mantle of Inspiration", "Spend 1 Inspiration to speed nearby classed colonists by 40% for 6 seconds.");
+        TypedSub(Bard, "Glamour", 6, "Mantle of Majesty", "Command a hostile humanlike to halt for 2 seconds every 6 seconds for 20 seconds. Wisdom negates.");
         Sub(Bard, "Glamour", 14, "Unbreakable Majesty", "Reduce damage and lower the break threshold.", "IncomingDamageFactor", -15, "MentalBreakThreshold", -20);
 
-        Sub(Bard, "Lore", 3, "Cutting Words", "Improve negotiation and reduce incoming damage.", "NegotiationAbility", 12, "IncomingDamageFactor", -6);
+        TypedSub(Bard, "Lore", 3, "Cutting Words", "Use a reaction and 1 Inspiration to reduce a direct hostile hit by up to 12 damage.");
         Sub(Bard, "Lore", 3, "Bonus Proficiencies", "Learn new skills and read books faster.", "GlobalLearningFactor", 12, "ReadingSpeed", 15);
-        HoldSub(Bard, "Lore", 6, "Magical Discoveries", "Choose spells from other traditions.");
+        TypedSub(Bard, "Lore", 6, "Magical Discoveries", "Add Shield and Spirit Guardians to your Bard spell list.");
         Sub(Bard, "Lore", 14, "Peerless Skill", "Work and learn faster.", "WorkSpeedGlobal", 15, "GlobalLearningFactor", 25);
 
         Sub(Bard, "Valor", 3, "Martial Training", "Increase melee damage and shorten aim time.", "MeleeDamageFactor", 12, "AimingDelayFactor", -10);
-        HoldSub(Bard, "Valor", 14, "Battle Magic", "Follow spellcasting with a weapon attack.");
+        TypedSub(Bard, "Valor", 14, "Battle Magic", "Make one extra melee attack within 6 seconds of casting a spell.");
 
         Subclasses(Cleric, "Life", "Light", "Trickery", "War");
         Add(Cleric, 1, "Divine Order", "Improve tend quality and social impact.", "MedicalTendQuality", 12, "SocialImpact", 10);
         Add(Cleric, 5, "Sear Undead", "Strike harder in melee.", "MeleeDamageFactor", 15);
         Add(Cleric, 7, "Blessed Strikes", "Shorten melee cooldown and aim time.", "MeleeCooldownFactor", -10, "AimingDelayFactor", -8);
-        Hold(Cleric, 10, "Divine Intervention", "Invoke a cleric spell through divine aid.");
+        TypedSub(Cleric, "", 10, "Divine Intervention", "Invoke divine aid to cast your next Cleric spell up to rank 5 without a slot. Materials still apply. One use per day.");
         Add(Cleric, 14, "Improved Blessed Strikes", "Increase melee damage and shorten ranged cooldown.", "MeleeDamageFactor", 18, "RangedCooldownFactor", -12);
-        Hold(Cleric, 20, "Greater Divine Intervention", "Extend divine aid to wish magic.");
+        TypedSub(Cleric, "", 20, "Greater Divine Intervention", "Divine Intervention now covers every Cleric spell through rank 9.");
 
         Sub(Cleric, "Life", 3, "Prayer of Healing", "A group prayer for wounded allies. Learn in Spellbook.");
         features[Cleric][^1].Reserved=false;
@@ -176,38 +177,38 @@ public static partial class ClassCatalog
         features[Cleric][^1].Reserved=false;
         Sub(Cleric, "War", 3, "Guided Strike", "Spend Channel Divinity for a 10-second aura. Allies in sight within 9 cells gain +4 melee and shooting ratings.");
         features[Cleric][^1].Reserved=false;
-        HoldSub(Cleric, "War", 6, "War God's Blessing", "Use Channel Divinity to cast a protective or offensive spell.");
-        Sub(Cleric, "War", 17, "Avatar of Battle", "Reduce damage and raise pain tolerance.", "IncomingDamageFactor", -20, "PainShockThreshold", 15);
+        TypedSub(Cleric, "War", 6, "War God's Blessing", "Use Channel Divinity in place of a spell slot for Bless or Spiritual Weapon at its base rank.");
+        Sub(Cleric, "War", 17, "Avatar of Battle", "Halve physical damage and raise pain tolerance.", "PainShockThreshold", 15);
 
         Subclasses(Druid, "Land", "Moon", "Sea", "Stars");
         Add(Druid, 1, "Druidic", "Improve taming and the chance of bonding with animals.", "TameAnimalChance", 12, "BondAnimalChanceFactor", 20);
         Add(Druid, 1, "Primal Order", "Work plants and train animals more effectively.", "PlantWorkSpeed", 15, "TrainAnimalChance", 15);
-        Hold(Druid, 2, "Wild Companion", "Summon a familiar using druid magic.");
-        Hold(Druid, 5, "Wild Resurgence", "Exchange spell slots and Wild Shape uses.");
+        TypedSub(Druid, "", 2, "Wild Companion", "Spend 1 Wild Shape to summon a spirit cat. Gain 10% Sight within 5 cells.");
+        TypedSub(Druid, "", 5, "Wild Resurgence", "When out of Wild Shape, spend a rank 1 slot to regain a use. Once per day, convert a use into a spent rank 1 slot.");
         Add(Druid, 7, "Elemental Fury", "Strike harder and shorten aim time.", "MeleeDamageFactor", 14, "AimingDelayFactor", -8);
         Add(Druid, 15, "Improved Elemental Fury", "Shorten both attack cooldowns.", "MeleeCooldownFactor", -14, "RangedCooldownFactor", -14);
-        Hold(Druid, 18, "Beast Spells", "Cast magic while transformed.");
+        TypedSub(Druid, "", 18, "Beast Spells", "Cast spells during Wild Shape.");
         Add(Druid, 20, "Archdruid", "Reduce damage and fatigue while accelerating work.", "IncomingDamageFactor", -15, "RestFallRateFactor", -20, "WorkSpeedGlobal", 15);
 
-        HoldSub(Druid, "Land", 3, "Land Spells", "Unlock the Land spell list.");
-        Sub(Druid, "Land", 3, "Land's Aid", "Accelerate plant work and mining.", "PlantWorkSpeed", 18, "MiningSpeed", 15);
-        HoldSub(Druid, "Land", 6, "Natural Recovery", "Regain spell slots and cast a circle spell without expending a slot.");
-        Sub(Druid, "Land", 10, "Nature's Ward", "Improve immunity gain and reduce damage.", "ImmunityGainSpeed", 25, "IncomingDamageFactor", -8);
+        TypedSub(Druid, "Land", 3, "Land Spells", "Add Scorching Ray, Web, Haste and Cloudkill to your Druid list as their ranks unlock.");
+        TypedSub(Druid, "Land", 3, "Land's Aid", "Spend 1 Wild Shape to heal visible friendly colonists within 5 cells for 4 plus half your Druid rank.");
+        TypedSub(Druid, "Land", 6, "Natural Recovery", "Recover a spent slot up to half your Druid level rounded up, maximum rank 5. Also cast one Land spell at base rank for free. Each benefit recharges in 24 hours.");
+        Sub(Druid, "Land", 10, "Nature's Ward", "Ignore poison damage and Cloudkill exposure. Improve immunity gain.", "ImmunityGainSpeed", 25);
         Sub(Druid, "Land", 14, "Nature's Sanctuary", "Accelerate construction and further reduce damage.", "ConstructionSpeed", 30, "IncomingDamageFactor", -12);
 
-        HoldSub(Druid, "Moon", 3, "Moon Spells", "Unlock the Moon spell list.");
+        TypedSub(Druid, "Moon", 3, "Moon Spells", "Add Sacred Flame and Misty Step to your Druid spell list.");
         Sub(Druid, "Moon", 3, "Lunar Hide", "Reduce damage and raise pain tolerance.", "IncomingDamageFactor", -8, "PainShockThreshold", 8);
         Sub(Druid, "Moon", 6, "Improved Lunar Hide", "Heal injuries faster and hit harder in melee.", "InjuryHealingFactor", 20, "MeleeDamageFactor", 15);
         Sub(Druid, "Moon", 10, "Moonlight Step", "Move faster and spring fewer traps.", "MoveSpeed", 14, "PawnTrapSpringChance", -20);
         Sub(Druid, "Moon", 14, "Lunar Form", "Increase melee damage and shorten melee cooldown.", "MeleeDamageFactor", 22, "MeleeCooldownFactor", -16);
 
-        HoldSub(Druid, "Sea", 3, "Sea Spells", "Unlock the Sea spell list.");
+        TypedSub(Druid, "Sea", 3, "Sea Spells", "Add Scorching Ray and Misty Step to your Druid spell list.");
         Sub(Druid, "Sea", 3, "Wrath of the Sea", "Increase melee damage and shorten stagger.", "MeleeDamageFactor", 12, "StaggerDurationFactor", -20);
         Sub(Druid, "Sea", 6, "Aquatic Affinity", "Move faster and tire more slowly.", "MoveSpeed", 10, "RestFallRateFactor", -10);
         Sub(Druid, "Sea", 10, "Stormborn", "Aim faster and take less damage.", "AimingDelayFactor", -15, "IncomingDamageFactor", -10);
         Sub(Druid, "Sea", 14, "Oceanic Gift", "Carry more and shorten both attack cooldowns.", "CarryingCapacity", 25, "MeleeCooldownFactor", -14, "RangedCooldownFactor", -14);
 
-        HoldSub(Druid, "Stars", 3, "Star Map", "Cast magic from a celestial chart.");
+        TypedSub(Druid, "Stars", 3, "Star Map", "Add Guiding Bolt to your Druid spell list.");
         Sub(Druid, "Stars", 3, "Starry Form", "Read and research faster.", "ReadingSpeed", 20, "ResearchSpeed", 15);
         Sub(Druid, "Stars", 6, "Cosmic Omen", "Improve surgery success and avoid more traps.", "MedicalSurgerySuccessChance", 10, "PawnTrapSpringChance", -20);
         Sub(Druid, "Stars", 10, "Twinkling Constellations", "Aim faster and improve tending.", "AimingDelayFactor", -18, "MedicalTendQuality", 18);

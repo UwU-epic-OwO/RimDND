@@ -99,9 +99,9 @@ public sealed partial class OriginComp
             "heal" => 40, "regenerate" => 18, "massHeal" => 55, _ => 0
         };
         if (amount == 0) return 0;
-        int wisdom = Effects.Mod(Read()?.Scores[(int)Ability.WIS] ?? 10);
+        int modifier = SpellCastingMod(id);
         bool life = Build.Rank(PathClass.Cleric) >= 3 && Build.Subclass(PathClass.Cleric) == "Life";
-        return Math.Max(1, amount + wisdom + (life ? 3 : 0));
+        return Math.Max(1, amount + modifier + (life ? 3 : 0));
     }
 
     internal void Mend(string id, Pawn target)

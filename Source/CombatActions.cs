@@ -23,10 +23,9 @@ public sealed partial class OriginComp
 {
     Dictionary<string,AutoMode> policies;
     Dictionary<string,bool> reserves;
-    Dictionary<string,int> usedCharges;
     bool pausedAutomation;
-    int reactionUntil,shortProgress,shortReadyAt,longProgress,longDue,longReadyAt;
-    int lastExchange=-10000, nextHeroCheck;
+    int reactionUntil;
+    int nextHeroCheck;
     internal bool AutoPaused
     {
         get=>pausedAutomation;
@@ -53,81 +52,42 @@ public sealed partial class OriginComp
     internal IEnumerable<CombatAction> Actions()
     {
         if(!CanAdvance || !Active)yield break;
+        foreach(var a in PatronActions())yield return a;
+        foreach(var a in NatureActions())yield return a;
+        foreach(var a in TalentActions())yield return a;
         foreach(var a in HeroActions())yield return a;
+        foreach(var a in TechniqueActions())yield return a;
         foreach(var a in MartialActions())yield return a;
+        foreach(var a in MartialMagicActions())yield return a;
         foreach(var a in SpellActions())if(Prepared(a.Id))yield return a;
         if(Build.Rank(PathClass.Monk)>=3)yield return DeflectAction();
     }
     internal int ChannelMax=>Build.Rank(PathClass.Cleric) switch {>=18=>4,>=6=>3,>=2=>2,_=>0};
-    internal int Charges(string id,int max)=>Math.Max(0,max-(usedCharges?.GetValueOrDefault(id)??0));
-    internal bool SpendCharge(string id,int max)
-    {
-        if(Charges(id,max)<=0)return false;
-        (usedCharges??=new())[id]=max-Charges(id,max)+1;
-        if(longDue==0)longDue=PowerTick+60000;
-        return true;
-    }
-    internal void RestoreCharge(string id,int count=int.MaxValue)
-    {
-        if(usedCharges==null || !usedCharges.TryGetValue(id,out int amount))return;
-        if(amount<=count)usedCharges.Remove(id);
-        else usedCharges[id]=amount-count;
-    }
     void ExposeCombat()
     {
         Scribe_Collections.Look(ref policies,"rdAutoModes",LookMode.Value,LookMode.Value);
         Scribe_Collections.Look(ref reserves,"rdReserves",LookMode.Value,LookMode.Value);
-        Scribe_Collections.Look(ref usedCharges,"rdCharges",LookMode.Value,LookMode.Value);
+        ExposeCharges();
+        ExposeTalents();
         Scribe_Values.Look(ref pausedAutomation,"rdAutoPaused");
         Scribe_Values.Look(ref reactionUntil,"rdReactionUntil");
-        Scribe_Values.Look(ref lastExchange,"rdLastExchange",-10000);
-        Scribe_Values.Look(ref shortProgress,"rdShortProgress");
-        Scribe_Values.Look(ref shortReadyAt,"rdShortReady");
-        Scribe_Values.Look(ref longProgress,"rdLongProgress");
-        Scribe_Values.Look(ref longReadyAt,"rdLongReady");
-        Scribe_Values.Look(ref longDue,"rdLongDue");
         Scribe_Values.Look(ref rageLimit,"rdRageLimit");
         Scribe_Values.Look(ref deflectUntil,"rdDeflectUntil");
         ExposeMartial();
     }
-    void RestCharges(int delta)
-    {
-        if(usedCharges==null || usedCharges.Count==0){shortProgress=longProgress=longDue=0;return;}
-        var job=Caster.CurJob?.def;
-        bool sleeping=Caster.jobs?.curDriver?.asleep==true;
-        bool resting=sleeping || job==JobDefOf.LayDown || job==JobDefOf.LayDownResting ||
-            job==JobDefOf.LayDownAwake || job?.joyKind!=null;
-        if(sleeping && !Caster.Downed)longProgress+=delta;
-        if(PowerTick>=longReadyAt && (longProgress>=10000 || PowerTick>=longDue)){
-            usedCharges.Clear();
-            longReadyAt=PowerTick+60000;
-            shortReadyAt=PowerTick+15000;
-            shortProgress=longProgress=longDue=0;
-            return;
-        }
-        if(!resting || Caster.Drafted || Caster.Downed || PowerTick-lastExchange<250 || PowerTick<shortReadyAt){
-            shortProgress=0;return;
-        }
-        shortProgress+=delta;
-        if(shortProgress<2500)return;
-        shortProgress=0;shortReadyAt=PowerTick+15000;
-        RestoreCharge("surge");RestoreCharge("warpriest");RestoreCharge("dice");
-        RestoreCharge("channel",1);RestoreCharge("rage",1);RestoreCharge("wind",1);
-        RestoreCharge("shape",1);RestoreCharge("focus");
-        if(Build.Rank(PathClass.Bard)>=5)RestoreCharge("inspire");
-    }
-    internal string RestSummary=>usedCharges?.Count>0?
-        $"Short rest   {(shortReadyAt>PowerTick?"available in "+Remaining(shortReadyAt):shortProgress+"/2500 ticks")}   ·   Sleep {longProgress/2500f:0.#}/4 h":"";
     void TickCombat(int delta)
     {
         if(!Active || !Caster.Spawned)return;
         if((PowerTick+Caster.thingIDNumber)%24==0)StatusParticles();
+        if(steedEnd>0 && PowerTick>=steedEnd){steedEnd=0;Invalidate();}
+        TickOath();
         TickSpells(delta);
         TickMartial(delta);
+        TickTechniques();
         if(Raging && (!Ready || Caster.Downed))EndRage();
         if(PowerTick>=nextHeroCheck && policies?.Count>0 && !AutoPaused && Caster.Drafted){
             nextHeroCheck=PowerTick+30;
-            AutoHero();
+            if(!AutoTechnique())AutoHero();
         }
     }
 }

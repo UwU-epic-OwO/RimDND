@@ -49,7 +49,7 @@ public sealed class SummonedPawn : Pawn
 
     internal static SummonedPawn CallFey(Pawn caster,IntVec3 cell){
         var pawn=Create(caster,Fey);
-        pawn.expires=GenTicks.TicksGame+15000;
+        pawn.expires=GenTicks.TicksGame+60000;
         pawn.skills.GetSkill(SkillDefOf.Plants).Level=12;
         pawn.skills.GetSkill(SkillDefOf.Melee).Level=10;
         pawn.skills.GetSkill(SkillDefOf.Shooting).Level=6;
@@ -59,7 +59,7 @@ public sealed class SummonedPawn : Pawn
 
     internal static SummonedPawn CallEarth(Pawn caster,IntVec3 cell){
         var pawn=Create(caster,Earth);
-        pawn.expires=GenTicks.TicksGame+15000;
+        pawn.expires=GenTicks.TicksGame+60000;
         pawn.skills.GetSkill(SkillDefOf.Mining).Level=14;
         pawn.skills.GetSkill(SkillDefOf.Construction).Level=12;
         pawn.skills.GetSkill(SkillDefOf.Melee).Level=12;

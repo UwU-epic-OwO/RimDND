@@ -71,7 +71,8 @@ Write-GuideLine
 Write-GuideLine 'A **rank** counts levels in one class. Fighter 5 / Wizard 3 is character level 8. Read both class tables to those ranks and add the chosen subclass rows. Choose a subclass at rank 3. For each **choose one** entry, only the selected option applies.'
 Write-GuideLine
 Write-GuideLine '- **Active** powers use colony commands. Ranges show values at unlock and at class rank 20. Reactions trigger automatically.'
-Write-GuideLine '- **Reserved** entries have no effect. The shared slot pool works now. Only the spells listed under [Spellcasting](#spellcasting) are available. Epic feats and additional spell lists are previews.'
+Write-GuideLine '- **Feats** are permanent choices. You can take each feat once. Choose an epic boon at class rank 19.'
+Write-GuideLine '- The spellbook lists the spells your classes and subclasses can learn. An unlocked class feature may still need a prepared spell, an eligible target or a charge.'
 Write-GuideLine '- Class bonuses multiply the named RimWorld stats. A −10% cooldown shortens the delay. Two separate +10% bonuses give ×1.21. Normal stat limits still apply.'
 Write-GuideLine '- Extra Attack divides both melee and ranged cooldowns. Only the highest divisor applies. Ability points can raise a score to 20 outside Neutral mode.'
 Write-GuideLine
@@ -79,19 +80,28 @@ Write-GuideLine '## Combat commands'
 Write-GuideLine
 Write-GuideLine 'Select a colonist. Use **Martial** for class actions, **Spells** for ordinary casts and **Reactions** for defenses. Left-click to act or target. Right-click an action to choose Off, Cautious, Balanced or Eager. Automation starts Off and requires a drafted pawn. Auto pauses or resumes the selection. Reserve last protects the final use from automation only.'
 Write-GuideLine
-Write-GuideLine 'Most charge-based actions have separate six-second cooldowns. Reactions share a six-second lock. A short rest requires one continuous colony hour of sleep, rest or recreation while undrafted and out of combat. Short rests have a six-hour cooldown. A long rest restores charges after four hours of sleep or a day from spending a charge, at most once a day.'
+Write-GuideLine 'Each spent charge has its own return time. Short-rest uses return after six colony hours and long-rest uses after 24. A due charge waits until the pawn is awake, standing, rested and at least 50% conscious. Pawns without a Rest need skip the rest check. Combat cooldowns run independently.'
 Write-GuideLine
-Write-GuideLine '| Resource | Capacity by class rank | Short rest |'
+Write-GuideLine '| Resource | Capacity by class rank | Return per use |'
 Write-GuideLine '|---|---|---|'
-Write-GuideLine '| Second Wind | 2, then 3 at Fighter 4 and 4 at 10 | +1 |'
-Write-GuideLine '| Action Surge | 1, then 2 at Fighter 17 | All |'
-Write-GuideLine '| Superiority Dice | 4, then 5 at Fighter 7 and 6 at 15 | All |'
-Write-GuideLine '| Rage | 2, then 3 / 4 / 5 / 6 at Barbarian 3 / 6 / 12 / 17 | +1 |'
-Write-GuideLine '| Focus | Monk rank | All |'
-Write-GuideLine '| Bardic Inspiration | CHA modifier, minimum 1 | All from Bard 5 |'
-Write-GuideLine '| Wild Shape | 2, then 3 at Druid 6 and 4 at 17 | +1 |'
-Write-GuideLine '| Channel Divinity | 2, then 3 at Cleric 6 and 4 at 18. Shared with Guided Strike. | +1 |'
-Write-GuideLine '| War Priest | WIS modifier, minimum 1 | All |'
+Write-GuideLine '| Second Wind | 2, then 3 at Fighter 4 and 4 at 10 | 6 hours |'
+Write-GuideLine '| Action Surge | 1, then 2 at Fighter 17 | 6 hours |'
+Write-GuideLine '| Superiority Dice | 4, then 5 at Fighter 7 and 6 at 15 | 6 hours |'
+Write-GuideLine '| Rage | 2, then 3 / 4 / 5 / 6 at Barbarian 3 / 6 / 12 / 17 | 6 hours |'
+Write-GuideLine '| Focus | Monk rank | 6 hours |'
+Write-GuideLine '| Bardic Inspiration | CHA modifier, minimum 1 | 24 hours, then 6 from Bard 5 |'
+Write-GuideLine '| Wild Shape | 2, then 3 at Druid 6 and 4 at 17 | 6 hours |'
+Write-GuideLine '| Channel Divinity | 2, then 3 at Cleric 6 and 4 at 18. Shared with Guided Strike. | 6 hours |'
+Write-GuideLine '| War Priest | WIS modifier, minimum 1 | 6 hours |'
+Write-GuideLine
+Write-GuideLine '## Feats and epic boons'
+Write-GuideLine
+Write-GuideLine 'Each ability improvement lets you take two points or choose one feat. Spend points beside the six scores in Attributes. An epic boon replaces the usual improvement at class rank 19. Previously earned ranks keep their existing choices. Claim an unfilled rank 19 at the top of Class features.'
+Write-GuideLine
+foreach($name in @([RimDND.ClassCatalog]::Feats)+@([RimDND.ClassCatalog]::Boons)){
+    $item=[RimDND.ClassCatalog]::Choice($name)
+    Write-GuideLine ("- **$name** · $($item.Description.Replace([char]10,[char]32)) $(Format-GuideStats $item)".TrimEnd())
+}
 Write-GuideLine
 Write-GuideLine '## Spellcasting'
 Write-GuideLine ''
@@ -111,7 +121,7 @@ Write-GuideLine '| Haste | Rank 3 | 1 s | Concentrate for up to 20 s. Double you
 Write-GuideLine
 Write-GuideLine 'Ordinary spells have independent six-second cooldowns. Canceling a warmup releases the reserved slot. Fire Bolt and Scorching Ray require sight within 24 cells. Shots can hit allies or ignite terrain. Automated attacks need a visible engaged hostile or explicitly targeted wild animal within 8 / 16 / 24 cells and a clear lane for shots. Shield and Mage Armor reserve the final rank 1 slot by default.'
 Write-GuideLine
-Write-GuideLine 'Each shared slot returns 24 colony hours after use. Due slots wait until the caster is awake, standing, at least 50% conscious and rested. Pawns without a Rest need skip the rest check. Add all Wizard, Sorcerer, Bard, Cleric and Druid ranks. Add half of each Ranger and Paladin rank total rounded up. For Eldritch Knight and Arcane Trickster add one third of each rank total rounded down, or rounded up when it is the only casting class. Warlock pact slots remain reserved.'
+Write-GuideLine 'Each shared slot returns 24 colony hours after use. Due slots wait until the caster is awake, standing, at least 50% conscious and rested. Pawns without a Rest need skip the rest check. Add all Wizard, Sorcerer, Bard, Cleric and Druid ranks. Add half of each Ranger and Paladin rank total rounded up. For Eldritch Knight and Arcane Trickster add one third of each rank total rounded down, or rounded up when it is the only casting class. Warlocks have a separate pool of Pact slots with six-hour returns. Eligible spells use free features first, then Pact slots, then shared slots. Mystic Arcana each return in 24 hours.'
 Write-GuideLine
 Write-GuideLine '| Caster level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |'
 Write-GuideLine '|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|'
@@ -195,8 +205,8 @@ foreach ($path in $paths) {
             $row = [Collections.Generic.List[string]]::new()
             if (!$sub) {
                 if ($rank -eq 3) { $row.Add("**Choose a subclass** · $($options -join ', ')") }
-                if ([RimDND.Progression]::ASI($path,$rank)) { $row.Add('**Ability improvement** · +2 points') }
-                if ($rank -eq 19) { $row.Add('Reserved · Epic feat') }
+                if ([RimDND.Progression]::ASI($path,$rank)) { $row.Add('[Feat or two ability points](#feats-and-epic-boons)') }
+                if ($rank -eq 19) { $row.Add('[Choose an epic boon](#feats-and-epic-boons)') }
                 if ($path -eq 'Fighter') {
                     if ($rank -eq 1) {
                         $row.Add('**Fighting Style** · choose one')
@@ -273,7 +283,7 @@ foreach ($path in $paths) {
                     $reservedCount++
                     $row.Add("Reserved · **$($feature.Name)** · $($feature.Description)")
                 } elseif (!$feature.Changes.Count) {
-                    $row.Add("**$($feature.Name)** (active). $($feature.Description)")
+                    $row.Add("**$($feature.Name)** · $($feature.Description)")
                 } else {
                     $row.Add("**$($feature.Name)** · $($feature.Description) $(Format-GuideStats $feature)")
                 }
@@ -285,7 +295,7 @@ foreach ($path in $paths) {
 }
 Write-GuideLine
 Write-GuideLine '_Generated from the mod catalog with Tests/ClassGuide.ps1._'
-if ($paths.Count -ne 12 -or $subCount -ne 48 -or !$decisionCount -or !$reservedCount) { throw 'Incomplete class guide' }
+if ($paths.Count -ne 12 -or $subCount -ne 48 -or !$decisionCount -or $reservedCount) { throw 'Incomplete class guide' }
 foreach ($path in $paths) {
     $start = $lines.IndexOf("## $path")
     $end = $lines.IndexOf("### $([RimDND.ClassCatalog]::Options($path)[0])",$start)

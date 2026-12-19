@@ -19,15 +19,16 @@ public sealed partial class OriginComp
 
     internal void ProbeTray(Action<bool,string> check)
     {
-        var state=(build,policies,reserves,usedCharges,pausedAutomation,spells,heroReady,heroUntil,shortReadyAt,
-            shortProgress,longProgress,longReadyAt,longDue,reactionUntil,barrier,armorUntil,rageLimit);
+        var state=(build,policies,reserves,usedCharges,pausedAutomation,spells,heroReady,heroUntil,
+            reactionUntil,barrier,armorUntil,rageLimit);
         bool draft=Caster.Drafted;
         var stance=Caster.stances.curStance;
         try{
             Caster.drafter.Drafted=true;
             spells=new SpellState();
             policies=null;reserves=null;usedCharges=null;
-            reactionUntil=longDue=0;
+            heroReady=heroUntil=null;
+            reactionUntil=0;
             barrier=0;
             SetMode("shield",AutoMode.Balanced);
             void Impact(float amount,float expected){
@@ -56,12 +57,28 @@ public sealed partial class OriginComp
             check(TryHero(PathClass.Barbarian) && Raging && Charges("rage",2)==1,"Rage spends charge");
             EndRage();
             check(!Raging&&!TryHero(PathClass.Barbarian),"Early end keeps cooldown");
-            longDue=PowerTick;
-            RestCharges(250);
-            check(Charges("rage",2)==2,"Long rest restores charge");
+            int now=PowerTick;
+            ScheduleCharge("rage",now+15500);
+            SpendCharge("inspire",1);
+            check(SpendCharge("focus",5,4) && !SpendCharge("focus",5,2) && Charges("focus",5)==1,
+                "Multi-point costs are atomic");
+            heroReady[PathClass.Rogue]=now+15000;
+            ReturnCharges(now+14999,true);
+            ReturnCharges(now+15000,false);
+            check(Charges("rage",2)==0 && !SpendCharge("rage",2) && heroReady.ContainsKey(PathClass.Rogue),
+                "Due charges wait for eligibility");
+            ReturnCharges(now+15000,true);
+            check(Charges("focus",5)==5 && !heroReady.ContainsKey(PathClass.Rogue),"Same-time charges and standalone powers recover");
+            check(Charges("rage",2)==1 && Charges("inspire",1)==0,"Only the first short charge returns");
+            ScheduleCharge("rage",now+16000);
+            RestoreCharge("rage",1);
+            ReturnCharges(now+15500,true);
+            check(Charges("rage",2)==2,"Partial refunds preserve the earliest return");
+            ReturnCharges(now+SlotDay,true);
+            check(Charges("inspire",1)==1,"Long charge returns after 24 hours");
         }finally{
-            (build,policies,reserves,usedCharges,pausedAutomation,spells,heroReady,heroUntil,shortReadyAt,
-                shortProgress,longProgress,longReadyAt,longDue,reactionUntil,barrier,armorUntil,rageLimit)=state;
+            (build,policies,reserves,usedCharges,pausedAutomation,spells,heroReady,heroUntil,
+                reactionUntil,barrier,armorUntil,rageLimit)=state;
             Caster.drafter.Drafted=draft;
             Caster.stances.curStance=stance;
             Invalidate();

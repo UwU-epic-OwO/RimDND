@@ -303,4 +303,29 @@ foreach ($bad in '', 'garbage', '1|9999999999999999999999|W|||Medicine', '1|-1|W
     $decoded = [RimDND.Progression]::Unpack($bad)
     Assert-Progression (!$decoded.Level -and !$decoded.XP) "Malformed save granted levels or XP from $bad"
 }
-"PASS: $count subclasses through level 20, 355000 XP, hit dice and damage factors, character proficiency and expertise, ASI spending, 12 classes, $orders interleavings, save versions 1–3."
+$state=[RimDND.Progression]::new()
+$state.XP=355000
+foreach ($n in 1..20) {
+    $class=[RimDND.PathClass]::Warlock
+    $training=if($state.NeedsTraining($class)){$state.AvailableTrainings($class)[0]}else{''}
+    $sub=if($n -eq 3){'Fiend'}else{''}
+    $decision=$state.NextDecision($class,$sub,$training)
+    $choice=if($decision){$decision.Options[0]}else{''}
+    $feat=switch($n){4{'Tough'} 8{'Resilient'} 12{'Speedy'} 16{'Ability improvement'} 19{'Boon of Fortitude'} default{''}}
+    if ($n -eq 8) {
+        $before=$state.Pack()
+        Assert-Progression (!$state.Take($class,'','','','','Tough') -and $state.Pack() -ceq $before) 'Duplicate feat'
+    }
+    Assert-Progression ($state.Take($class,$training,'',$sub,$choice,$feat)) "Feat path $n"
+    $save=$state.Pack()
+    $state=[RimDND.Progression]::Unpack($save)
+    Assert-Progression ($state.Pack() -ceq $save) "Feat round trip $n"
+}
+Assert-Progression ($state.Points -eq 5 -and $state.Pick(12) -and $state.FeatAt(12) -ceq 'Speedy' -and $state.HitPoints -eq 178) 'Stacked decisions and durability'
+Assert-Progression ($state.Pack().StartsWith('4|') -and $state.Factor('MoveSpeed') -ge 1.25) 'Feat multiplier'
+$oldBoon=[RimDND.Progression]::Unpack($state.Pack().Replace("Boon of Fortitude",""))
+Assert-Progression ($oldBoon.UnclaimedBoon -eq 19 -and $oldBoon.ClaimBoon("Boon of Fortitude") -and !$oldBoon.ClaimBoon("Boon of Speed") -and $oldBoon.Pack() -ceq $state.Pack()) 'Claim unfilled rank 19 once'
+foreach($name in @([RimDND.ClassCatalog]::Feats)+@([RimDND.ClassCatalog]::Boons)){
+    foreach($key in [RimDND.ClassCatalog]::Choice($name).Changes.Keys){Assert-Progression ($key -cin $stats) "Unknown feat stat $key"}
+}
+"PASS: $count subclasses through level 20, 355000 XP, hit dice and damage factors, character proficiency and expertise, ASI spending, 12 classes, $orders interleavings, feats, epic boons, save versions 1–4."

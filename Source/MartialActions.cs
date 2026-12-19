@@ -214,6 +214,7 @@ public sealed partial class OriginComp
             Cue(id=="warpriest"?BattleCue.Grace:lunging?BattleCue.Dash:BattleCue.Strike);
             if (id=="surge") { SpendCharge("surge",SurgeMax); surgeReady=PowerTick+360; }
             else if (id=="warpriest") { SpendCharge("warpriest",PriestMax); priestReady=PowerTick+360; }
+            else if(id=="battleMagic")battleMagicUntil=0;
             else { SpendCharge("dice",DieMax); lungeReady=PowerTick+360; }
             if (ArmedPrecision && !lunging)
             {
@@ -301,6 +302,7 @@ public sealed partial class OriginComp
 
     public void EnemyDefeated(Pawn victim)
     {
+        if(Active && Patron("Fiend") && victim.HostileTo(Caster))PatronWard(PactLevel+Math.Max(1,SaveMod(Ability.CHA)));
         if (lunging || !Knows(3) || !Auto("lunge",1,DiceLeft==1) || CastingSpell ||
             Caster.CurJob?.def!=JobDefOf.AttackMelee || Caster.CurJob.targetA.Thing!=victim ||
             Caster.jobs.jobQueue.Count!=0 || !Caster.Position.AdjacentTo8WayOrInside(victim.Position)) return;
@@ -341,6 +343,7 @@ public sealed partial class OriginComp
 
     int Balance(string id) => id switch
     {
+        "battleMagic"=>battleMagicUntil>PowerTick?1:0,
         "surge" => Charges("surge",SurgeMax),
         "warpriest" => Charges("warpriest",PriestMax),
         "guidedStrike" => Charges("channel",ChannelMax),
@@ -348,11 +351,13 @@ public sealed partial class OriginComp
     };
     int LockUntil(string id) => id switch
     {
+        "battleMagic"=>0,
         "surge"=>surgeReady,"warpriest"=>priestReady,"guidedStrike"=>guidedUntil,
         "parry"=>reactionUntil,"precision"=>preciseReady,"lunge"=>lungeReady,_=>tossReady
     };
     bool Unlocked(string id) => id switch
     {
+        "battleMagic"=>BardFeature("Valor",14),
         "surge"=>Fighter>=2,"warpriest" or "guidedStrike"=>WarCleric,
         _=>Array.IndexOf(Techniques,id) is int i && i>=0 && Knows(i)
     };
@@ -361,7 +366,7 @@ public sealed partial class OriginComp
         if (!ValidMartialUser || !Unlocked(id)) return "Requires an able, conscious user.";
         if (id=="precision" && ArmedPrecision || id=="parry" && Guarding) return null;
         if (LockUntil(id)>PowerTick) return (id=="guidedStrike" ? "Aura active " : "Ready in ")+Remaining(LockUntil(id));
-        if (Balance(id)<=0) return "No uses left. Rest to replenish.";
+        if (Balance(id)<=0) return "No uses left.";
         if (id=="parry")
             return DiceLeft <= (ArmedPrecision?1:0)+(approachJob!=0?1:0) ? "Last die committed." : null;
         if (CastingSpell) return "Casting a spell.";
@@ -432,10 +437,11 @@ public sealed partial class OriginComp
     CombatAction Maneuver(string id,string name,string text,string policy,int icon)
     {
         int max=id switch { "surge"=>SurgeMax,"warpriest"=>PriestMax,"guidedStrike"=>ChannelMax,_=>DieMax };
+        string pool=id switch { "guidedStrike"=>"channel", "surge" or "warpriest"=>id, _=>"dice" };
         string cost=id switch { "guidedStrike"=>"Channel Divinity", "surge" or "warpriest"=>"use", _=>"Superiority Die" };
         bool cancel=id=="parry" && Guarding || id=="precision" && ArmedPrecision;
         return new CombatAction {
-            Id=id, Name=name, Description=text+" Cost: 1 "+cost+".",
+            Id=id, Name=name, Description=text+" Cost: 1 "+cost+".\n"+ChargeForecast(pool),
             Count=$"{Balance(id)}/{max}" + (cancel ? " · Cancel "+Remaining(id=="parry"?parryUntil:preciseUntil) : ""),
             Kind=id=="parry"?TrayKind.Reactions:TrayKind.Martial, Icon=icon, Policy=policy,
             Use=()=>SelectMartial(id), Disabled=Blocked(id), CanReserve=true

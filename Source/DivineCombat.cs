@@ -68,11 +68,11 @@ public sealed partial class OriginComp
             (p.HostileTo(Caster) || p==center) && InSight(center,p,radius))
         .OrderBy(p=>p.Position.DistanceToSquared(center.Position)).ToArray();
 
-    void PrayerHit(Pawn p,DamageDef type,int damage,float penetration=.3f)
+    void PrayerHit(Pawn p,string id,DamageDef type,int damage,float penetration=.3f)
     {
         if(!p.Spawned || p.Dead || p.Downed)return;
         CombatFeedback.Play(BattleCue.Impact,p.DrawPos,p.Map,false);
-        p.TakeDamage(new DamageInfo(type,damage,penetration,-1,Caster));
+        SpellHit(p,id,new DamageInfo(type,damage,penetration,-1,Caster));
     }
 
     void TickPrayers(int delta)
@@ -90,7 +90,7 @@ public sealed partial class OriginComp
             if((before+59)/60==(remaining+59)/60)return;
             foreach(var p in PrayerEnemies(Caster,range)){
                 bool saved=!single && (type==DamageDefOf.Cut?AreaSaved("blade",p,ref bladeSaves):AreaSaved("spirits",p,ref spiritSaves));
-                PrayerHit(p,type,saved?amount/2:amount);
+                PrayerHit(p,single?"weapon":type==DamageDefOf.Cut?"blade":"spirits",type,saved?amount/2:amount);
                 if(single)break;
             }
         }
@@ -114,7 +114,7 @@ public sealed partial class OriginComp
                 var meals=ThingMaker.MakeThing(ThingDefOf.MealSimple);
                 meals.stackCount=3;
                 return GenPlace.TryPlaceThing(meals,Caster.Position,Caster.Map,ThingPlaceMode.Near);
-            case "mirror": images=3; imagesEnd=PowerTick+1200; return true;
+            case "mirror": images=PathIs(PathClass.Wizard,14,"Illusion")?5:3; imagesEnd=PowerTick+(PathIs(PathClass.Wizard,3,"Illusion")?2400:1200); return true;
             case "hold": StartHold(p);return true;
             case "spirits": spiritSaves=null;spiritsLeft=600; return true;
             case "blade": bladeSaves=null;bladesLeft=600; return true;
@@ -125,9 +125,9 @@ public sealed partial class OriginComp
                     .OrderByDescending(a=>a==p).ThenByDescending(MendPriority).Take(6).ToArray())
                     if(HealWounds(ally,MendAmount("lifePrayer")))CombatFeedback.Play(BattleCue.Heal,ally.DrawPos,ally.Map,false);
                 return true;
-            case "inflict": PrayerHit(p,NecroticDamage,SpellSaved(id,p)?14:28,0f); return true;
+            case "inflict": PrayerHit(p,id,NecroticDamage,SpellSaved(id,p)?14:28,0f); return true;
             case "guiding":
-                PrayerHit(p,RadiantDamage,18);
+                PrayerHit(p,id,RadiantDamage,18);
                 if(!p.Dead && p.GetComp<OriginComp>() is OriginComp marked)marked.guideEnd=PowerTick+600;
                 return true;
         }
@@ -136,13 +136,13 @@ public sealed partial class OriginComp
                 var c=enemy.GetComp<OriginComp>();
                 if(c==null)continue;
                 c.silenceEnd=PowerTick+720;
-                if(c.CastingSpell && NeedsVoice(c.spells.cast))c.CancelCast();
+                if(c.CastingSpell && !c.MentalCast(c.spells.cast) && NeedsVoice(c.spells.cast))c.CancelCast();
                 MoteMaker.ThrowText(enemy.DrawPos,enemy.Map,"Silenced");
             }else{
                 bool saved=SpellSaved(id,enemy);
                 if(id=="sun" && !saved)enemy.stances.stunner.StunFor(180,Caster);
                 int amount=id=="sun"?54:id=="strike"?36:22;
-                PrayerHit(enemy,id=="strike"?DamageDefOf.Burn:RadiantDamage,saved?amount/2:amount);
+                PrayerHit(enemy,id,id=="strike"?DamageDefOf.Burn:RadiantDamage,saved?amount/2:amount);
             }
         }
         return true;

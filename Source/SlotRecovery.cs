@@ -10,6 +10,8 @@ public sealed partial class OriginComp
 {
     const int SlotDay=60000;
 
+    internal const string RecoveryText="Be awake, at least 50% conscious and rested. Pawns without a Rest need skip the rest check.";
+
     static string RecoveryRequirement(bool awake,float consciousness,RestCategory? rest){
         if(!awake || consciousness<.5f)return "Waiting for the caster to be awake with at least 50% Consciousness.";
         if(rest.HasValue && rest!=RestCategory.Rested)return "Waiting for Rest to rise above the tired threshold.";
@@ -19,6 +21,9 @@ public sealed partial class OriginComp
         Caster.health.capacities.GetLevel(PawnCapacityDefOf.Consciousness),Caster.needs?.rest?.CurCategory);
 
     bool HasDueSlot(int now){
+        if(spells.cunningDue>0 && spells.cunningDue<=now)return true;
+        if(PactUsed>0 && spells.pactDue[0]<=now)return true;
+        for(int rank=6;rank<=9;rank++)if(spells.arcanumDue[rank]>0 && spells.arcanumDue[rank]<=now)return true;
         if(recovered && spells.arcaneDue<=now)return true;
         for(int rank=1;rank<=9;rank++)
             if(spells.Used(rank)>0 && spells.returns[rank][0]<=now)return true;
@@ -27,6 +32,9 @@ public sealed partial class OriginComp
 
     void ReturnSlots(int now,bool eligible){
         if(!eligible)return;
+        if(spells.cunningDue<=now)spells.cunningDue=0;
+        while(PactUsed>0 && spells.pactDue[0]<=now)spells.pactDue.RemoveAt(0);
+        for(int rank=6;rank<=9;rank++)if(spells.arcanumDue[rank]<=now)spells.arcanumDue[rank]=0;
         if(spells.arcaneDue<=now)spells.arcaneDue=0;
         for(int rank=1;rank<=9;rank++){
             var timers=spells.returns[rank];
@@ -43,14 +51,15 @@ public sealed partial class OriginComp
         RecoveryBlock??"Ready shortly";
     internal string SlotForecast{
         get{
-            var lines=new List<string>{SlotSummary,"Each spent slot returns after 24 colony hours."};
+            var lines=new List<string>{SlotSummary,"Shared slots and Arcana return after 24 colony hours."};
+            PactForecast(lines);
             if(spells!=null){
                 for(int i=1;i<=9;i++)
                     if(spells.Used(i)>0)lines.Add("Rank "+i+"   ·   "+string.Join(", ",spells.returns[i].Select(t=>SlotTime(t-PowerTick))));
                 if(recovered)lines.Add("Arcane Recovery   ·   "+SlotTime(spells.arcaneDue-PowerTick));
                 if(HasDueSlot(PowerTick) && RecoveryBlock is string wait)lines.Add(wait);
             }
-            lines.Add("Be awake, at least 50% conscious and rested. Pawns without a Rest need skip the rest check.");
+            lines.Add(RecoveryText);
             return string.Join("\n",lines);
         }
     }

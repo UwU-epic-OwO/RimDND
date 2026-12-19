@@ -4,7 +4,7 @@ namespace RimDND;
 
 // Coordinates are in a 64-unit square with the origin at the top left.
 [Verse.StaticConstructorOnStartup]
-internal sealed class DivineArt
+internal sealed partial class DivineArt
 {
     internal const int Count=57;
     static readonly Texture2D[] cache=new Texture2D[Count];
@@ -108,6 +108,13 @@ internal sealed class DivineArt
             34 or 35 or 36=>Violet,37=>Ruby,38=>0x676922,
             16 or 20 or 27=>Gold,_=>Teal
         };
+        Background(hue);
+        PaintSpell(i);
+        return Texture(Bevel(),N);
+    }
+
+    void Background(int hue)
+    {
         for(int y=0;y<N;y++)
         for(int x=0;x<N;x++)
         {
@@ -117,6 +124,10 @@ internal sealed class DivineArt
             c.a=Mathf.Clamp01(t*3);
             pixels[y*N+x]=c;
         }
+    }
+
+    void PaintSpell(int i)
+    {
         switch(i)
         {
             case 0: // A single heartbeat beneath a halo
@@ -608,6 +619,10 @@ internal sealed class DivineArt
                 Star(40,25,13);
                 break;
         }
+    }
+
+    Color32[] Bevel()
+    {
         // A fine bevel along the lit edge of each inset, with a deeper lower rim.
         var shaded=(Color32[])pixels.Clone();
         for(int row=1;row<N-1;row++)
@@ -623,7 +638,12 @@ internal sealed class DivineArt
             else if(dark.a==0 || dark.g+30<c.g)
                 shaded[p]=new Color32((byte)(c.r*3/4),(byte)(c.g*3/4),(byte)(c.b*3/4),c.a);
         }
-        var texture=new Texture2D(N,N,TextureFormat.RGBA32,true){wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Trilinear};
+        return shaded;
+    }
+
+    static Texture2D Texture(Color32[] shaded,int size)
+    {
+        var texture=new Texture2D(size,size,TextureFormat.RGBA32,true){wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Trilinear};
         texture.SetPixels32(shaded);
         texture.Apply(true,true);
         return texture;

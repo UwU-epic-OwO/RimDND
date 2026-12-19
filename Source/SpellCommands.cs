@@ -59,7 +59,7 @@ public sealed partial class OriginComp
         var target=EngagedTarget();
         if(target==null)return "Waiting for a visible target or attack order";
         if(!Caster.Position.InHorDistOf(target.Position,8f*(int)Mode(action.Id)))return "Target beyond Auto range";
-        if(action.CanReserve && Reserve(action.Id) && SlotsLeft(action.Id=="ray"?2:int.Parse(action.Id.Substring(3)))<=1)
+        if(action.CanReserve && Reserve(action.Id) && CastSlots("ray",action.Id=="ray"?2:int.Parse(action.Id.Substring(3)))<=1)
             return "Holding the last slot";
         if(!SafeShot(target,action.Id!="bolt"))return "Unsafe line or impact area";
         return action.Disabled??"Tracking "+target.LabelShortCap;
@@ -94,8 +94,8 @@ public sealed partial class OriginComp
         if (Approaching || PowerTick < nextSpellCheck || policies?.Count is not >0 || AutoPaused || !Caster.Drafted) return;
         nextSpellCheck = PowerTick + 6;
         if (!SpellReady || (Caster.stances.FullBodyBusy && !WeaponRecovery) || Caster.pather.Moving) return;
-        if(DivineRank>0 && AutoDivine())return;
-        if(ArcaneRank==0)return;
+        if(!HasBook || AutoDivine())return;
+
         if (Recoverable>0 && Auto("recovery",Slots==0?1:Slots*2<=MaxSlots?2:3,true)) { Recover(); return; }
 
         var enemy = EngagedTarget();
@@ -103,13 +103,13 @@ public sealed partial class OriginComp
 
         int danger = enemy.Position.InHorDistOf(Caster.Position,8f) ? 1 :
             enemy.Position.InHorDistOf(Caster.Position,16f) ? 2 : 3;
-        if (Auto("armor",danger,SlotsLeft(1)<=1) && BeginSpell("armor",1,null,true)) return;
-        if (ArcaneRank>=3 && Auto("haste",danger,SlotsLeft(3)<=1) && BeginSpell("haste",3,null,true)) return;
+        if (Auto("armor",danger,CastSlots("armor",1)<=1) && BeginSpell("armor",1,null,true)) return;
+        if (AvailablePage(4) && Auto("haste",danger,CastSlots("haste",3)<=1) && BeginSpell("haste",3,null,true)) return;
         if (Caster.WorkTagIsDisabled(WorkTags.Violent)) return;
-        if (ArcaneRank>=2)
-            for (int rank=2;rank<=SlotRows[CasterLevel].Length;rank++)
+        if (AvailablePage(3))
+            foreach (int rank in RayRanks)
             {
-                if (!Auto(CastId("ray",rank),danger,SlotsLeft(rank)<=1) || CastProblem("ray",rank,automatic:true)!=null) continue;
+                if (!Auto(CastId("ray",rank),danger,CastSlots("ray",rank)<=1) || CastProblem("ray",rank,automatic:true)!=null) continue;
                 if (SafeShot(enemy,true) && BeginSpell("ray",rank,enemy,true)) return;
             }
         if (Auto("bolt",danger) && CastProblem("bolt",0,automatic:true)==null && SafeShot(enemy,false))
@@ -120,7 +120,7 @@ public sealed partial class OriginComp
     CombatAction SpellCommand(string id,string name,int icon,int rank,string detail)
     {
         bool targeted = id is "bolt" or "ray";
-        string cost = rank==0 ? "Free" : $"R{rank}  {SlotsLeft(rank)}/{Capacity(rank)}";
+        string cost = rank==0 ? "Free" : CastCost(id,rank);
         return new CombatAction {
             Id=CastId(id,rank), Name=name, Kind=TrayKind.Spells, Icon=icon, CanReserve=rank>0,
             Count=cost+" · "+(Warmup(id)/60f).ToString("0.##")+"s · "+Components(id),
@@ -139,12 +139,12 @@ public sealed partial class OriginComp
                 Id="cancelCast", Name="Cancel cast", Kind=TrayKind.Spells, Icon=FeatureArt.Book, CanAuto=false,
                 Count=CastName+" · "+Remaining(spells.release), Description="Stop casting and release the reserved slot.", Use=()=>CancelCast()
             };
-        if(DivineRank>0 || Wizard>0)foreach(var entry in DivineActions())yield return entry;
+        foreach(var entry in DivineActions())yield return entry;
         if(held!=null)yield return new CombatAction{
             Id="endHold",Name="End Hold Person",Kind=TrayKind.Spells,Icon=151,CanAuto=false,
             Count=held.LabelShort+" · "+Remaining(holdEnd),Description="Release your concentration and let the creature move again.",Use=EndConcentration
         };
-        if(ArcaneRank==0)yield break;
+
         if(focusField!=null){
             var field=Pages[DivineIndex(focusField.id)];
             if(field.id=="gate")yield return GateCommand(focusField);
@@ -159,23 +159,27 @@ public sealed partial class OriginComp
                 Id="endHaste", Name="End Haste", Kind=TrayKind.Spells, Icon=FeatureArt.Haste, CanAuto=false,
                 Count=Remaining(spells.hasteUntil), Description="End concentration now. The spent slot stays spent.", Use=EndConcentration
             };
-        var bolt = SpellCommand("bolt","Fire Bolt",FeatureArt.Bolt,0,
-            $"Deal {SpellDamage(false)} flame damage ({(UseCharisma?"CHA":"INT")}).");
-        bolt.Source = UseCharisma ? "Sorcerer · CHA" : Wizard>0 ? "Wizard · INT" :
-            ArcaneFighter>0 ? "Eldritch Knight · INT" : "Arcane Trickster · INT";
-        if (HasIntCasting && Sorcerer>0 && !CastingSpell)
-            bolt.CycleSource = ()=>{ if(!CastingSpell) Ledger.charisma = !UseCharisma; };
-        bolt.Description+=" "+bolt.Source+".";
-        yield return bolt;
-        yield return SpellCommand("armor","Mage Armor",FeatureArt.Armor,1,
+        if(AvailablePage(0)){
+            var bolt = SpellCommand("bolt","Fire Bolt",FeatureArt.Bolt,0,
+                $"Deal {SpellDamage(false)} flame damage ({(UseCharisma?"CHA":"INT")}).");
+            bolt.Source = UseCharisma ? (Sorcerer>0?"Sorcerer · CHA":"Bard · CHA") : Wizard>0 ? "Wizard · INT" :
+                ArcaneFighter>0 ? "Eldritch Knight · INT" : "Arcane Trickster · INT";
+            if (HasIntCasting && HasChaBolt && !CastingSpell)
+                bolt.CycleSource = ()=>{ if(!CastingSpell) Ledger.charisma = !UseCharisma; };
+            bolt.Description+=" "+bolt.Source+".";
+            yield return bolt;
+        }
+        if(AvailablePage(1))
+            yield return SpellCommand("armor","Mage Armor",FeatureArt.Armor,1,
             $"Block {WardCapacity} ranged damage over 6 colony hours. A shield belt suspends this ward.");
-        if (ArcaneRank>=3)
+        if (AvailablePage(4))
             yield return SpellCommand("haste","Haste",FeatureArt.Haste,3,
                 "Concentration, up to 20 seconds. You move and work twice as fast. Aiming and attack recovery take half as long.");
-        if (ArcaneRank>=2)
-            for (int rank=2;rank<=SlotRows[CasterLevel].Length;rank++)
+        if (AvailablePage(3))
+            foreach (int rank in RayRanks)
                 yield return SpellCommand("ray",rank==2?"Scorching Ray":"Scorching Ray R"+rank,FeatureArt.Ray,rank,
                     $"{rank+1} rays deal {SpellDamage(true)} flame damage each. All ranks share a");
+        if(PactLevel>=2)yield return CunningAction();
         if (Wizard>=2)
             yield return new CombatAction {
                 Id="recovery", Name="Arcane Recovery", Kind=TrayKind.Spells, Icon=FeatureArt.Recovery,
@@ -184,9 +188,10 @@ public sealed partial class OriginComp
                 Policy="Recover at zero / half / any missing slots. Reserve last keeps this manual.",
                 CanReserve=true, Use=Recover
             };
+        if(!AvailablePage(2))yield break;
         yield return new CombatAction {
             Id="shield", Name="Shield", Kind=TrayKind.Reactions, Icon=FeatureArt.Armor, CanReserve=true,
-            Count=$"R1  {SlotsLeft(1)}/{Capacity(1)} · V · S", Disabled=ShieldProblem(),
+            Count=CastCost("shield",1)+" · V · S", Disabled=ShieldProblem(),
             Description=$"Instant. Absorb up to {ShieldCapacity} direct damage over 6s. 12s cooldown and 6s reaction lock. Manual use can spend the last slot.",
             Policy="Confirmed impact after wards: at least 24 / 16 / 12 damage. Blocks the triggering hit. Ignores damage over time.",
             Use=()=>RaiseShield()

@@ -17,10 +17,10 @@ public sealed partial class OriginComp
     }
     static string HeroPool(C c)=>c switch {
         C.Barbarian=>"rage",C.Fighter=>"wind",C.Monk=>"focus",C.Cleric=>"channel",
-        C.Bard=>"inspire",C.Druid=>"shape",_=>null
+        C.Bard=>"inspire",C.Druid=>"shape",C.Paladin=>"hands",_=>null
     };
     static string HeroKey(C c)=>HeroPool(c)??c switch{
-        C.Paladin=>"hands",C.Rogue=>"cunning",C.Warlock=>"light",C.Sorcerer=>"scales",_=>"tireless"
+        C.Rogue=>"cunning",C.Warlock=>"light",C.Sorcerer=>"scales",_=>"tireless"
     };
     int HeroCapacity(C c)
     {
@@ -29,17 +29,17 @@ public sealed partial class OriginComp
             C.Barbarian=>r>=17?6:r>=12?5:r>=6?4:r>=3?3:2,
             C.Fighter=>r>=10?4:r>=4?3:2,
             C.Druid=>r>=17?4:r>=6?3:2,
-            C.Cleric=>ChannelMax,C.Monk=>r,
+            C.Cleric=>ChannelMax,C.Monk=>r,C.Paladin=>5*r,
             C.Bard=>Math.Max(1,Effects.Mod(Read()?.Scores[(int)Ability.CHA]??10)),
             _=>1
         };
     }
     static string HeroRest(C c)=>c switch{
-        C.Barbarian=>" Ends concentration and blocks spells. Activate again to end early. Fighting can extend Rage up to 60s. Regain one use on a short rest.",
-        C.Cleric=>" Shares Channel Divinity with Guided Strike. Regain one use on a short rest.",
-        C.Monk=>" Costs 1 Focus. Recover on a short rest.",
-        C.Bard=>" You regain all uses after a long rest. At Bard level 5, a short rest also restores them.",
-        C.Fighter or C.Druid=>" Regain one use on a short rest.",
+        C.Barbarian=>" Ends concentration and blocks spells. Activate again to end early. Fighting can extend Rage up to 60s.",
+        C.Cleric=>" Shares Channel Divinity with Guided Strike.",
+        C.Monk=>" Costs 1 Focus.",
+        C.Bard=>" Each use returns after 24 hours, or 6 hours from Bard level 5.",
+        C.Fighter or C.Druid or C.Paladin=>"",
         _=>$" Recharges in {HeroHours(c)} hours."
     };
     static string HeroPolicy(C c)=>c switch{
@@ -51,18 +51,19 @@ public sealed partial class OriginComp
     };
     IEnumerable<CombatAction> HeroActions()
     {
+        foreach(var action in HuntActions())yield return action;
         foreach(var c in HeroClasses){
             int rank=Build.Rank(c);
             if(rank<HeroUnlock(c)||!HeroAvailable(c,Build.Subclass(c)))continue;
             bool stop=c==C.Barbarian && Raging;
             var pool=HeroPool(c);
             int cap=HeroCapacity(c);
-            string count=pool==null?(heroReady?.GetValueOrDefault(c)>PowerTick?"0/1":"1/1"):$"{Charges(pool,cap)}/{cap}";
+            string count=pool==null?(heroReady?.ContainsKey(c)==true?"0/1":"1/1"):$"{Charges(pool,cap)}/{cap}";
             string variant=HeroVariant(c,Build.Subclass(c));
             yield return new CombatAction{
                 Id=HeroKey(c),Name=stop?"End Rage":HeroName(c),Kind=TrayKind.Martial,
                 Description=(stop?"End Rage immediately.":HeroDescription(c,rank))+(variant==""?"":"\n"+variant)
-                    +(pool==null?"":"\n6s cooldown. All uses return on a long rest. "+RestSummary),
+                    +(pool==null?"\n"+RecoveryText:"\n6s cooldown. "+ChargeForecast(pool)),
                 Icon=c switch {C.Paladin=>28,C.Fighter=>29,C.Monk=>30,C.Druid=>31,_=>16+(int)c},
                 Count=stop?Remaining(heroUntil[c]):count,Disabled=HeroProblem(c),Use=()=>ActivateHero(c),
                 CanReserve=pool!=null,Policy=HeroPolicy(c)
@@ -79,6 +80,7 @@ public sealed partial class OriginComp
     void AutoHero()
     {
         if(!Ready || CastingSpell)return;
+        if(Auto("huntersMark") && MarkPrey(RecentTarget(Caster),true))return;
         foreach(var c in HeroClasses){
             string id=HeroKey(c);
             if(!Auto(id) || HeroProblem(c)!=null || Running(c))continue;
@@ -101,11 +103,11 @@ public sealed partial class OriginComp
             }else if(c==C.Ranger){
                 if(Caster.needs.rest.CurLevel>=setting*.15f)continue;
             }else{
-                if(c==C.Barbarian && Hasted)continue;
+                if(c==C.Barbarian && (Hasted || held!=null || focusField!=null || MarkActive))continue;
                 var foe=RecentTarget(Caster);
                 if(foe==null || !Caster.Position.InHorDistOf(foe.Position,setting==1?1.5f:setting==2?3f:5f))continue;
             }
-            if(TryHero(c,target))return;
+            if(TryHero(c,target,c==C.Paladin && Reserve(id)?Charges(id,HeroCapacity(c))-1:5))return;
         }
     }
     CombatAction DeflectAction()=>new(){

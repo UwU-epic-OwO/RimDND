@@ -51,7 +51,7 @@ public sealed partial class OriginComp
                 float multiplier = 1;
                 stat.parts.OfType<ClassPart>().Single().TransformValue(request,ref multiplier);
                 string key = stat.defName;
-                double expected = build.Factor(key)*HeroFactor(key)*PowerFactor(key);
+                double expected = build.Factor(key)*HeroFactor(key)*PowerFactor(key)*PaladinFactor(key);
                 if (!float.IsFinite(value) || !float.IsFinite(multiplier) || multiplier <= 0 ||
                     Math.Abs(multiplier-expected) > .00001*Math.Max(1,expected))
                     throw new InvalidOperationException($"{context} {key}: value {value}, class multiplier {multiplier}, expected {expected}");
@@ -77,7 +77,7 @@ public sealed partial class OriginComp
                 if (labels.Contains(HeroName(path)) != unlocked)
                     throw new InvalidOperationException($"{context}: incorrect availability of {HeroName(path)}");
             }
-            if (labels.Contains("Action Surge") != (Fighter >= 2) || labels.Contains("Fire Bolt") != (ArcaneRank >= 1))
+            if (labels.Contains("Action Surge") != (Fighter >= 2) || labels.Contains("Fire Bolt") != AvailablePage(0))
                 throw new InvalidOperationException($"Incorrect Fighter or Wizard commands for {context}");
         }
 

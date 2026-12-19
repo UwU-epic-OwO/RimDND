@@ -64,11 +64,9 @@ public sealed partial class ClassWindow
         FeatureArt.Draw(FeatureArt.Level,right-24,25,76);
         TextAt(right-24,44,76,38,Build.Level.ToString(),Light,Mid,true);
         TextAt(right+60,30,250,34,"Character level",Gold,TextAnchor.MiddleLeft,true);
-        TextAt(right+60,63,248,25,comp.Capped?"Available ranks complete":entered==0?"First level is free":$"{Build.XP} XP banked   ·   {Build.Cost} to advance",Light);
+        TextAt(right+60,63,248,25,comp.Capped?"Available ranks complete":entered==0?"First level is free":$"{Build.XP:N0} / {Build.Cost:N0} XP",Light);
         TooltipHandler.TipRegion(new Rect(right-24,25,320,76),comp.XpSummary+"\n"+comp.PowerSummary);
-        comp.ThemeButton(new Rect(rect.width/2-84,Prefs.DevMode?19:40,168,34));
-        if(Prefs.DevMode && Pick(new Rect(rect.width/2-84,57,168,35),"DEV   Wizard preview",true))
-            Find.WindowStack.Add(new WizardPreview());
+        comp.ThemeButton(new Rect(rect.width/2-84,40,168,34));
         Rule(42,105,rect.width-84);
     }
     void Footer(Rect rect)
@@ -112,7 +110,7 @@ public sealed partial class ClassWindow
             FeatureArt.Draw(ClassIcon(path),9,y+5,45);
             TextAt(63,y,w-71,31,Summary,Gold,TextAnchor.MiddleLeft,true);
             TextAt(64,y+28,115,22,"Change class  ›",Theme.Muted);
-            double next=BaseResistance(Build.HitPoints+Progression.HitGain(path,Next));
+            double next=BaseResistance(Build.HitPoints+PreviewGain(Next,path));
             TextAt(176,y+28,w-182,22,$"Resist  {BaseResistance(Build.HitPoints):0.#%} → {next:0.#%}",Gold,Right);
             TooltipHandler.TipRegion(new Rect(0,y,w,54),ResistancePreview(Next,path));
             if(Widgets.ButtonInvisible(new Rect(0,y,w,54))) SetStep(Step.Class);
@@ -120,7 +118,7 @@ public sealed partial class ClassWindow
         }
         if(y>4) Rule(5,y,w-10);
         string title=step switch{
-            Step.Feature=>Decision.Title,Step.Subclass=>"Choose a subclass",Step.Class=>entered==0?"Choose your class":"Choose a class",
+            Step.Feat=>Rank==19?"Epic boon":"Feat or ability points",Step.Feature=>Decision.Title,Step.Subclass=>"Choose a subclass",Step.Class=>entered==0?"Choose your class":"Choose a class",
             Step.Future=>$"Plan level {editing}",Step.Style=>"Fighting style",Step.Training=>"Training",
             _=>comp.Capped?"Class history":"Level rewards"};
         TextAt(12,y+7,w-18,34,title,Gold,TextAnchor.MiddleLeft,true);
@@ -140,7 +138,7 @@ public sealed partial class ClassWindow
         }
         float foot=selecting ? (hasClass||step==Step.Future ? 49:0) : comp.Capped?0:NeedsSubclass&&Decision!=null&&Build.NeedsTraining(path)?136:103;
         float height=Math.Max(65,h-y-foot);
-        string[] options=step==Step.Feature?Decision.Options:step==Step.Subclass?ClassCatalog.Options(path):step==Step.Style ? Progression.Styles : step==Step.Training ? Build.AvailableTrainings(path) : Array.Empty<string>();
+        string[] options=step==Step.Feat?Build.FeatOptions(path):step==Step.Feature?Decision.Options:step==Step.Subclass?ClassCatalog.Options(path):step==Step.Style ? Progression.Styles : step==Step.Training ? Build.AvailableTrainings(path) : Array.Empty<string>();
         int count=selecting?RowNames.Length+(step==Step.Future?1:0) : step==Step.Review ? (comp.Capped?Build.Classes.Count():catalog[(int)path].cells[Rank].Count) : options.Length;
         var rows=new Rect[count];
         float Layout(bool draw)
@@ -153,6 +151,11 @@ public sealed partial class ClassWindow
                 else if(r.yMax<listScroll.y || r.y>listScroll.y+height)continue;
                 if(selecting) ClassItem(ref r,j);
                 else if(step==Step.Review) Reward(ref r,j);
+                else if(step==Step.Feat){
+                    var opt=ClassCatalog.Choice(options[j]);
+                    int icon=FeatureArt.FeatIcon(opt.Name);
+                    if(Item(ref r,icon,opt.Name,Stats(opt),feat==opt.Name,true)){PickFeat(opt.Name);break;}
+                }
                 else if(step==Step.Feature && Decision.Expertise){
                     string name=options[j];
                     if(Item(ref r,29,name,ExpertiseText(name),pick==name,true)){PickFeature(name);break;}
@@ -166,7 +169,7 @@ public sealed partial class ClassWindow
                     var unlocks=ClassCatalog.For(path,name).Where(f=>f.Subclass==name).ToArray();
                     var bonus=ClassCatalog.PickAt(path,3,name);
                     var entry=unlocks.FirstOrDefault(f=>!f.Reserved);
-                    string desc=entry==null?"Spell features reserved until spellcasting.":$"Rank {entry.Rank}   ·   {entry.Name}\n"+Stats(entry).Split('\n').Last();
+                    string desc=entry==null?"Open the class path for details.":$"Rank {entry.Rank}   ·   {entry.Name}\n"+Stats(entry).Split('\n').Last();
                     if(bonus!=null)desc=bonus.Title+"   ·   "+string.Join(" / ",bonus.Options);
                     if(path==PathClass.Wizard && name=="Evocation")desc="Your Fire Bolt and each ray of Scorching Ray deal 2 extra damage.";
                     if(Item(ref r,BranchIcon(path,name),name,desc,specialty==name,true)){ChooseSubclass(name);break;}
@@ -213,11 +216,12 @@ public sealed partial class ClassWindow
         if(Decision!=null) Edit(Step.Feature,Decision.Title,pick);
         if(StyleNeeded) Edit(Step.Style,"Style",style);
         if(Build.NeedsTraining(path)) Edit(Step.Training,"Training",training);
-        if(Decision==null && !NeedsSubclass && !StyleNeeded && !Build.NeedsTraining(path))
+        if(HasFeatStep) Edit(Step.Feat,Rank==19?"Boon":"Feat",feat);
+        if(!HasFeatStep && Decision==null && !NeedsSubclass && !StyleNeeded && !Build.NeedsTraining(path))
             Paragraph(new Rect(12,line,w-22,76),"No choices required. Confirm when you’re ready or change class above.",Theme.Muted);
         else if(line<y+60) TextAt(12,line,w-20,42,"Selections are permanent after confirmation.",Theme.Muted);
     }
-    Step LastDecision()=>NeedsSubclass&&specialty==""?Step.Subclass:Decision!=null&&pick==""?Step.Feature:StyleNeeded && style=="" ? Step.Style : Build.NeedsTraining(path)?Step.Training:Decision!=null?Step.Feature:NeedsSubclass?Step.Subclass:StyleNeeded?Step.Style:Step.Review;
+    Step LastDecision()=>NeedsSubclass&&specialty==""?Step.Subclass:Decision!=null&&pick==""?Step.Feature:StyleNeeded && style=="" ? Step.Style : Build.NeedsTraining(path)?Step.Training:HasFeatStep?Step.Feat:Decision!=null?Step.Feature:NeedsSubclass?Step.Subclass:StyleNeeded?Step.Style:Step.Review;
     internal static string Body(string title,string text)
     {
         text??="";
@@ -313,8 +317,8 @@ public sealed partial class ClassWindow
         "Heal by touch and protect nearby allies.",
         "Tracking, wilderness survival and ranged combat.",
         "Speed, precision and evasive movement.",
-        "Choose a bloodline at rank 3. Spell features are reserved.",
-        "Invocations and patron gifts. Pact spells are reserved."
+        "Choose a bloodline at rank 3. Cast with Charisma.",
+        "Invocations and patron gifts. Pact slots return in six hours."
     };
     void Reward(ref Rect r,int j)
     {

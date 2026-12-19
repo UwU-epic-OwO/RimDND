@@ -7,6 +7,7 @@ namespace RimDND;
 
 public sealed partial class OriginComp
 {
+    int HandLimit=>PathIs(PathClass.Fighter,18,"Psi Warrior")?25:Trickster(3)?10:5;
     int HandCount(Thing item){
         if(!Caster.Spawned || item?.Spawned!=true || item.Map!=Caster.Map ||
            item.def.category!=ThingCategory.Item || !item.def.EverHaulable || item is Corpse ||
@@ -15,8 +16,9 @@ public sealed partial class OriginComp
            !Caster.Position.InHorDistOf(item.Position,12f) || item.IsBurning() ||
            !GenSight.LineOfSight(Caster.Position,item.Position,item.Map,true))return 0;
         float mass=item.GetStatValue(StatDefOf.Mass);
-        if(!(mass>=0 && mass<=5))return 0;
-        return mass*item.stackCount<=5 ? item.stackCount : (int)(5f/mass);
+        float limit=HandLimit;
+        if(!(mass>=0 && mass<=limit))return 0;
+        return mass*item.stackCount<=limit ? item.stackCount : (int)(limit/mass);
     }
 
     IntVec3 HandLanding(Thing item){
@@ -64,6 +66,7 @@ public sealed partial class OriginComp
                 GenSpawn.Spawn(parcel,source,Caster.Map);
             return false;
         }
+        if(Trickster(13))handDistractionEnd=PowerTick+600;
         (divineReady??=new())["hand"]=PowerTick+120;
         CombatFeedback.Play(BattleCue.Dash,landing.ToVector3Shifted(),Caster.Map);
         return true;

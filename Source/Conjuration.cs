@@ -52,7 +52,7 @@ public sealed partial class OriginComp
         for(int n=2;n<=9 && Capacity(n)>0;n++){
             int rank=n;
             string reason=CastProblem("daggers",rank);
-            string label=$"Rank {rank}   ·   {DaggerDamage(rank)} damage   ·   "+(reason??$"{SlotsLeft(rank)} slots left");
+            string label=$"Rank {rank}   ·   {DaggerDamage(PactAvailable("daggers",rank)?PactTier:rank)} damage   ·   "+(reason??$"{CastSlots("daggers",rank)} slots left");
             options.Add(new FloatMenuOption(label,reason==null?()=>AimGround("daggers",rank):null));
         }
         Find.WindowStack.Add(new FloatMenu(options));
@@ -118,7 +118,7 @@ public sealed partial class OriginComp
             }));
             return;
         }
-        if(id=="door" && Caster.Spawned){
+        if(CanCarryPassenger(id) && Caster.Spawned){
             var choices=Caster.Map.mapPawns.AllPawnsSpawned.Where(DoorPassenger)
                 .Select(p=>new FloatMenuOption("Take "+p.LabelShortCap+(p.Downed?" (downed)":""),()=>AimLanding(id,rank,p))).ToList();
             if(choices.Count>0){
@@ -144,7 +144,7 @@ public sealed partial class OriginComp
         if(!GroundSpell(id) || CastProblem(id,rank)!=null || !GroundTarget(id,cell))return false;
         var landing=IntVec3.Invalid;
         if(passenger!=null){
-            if(id!="door" || !DoorPassenger(passenger))return false;
+            if(!CanCarryPassenger(id) || !DoorPassenger(passenger))return false;
             landing=PassengerLanding(cell);
             if(!landing.IsValid)return false;
         }
@@ -167,10 +167,10 @@ public sealed partial class OriginComp
         var party=spells.party;
         var arrivals=party==null?null:PartyLandings(party,cell);
         bool valid=(party==null || id=="teleport" && arrivals!=null) && CastProblem(id,rank,true)==null && GroundTarget(id,cell) &&
-            (landing.IsValid?id=="door" && DoorPassenger(passenger) && DoorLanding(cell,landing):passenger==null);
+            (landing.IsValid?CanCarryPassenger(id) && DoorPassenger(passenger) && DoorLanding(cell,landing):passenger==null);
         CancelCast(valid);
         if(!valid)return false;
-        PaySlot(rank);
+        rank=PayCast(id,rank);
         (divineReady??=new())[id]=PowerTick+360;
         if(id=="fog"){
             foreach(var c in GenRadial.RadialCellsAround(cell,FieldRadius(id),true))
@@ -183,7 +183,7 @@ public sealed partial class OriginComp
                 foreach(var foe in SteelTargets(cell).ToArray()){
                     if(!foe.Spawned || foe.Dead)continue;
                     CombatFeedback.Play(BattleCue.Parry,foe.DrawPos,foe.Map,false);
-                    foe.TakeDamage(new DamageInfo(DamageDefOf.Cut,32,.55f,-1,Caster));
+                    SpellHit(foe,id,new DamageInfo(DamageDefOf.Cut,32,.55f,-1,Caster));
                 }
                 if(!Caster.Spawned || Caster.Downed || !cell.Standable(Caster.Map) || cell.GetFirstPawn(Caster.Map)!=null)return true;
             }
@@ -245,11 +245,12 @@ public sealed partial class OriginComp
                 case "web":if(!saved)p.stances?.stagger.StaggerFor(22,.1f);break;
                 case "tentacles":
                     if(!saved)p.stances?.stagger.StaggerFor(62,.2f);
-                    p.TakeDamage(new DamageInfo(DamageDefOf.Blunt,saved?6:12,.3f,-1,Caster));break;
-                case "daggers":p.TakeDamage(new DamageInfo(DamageDefOf.Cut,DaggerDamage(f.rank),.4f,-1,Caster));break;
+                    SpellHit(p,f.id,new DamageInfo(DamageDefOf.Blunt,saved?6:12,.3f,-1,Caster));break;
+                case "daggers":SpellHit(p,f.id,new DamageInfo(DamageDefOf.Cut,DaggerDamage(f.rank),.4f,-1,Caster));break;
                 case "cloudkill":
                     if(p.RaceProps.IsFlesh){
                         float exposure=(saved?.06f:.12f)*Mathf.Clamp01(1-p.GetStatValue(StatDefOf.ToxicResistance));
+                        exposure*=p.GetComp<OriginComp>()?.CloudkillFactor ?? 1f;
                         if(exposure>0)HealthUtility.AdjustSeverity(p,HediffDefOf.ToxicBuildup,exposure);
                     }
                     break;

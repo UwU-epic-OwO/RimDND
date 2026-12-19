@@ -24,21 +24,24 @@ public sealed partial class OriginComp
     internal bool CastingSpell => spells?.cast != null;
     bool Hasted => spells?.hasteUntil > PowerTick && !Raging && Active;
     bool Shielded => spells?.shield > 0 && spells.shieldUntil > PowerTick;
+    internal bool SculptsFire=>Active && Wizard>=6 && Evoker;
     bool Evoker => Wizard >= 3 && Build.Subclass(PathClass.Wizard) == "Evocation";
-    bool SpellReady => Ready && !Raging && Caster.stances?.stunner?.Stunned != true;
+    bool SpellReady => Ready && (!Running(PathClass.Druid) || Build.Rank(PathClass.Druid)>=18) && !Raging && Caster.stances?.stunner?.Stunned != true;
     int nextSpellCheck;
     bool HasIntCasting => Wizard>0 || ArcaneFighter>0 || ArcaneRogue>0;
-    bool UseCharisma => Sorcerer>0 && (!HasIntCasting || spells?.charisma==true);
+    bool HasChaBolt => Sorcerer>0 || build?.Rank(PathClass.Bard)>=10;
+    bool UseCharisma => HasChaBolt && (!HasIntCasting || spells?.charisma==true);
     int SpellDamage(bool ray)
     {
-        if (ray) return RayDamage + (Evoker ? 2 : 0);
+        if (ray) return RayDamage + EvocationBonus;
         int score = Read()?.Scores[UseCharisma ? 5 : 3] ?? 10;
         int dice = Build.Level switch { >=17=>4, >=11=>3, >=5=>2, _=>1 };
-        return Math.Max(1,16 + (int)Math.Floor((score-10)/2d) + 8*(dice-1)) + (Evoker ? 2 : 0);
+        return Math.Max(1,16 + (int)Math.Floor((score-10)/2d) + 8*(dice-1)) + EvocationBonus;
     }
 
     internal void EndConcentration()
     {
+        EndMark();
         held=null;
         ClearFocusField();
         if (spells == null || spells.hasteUntil == 0) return;
@@ -58,6 +61,11 @@ public sealed partial class OriginComp
     public override void PostPostApplyDamage(DamageInfo dinfo, float totalDamageDealt)
     {
         base.PostPostApplyDamage(dinfo,totalDamageDealt);
+        if(totalDamageDealt>0 && dinfo.Instigator is Pawn attacker && attacker!=Caster &&
+           dinfo.Def.armorCategory?.defName is "Sharp" or "Blunt" && dinfo.Weapon!=null)
+            attacker.GetComp<OriginComp>()?.WeaponMagic(Caster,!dinfo.Def.isRanged &&
+                !dinfo.Weapon.IsRangedWeapon && attacker.Position.AdjacentTo8WayOrInside(Caster.Position));
+        CheckMarkDamage(totalDamageDealt);
         if ((!Hasted && focusField==null && held==null) || totalDamageDealt <= 0) return;
         string name=held!=null?"Hold Person":focusField!=null?Pages[DivineIndex(focusField.id)].name:"Haste";
         int dc = Math.Clamp((int)(totalDamageDealt/2),10,30);
@@ -71,17 +79,17 @@ public sealed partial class OriginComp
     string ShieldProblem()
     {
         if(ComponentProblem("shield") is string problem)return problem;
-        if (!SpellReady || ArcaneRank < 1) return "Requires an available arcane caster outside Rage";
+        if (!SpellReady || !AvailablePage(2)) return "Requires a caster with Shield outside Rage";
         if (!Prepared("shield")) return "Shield is not prepared";
         if (Shielded) return $"Blocking {spells.shield:0.#} for {Remaining(spells.shieldUntil)}";
         if (reactionUntil > PowerTick) return "Reactions in " + Remaining(reactionUntil);
         if (spells?.shieldReady > PowerTick) return "Shield in " + Remaining(spells.shieldReady);
-        return SlotsLeft(1) == 0 ? "Requires a rank 1 slot" : null;
+        return CastSlots("shield",1) == 0 ? "Requires a rank 1 slot" : null;
     }
     bool RaiseShield()
     {
         if (ShieldProblem() != null) return false;
-        PaySlot(1);
+        PayCast("shield",1);
         spells.shield = ShieldCapacity;
         spells.shieldUntil = reactionUntil = PowerTick+360;
         spells.shieldReady = PowerTick+720;
@@ -96,7 +104,7 @@ public sealed partial class OriginComp
     internal void ShieldHit(ref DamageInfo hit,ref bool absorbed,bool allowAuto)
     {
         if (!allowAuto || absorbed || hit.Amount < 12 || !DirectImpact(hit) ||
-            !Auto("shield",ShieldMinimum(hit.Amount),SlotsLeft(1)<=1) || !RaiseShield()) return;
+            !Auto("shield",ShieldMinimum(hit.Amount),CastSlots("shield",1)<=1) || !RaiseShield()) return;
         BlockImpact(ref hit,ref absorbed,ref spells.shield);
     }
 
@@ -119,13 +127,13 @@ public sealed partial class OriginComp
         if (ComponentProblem(id) is string problem)return problem;
         if (!SpellReady) return Raging ? "Cannot cast while raging" : "Caster unavailable";
         if(DivineIndex(id)>=0)return DivineProblem(id,rank,releasing,automatic);
-        if (ArcaneRank < (id=="haste" ? 3 : id=="ray" ? 2 : 1)) return "Class rank too low";
+        if (!AvailablePage(SpellLists.Index(id))) return "Class rank too low";
         if (!Prepared(id)) return "Spell is not prepared";
         if (!releasing && CastingSpell) return "Casting " + CastName + " · " + Remaining(spells.release);
         if (!releasing && Caster.stances.FullBodyBusy &&
-            !(automatic && id is ("bolt" or "ray") && WeaponRecovery)) return "Busy with another action";
+            !((automatic || CanWeave(id)) && id is ("bolt" or "ray") && WeaponRecovery)) return "Busy with another action";
         if (Cooldown(id) > PowerTick) return "Ready in " + Remaining(Cooldown(id));
-        if (rank>0 && (rank>9 || Capacity(rank) <= (spells?.Used(rank)??0))) return $"Requires a rank {rank} slot";
+        if (rank>0 && (rank>9 || GiftCast(id,rank,false)==null && !PactAvailable(id,rank) && Capacity(rank) <= (spells?.Used(rank)??0))) return $"Requires a rank {rank} slot";
         if (id is "bolt" or "ray" && Caster.WorkTagIsDisabled(WorkTags.Violent)) return "Incapable of violence";
         if (id=="armor" && HasShield) return "Remove the shield belt first";
         if (id=="armor" && Armored) return $"Ward {barrier:0.#} · {Remaining(armorUntil)}";
@@ -168,7 +176,8 @@ public sealed partial class OriginComp
         s.automatic = automatic;
         s.origin = Caster.Position;
         Cue(id is "bolt" or "ray"?BattleCue.Kindle:BattleCue.Focus);
-        s.weaving = automatic && target != null && WeaponRecovery;
+        s.weaving = (automatic || CanWeave(id)) && target != null && WeaponRecovery;
+        if(s.weaving && CanWeave(id))s.release=PowerTick+Math.Max(1,(s.release-PowerTick)/2);
         if (!s.weaving) Caster.stances.SetStance(new SpellWarmup(Warmup(id,rank),target??Caster));
         return true;
     }
@@ -204,11 +213,11 @@ public sealed partial class OriginComp
         if(DivineIndex(id)>=0)return ReleaseDivine(id,rank,target);
         bool valid = CastProblem(id,rank,true)==null &&
             (id is not ("ray" or "bolt") || ValidSpellTarget(target) && target.HostileTo(Caster)==spells.hostile) &&
-            (!spells.automatic || Auto(CastId(id,rank),1,rank>0 && SlotsLeft(rank)==0)
+            (!spells.automatic || Auto(CastId(id,rank),1,rank>0 && CastSlots(id,rank)==0)
                 && (target==null || SafeShot(target,id=="ray")));
         CancelCast(valid);
         if (!valid) return false;
-        PaySlot(rank);
+        PayCast(id,rank);
         switch (id)
         {
             case "armor":
@@ -229,7 +238,7 @@ public sealed partial class OriginComp
             default:
                 if (id=="ray") spells.rayReady = PowerTick+360;
                 else spells.boltReady = PowerTick+360;
-                LaunchSpell(target,rank);
+                if(!StolenBy(target,rank))LaunchSpell(target,rank);
                 break;
         }
         return true;
@@ -246,6 +255,7 @@ public sealed partial class OriginComp
         for (int i=0;i<count;i++)
         {
             var bolt = (ArcaneBolt)GenSpawn.Spawn(def,Caster.Position,Caster.Map);
+            bolt.SpellId = ray ? "ray" : "bolt";
             bolt.CastDamage = damage;
             bolt.Secondary = i!=0;
             bolt.HideTrail = i>=3;

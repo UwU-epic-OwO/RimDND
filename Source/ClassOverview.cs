@@ -18,7 +18,7 @@ internal sealed class ClassOverview
     readonly PathClass[] classes;
     readonly ClassWindow.PathRow[] rows;
     readonly ClassWindow.PathRow proficiencies;
-    readonly double baseResistance;
+    double baseResistance;
     bool showProficiencies;
     int selected;
     Vector2 classScroll, featureScroll;
@@ -76,14 +76,30 @@ internal sealed class ClassOverview
         TooltipHandler.TipRegion(new Rect(area.x,area.y,left,30),"Constitution and class levels combined, before armor and other effects.");
         ClassWindow.OverviewRule(area.x,area.y+33,left);
         ClassList(new Rect(area.x,area.y+39,left,area.height-39));
-        Features(new Rect(area.x+left+20,area.y,area.width-left-20,area.height));
+        var details=new Rect(area.x+left+20,area.y,area.width-left-20,area.height);
+        if(comp.CanAdvance && Build.UnclaimedBoon>0){
+            var claim=new Rect(details.x,details.y,details.width,38);
+            ClassWindow.OverviewWash(claim,Theme.Selected);
+            Line(claim,"Rank 19   ·   Choose an epic boon   ›",Gold,true,TextAnchor.MiddleCenter);
+            if(Widgets.ButtonInvisible(claim))
+                Find.WindowStack.Add(new FloatMenu(ClassCatalog.Boons.Select(name=>new FloatMenuOption(
+                    name+"   ·   "+ClassWindow.Stats(ClassCatalog.Choice(name)).Replace("\n"," "),()=>{
+                        if(!comp.CanAdvance || !Build.ClaimBoon(name))return;
+                        comp.Invalidate();
+                        var planner=new ClassWindow(comp);
+                        baseResistance=planner.BaseResistance(Build.HitPoints);
+                        for(int i=0;i<classes.Length;i++)rows[i]=planner.CreateRow(classes[i]);
+                    })).ToList()));
+            details.yMin+=44;
+        }
+        Features(details);
     }
 
     void ClassList(Rect view)
     {
         float w=view.width-18;
         const float stride=80;
-        string summary=comp.PowerSummary;
+        string summary=comp.PowerSummary+"\n"+comp.ResistanceSummary;
         float y=classes.Length*stride;
         float h=string.IsNullOrEmpty(summary)?0:Text.CalcHeight(summary,w-10)+8;
         Widgets.BeginScrollView(view,ref classScroll,new Rect(0,0,w,y+(h>0?h+40:0)));

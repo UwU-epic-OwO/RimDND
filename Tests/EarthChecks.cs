@@ -27,7 +27,7 @@ public sealed partial class OriginComp
         check(!BeginSpell("earth",4,Caster) && !SummonEarth() && earth==spirit && SlotsLeft(4)==left-1,"One earth per Wizard");
         const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
         var expiry=typeof(SummonedPawn).GetField("expires",flags);
-        check((int)expiry.GetValue(spirit)==GenTicks.TicksGame+15000,"Earth lasts six hours");
+        check((int)expiry.GetValue(spirit)==GenTicks.TicksGame+60000,"Earth lasts 24 hours");
         var gun=(ThingWithComps)ThingMaker.MakeThing(ThingDef.Named("Gun_Autopistol"));
         spirit.equipment.AddEquipment(gun);
         expiry.SetValue(spirit,GenTicks.TicksGame);

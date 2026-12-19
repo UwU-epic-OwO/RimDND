@@ -96,7 +96,7 @@ public sealed partial class GameProbe : GameComponent
     public GameProbe(Game game) {}
     ClassWindow planner;
     SpendPoints allocation;
-    ClassWindow.WizardPreview sample;
+    Action restorePreview;
     Pawn subject;
     Pawn spellTarget;
     float initialHealth;
@@ -339,13 +339,13 @@ public sealed partial class GameProbe : GameComponent
                     planner.Select(PathClass.Wizard);
                     Check(planner.Confirm(),"secondary training");
                     Check(new ClassWindow(c).Selected==PathClass.Wizard,"continue to rank 4");
-                    Check(c.NewPages==7 && !c.Prepared("ray") && !c.Prepared("ray3"),"Ray awaits learning");
+                    Check(c.NewPages==8 && !c.Prepared("ray") && !c.Prepared("ray3"),"Ray awaits learning");
                     subject.drafter.Drafted=true;
-                    Check(!c.ChangePage(3) && !c.ChangePage(2) && c.Prepared("shield") && c.NewPages==7,"Drafted spellbook is read only");
+                    Check(!c.ChangePage(3) && !c.ChangePage(2) && c.Prepared("shield") && c.NewPages==8,"Drafted spellbook is read only");
                     subject.drafter.Drafted=false;
                     Check(c.ChangePage(3) && c.Learned(3) && c.Prepared("ray3"),"Learn all ray ranks");
                     Check(c.ChangePage(3) && !c.Actions().Any(a=>a.Id=="ray") && c.ChangePage(3),"Unprepare and restore Ray");
-                    foreach(var id in new[]{"repose","enfeeble","hold","misty","web","daggers"})Check(c.ChangePage(Array.FindIndex(OriginComp.Pages,x=>x.id==id)),"Learn "+id);
+                    foreach(var id in new[]{"mirror","repose","enfeeble","hold","misty","web","daggers"})Check(c.ChangePage(Array.FindIndex(OriginComp.Pages,x=>x.id==id)),"Learn "+id);
                     c.themeOverride=1;
                     c.ProbeSpells(Check);
                     c.ProbeTray(Check);
@@ -364,55 +364,59 @@ public sealed partial class GameProbe : GameComponent
                 if(frames==116)subject.GetComp<OriginComp>().ShowTray(TrayKind.Spells);
                 if(frames==126) Shot("Powers");
                 if(frames==129)Find.WindowStack.WindowOfType<CombatTray>()?.Close();
-                if(frames==132) Find.WindowStack.Add(sample=new ClassWindow.WizardPreview());
-                if(frames==142) Shot("WizardLevel");
+                if(frames==132){
+                    var c=subject.GetComp<OriginComp>();
+                    restorePreview=c.PreviewSorcerer();
+                    planner=new ClassWindow(c);
+                    Find.WindowStack.Add(planner);
+                    Check(!planner.Ready,"Boon is a separate decision");
+                    planner.PickFeat("Boon of Fortitude");
+                }
+                if(frames==142)Shot("EpicBoon");
                 if(frames==146){
-                    sample.Advance();sample.Advance();
-                    Check(sample.Remaining==2,"ASI bank once");
-                    sample.Adjust(3,1);sample.Adjust(3,1);sample.Adjust(1,1);
-                    Check(sample.Score(3)==20 && sample.Score(1)==14 && sample.Remaining==0,"ASI budget");
-                    sample.Adjust(3,-1);sample.Adjust(2,1);
-                    Check(sample.Score(2)==14 && sample.Score(3)==19,"split ASI");
-                    sample.Adjust(2,-1);sample.Adjust(3,1);
+                    Check(planner.Confirm(),"Epic boon accepted");
+                    planner.Close();
+                    var c=subject.GetComp<OriginComp>();
+                    Check(c.Build.HasFeat("Boon of Fortitude") && c.Build.Points==6,"Epic boon and half feat points");
+                    Check(c.Advance(PathClass.Sorcerer,"",""),"Sorcerer capstone");
+                    c.ShowTray(TrayKind.Martial,true);
                 }
-                if(frames==154) Shot("WizardAttributes");
-                if(frames==158){sample.Apply();sample.OpenBook(true);}
-                if(frames==166) Shot("WizardLearn");
+                if(frames==158)Shot("SorcererPowers");
                 if(frames==170){
-                    Check(!sample.Prepare(12) && sample.Learn(12) && !sample.Learn(12) && sample.Learn(13) && !sample.Learn(14),"learn two distinct spells");
-                    Check(sample.Prepare(12) && sample.Prepare(13) && !sample.Prepare(9),"preparation ceiling");
-                    sample.OpenBook();
+                    Find.WindowStack.WindowOfType<CombatTray>()?.Close();
+                    CharacterSheet.Open(subject,SheetPage.Features);
                 }
-                if(frames==178)Shot("WizardBook");
-                if(frames==182)sample.page=ClassWindow.WizardPreview.Page.Overview;
-                if(frames==190)Shot("WizardOverview");
-                if(frames==195)Check(subject.GetComp<OriginComp>().Build.Level==5,"sample leaves pawn level unchanged");
-                if(frames==197)sample.Cantrips();
-                if(frames==203)Shot("WizardCantrips");
-                if(frames==207){
-                    Check(!sample.Prepare(18),"cantrips require no preparation");
-                    sample.Close();
-                    Find.WindowStack.Add(sample=new ClassWindow.WizardPreview());
-                    sample.ShowFeats();
-                }
-                if(frames==214)Shot("WizardFeats");
-                if(frames==218){
-                    sample.Advance();
-                    Check(sample.Remaining==0,"feat excludes ASI");
+                if(frames==183)Shot("SorcererFeatures");
+                if(frames==195){
+                    ((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
+                    restorePreview();
+                    restorePreview=null;
+                    Check(subject.GetComp<OriginComp>().Build.Level==5,"Preview restores build");
                 }
             }
             if(!reload && frames==224)
             {
-                sample.Close();
                 var c=subject.GetComp<OriginComp>();
                 c.Build.XP=17000;
                 Check(c.Advance(PathClass.Fighter,"","","Battle Master",ClassCatalog.PickAt(PathClass.Fighter,3,"Battle Master").Options[1]),"second subclass");
-                Check(c.Advance(PathClass.Fighter,"","") && c.Build.Points==2,"real ASI");
+                planner=new ClassWindow(c);
+                planner.Select(PathClass.Fighter);
+                Find.WindowStack.Add(planner);
+                Check(!planner.Ready,"feat choice required");
+                planner.PickFeat("Alert");
+                Check(planner.Ready,"feat selection complete");
+            }
+            if(!reload && frames==227)Shot("FeatChoice");
+            if(!reload && frames==229){
+                var c=subject.GetComp<OriginComp>();
+                planner.PickFeat(ClassCatalog.Improvement);
+                Check(planner.Confirm() && c.Build.Points==2,"real ASI");
+                planner.Close();
                 CharacterSheet.Open(subject,SheetPage.Scores);
                 allocation=CharacterSheet.Draft(subject);
                 allocation.Adjust(0,1);allocation.Adjust(0,1);
             }
-            if(!reload && frames==232)Shot("SpendPoints");
+            if(!reload && frames==234)Shot("SpendPoints");
             if(!reload && frames==236){
                 var c=subject.GetComp<OriginComp>();
                 int before=c.Read().Scores[0];
@@ -451,7 +455,7 @@ public sealed partial class GameProbe : GameComponent
                 }
                 if(frames==260){((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
                     c.ProbeRestoration(Check);c.ProbeLimbs(Check);c.ProbeReturns(Check);c.ProbePrayers(Check);subject.drafter.Drafted=false;c.ProbeNecro(Check);c.ProbeServant(Check);c.ProbeFamiliar(Check);c.ProbeFey(Check);c.ProbeGround(Check);c.ProbeSaves(Check);c.ProbeApproach(Check);
-                    c.ProbeTravel(Check);Messages.Clear();c.PreviewCircle();}
+                    c.ProbeResistance(Check);c.ProbePact(Check);c.ProbeTalents(Check);c.ProbeMartialMagic(Check);c.ProbeTravel(Check);Messages.Clear();c.PreviewCircle();}
                 if(frames==260 || frames==261)c.PreviewSeal();
                 if(frames==261)Shot("CirclePlacement");
                 if(frames==262)Shot("TeleportationCircle");

@@ -344,6 +344,7 @@ internal sealed class CombatTray : Window
                 string tip=action.Name+"   ·   "+action.Count+"\n"+action.Description+
                     (ready?"":"\n\n"+action.Disabled)+"\n\nAutomation   ·   "+policy+
                     (action.CanAuto?"\nRight-click to configure.":"");
+                if(action.Description?.Contains("h per use")==true)tip+="\n"+OriginComp.RecoveryText;
                 if(hover && owner.AutoHint(action) is string reason)tip+="\n"+reason;
                 TooltipHandler.TipRegion(r,tip);
                 if(hover && Event.current.type==EventType.MouseDown && Event.current.button==1)

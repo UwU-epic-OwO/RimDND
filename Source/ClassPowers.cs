@@ -31,6 +31,9 @@ public sealed partial class OriginComp
         get
         {
             var parts = new List<string>();
+            if(arcaneWard>0)parts.Add($"Arcane Ward {arcaneWard:0.#}");
+            if(build?.HasFeat("Lucky")==true)parts.Add($"Lucky {Charges("lucky",3)}/3");
+            if(PathIs(PathClass.Wizard,3,"Divination"))parts.Add($"Portent {Charges("portent",Wizard>=14?3:2)}");
             if(GraveSummary is string status && status.Length>0)parts.Add(status);
             if (Fighter >= 2)
                 parts.Add(surgeUntil > PowerTick ? "Surge active " + Remaining(surgeUntil) :
@@ -45,6 +48,9 @@ public sealed partial class OriginComp
                 if (Wizard >= 2) parts.Add(recovered ? "Recovery used" : "Recovery ready");
             }
             if(guidanceUntil>PowerTick)parts.Add("Guidance "+Remaining(guidanceUntil));
+            if(patronWard>0 && patronWardEnd>PowerTick)parts.Add($"Patron ward {patronWard:0.#} "+Remaining(patronWardEnd));
+            if(freeStepEnd>PowerTick)parts.Add("Free Misty Step "+Remaining(freeStepEnd));
+            if(hexEnd>PowerTick && mindLink!=null)parts.Add("Awakened Mind · "+mindLink.LabelShort+" "+Remaining(hexEnd));
             if(PoisonWard)parts.Add("Protection from Poison "+Remaining(poisonWardEnd));
             if(Silenced)parts.Add("Silence "+Remaining(silenceEnd));
             if(imagesEnd>PowerTick)parts.Add($"Mirror Image ×{images} "+Remaining(imagesEnd));
@@ -113,8 +119,14 @@ public sealed partial class OriginComp
 
     public void CheckRest()
     {
+        if(fleshEnd>0 && fleshEnd<=PowerTick){fleshEnd=0;Invalidate();}
         if (surgeUntil > 0 && surgeUntil <= PowerTick) { surgeUntil = 0; Invalidate(); }
-        if(spells!=null && HasDueSlot(PowerTick))ReturnSlots(PowerTick,RecoveryBlock==null);
+        int now=PowerTick;
+        bool slotsDue=spells!=null && HasDueSlot(now);
+        if(!slotsDue && !HasDueCharge(now))return;
+        bool eligible=RecoveryBlock==null;
+        if(slotsDue)ReturnSlots(now,eligible);
+        ReturnCharges(now,eligible);
     }
 
     internal bool Surging => surgeUntil > PowerTick && Fighter >= 2 && Active;
@@ -127,6 +139,8 @@ public sealed partial class OriginComp
             "WorkSpeedGlobal" => 1.5f,
             _ => 1f
         };
+        if(fleshEnd>PowerTick)factor*=stat switch{"MoveSpeed"=>2f,"StaggerDurationFactor"=>.5f,_=>1f};
+        if(steedEnd>PowerTick)factor*=stat switch{"MoveSpeed"=>1.35f,"CarryingCapacity"=>1.5f,_=>1f};
         if (Hasted) factor *= stat switch
         {
             "AimingDelayFactor" or "RangedCooldownFactor" or "MeleeCooldownFactor" => .5f,
@@ -165,6 +179,7 @@ public sealed partial class OriginComp
 // Snapshot damage at launch. Let Bullet handle interception, impact, ignition and combat logs.
 public sealed class ArcaneBolt : Bullet
 {
+    internal string SpellId = "bolt";
     internal int CastDamage;
     internal bool Secondary;
     internal bool HideTrail;
@@ -179,7 +194,10 @@ public sealed class ArcaneBolt : Bullet
     {
         var pos=ExactPosition;
         var map=Map;
-        base.Impact(hitThing,blockedByShield);
+        if(hitThing is Pawn p && Launcher is Pawn source && p.Faction!=null && p.Faction==source.Faction &&
+            source.GetComp<OriginComp>()?.SculptsFire==true)blockedByShield=true;
+        using (TypedResistance.Spell(hitThing,Launcher,def.projectile.damageDef,SpellId))
+            base.Impact(hitThing,blockedByShield);
         if(!Secondary && !blockedByShield)CombatFeedback.Play(BattleCue.Impact,pos,map);
     }
     public override int DamageAmount => CastDamage > 0 ? CastDamage : base.DamageAmount;
@@ -187,6 +205,7 @@ public sealed class ArcaneBolt : Bullet
     public override void ExposeData()
     {
         base.ExposeData();
+        Scribe_Values.Look(ref SpellId,"rdSpellId","bolt");
         Scribe_Values.Look(ref Secondary,"rdSecondary");
         Scribe_Values.Look(ref HideTrail,"rdHideTrail");
         Scribe_Values.Look(ref CastDamage, "rimDndCastDamage");

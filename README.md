@@ -8,7 +8,11 @@ Free, unofficial development project. Original contributions are licensed under 
 
 Open **Attributes** for a pawn's abilities and theme. Classed colonists get a larger sheet with in-place pages for class features, proficiencies, spells and all effects. When points are available, use + and − beside the scores on **Abilities**. Preview the effects, then apply one or more points. Unspent points carry over. Origins sits beneath the theme selector. The button beside the level crest opens the separate planner. The **Classes** command on the map opens the planner even between levels. **Level up** replaces it when enough XP is banked.
 
-Clerics and arcane casters have a **Spellbook** in Attributes and at the top of Spells. For arcane casters, Fire Bolt, Mage Armor and Shield arrive prepared. New Scorching Ray and Haste unlocks appear with a plus sign. Click **Learn & prepare** once. Learn, prepare or store as many spells as you like while undrafted and between casts. Drafted pawns can still read the spellbook. Storing a spell hides its ranks and disables automation while preserving the policies. Existing saves keep all previously available spells prepared.
+All spellcasting classes have a **Spellbook** in Attributes and at the top of Spells. For arcane casters, Fire Bolt, Mage Armor and Shield arrive prepared. New Scorching Ray and Haste unlocks appear with a plus sign. Click **Learn & prepare** once. Learn, prepare or store as many spells as you like while undrafted and between casts. Drafted pawns can still read the spellbook. Storing a spell hides its ranks and disables automation while preserving the policies. Existing saves keep all previously available spells prepared.
+
+Each use of a short-rest resource returns after **six colony hours**. Long-rest resources take **24 hours**. Each use has its own timer and waits for the same recovery conditions as spell slots. Older saves use the first recorded spend time for charges in the old shared pool. New charges track time individually. Brief combat cooldowns run separately.
+
+Warlocks have separate Pact slots and Mystic Arcana. Sorcerers can spend points on Font of Magic and Metamagic. Open **Martial** for class powers, **Spells** for prepared magic and **Reactions** for triggered defenses. See the [class guide](CLASS_GUIDE.md) for the full catalog and the [conversion notes](Design/ClassActions.md) for remaining design work.
 
 Each spent spell slot returns **24 colony hours after that cast**. A slot spent at 9 AM comes back the next morning at 9 AM, even if another slot was spent at noon. A due slot waits for the caster to be awake, not downed, at least 50% conscious and in RimWorld’s Rested category. Pawns without a Rest need skip the fatigue check. Eligibility is checked about every six game minutes, including in caravans. Hover over the slot counts in the spellbook or tray for individual timers. Arcane Recovery restores the most recently spent slot of the highest eligible rank and has its own 24-hour timer. Old saves retain their existing refill deadline for previously spent slots.
 
@@ -46,7 +50,7 @@ Open **Spells** on a drafted or undrafted caster. For a manual pawn or corpse or
 * **Rituals** take ten seconds at normal capacity and spend no slot. Right-click Gentle Repose or Silence for their ritual versions. Left-click for a fast cast using a slot. Wizard 1 gets Unseen Servant as a ritual. One servant per caster fights fires, handles basic tasks, hauls and cleans indefinitely. It cannot fight or equip gear. Select it and choose Dismiss to release it.
 * **Targets** for manual medical spells include eligible living creatures of any faction. Secondary healing targets and automatic triage remain in your faction. Healing can get an enemy back on their feet. Spare the Dying tends bleeding without closing wounds. Buffs and resurrection stay faction-restricted. Fire Bolt and Scorching Ray allow deliberate friendly fire. Targeted offensive prayers and necromancy require a hostile or explicitly attacked wild animal.
 
-The [typed resistance and immunity checklist](Design/TypedResistance.md) tracks the class-feature pass after spell damage families are implemented.
+[Typed resistances and immunities](Design/TypedResistance.md) apply to matching damage. Resistance halves the hit once, even with overlapping sources. Immunity takes precedence.
 
 ## Wizard conjuration
 
@@ -58,8 +62,8 @@ Combine School, Rank, Class and Action to narrow the book. Each menu shows choic
 | --- | --- |
 | 1 | **Mage Hand** brings up to 5 kg from a visible stack within 12 cells. It leaves forbidden, reserved and burning items alone. **Find Familiar** consumes 10 silver in a slot-free ritual. One persistent spirit cat follows the Wizard and grants +10% Sight within five cells. It can coexist with **Unseen Servant**. **Grease** slows movement for 15 seconds. **Fog Cloud** creates a bank of ordinary blinding smoke that disperses naturally. |
 | 3 | **Misty Step** jumps up to 12 cells in sight. **Web** slows movement by 90%. **Cloud of Daggers** deals 14 cutting damage on arrival and every second. Right-click to spend a higher slot for 7 more damage per rank. Use **Move Daggers** every two seconds to shift the cloud up to 12 cells without extending the spell or adding extra hits. |
-| 5 | **Summon Fey** calls a draftable woodland spirit for six colony hours. It performs basic chores and tends crops and cuts plants with Plants 12. Each Wizard may maintain one. |
-| 7 | **Dimension Door** travels up to 36 cells through walls to explored ground. You can bring an adjacent ally, even if downed. Both landing cells must remain clear until the spell resolves. **Black Tentacles** slows and crushes targets. [**Summon Elemental**](Screenshots/EarthElemental.png) calls one draftable earth elemental for six colony hours. It mines, builds, handles chores and leaves its gear behind. Keep 400 silver or its equivalent in reachable storage as a reusable focus. |
+| 5 | **Summon Fey** calls a draftable woodland spirit for 24 colony hours. It performs basic chores and tends crops and cuts plants with Plants 12. Each Wizard may maintain one. |
+| 7 | **Dimension Door** travels up to 36 cells through walls to explored ground. You can bring an adjacent ally, even if downed. Both landing cells must remain clear until the spell resolves. **Black Tentacles** slows and crushes targets. [**Summon Elemental**](Screenshots/EarthElemental.png) calls one draftable earth elemental for 24 colony hours. It mines, builds, handles chores and leaves its gear behind. Keep 400 silver or its equivalent in reachable storage as a reusable focus. |
 | 9 | [**Teleportation Circle**](Screenshots/CircleBook.png) links your colony to a permanent faction base. **Cloudkill** inflicts toxic buildup on flesh and drifts away from the caster until obstructed. Toxic resistance reduces exposure. **Steel Wind Strike** hits up to five visible enemies for 32 cutting damage each and moves you to the empty cell you chose beside a foe. |
 | 11 | [**Arcane Gate**](Screenshots/ArcaneGate.png) links your starting cell to a visible point up to 36 cells away for up to 60 seconds of concentration. Right-click an endpoint to walk through it with a carried item or rescued pawn. Use **Traverse Gate** in the spell tray to send yourself or an ally within 1.5 cells of either portal through for free. |
 | 13 | **Teleport** offers local and world travel. Locally, choose any explored landing on the map. Travel alone or bring up to eight visible, drafted or downed allies within four cells. The menu lists the passengers, prioritizing downed allies and then the nearest. If someone becomes ineligible or the party cannot land together, the spell fails without spending the slot. |
@@ -193,9 +197,9 @@ See the [weapon comparisons and feedback guide](Design/CombatFeedback.md) for da
 Select a free humanlike colonist on a map and use **Choose class**. The first level is free. Choose training and any class-specific options. Confirm to keep the level permanently. Later levels default to the last class. Use **Change class** to multiclass. A new class gains its own training at rank 3.
 
 - All twelve classes share a 20-level limit. Each class offers four subclasses at its own rank 3. See the [weapon comparisons and feedback guide](Design/CombatFeedback.md) for damage values and how abilities signal a hit. See the [class guide](CLASS_GUIDE.md) for individual benefits and decisions. Native skills, passions and origins stay intact.
-- Click a named feature to inspect its effects. **Compare classes** shows independent ranks. Click future classes on the timeline to test a different route. Predictions do not spend XP. Grey reserved features have no effect.
+- Click a named feature to inspect its effects. **Compare classes** shows independent ranks. Click future classes on the timeline to test a different route. Predictions do not spend XP.
 - All learned proficiency bonuses grow together at character levels 5, 9, 13 and 17. Extra Attack divides melee and ranged cooldowns by the best unlocked multiplier. Multiple classes granting Extra Attack do not multiply it again.
-- Spend two points per ASI on the Attributes page, up to 20 per ability. ASIs occur at class ranks 4, 8, 12 and 16, plus Fighter 6 and 14 and Rogue 10. Rank 19 leaves the epic feat open. Feats and additional spell lists are deferred. Some caster branches have little or no immediate benefit.
+- At ranks 4, 8, 12 and 16, plus Fighter 6 and 14 and Rogue 10, [choose a feat](Screenshots/FeatChoice.png) or take two ability points. A feat can grant a point of its own. At class rank 19 choose an epic boon. Existing builds keep their earned improvements. If you already reached class rank 19, claim your free boon at the top of Class features. See [all feat effects](CLASS_GUIDE.md#feats-and-epic-boons).
 - Every 250 ticks, qualifying work grants 20 XP up to 2,000 per day. Recent hostile combat grants 50 XP instead, without a daily limit. Defeat XP is also uncapped. Hover the level crest for daily totals and the latest split. The [advancement table](CLASS_GUIDE.md#experience) reaches level 20 at 355,000 XP. In developer mode use **DEV +level XP** for accelerated testing.
 - Active powers appear as pawn commands. Wild Shape applies a temporary bear combat profile while keeping the pawn's race and graphics. Most passive features translate directly into vanilla stat modifiers. Enemy classes are outside this release.
 
@@ -213,11 +217,9 @@ Older saves retain levels, banked full levels and fractional progress to the nex
 
 [Proficiencies](Screenshots/Proficiencies.png) · [Expertise](Screenshots/Expertise.png) · [XP and Cassandra estimates](DESIGN.md#combat-xp-and-cassandra-classic)
 
-## Wizard interface preview
+## Character progression
 
-Enable developer mode, open the class planner on a free colonist and choose **DEV Wizard preview**. This opens a separate sample character, Ilyra Vale. Try Wizard 8, choose two attribute points or a feat, then visit Attributes, Spellbook and Overview. The preview uses temporary data. Closing the preview discards it. Nothing is written to your pawn or save.
-
-[Level up](Screenshots/WizardLevel.png) · [Attributes](Screenshots/WizardAttributes.png) · [Learn spells](Screenshots/WizardLearn.png) · [Spellbook](Screenshots/WizardBook.png) · [Overview](Screenshots/WizardOverview.png)
+[Feat selection](Screenshots/FeatChoice.png) · [Epic boon](Screenshots/EpicBoon.png) · [Sorcerer powers](Screenshots/SorcererPowers.png)
 
 ## Attributes
 

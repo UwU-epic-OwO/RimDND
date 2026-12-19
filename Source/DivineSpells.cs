@@ -55,7 +55,7 @@ public sealed partial class OriginComp
         }else if(holyEnd>PowerTick)hit.SetAmount(hit.Amount*.5f);
     }
     int SacredPower=>Math.Max(1,12*(Build.Level>=17?4:Build.Level>=11?3:Build.Level>=5?2:1)
-        +Effects.Mod(Read()?.Scores[4]??10));
+        +SpellCastingMod("sacred"));
     static int Radius(string id)=>id switch{"bless"=>5,"massWord" or "massCure"=>6,"holyAura"=>9,"massHeal"=>16,_=>0};
     static int Limit(string id)=>id switch{"bless"=>3,"massWord" or "massCure"=>6,_=>int.MaxValue};
     static DamageDef RadiantDamage=>DefDatabase<DamageDef>.GetNamed("Beam");
@@ -71,9 +71,9 @@ public sealed partial class OriginComp
         if(id=="earth" && HasEarth)return "An earth elemental already serves you";
         if(id=="fey" && HasFey)return "A woodland spirit already serves you";
         if(id=="familiar" && HasFamiliar)return "Already bonded";
-        if(id=="unseen" && HasServant)return "Already serving this Wizard";
+        if(id=="unseen" && HasServant)return "Already serving this caster";
         if(MaterialProblem(id) is string shortfall)return shortfall;
-        if(rank>0 && !Ritual(id,rank) && Capacity(rank)<=(spells?.Used(rank)??0))return $"Requires a rank {rank} slot";
+        if(rank>0 && !Ritual(id,rank) && GiftCast(id,rank,false)==null && !PactAvailable(id,rank) && Capacity(rank)<=(spells?.Used(rank)??0))return $"Requires a rank {rank} slot";
         return (id is "hold" or "steel" or "daggers" or "tentacles" or "cloudkill" or "sacred" or "guiding" or "inflict" or "strike" or "sun" or "flare" or "blade" or "weapon" or "spirits" || GraveSpell(id) && id!="falseLife") && Caster.WorkTagIsDisabled(WorkTags.Violent)?"Incapable of violence":null;
     }
     bool Friendly(Pawn p)=>p!=null && p.Spawned && !p.Dead && p.Map==Caster.Map && p.Faction==Caster.Faction &&
@@ -122,7 +122,7 @@ public sealed partial class OriginComp
             bool self=id is "earth" or "fey" or "familiar" or "unseen" or "falseLife" or "food" or "mirror" or "spirits" or "blade" or "weapon";
             yield return new CombatAction{
                 Id=id,Name=page.name,Rank=rank,Kind=TrayKind.Spells,Icon=page.icon,
-                Count=(Ritual(id,rank)?"Ritual":rank==0?"Free":$"R{rank}  {SlotsLeft(rank)}/{Capacity(rank)}")+$" · {Warmup(id,rank)/60f:0.##}s · "+Components(id),
+                Count=(Ritual(id,rank)?"Ritual":rank==0?"Free":CastCost(id,rank))+$" · {Warmup(id,rank)/60f:0.##}s · "+(MentalCast(id)?"Mental":Components(id)),
                 Description=SpellSummary(i),Disabled=CastProblem(id,rank)??(self && !DivineTarget(id,Caster,false)?"Already active":null),
                 CanAuto=AutomaticPrayer(id),CanReserve=rank>0 && AutomaticPrayer(id),
                 Policy=id=="sacred"?SpellPolicy:"Downed or critical / also bleeding or below 70% / any eligible injury. Drafted allies and civilians are eligible.",
@@ -148,7 +148,7 @@ public sealed partial class OriginComp
             foreach(string id in Triage){
                 if(Mode(id)==AutoMode.Off)continue;
                 int rank=Pages[DivineIndex(id)].rank;
-                if(!Auto(id,1,rank>0 && SlotsLeft(rank)<=1) || CastProblem(id,rank,automatic:true)!=null)continue;
+                if(!Auto(id,1,rank>0 && CastSlots(id,rank)<=1) || CastProblem(id,rank,automatic:true)!=null)continue;
                 foreach(var p in Caster.Map.mapPawns.SpawnedPawnsInFaction(Caster.Faction)){
                     if(!DivineTarget(id,p,true))continue;
                     int weight=MendPriority(p);
@@ -165,7 +165,7 @@ public sealed partial class OriginComp
     {
         if(ReturnSpell(id))return ReleaseReturn(id,rank);
         bool valid=CastProblem(id,rank,true)==null && DivineTarget(id,target,spells.automatic) &&
-            (!spells.automatic || Auto(id,1,rank>0 && SlotsLeft(rank)==0));
+            (!spells.automatic || Auto(id,1,rank>0 && CastSlots(id,rank)==0));
         Hediff treatment=null;
         if(valid && id is ("restore" or "greater")){
             treatment=target.health.hediffSet.hediffs.FirstOrDefault(h=>h.loadID==spells.remedy && Remedy(id,h));
@@ -181,16 +181,22 @@ public sealed partial class OriginComp
         }
         if(id=="earth" && !SummonEarth())return false;
         if(id=="fey" && !SummonFey())return false;
+        if(StolenBy(target,rank)){
+            PayMaterial(id);
+            PayCast(id,rank);
+            (divineReady??=new())[id]=PowerTick+360;
+            return true;
+        }
         bool combat=CombatPrayer(id);
         if(GraveSpell(id) && !ResolveGrave(id,target))return false;
         if(combat && !ResolveCombatPrayer(id,target))return false;
         PayMaterial(id);
-        PaySlot(rank);
+        PayCast(id,rank);
         (divineReady??=new())[id]=PowerTick+360;
         if(combat || GraveSpell(id) || id is "fey" or "earth")return true;
         if(id=="sacred"){
             CombatFeedback.Play(BattleCue.Grace,target.DrawPos,target.Map,true);
-            if(!SpellSaved(id,target))target.TakeDamage(new DamageInfo(RadiantDamage,SacredPower,.3f,-1,Caster));
+            if(!SpellSaved(id,target))SpellHit(target,id,new DamageInfo(RadiantDamage,SacredPower,.3f,-1,Caster));
             return true;
         }
         var recipients=Radius(id)==0?new[]{target}:Caster.Map.mapPawns.AllPawnsSpawned
@@ -214,7 +220,10 @@ public sealed partial class OriginComp
                     p.health.RemoveHediff(treatment);
                     MoteMaker.ThrowText(p.DrawPos,p.Map,"Treated "+label);
                     break;
-                default:Mend(id,p);break;
+                default:
+                    Mend(id,p);
+                    if(id=="cure" && p==Caster)ShareCure();
+                    break;
             }
             CombatFeedback.Play(id is "holyAura" or "bless" or "deathWard"?BattleCue.Grace:BattleCue.Heal,p.DrawPos,p.Map,p==target);
             if(id is "holyAura" or "bless" or "deathWard" or "spare" or "antidote")

@@ -4,6 +4,16 @@
 
 These are proposed playable interactions for the current twelve classes and 48 subclasses. Each row names a representative feature to convert first. The [installed guide](../CLASS_GUIDE.md) describes current behavior. Keep passive benefits when they are genuinely passive. Remove temporary stand-ins only when the corresponding action works. All swaps preserve acquired class ranks and picks.
 
+## Implementation status
+
+The [generated guide](../CLASS_GUIDE.md) lists the shipped features, including every feat choice, each ability point grant and the class powers. Every former reserved entry has a gameplay effect. The proposals below also include interactions beyond those effects.
+
+- Short-rest charges return individually after six colony hours. Long-rest charges take 24 hours. A due charge waits for the same rest and consciousness conditions as a spell slot.
+- The spellbook uses existing spells for subclass lists. Divination Savant accelerates spells that force saves. Dragon Companion grants a ward on Summon Elemental, and Create Thrall enhances an existing Fey summon.
+- Faithful Steed grants movement and carrying capacity for a day. Wild Shape uses a bear aspect. Wild Heart’s speaker features affect colony work. Separate mounts, more animal forms and direct conversations with animals remain design work.
+- Innate Sorcery and Metamagic are manual timed effects. Portent rerolls a failed save. Choosing exact dice, tailoring a reaction policy for every new action, and selecting from a larger maneuver list are future work.
+- Typed mitigation uses the [damage family rules](TypedResistance.md). Draconic resistance is fire and Fiend resistance is piercing. An affinity picker remains open.
+
 ## Command rules for every class
 
 Use only **Martial**, **Spells** and **Reactions** in the vanilla pawn command strip. Martial includes class powers, utility actions and maneuvers. Spells holds ordinary casts. Reactions holds event responses including Shield. Keep all orders on the map. Character pages handle planning, learning, preparation and inspection.

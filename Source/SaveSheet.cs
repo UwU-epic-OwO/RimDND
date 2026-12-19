@@ -26,7 +26,7 @@ internal sealed partial class CharacterSheet
             Label(new(card.x,card.y+42,card.width,26),trained?$"{ability}  ·  Trained":ability.ToString(),trained?Gold:Style.Muted,false,Mid);
             if(trained)OverviewRule(card.x+6,card.yMax-1,card.width-12);
             TooltipHandler.TipRegion(card,AttributeTab.Names[i]+" saving throw\n"+
-                (trained?"Includes the proficiency bonus.":"Uses the ability modifier alone."));
+                (trained?"Includes the proficiency bonus.":"Includes ability and any feat bonuses."));
         }
 
         y+=124;
