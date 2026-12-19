@@ -1,0 +1,26 @@
+<Defs>
+  <HediffDef>
+    <defName>RimRealms_ChangedBody</defName>
+    <label>transformed</label>
+    <description>The creature has assumed another body. Its original anatomy and implants return intact when the transformation ends.</description>
+    <hediffClass>RimDND.ChangedBody</hediffClass>
+    <isBad>false</isBad>
+    <stages>
+      <li>
+        <disabledWorkTags>ManualDumb, ManualSkilled, Caring, Social, Intellectual, Animals, Artistic, Crafting, Cooking, Firefighting, Cleaning, Hauling, PlantWork, Mining, Hunting, Constructing, Shooting</disabledWorkTags>
+      </li>
+    </stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>RimRealms_MistBody</defName>
+    <label>transformed</label>
+    <description>The creature has assumed another body. Its original anatomy and implants return intact when the transformation ends.</description>
+    <hediffClass>RimDND.ChangedBody</hediffClass>
+    <isBad>false</isBad>
+    <stages>
+      <li>
+        <disabledWorkTags>Violent, ManualDumb, ManualSkilled, Caring, Social, Intellectual, Animals, Artistic, Crafting, Cooking, Firefighting, Cleaning, Hauling, PlantWork, Mining, Hunting, Constructing, Shooting</disabledWorkTags>
+      </li>
+    </stages>
+  </HediffDef>
+</Defs>

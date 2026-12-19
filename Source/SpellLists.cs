@@ -11,14 +11,14 @@ internal static class SpellLists
 {
     static HashSet<string> List(string ids)=>new(ids.Split(' '));
     static readonly Dictionary<C,HashSet<string>> common=new(){
-        [C.Wizard]=List("bolt armor shield ray haste hold repose mirror chill falseLife enfeeble animate drain blight unseen familiar grease misty web daggers door tentacles cloudkill fog fey steel hand earth gate teleport circle sun"),
+        [C.Wizard]=List("bolt armor shield ray haste hold repose mirror chill falseLife enfeeble animate drain blight unseen familiar grease misty web daggers door tentacles cloudkill fog fey steel hand earth gate teleport circle sun poly truePoly shapechange pwk mistForm alterSelf"),
         [C.Cleric]=List("spare sacred word cure bless restore massWord deathWard massCure heal regenerate holyAura massHeal revivify raise resurrect trueReturn guiding inflict silence spirits strike blade sun guidance food repose greater antidote hold"),
-        [C.Druid]=List("guidance spare word cure restore massCure heal regenerate revivify trueReturn sun greater antidote blight fog fey hold earth"),
-        [C.Bard]=List("hand word cure restore massWord massCure regenerate raise resurrect silence mirror greater unseen daggers door hold teleport circle"),
-        [C.Sorcerer]=List("bolt armor shield ray haste chill falseLife blight misty web daggers door cloudkill fog hold hand gate teleport circle mirror sun"),
+        [C.Druid]=List("guidance spare word cure restore massCure heal regenerate revivify trueReturn sun greater antidote blight fog fey hold earth poly shapechange"),
+        [C.Bard]=List("hand word cure restore massWord massCure regenerate raise resurrect silence mirror greater unseen daggers door hold teleport circle poly truePoly pwk"),
+        [C.Sorcerer]=List("bolt armor shield ray haste chill falseLife blight misty web daggers door cloudkill fog hold hand gate teleport circle mirror sun poly mistForm alterSelf pwk"),
         [C.Paladin]=List("cure bless restore deathWard revivify raise food repose antidote"),
         [C.Ranger]=List("cure restore revivify silence greater antidote fog fey steel earth"),
-        [C.Warlock]=List("chill hand falseLife unseen enfeeble misty daggers hold mirror drain fey blight door circle gate teleport sun trueReturn")
+        [C.Warlock]=List("chill hand falseLife unseen enfeeble misty daggers hold mirror drain fey blight door circle gate teleport sun trueReturn truePoly mistForm pwk")
     };
     static readonly Dictionary<(C,string),HashSet<string>> bonus=new(){
         [(C.Cleric,"Life")]=List("lifePrayer"),

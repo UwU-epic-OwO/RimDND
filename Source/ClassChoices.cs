@@ -312,7 +312,7 @@ public sealed partial class ClassWindow
         "Rage for more melee damage and resistance to attacks.",
         "Inspire another colonist to work and fight more effectively.",
         "Channel healing for nearby allies and improve medical work.",
-        "Take on a bear’s strengths and master outdoor work.",
+        "Become a beast and master outdoor work.",
         "Rapid strikes, mobility and projectile defense.",
         "Heal by touch and protect nearby allies.",
         "Tracking, wilderness survival and ranged combat.",

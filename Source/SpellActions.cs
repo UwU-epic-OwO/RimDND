@@ -26,7 +26,7 @@ public sealed partial class OriginComp
     bool Shielded => spells?.shield > 0 && spells.shieldUntil > PowerTick;
     internal bool SculptsFire=>Active && Wizard>=6 && Evoker;
     bool Evoker => Wizard >= 3 && Build.Subclass(PathClass.Wizard) == "Evocation";
-    bool SpellReady => Ready && (!Running(PathClass.Druid) || Build.Rank(PathClass.Druid)>=18) && !Raging && Caster.stances?.stunner?.Stunned != true;
+    bool SpellReady => Ready && !FormBlocksCasting && !Raging && Caster.stances?.stunner?.Stunned != true;
     int nextSpellCheck;
     bool HasIntCasting => Wizard>0 || ArcaneFighter>0 || ArcaneRogue>0;
     bool HasChaBolt => Sorcerer>0 || build?.Rank(PathClass.Bard)>=10;
@@ -41,6 +41,7 @@ public sealed partial class OriginComp
 
     internal void EndConcentration()
     {
+        EndFormFocus();
         EndMark();
         held=twinHeld=null;
         ClearFocusField();
@@ -51,6 +52,7 @@ public sealed partial class OriginComp
 
     public override void PostDeSpawn(Map map, DestroyMode mode)
     {
+        ClearForms();
         greaseField=null;
         ClearMartialMap();
         CancelCast();
@@ -66,10 +68,14 @@ public sealed partial class OriginComp
             attacker.GetComp<OriginComp>()?.WeaponMagic(Caster,!dinfo.Def.isRanged &&
                 !dinfo.Weapon.IsRangedWeapon && attacker.Position.AdjacentTo8WayOrInside(Caster.Position));
         CheckMarkDamage(totalDamageDealt);
-        if ((!Hasted && focusField==null && held==null) || totalDamageDealt <= 0) return;
-        string name=held!=null?"Hold Person":focusField!=null?Pages[DivineIndex(focusField.id)].name:"Haste";
+        CheckConcentration(totalDamageDealt);
+    }
+    internal void CheckConcentration(float totalDamageDealt)
+    {
+        if ((!Hasted && focusField==null && held==null && formFocus==null) || totalDamageDealt <= 0) return;
+        string name=formFocus!=null?FormSpellName:held!=null?"Hold Person":focusField!=null?Pages[DivineIndex(focusField.id)].name:"Haste";
         int dc = Math.Clamp((int)(totalDamageDealt/2),10,30);
-        if (!Ready || !RollSave(Caster.thingIDNumber,Caster.LabelShort,Ability.CON,dc,"Concentration · "+name))
+        if (!(formFocus!=null?CanFocusOnBody:Ready) || !RollSave(Caster.thingIDNumber,Caster.LabelShort,Ability.CON,dc,"Concentration · "+name))
             EndConcentration();
     }
 
@@ -109,7 +115,7 @@ public sealed partial class OriginComp
     }
 
     static int BaseWarmup(string id) => id switch {
-        "circle"=>360, "hand"=>30, "earth" or "gate" or "teleport"=>120, "misty"=>15, "door" or "tentacles" or "cloudkill"=>90, "animate"=>180, "chill"=>30, "blight"=>90, "revivify"=>90, "raise"=>240, "resurrect"=>360, "trueReturn"=>480,
+        "pwk"=>30, "truePoly" or "shapechange"=>120, "circle"=>360, "hand"=>30, "earth" or "gate" or "teleport"=>120, "misty"=>15, "door" or "tentacles" or "cloudkill"=>90, "animate"=>180, "chill"=>30, "blight"=>90, "revivify"=>90, "raise"=>240, "resurrect"=>360, "trueReturn"=>480,
         "lifePrayer" or "food"=>180, "sun" or "strike"=>120,
         "word" or "massWord"=>15, "cure" or "regenerate"=>90,
         "bolt" or "spare" or "sacred"=>30, "armor"=>45, _=>60
@@ -157,16 +163,18 @@ public sealed partial class OriginComp
     internal bool TryCast(bool ray,Pawn target) => BeginSpell(ray?"ray":"bolt",ray?2:0,target);
     internal bool TryArmor() => BeginSpell("armor",1);
 
-    bool BeginSpell(string id,int rank,Pawn target=null,bool automatic=false,int remedy=-1)
+    bool BeginSpell(string id,int rank,Pawn target=null,bool automatic=false,int remedy=-1,string form=null)
     {
         if (CastProblem(id,rank,automatic:automatic)!=null || id is "ray" or "bolt" && !ValidSpellTarget(target)) return false;
         if(DivineIndex(id)>=0 && !DivineTarget(id,target,automatic))return false;
+        if(FormSpell(id) && !ValidForm(id,target,form))return false;
         if(id is "restore" or "greater"){
             var options=Remedies(id,target);
             if(remedy==-1)remedy=options[0].loadID;
             else if(!Array.Exists(options,h=>h.loadID==remedy))return false;
         }
         var s = Ledger;
+        s.chosenForm=form;
         s.remedy=remedy;
         s.cast = id;
         s.rank = rank;
@@ -200,6 +208,7 @@ public sealed partial class OriginComp
         spells.worldTile=RimWorld.Planet.PlanetTile.Invalid;
         spells.party=null;
         spells.destination=spells.passengerLanding=IntVec3.Invalid;
+        spells.chosenForm=null;
         spells.remedy=-1;
         spells.rank = spells.release = 0;
         spells.automatic = spells.hostile = spells.weaving = false;

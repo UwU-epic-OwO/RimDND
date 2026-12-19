@@ -22,7 +22,12 @@ public sealed partial class OriginComp
                 patient.health.AddHediff(HediffDefOf.MissingBodyPart,arm);
             check(testCaster.ComponentProblem("word")==null && testCaster.ComponentProblem("cure")!=null,"Speaking without arms");
             patient.health.Reset();
+            check(testCaster.AssumeInnateForm("Hare",2500),"Injury test hare");
+            patient.TakeDamage(new DamageInfo(DamageDefOf.Blunt,6));
+            check(!testCaster.HasForm && !patient.Downed && !patient.health.hediffSet.hediffs.OfType<Hediff_Injury>().Any(),"Form depletion prevents a native wound");
+            check(testCaster.AssumeInnateForm("Bear_Grizzly",2500),"Non-injury downing test bear");
             patient.health.AddHediff(HediffDefOf.Anesthetic);
+            check(!testCaster.HasForm && patient.health.hediffSet.HasHediff(HediffDefOf.Anesthetic),"Real downing reverts without removing anesthetic");
             check(patient.Downed,"Downed hostile patient");
             var bruise=HediffMaker.MakeHediff(DefDatabase<HediffDef>.GetNamed("Bruise"),patient,patient.RaceProps.body.corePart);
             bruise.Severity=4;

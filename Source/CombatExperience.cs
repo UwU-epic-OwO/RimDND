@@ -49,10 +49,11 @@ public sealed partial class OriginComp
     }
     public override void Notify_Downed()
     {
+        ClearForms();
         if(build?.Level>0){CancelCast();EndConcentration();EndRage();}
         PayDefeat(Caster.MapHeld);
     }
-    public override void Notify_Killed(Map map,DamageInfo? dinfo)=>PayDefeat(map);
+    public override void Notify_Killed(Map map,DamageInfo? dinfo){ClearForms();PayDefeat(map);}
     void PayDefeat(Map map)
     {
         if(paidDefeat || (contacts==null && lastStriker==0) || map==null || Caster.IsPrisoner || Caster.Faction==Faction.OfPlayer)return;

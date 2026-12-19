@@ -111,7 +111,7 @@ public sealed partial class OriginComp
 
     bool RadiantStrikeEnabled=>radiantStrikes && build?.Rank(C.Paladin)>=11;
     void WeaponMagic(Pawn target,bool melee){
-        if(!Active || !Caster.Spawned || !target.Spawned || target.Dead || !target.HostileTo(Caster))return;
+        if(!Active || LostTraining || !Caster.Spawned || !target.Spawned || target.Dead || !target.HostileTo(Caster))return;
         if(melee && RadiantStrikeEnabled && !target.Downed){
             SpellHit(target,"radiantStrike",new DamageInfo(RadiantDamage,8,.5f,-1,Caster));
             if(!target.Spawned || target.Dead || target.Downed)return;

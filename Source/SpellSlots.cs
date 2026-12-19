@@ -18,7 +18,7 @@ public sealed class SpellState : IExposable
     internal readonly int[] arcanumDue=new int[10];
     internal int boltReady, rayReady, armorReady, hasteReady, shieldReady, hasteUntil, shieldUntil;
     internal float shield;
-    internal string cast;
+    internal string cast,chosenForm;
     internal int rank, release;
     internal RimWorld.Planet.PlanetTile worldTile=RimWorld.Planet.PlanetTile.Invalid;
     internal Thing handItem;
@@ -58,6 +58,7 @@ public sealed class SpellState : IExposable
         Scribe_Values.Look(ref shieldUntil,"shieldUntil");
         Scribe_Values.Look(ref shield,"shield");
         Scribe_Values.Look(ref cast,"cast");
+        Scribe_Values.Look(ref chosenForm,"rrChosenForm");
         Scribe_Values.Look(ref rank,"rank");
         Scribe_Values.Look(ref release,"release");
         Scribe_Values.Look(ref origin,"origin");

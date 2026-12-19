@@ -160,16 +160,6 @@ public sealed partial class OriginComp
     }
     IEnumerable<CombatAction> NatureActions(){
         int druid=Build.Rank(C.Druid);
-        if(Running(C.Druid))yield return new CombatAction{
-            Id="endShape",Name="End Wild Shape",Kind=TrayKind.Martial,Icon=31,CanAuto=false,
-            Count=Remaining(heroUntil[C.Druid]),Description="Return to your normal form. The spent use stays spent. Wait 6s before transforming again.",
-            Use=()=>{
-                if(!Running(C.Druid))return;
-                heroUntil.Remove(C.Druid);
-                (heroReady??=new())[C.Druid]=PowerTick+360;
-                Invalidate();
-            }
-        };
         if(druid>=2)yield return NatureCommand("wildCompanion","Wild Companion","Spend 1 Wild Shape to summon a spirit cat. Gain 10% Sight within 5 cells.","shape",FeatureArt.Book);
         if(druid>=5){
             yield return NatureCommand("restoreShape","Wild Resurgence · Shape","When out of Wild Shape, spend 1 rank 1 slot to restore one use.",null,FeatureArt.Recovery);

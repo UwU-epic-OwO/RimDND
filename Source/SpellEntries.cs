@@ -7,8 +7,9 @@ namespace RimDND;
 
 public sealed partial class OriginComp
 {
-    static bool Concentration(string id)=>id is "gate" or "hold" or "haste" or "web" or "daggers" or "tentacles" or "cloudkill";
+    static bool Concentration(string id)=>FormSpell(id) || id is "gate" or "hold" or "haste" or "web" or "daggers" or "tentacles" or "cloudkill";
     static string Duration(string id)=>id switch{
+        "truePoly"=>"24 colony hours", "shapechange" or "poly" or "alterSelf" or "mistForm"=>"1 colony hour",
         "circle"=>"Until used or dismissed", "gate"=>"60 seconds", "hold"=>"24 seconds",
         "armor" or "deathWard"=>"6 colony hours",
         "earth" or "fey"=>"24 colony hours",
@@ -23,7 +24,7 @@ public sealed partial class OriginComp
         "fog"=>"Until the smoke disperses", _=>"Instantaneous"
     };
     static string SpellRange(string id){
-        if(id is "shield" or "haste" or "armor" or "unseen" or "familiar" or "earth" or "fey" or "falseLife" or
+        if(id is "alterSelf" or "shapechange" or "shield" or "haste" or "armor" or "unseen" or "familiar" or "earth" or "fey" or "falseLife" or
             "mirror" or "food" or "spirits" or "blade" or "weapon")return "Self";
         if(id=="teleport")return "Local or world · same layer";
         if(id=="hand")return "12 cells";
@@ -73,6 +74,7 @@ public sealed partial class OriginComp
         string id=Pages[i].id;
         if(CanRetry(id))yield return ("Repeat saves","On a failure, the target can try again after 6 seconds. Constitution and Wisdom can shorten this interval.");
         if(Concentration(id))yield return ("Concentration","Damage can break the spell. Casting another concentration spell ends it.");
+        if(FormSpell(id))yield return ("Reversion","At zero vitality, the form ends. Excess damage carries over. Instant death kills the creature outright.");
         if(id=="ray")yield return ("Higher ranks","Each rank above 2 adds one ray. All ranks share a cooldown.");
         if(id=="bolt")yield return ("Cantrip growth","Your damage increases at character levels 5, 11 and 17.");
         if(id is "restore" or "greater")yield return ("Treatment","Press Tab while aiming to cycle through ailments you can cure.");

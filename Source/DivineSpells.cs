@@ -18,6 +18,7 @@ public sealed partial class OriginComp
     }
     void ExposeDivine()
     {
+        ExposeFormFocus();
         ExposeMending();
         ExposeFields();
         ExposeSaves();
@@ -31,6 +32,7 @@ public sealed partial class OriginComp
     }
     void TickDivine(int delta)
     {
+        TickFormFocus();
         TickMending(delta);
         TickFields();
         TickHold();
@@ -74,7 +76,7 @@ public sealed partial class OriginComp
         if(id=="unseen" && HasServant)return "Already serving this caster";
         if(MaterialProblem(id) is string shortfall)return shortfall;
         if(rank>0 && !Ritual(id,rank) && GiftCast(id,rank,false)==null && !PactAvailable(id,rank) && Capacity(rank)<=(spells?.Used(rank)??0))return $"Requires a rank {rank} slot";
-        return (id is "hold" or "steel" or "daggers" or "tentacles" or "cloudkill" or "sacred" or "guiding" or "inflict" or "strike" or "sun" or "flare" or "blade" or "weapon" or "spirits" || GraveSpell(id) && id!="falseLife") && Caster.WorkTagIsDisabled(WorkTags.Violent)?"Incapable of violence":null;
+        return (id is "pwk" or "hold" or "steel" or "daggers" or "tentacles" or "cloudkill" or "sacred" or "guiding" or "inflict" or "strike" or "sun" or "flare" or "blade" or "weapon" or "spirits" || GraveSpell(id) && id!="falseLife") && Caster.WorkTagIsDisabled(WorkTags.Violent)?"Incapable of violence":null;
     }
     bool Friendly(Pawn p)=>p!=null && p.Spawned && !p.Dead && p.Map==Caster.Map && p.Faction==Caster.Faction &&
         !p.HostileTo(Caster) && p.RaceProps.IsFlesh && RimDndMod.Included(p) && !p.Position.Fogged(p.Map);
@@ -94,6 +96,7 @@ public sealed partial class OriginComp
     }
     bool DivineTarget(string id,Pawn p,bool automatic)=>DivineCandidate(id,p,automatic) && InCastPosition(id,p);
     void AimPrayer(string id,int rank){
+        if(id=="pwk"){AimKillingWord(rank);return;}
         if(id=="hand"){AimHand();return;}
         if(GroundSpell(id)){AimGround(id,rank);return;}
         if(ReturnSpell(id)){AimReturn(id,rank);return;}
@@ -119,7 +122,7 @@ public sealed partial class OriginComp
                 };
                 continue;
             }
-            bool self=id is "earth" or "fey" or "familiar" or "unseen" or "falseLife" or "food" or "mirror" or "spirits" or "blade" or "weapon";
+            bool self=id is "shapechange" or "alterSelf" or "earth" or "fey" or "familiar" or "unseen" or "falseLife" or "food" or "mirror" or "spirits" or "blade" or "weapon";
             yield return new CombatAction{
                 Id=id,Name=page.name,Rank=rank,Kind=TrayKind.Spells,Icon=page.icon,
                 Count=(Ritual(id,rank)?"Ritual":rank==0?"Free":CastCost(id,rank))+$" · {Warmup(id,rank)/60f:0.##}s · "+(MentalCast(id)?"Mental":Components(id)),
@@ -132,7 +135,7 @@ public sealed partial class OriginComp
                     if(problem==null)AimPrayer(id,0);
                     else Messages.Message(problem,Caster,MessageTypeDefOf.RejectInput,false);
                 }:null,
-                Use=()=>{if(self)BeginSpell(id,rank,Caster);else AimPrayer(id,rank);}
+                Use=()=>{if(FormSpell(id))AimForm(id,rank);else if(self)BeginSpell(id,rank,Caster);else AimPrayer(id,rank);}
             };
         }
     }
@@ -166,6 +169,9 @@ public sealed partial class OriginComp
         if(ReturnSpell(id))return ReleaseReturn(id,rank);
         bool valid=CastProblem(id,rank,true)==null && DivineTarget(id,target,spells.automatic) &&
             (!spells.automatic || Auto(id,1,rank>0 && CastSlots(id,rank)==0));
+        string form=spells.chosenForm;
+        if(valid && (FormSpell(id) || id=="pwk"))
+            valid=target.HostileTo(Caster)==spells.hostile && (id=="pwk" || ValidForm(id,target,form));
         Hediff treatment=null;
         if(valid && id is ("restore" or "greater")){
             treatment=target.health.hediffSet.hediffs.FirstOrDefault(h=>h.loadID==spells.remedy && Remedy(id,h));
@@ -188,6 +194,7 @@ public sealed partial class OriginComp
             (divineReady??=new())[id]=PowerTick+360;
             return true;
         }
+        if((FormSpell(id) || id=="pwk") && !ResolveTransformation(id,target,form))return false;
         bool combat=CombatPrayer(id);
         if(GraveSpell(id) && !ResolveGrave(id,target))return false;
         if(combat && !ResolveCombatPrayer(id,target))return false;
@@ -200,7 +207,7 @@ public sealed partial class OriginComp
         PayMaterial(id);
         PayCast(id,rank);
         (divineReady??=new())[id]=PowerTick+360;
-        if(combat || GraveSpell(id) || id is "fey" or "earth")return true;
+        if(FormSpell(id) || id=="pwk" || combat || GraveSpell(id) || id is "fey" or "earth")return true;
         if(id=="sacred"){
             CombatFeedback.Play(BattleCue.Grace,target.DrawPos,target.Map,true);
             if(!SpellSaved(id,target))SpellHit(target,id,new DamageInfo(RadiantDamage,SacredPower,.3f,-1,Caster));

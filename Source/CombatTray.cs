@@ -183,7 +183,7 @@ internal sealed class CombatTray : Window
     {
         var actors=OriginComp.TraySelection();
         var actions=owner.Actions().ToArray();
-        var list=actions.Where(a=>a.Kind==kind && a.Id is not ("endHaste" or "cancelCast")).ToArray();
+        var list=actions.Where(a=>a.Kind==kind && a.Id is not ("endHaste" or "endFormFocus" or "cancelCast")).ToArray();
         bool book=kind==TrayKind.Spells && owner.HasBook;
         if(book && Button(new(w-305,0,110,30),owner.BookLabel,owner.NewPages>0)){Close();owner.OpenBook();return;}
         var name=new Rect(0,0,w-(book?308:193),30);
@@ -232,7 +232,7 @@ internal sealed class CombatTray : Window
             Label(line,slots,Style.Muted,TextAnchor.MiddleLeft,slots.Length>55);
             TooltipHandler.TipRegion(line,owner.SlotForecast);y+=25;
         }
-        var sustained=actions.Where(a=>a.Id is "endHaste" or "cancelCast").ToArray();
+        var sustained=actions.Where(a=>a.Id is "endHaste" or "endFormFocus" or "cancelCast").ToArray();
         if(sustained.Length>0)
         {
             float width=w/sustained.Length;

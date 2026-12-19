@@ -40,7 +40,7 @@ public sealed partial class OriginComp
     static int Duration(C c,int rank) => c switch
     {
         C.Barbarian => 30, C.Monk => 5 + rank/3, C.Rogue => 5 + rank/2,
-        C.Bard => 30 + 2*rank, C.Druid => 30 + rank,
+        C.Bard => 30 + 2*rank,
         C.Sorcerer => 12 + rank, _ => 0
     };
     internal static string HeroDescription(C c,int rank)
@@ -56,12 +56,12 @@ public sealed partial class OriginComp
             C.Paladin => $"Heal yourself or an adjacent ally for up to 5 injury points. Spend 1 point per damage healed, rounded up. Your pool holds {5*r} points.",
             C.Bard => $"Inspire another classed colonist in sight within 12 cells. Improve work speed and melee and shooting accuracy by {10+r}%.",
             C.Cleric => $"You and each ally you can see within 5 cells heal up to {3+r/2} points of injury damage.",
-            C.Druid => "Assume a bear's aspect. Gain 40% melee damage and 20% movement speed. Take 15% less attack damage. Appearance and equipment stay unchanged. Casting in this form requires Druid level 18.",
+            C.Druid => "Choose a beast. Gain its body, natural attacks and vitality for up to one colony hour. Keep your mental scores. Beast Spells allows casting from Druid 18. Auto uses your last choice.",
             C.Sorcerer => "Draconic scales reduce damage from attacks by 25%.",
             C.Warlock => $"You heal up to {4+r} points of injury damage on yourself or an ally you can see within 12 cells.",
             _ => ""
         };
-        if (detail.Length == 0) return "";
+        if (detail.Length == 0 || c==C.Druid) return detail;
         int seconds = Duration(c,r);
         return detail + "\n" + (seconds > 0 ? $"Duration   ·   {seconds} seconds   ·   " : "") + HeroRest(c).Trim();
     }
@@ -77,7 +77,7 @@ public sealed partial class OriginComp
         (C.Bard,"Dance") => "From level 6, the recipient moves 40% faster for 6 seconds.",
         (C.Bard,"Valor") => "Inspiration lasts 15 seconds longer.",
         (C.Cleric,"Life") => "Channel Divinity heals 3 more damage per pawn.",
-        (C.Druid,"Moon") => "Wild Shape lasts 20 seconds longer.",
+        (C.Druid,"Moon") => "Learn larger forms 3 levels earlier. Gain 3 vitality per Druid level instead of 1.",
         _ => ""
     };
 
@@ -128,11 +128,9 @@ public sealed partial class OriginComp
                 break;
             case "MeleeDamageFactor":
                 if (Running(C.Barbarian)) f *= 1.30;
-                if (Running(C.Druid)) f *= 1.40;
                 break;
             case "MoveSpeed":
                 if (Running(C.Rogue)) f *= retreat?1.25:1.50;
-                if (Running(C.Druid)) f *= 1.20;
                 break;
             case "MeleeHitChance":
                 if (Running(C.Monk)) f *= 1.15;
@@ -151,7 +149,7 @@ public sealed partial class OriginComp
             TypedResistance.TaggedImpact(Caster,dinfo))return;
         if(dinfo.Instigator is not Pawn attacker || attacker==Caster || !attacker.Spawned || attacker.Map!=Caster.Map ||
             dinfo.Def.isExplosive || dinfo.Def.armorCategory?.defName is not ("Sharp" or "Blunt") ||
-            !attacker.HostileTo(Caster) || attacker.GetComp<OriginComp>() is not OriginComp source || !source.Active)return;
+            !attacker.HostileTo(Caster) || attacker.GetComp<OriginComp>() is not OriginComp source || !source.Active || source.LostTraining)return;
         bool melee=!dinfo.Def.isRanged && dinfo.Weapon?.IsRangedWeapon!=true &&
             attacker.Position.AdjacentTo8WayOrInside(Caster.Position);
         if(!melee && dinfo.Weapon?.IsRangedWeapon!=true)return;
@@ -168,7 +166,6 @@ public sealed partial class OriginComp
         CuttingWords(ref dinfo,ref absorbed);
         if(absorbed)return;
         float f = TechniqueProtection();
-        if (Running(C.Druid)) f *= .85f;
         if (Running(C.Sorcerer)) f *= .75f;
         if (Running(C.Rogue)) f *= retreat?.70f:dinfo.Def.isRanged?.75f:1f;
         if (f != 1) dinfo.SetAmount(dinfo.Amount * f);
@@ -217,6 +214,7 @@ public sealed partial class OriginComp
         if(Caster.stances?.stunner?.Stunned==true)return "Stunned.";
         if(c==C.Barbarian && Raging)return null;
         if(CastingSpell)return "Casting a spell.";
+        if(c==C.Druid && HasForm)return "Already transformed.";
         if(Running(c))return "Already active.";
         if(HeroPool(c) is string pool && Charges(pool,HeroCapacity(c))==0)return "No uses remaining.";
         if (heroReady != null && heroReady.TryGetValue(c,out int next) && next > PowerTick)
@@ -229,16 +227,20 @@ public sealed partial class OriginComp
         return null;
     }
 
-    internal bool TryHero(C c,Pawn target = null,int handLimit=5,bool evasive=false)
+    internal bool TryHero(C c,Pawn target = null,int handLimit=5,bool evasive=false,string wild=null)
     {
         if (HeroName(c) == "" || HeroProblem(c) != null) return false;
         if(c==C.Barbarian && Raging){EndRage();return true;}
         int cost=1;
         int r = Build.Rank(c);
         string sub = Build.Subclass(c);
-        int end = PowerTick + 60 * (Duration(c,r) + (sub == "Valor" ? 15 : sub == "Moon" ? 20 : 0));
+        int end = PowerTick + 60 * (Duration(c,r) + (sub == "Valor" ? 15 : 0));
         switch (c)
         {
+            case C.Druid:
+                if(!StartForm("wild",wild??WildDefault,Caster,2500))return false;
+                end=form.until;
+                break;
             case C.Rogue:
                 retreat=evasive;
                 break;
@@ -302,6 +304,7 @@ public sealed partial class OriginComp
     void ActivateHero(C c,int handLimit=5)
     {
         if (HeroProblem(c) != null) return;
+        if(c==C.Druid){ChooseForm("wild",id=>TryHero(c,wild:id));return;}
         if (c is C.Paladin or C.Bard or C.Warlock)
             Find.Targeter.BeginTargeting(new TargetingParameters {
                 canTargetPawns = true, canTargetBuildings = false, canTargetSelf = c is C.Paladin or C.Warlock,

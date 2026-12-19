@@ -34,7 +34,7 @@ public sealed partial class OriginComp
         return false;
     }
     static bool AutoOffense(string id)=>Array.IndexOf(OffensiveOrder,id)>=0;
-    bool FocusFree=>held==null && focusField==null && !Hasted && !MarkActive;
+    bool FocusFree=>formFocus==null && held==null && focusField==null && !Hasted && !MarkActive;
     static string OffensePolicy(string id)
     {
         if(id=="sacred")return SpellPolicy;

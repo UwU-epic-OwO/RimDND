@@ -62,6 +62,8 @@ Each ability improvement lets you take two points or choose one feat. Spend poin
 
 ## Spellcasting
 
+[Wild Shape, transformation spells and Power Word Kill](Design/Transformations.md)
+
 [Passive switches and combat orders](README.md#passives-and-combat-orders) · [Per-spell Metamagic](README.md#metamagic)
 
 Wizard 1 can call one persistent **Unseen Servant** to fight fires, handle basic tasks, haul and clean. Right-click Gentle Repose or Silence to cast as a ritual. See [casting and rituals](README.md#casting-and-rituals) for component costs, target restrictions and walking into range.
@@ -354,7 +356,7 @@ When loading an older save, duplicate training changes to an available proficien
 | Rank | Features and effects |
 |---:|---|
 | 1 | **Primal Order** · choose one<br>• Magician · Plant Work Speed +15%, Train Animal Chance +15%<br>• Warden · Carrying Capacity +15%, Incoming Damage Factor -6%<br>**Druidic** · Improve taming and the chance of bonding with animals. Tame Animal Chance +12%, Bond Animal Chance Factor +20% |
-| 2 | **Wild Shape** (active). Assume a bear's aspect. Gain 40% melee damage and 20% movement speed. Take 15% less attack damage. Appearance and equipment stay unchanged. Casting in this form requires Druid level 18.<br>Duration   ·   32–50 seconds   ·   <br>**Wild Companion** · Spend 1 Wild Shape to summon a spirit cat. Gain 10% Sight within 5 cells. |
+| 2 | **Wild Shape** (active). Choose a beast. Gain its body, natural attacks and vitality for up to one colony hour. Keep your mental scores. Beast Spells allows casting from Druid 18. Auto uses your last choice.<br>**Wild Companion** · Spend 1 Wild Shape to summon a spirit cat. Gain 10% Sight within 5 cells. |
 | 3 | **Choose a subclass** · Land, Moon, Sea, Stars |
 | 4 | [Feat or two ability points](#feats-and-epic-boons) |
 | 5 | **Wild Resurgence** · When out of Wild Shape, spend a rank 1 slot to regain a use. Once per day, convert a use into a spent rank 1 slot. |
@@ -387,7 +389,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | Wild Shape lasts 20 seconds longer.<br>**Moon Spells** · Add Sacred Flame and Misty Step to your Druid spell list.<br>**Lunar Hide** · Reduce damage and raise pain tolerance. Incoming Damage Factor -8%, Pain Shock Threshold +8% |
+| 3 | Learn larger forms 3 levels earlier. Gain 3 vitality per Druid level instead of 1.<br>**Moon Spells** · Add Sacred Flame and Misty Step to your Druid spell list.<br>**Lunar Hide** · Reduce damage and raise pain tolerance. Incoming Damage Factor -8%, Pain Shock Threshold +8% |
 | 6 | **Improved Lunar Hide** · Heal injuries faster and hit harder in melee. Injury Healing Factor +20%, Melee Damage Factor +15% |
 | 10 | **Moonlight Step** · Move faster and spring fewer traps. Move Speed +14%, Pawn Trap Spring Chance -20% |
 | 14 | **Lunar Form** · Increase melee damage and shorten melee cooldown. Melee Damage Factor +22%, Melee Cooldown Factor -16% |

@@ -1,0 +1,250 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using Verse;
+using Verse.AI;
+using C=RimDND.PathClass;
+
+namespace RimDND;
+
+// Never replace Pawn.def. Health records, references, ideology, apparel and implants belong to the original body.
+internal sealed class BodyForm : IExposable
+{
+    internal string id,source;
+    internal Pawn author;
+    internal int until,capacity;
+    internal float vitality;
+    internal ThingDef race;
+    internal Block scores;
+    internal bool Poly=>source is "poly" or "truePoly";
+    internal bool Focused=>source is not ("wild" or "innate");
+    public BodyForm(){}
+    public void ExposeData(){
+        Scribe_Values.Look(ref id,"form");
+        Scribe_Values.Look(ref source,"source");
+        Scribe_References.Look(ref author,"author");
+        Scribe_Values.Look(ref until,"until");
+        Scribe_Values.Look(ref capacity,"capacity");
+        Scribe_Values.Look(ref vitality,"remaining");
+        if(Scribe.mode==LoadSaveMode.LoadingVars)race=Forms.Race(id);
+    }
+}
+
+// Opt in a future creature without coupling its abilities or AI to the spell catalogue.
+public sealed class FormProfile : DefModExtension
+{
+    public int vitality;
+    public int wildRank;
+    public bool beast=true;
+    public bool canCast;
+    public List<int> scores;
+}
+
+internal static class Forms
+{
+    // Minimum druid rank, base vitality. Moon druids learn the larger forms earlier.
+    internal static readonly Dictionary<string,(int rank,int life)> Bodies=new(){
+        ["Hare"]=(2,6),["Wolf_Timber"]=(2,28),["Muffalo"]=(2,44),["Cougar"]=(4,38),
+        ["Bear_Grizzly"]=(6,58),["Warg"]=(6,46),["Rhinoceros"]=(8,78),
+        ["Elephant"]=(10,90),["Megasloth"]=(12,104),["Thrumbo"]=(16,150),
+        ["Human"]=(0,36),["Mist"]=(0,20)
+    };
+    static Forms(){
+        foreach(var def in DefDatabase<ThingDef>.AllDefsListForReading){
+            if(def.GetModExtension<FormProfile>() is not FormProfile spec || Bodies.ContainsKey(def.defName))continue;
+            if(def.race?.Animal!=true || def.race.AnyPawnKind?.lifeStages?.LastOrDefault()?.bodyGraphicData==null ||
+               def.tools?.Any(t=>t.Maneuvers.Any(m=>m.verb.verbClass==typeof(Verb_MeleeAttackDamage)))!=true ||
+               spec.vitality<1 || spec.wildRank<0 || spec.wildRank>20 ||
+               spec.scores!=null && (spec.scores.Count!=6 || spec.scores.Any(v=>v<1 || v>100))){
+                Log.Warning("[RimRealms] Invalid transformation profile on "+def.defName);
+                continue;
+            }
+            Bodies.Add(def.defName,(spec.wildRank,spec.vitality));
+        }
+    }
+    internal static int[] Scores(ThingDef def)=>def.GetModExtension<FormProfile>()?.scores?.ToArray()??OriginTemplates.Species(def)??Block.Tens;
+    internal static ThingDef Race(string id)=>id==null || id=="Mist"?null:DefDatabase<ThingDef>.GetNamedSilentFail(id);
+    internal static string Label(string id)=>id=="Mist"?"Mist":Race(id)?.LabelCap.ToString()??id;
+    internal static float Speed(ThingDef race)=>race?.statBases?.Find(v=>v.stat==StatDefOf.MoveSpeed)?.value??4.6f;
+    internal static bool Legal(string source,string id){
+        if(id==null || !Bodies.ContainsKey(id))return false;
+        if(source=="mistForm")return id=="Mist";
+        if(Race(id)?.race==null)return false;
+        return source switch{
+            "wild"=>Bodies[id].rank>0 && Race(id).GetModExtension<FormProfile>()?.beast!=false,
+            "poly"=>id!="Human" && Race(id).GetModExtension<FormProfile>()?.beast!=false,
+            "alterSelf"=>id=="Human",
+            "truePoly" or "shapechange" or "innate"=>true,
+            _=>false
+        };
+    }
+}
+
+public sealed class ChangedBody : Hediff
+{
+    public override bool ShouldRemove=>pawn?.GetComp<OriginComp>()?.NeedsFormLimits!=true;
+    public override string LabelBase=>pawn?.GetComp<OriginComp>()?.FormTitle??base.LabelBase;
+}
+
+public sealed partial class OriginComp
+{
+    BodyForm form,underForm;
+    string preferredWild;
+    int changeReady;
+    internal bool ChangingShape=>form?.source=="shapechange" && form.author==Caster && MaintainsForm(Caster);
+    internal bool ChangeShape(string id){
+        if(!ChangingShape || PowerTick<changeReady || Caster.stances?.stunner?.Stunned==true ||
+           CastingSpell || id==form.id || !Forms.Legal("shapechange",id))return false;
+        form.id=id;
+        form.race=Forms.Race(id);
+        form.scores=null;
+        form.capacity=Forms.Bodies[id].life;
+        form.vitality=Math.Min(form.capacity,form.vitality);
+        changeReady=PowerTick+360;
+        RefreshBody();
+        Cue(BattleCue.Fury);
+        return true;
+    }
+    internal int DisplayLife(string source,string id)=>source=="shapechange" && ChangingShape?
+        Math.Min(KillWordHealth,Forms.Bodies[id].life):FormLife(source,id);
+    internal bool HasForm=>form!=null;
+    internal ThingDef FormRace=>form?.race;
+    internal bool IsMist=>form?.id=="Mist";
+    internal bool FormHumanoidBody=>FormRace?.race?.Humanlike==true;
+    internal bool FormHumanlike=>HasForm?FormHumanoidBody:Caster.RaceProps.Humanlike;
+    internal bool NeedsFormLimits=>HasForm && !FormHumanoidBody;
+    internal bool FormSuppliesCasting=>FormHumanoidBody && !Caster.RaceProps.Humanlike ||
+        form?.source is "innate" or "shapechange" && FormRace?.GetModExtension<FormProfile>()?.canCast==true;
+    internal bool FormBlocksCasting=>NeedsFormLimits && !FormSuppliesCasting && !(form.source=="wild" && build?.Rank(C.Druid)>=18);
+    internal bool LostTraining=>form?.Poly==true && !FormHumanoidBody || IsMist;
+    internal string FormTitle=>!HasForm?null:Forms.Label(form.id)+"   ·   "+Math.Ceiling(form.vitality)+"/"+form.capacity+"   ·   "+Remaining(form.until);
+    internal int KillWordHealth=>HasForm?(int)Math.Ceiling(form.vitality):
+        Math.Max(1,(int)Math.Ceiling((50*Caster.HealthScale+(build?.HitPoints??0))*Caster.health.summaryHealth.SummaryHealthPercent));
+    internal bool MoonShape=>build?.Subclass(C.Druid)=="Moon";
+    internal int WildRank(string id)=>MoonShape?Math.Max(2,Forms.Bodies[id].rank-3):Forms.Bodies[id].rank;
+    internal int FormLife(string source,string id)=>Forms.Bodies[id].life+(source=="wild"?Build.Rank(C.Druid)*(MoonShape?3:1):0);
+    internal bool KnowsWild(string id)=>Forms.Legal("wild",id) && Build.Rank(C.Druid)>=WildRank(id);
+    internal string WildDefault=>KnowsWild(preferredWild)?preferredWild:KnowsWild("Bear_Grizzly")?"Bear_Grizzly":"Wolf_Timber";
+    internal void ChooseForm(string source,Action<string> chosen)=>Find.WindowStack.Add(new FormChoice(this,source,chosen));
+
+    void ExposeForm(){
+        if(Scribe.mode==LoadSaveMode.Saving && !HasForm && preferredWild==null && foldedWeapon==null)return;
+        Scribe_Deep.Look(ref form,"rrActiveBody");
+        Scribe_Deep.Look(ref underForm,"rrUnderlyingBody");
+        Scribe_Values.Look(ref preferredWild,"rrWildDefault");
+        Scribe_Values.Look(ref changeReady,"rrChangeReady");
+        ExposeFormCombat();
+    }
+    Block FormScores(){
+        if(form.scores!=null)return form.scores;
+        var original=ReadOriginal()??Block.Neutral;
+        int[] template=IsMist?new[]{1,18,12,10,10,10}:FormHumanoidBody?Block.Tens:
+            Forms.Scores(FormRace);
+        var values=(int[])template.Clone();
+        if(!form.Poly)Array.Copy(original.Scores,3,values,3,3);
+        var block=new Block{Kind="Form",Base=values,Scores=values};
+        if(Scribe.mode==LoadSaveMode.Inactive)form.scores=block;
+        return block;
+    }
+    internal double FormFactor(string stat){
+        if(!HasForm)return 1;
+        if(stat=="MoveSpeed")return (IsMist?6.5:Forms.Speed(FormRace))/Math.Max(.1f,Forms.Speed(Caster.def));
+        if(IsMist && stat=="PawnTrapSpringChance")return 0;
+        return 1;
+    }
+    internal bool CanTakeForm(string source,string id)=>Forms.Legal(source,id) && Caster.Spawned && !Caster.Dead &&
+        !Caster.Downed && Caster.RaceProps.IsFlesh && RimDndMod.Included(Caster) &&
+        (!HasForm || form.source=="wild" && source is "poly" or "truePoly") &&
+        (source!="wild" || KnowsWild(id));
+
+    // For innate monster transformations the caller supplies its own duration and resource policy.
+    public bool AssumeInnateForm(string id,int ticks)=>StartForm("innate",id,Caster,ticks);
+    internal bool StartForm(string source,string id,Pawn author,int durationTicks){
+        if(durationTicks<=0 || !CanTakeForm(source,id) || author==null || !author.Spawned || author.Map!=Caster.Map || author.Dead)return false;
+        int life=FormLife(source,id);
+        underForm=form;
+        form=new BodyForm{id=id,source=source,author=author,race=Forms.Race(id),capacity=life,vitality=life,
+            until=PowerTick+Math.Min(int.MaxValue-PowerTick,durationTicks)};
+        if(source=="wild")preferredWild=id;
+        if(source=="shapechange")changeReady=PowerTick+360;
+        if(NeedsFormLimits || form.Poly)CancelCast();
+        if(LostTraining)ClearMartialMap();
+        if(form.Poly || IsMist)EndRage();
+        if(author!=Caster && (form.Poly || IsMist))EndConcentration();
+        RefreshBody();
+        if(source!="wild")Cue(BattleCue.Fury);
+        return true;
+    }
+    internal bool CanDismissForm=>HasForm && (form.author==Caster || !form.Poly && form.author?.Faction==Caster.Faction);
+    public void DismissForm(){if(CanDismissForm)EndForm();}
+    internal void EndForm()=>LeaveBody(false);
+    internal void ClearForms(){
+        if(underForm!=null){
+            heroUntil?.Remove(C.Druid);
+            (heroReady??=new())[C.Druid]=PowerTick+360;
+        }
+        underForm=null;
+        LeaveBody(true);
+    }
+    void LeaveBody(bool silent){
+        if(!HasForm)return;
+        var old=form;
+        form=underForm?.until>PowerTick?underForm:null;
+        underForm=null;
+        if(old.Focused)old.author?.GetComp<OriginComp>()?.ForgetForm(Caster);
+        if(old.source=="wild"){
+            heroUntil?.Remove(C.Druid);
+            (heroReady??=new())[C.Druid]=PowerTick+360;
+        }
+        RefreshBody();
+        if(!silent && Caster.Spawned && !Caster.Dead)Cue(BattleCue.Release);
+    }
+    void RefreshBody(){
+        Invalidate();
+        trayKinds=null;
+        if(Caster.health!=null && !Caster.Dead){
+            var def=DefDatabase<HediffDef>.GetNamed(IsMist?"RimRealms_MistBody":"RimRealms_ChangedBody");
+            var other=DefDatabase<HediffDef>.GetNamed(!IsMist?"RimRealms_MistBody":"RimRealms_ChangedBody");
+            if(Caster.health.hediffSet.GetFirstHediffOfDef(other) is Hediff obsolete)Caster.health.RemoveHediff(obsolete);
+            var marker=Caster.health.hediffSet.GetFirstHediffOfDef(def);
+            if(NeedsFormLimits && marker==null)Caster.health.AddHediff(def);
+            else if(!NeedsFormLimits && marker!=null)Caster.health.RemoveHediff(marker);
+            Caster.Notify_DisabledWorkTypesChanged();
+        }
+        if(NeedsFormLimits && Caster.Spawned && Caster.CurJob?.workGiverDef!=null)
+            Caster.jobs.EndCurrentJob(JobCondition.InterruptForced);
+        RefreshFormCombat();
+        RefreshFormVisual();
+    }
+    public override void PostSpawnSetup(bool respawningAfterLoad){
+        base.PostSpawnSetup(respawningAfterLoad);
+        if(!HasForm)return;
+        if(underForm!=null && (underForm.source!="wild" || !Forms.Legal(underForm.source,underForm.id)))underForm=null;
+        if(!Forms.Legal(form.source,form.id) || Caster.Dead || Caster.Downed)ClearForms();
+        else RefreshBody();
+    }
+    void TickForm(){
+        if(!HasForm)return;
+        if(Caster.Downed || Caster.Dead){ClearForms();return;}
+        if(form.until<=PowerTick || form.Focused && form.author?.GetComp<OriginComp>()?.MaintainsForm(Caster)!=true){
+            EndForm();return;
+        }
+        TickFormCombat();
+    }
+    // Forms catch wound damage before the original body can lose a part. Excess continues as one original hit.
+    void FormHit(ref DamageInfo hit,ref bool absorbed){
+        if(absorbed || !HasForm || hit.Amount<=0 || !hit.Def.harmsHealth || hit.Def.execution || hit.Def.consideredHelpful)return;
+        float left=hit.Amount;
+        while(left>0 && HasForm){
+            float damage=Math.Min(left,form.vitality);
+            left-=damage;
+            form.vitality-=damage;
+            if(form.vitality<=0)EndForm();
+        }
+        if(left>0){hit.SetAmount(left);return;}
+        absorbed=true;
+        if(build?.Level>0){CheckMarkDamage(hit.Amount);CheckConcentration(hit.Amount);}
+    }
+    public override string CompInspectStringExtra()=>FormTitle;
+}

@@ -59,9 +59,11 @@ public sealed partial class OriginComp : ThingComp
         if (Scribe.mode == LoadSaveMode.LoadingVars) origin = Block.Unpack(packed);
         Scribe_Values.Look(ref themeOverride,"rdSheetTheme",-1);
         ExposeClass();
+        ExposeForm();
     }
 
-    public Block Read()
+    public Block Read()=>HasForm && (IsMist || FormRace!=null)?FormScores():ReadOriginal();
+    internal Block ReadOriginal()
     {
         var pawn = (Pawn)parent;
         if (!RimDndMod.Enabled(pawn) || pawn.thingIDNumber <= 0) return null;

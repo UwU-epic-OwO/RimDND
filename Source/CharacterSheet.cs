@@ -64,7 +64,7 @@ internal sealed partial class CharacterSheet
         var b=comp.Build;
         GUI.DrawTexture(new Rect(26,13,84,84),PortraitsCache.Get(pawn,new Vector2(128,128),Rot4.South,cameraZoom:1.45f));
         Label(new(116,21,w-611,37),pawn.LabelShortCap,Gold,true);
-        Label(new(116,58,w-610,27),comp.ClassLabel,Paper);
+        Label(new(116,58,w-610,27),comp.FormTitle??comp.ClassLabel,Paper);
         float crest=w-480;
         FeatureArt.Draw(FeatureArt.Level,crest,19,70);
         Label(new(crest,35,70,39),level.ToString(),Paper,true,Mid);
@@ -88,7 +88,7 @@ internal sealed partial class CharacterSheet
         if(comp.HasBook)Page(SheetPage.Book,comp.BookLabel,comp.NewPages>0);
         Page(SheetPage.Effects,"All effects");
     }
-    bool CanSpend=>comp.Build.Points>0 && comp.CanAdvance && RimDndMod.Settings.mode!=WorldMode.Neutral;
+    bool CanSpend=>!comp.HasForm && comp.Build.Points>0 && comp.CanAdvance && RimDndMod.Settings.mode!=WorldMode.Neutral;
     Vector2 compactScroll;
     void Draw(Vector2 size){
         var font=Text.Font;var anchor=Text.Anchor;var color=GUI.color;bool wrap=Text.WordWrap;

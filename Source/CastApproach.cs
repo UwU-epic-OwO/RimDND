@@ -10,19 +10,20 @@ public sealed partial class OriginComp
 {
     internal bool Approaching => Caster.jobs?.curDriver is CastApproachDriver;
 
-    internal bool MayApproach(string id,int rank,Thing target,int remedy) =>
+    internal bool MayApproach(string id,int rank,Thing target,int remedy,string form=null) =>
         id!=null && target!=null && target.Spawned && target.Map==Caster.Map &&
         CastProblem(id,rank)==null && ManualTarget(id,target) &&
+        (!FormSpell(id) || target is Pawn subject && ValidForm(id,subject,form)) &&
         (remedy<0 || target is Pawn p && Array.Exists(Remedies(id,p),h=>h.loadID==remedy));
 
     internal bool AtRange(string id,Thing target) => InCastPosition(id,target);
 
-    internal bool OrderCast(string id,int rank,Thing target,int remedy=-1)
+    internal bool OrderCast(string id,int rank,Thing target,int remedy=-1,string form=null)
     {
-        if(!MayApproach(id,rank,target,remedy))return false;
+        if(!MayApproach(id,rank,target,remedy,form))return false;
         if(InCastPosition(id,target)){
             if(Approaching)Caster.jobs.StopAll();
-            return StartOnArrival(id,rank,target,remedy);
+            return StartOnArrival(id,rank,target,remedy,form);
         }
         var goal=IntVec3.Invalid;
         int best=int.MaxValue;
@@ -44,25 +45,29 @@ public sealed partial class OriginComp
         driver.spell=id;
         driver.rank=rank;
         driver.remedy=remedy;
+        driver.form=form;
+        driver.hostileForm=form!=null && target.HostileTo(Caster);
         driver.drafted=Caster.Drafted;
         return true;
     }
 
-    internal bool StartOnArrival(string id,int rank,Thing target,int remedy) =>
+    internal bool StartOnArrival(string id,int rank,Thing target,int remedy,string form=null) =>
         target is Corpse body ? BeginReturn(id,rank,body)
-            : BeginSpell(id,rank,target as Pawn,remedy:remedy);
+            : BeginSpell(id,rank,target as Pawn,remedy:remedy,form:form);
 }
 
 public sealed class CastApproachDriver : JobDriver
 {
-    internal string spell;
+    internal string spell,form;
     internal int rank,remedy=-1;
-    internal bool drafted;
+    internal bool drafted,hostileForm;
 
     public override void ExposeData()
     {
         base.ExposeData();
         Scribe_Values.Look(ref spell,"spell");
+        Scribe_Values.Look(ref form,"rrFormOrder");
+        Scribe_Values.Look(ref hostileForm,"rrHostileForm");
         Scribe_Values.Look(ref rank,"rank");
         Scribe_Values.Look(ref remedy,"remedy",-1);
         Scribe_Values.Look(ref drafted,"drafted");
@@ -73,7 +78,8 @@ public sealed class CastApproachDriver : JobDriver
     protected override IEnumerable<Toil> MakeNewToils()
     {
         var comp=pawn.GetComp<OriginComp>();
-        bool Valid() => pawn.Drafted==drafted && comp.MayApproach(spell,rank,job.targetB.Thing,remedy);
+        bool Valid() => pawn.Drafted==drafted && (form==null || job.targetB.Thing?.HostileTo(pawn)==hostileForm) &&
+            comp.MayApproach(spell,rank,job.targetB.Thing,remedy,form);
         var walk=Toils_Goto.GotoCell(TargetIndex.A,PathEndMode.OnCell);
         walk.AddPreTickAction(()=>{
             if(!Valid())EndJobWith(JobCondition.Incompletable);
@@ -88,7 +94,7 @@ public sealed class CastApproachDriver : JobDriver
         cast.initAction=()=>{
             pawn.pather.StopDead();
             if(!Valid() || !comp.AtRange(spell,job.targetB.Thing) ||
-                !comp.StartOnArrival(spell,rank,job.targetB.Thing,remedy))
+                !comp.StartOnArrival(spell,rank,job.targetB.Thing,remedy,form))
                 EndJobWith(JobCondition.Incompletable);
         };
         cast.AddPreTickAction(()=>{if(!comp.CastingSpell)ReadyForNextToil();});

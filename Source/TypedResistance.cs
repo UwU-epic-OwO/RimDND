@@ -118,7 +118,8 @@ public sealed partial class OriginComp
         if(!RimDndMod.Included(Caster))return result;
         if(AncientsWard)result.Grant(D.Necrotic|D.Psychic|D.Radiant,"Aura of Warding");
         if(PoisonWard)result.Grant(D.Poison,"Protection from Poison",false,lines==null?null:Remaining(poisonWardEnd));
-        if(build==null || build.Level==0)return result;
+        if(IsMist)result.Grant(D.Bludgeoning|D.Piercing|D.Slashing,"Gaseous Form",false,Remaining(form.until));
+        if(LostTraining || build==null || build.Level==0)return result;
         bool Has(C c,int rank,string sub)=>build.Rank(c)>=rank && build.Subclass(c)==sub;
         const D physical=D.Bludgeoning|D.Piercing|D.Slashing;
         if(Running(C.Barbarian)){

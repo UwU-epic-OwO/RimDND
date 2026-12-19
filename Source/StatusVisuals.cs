@@ -56,6 +56,16 @@ public sealed partial class OriginComp
 
     public override void PostDraw()
     {
+        if(IsMist && VisibleStatus){
+            var mist=Caster.DrawPos;
+            mist.y=AltitudeLayer.MoteOverheadLow.AltitudeFor();
+            float phase=(PowerTick+Caster.thingIDNumber)%360*Mathf.Deg2Rad;
+            for(int i=0;i<5;i++){
+                float a=phase*2f+i*1.256637f;
+                var pos=mist+new Vector3(.38f*Mathf.Cos(a),0,.22f*Mathf.Sin(a)+.1f*Mathf.Sin(a*2f));
+                Stamp(pos,StatusInk.Wisp,1.22f,.85f,20f*Mathf.Sin(a));
+            }
+        }
         if((imagesEnd|guideEnd|silenceEnd|spiritsLeft|bladesLeft|weaponLeft|deathEnd|holyEnd|blessEnd|regenerationTicks)!=0 ||
             spells?.body!=null)DrawPrayers();
         if(build==null && inspiredUntil==0 && guidedBy==null)return;
@@ -164,6 +174,7 @@ public sealed partial class OriginComp
     static class StatusInk
     {
         internal static readonly Material Armor = Bake(new Color(.56f,.27f,1f), Ward),
+            Wisp = Bake(new Color(.47f,.85f,1f),(x,y)=>.56f*Mathf.Max(0f,1-x*x-y*y)*Glow(y-.16f*Mathf.Sin(4*x),.24f),64),
             Sigil = Bake(new Color(.54f,.23f,1f),Seal),
             Sickle = Bake(new Color(.29f,1f,.78f),Blade),
             Sword = Bake(new Color(1f,.82f,.38f), Blade),

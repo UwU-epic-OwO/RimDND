@@ -180,6 +180,12 @@ The book groups spells under **All**, **Support**, **Combat** and **Death**. Eac
 
 ## Combat trays
 
+### Transformations
+
+From Druid 2, choose **Martial → Wild Shape**. The [body picker](Screenshots/WildShape.png) shows each beast’s physical scores, base speed and vitality. [The character sheet](Screenshots/BearSheet.png) follows the current body. Origins keeps the original scores. **Revert** ends a voluntary transformation.
+
+The spellbook includes Alter Self, Gaseous Form, Polymorph, Shapechange, True Polymorph and Power Word Kill. A form absorbs injuries until its vitality runs out. Excess damage carries over. The killing word checks the current body and can kill the original creature outright. [Full rules, limitations and adding creature profiles](Design/Transformations.md).
+
 ### Passives and combat orders
 
 In **Martial**, click a passive to switch it on or off. Free effects such as Sneak Attack, Frenzy, Assassinate, Battle Magic, Beguiling Magic, Eldritch Strike, Share Spells and Radiant Strikes start on. Reckless Attack starts off because the extra 35% melee damage comes with 20% more incoming attack damage. The passive switches are independent of the Auto pause.
@@ -223,7 +229,7 @@ Select a free humanlike colonist on a map and use **Choose class**. The first le
 - All learned proficiency bonuses grow together at character levels 5, 9, 13 and 17. Extra Attack divides melee and ranged cooldowns by the best unlocked multiplier. Multiple classes granting Extra Attack do not multiply it again.
 - At ranks 4, 8, 12 and 16, plus Fighter 6 and 14 and Rogue 10, [choose a feat](Screenshots/FeatChoice.png) or take two ability points. A feat can grant a point of its own. At class rank 19 choose an epic boon. Existing builds keep their earned improvements. If you already reached class rank 19, claim your free boon at the top of Class features. See [all feat effects](CLASS_GUIDE.md#feats-and-epic-boons).
 - Every 250 ticks, qualifying work grants 20 XP up to 2,000 per day. Recent hostile combat grants 50 XP instead, without a daily limit. Defeat XP is also uncapped. Hover the level crest for daily totals and the latest split. The [advancement table](CLASS_GUIDE.md#experience) reaches level 20 at 355,000 XP. In developer mode use **DEV +level XP** for accelerated testing.
-- Active powers appear as pawn commands. Wild Shape applies a temporary bear combat profile while keeping the pawn's race and graphics. Most passive features translate directly into vanilla stat modifiers. Enemy classes are outside this release.
+- Active powers appear as pawn commands. Wild Shape replaces the visible body, portrait, physical scores and attacks. [Transformation rules and available bodies](Design/Transformations.md). Most passive features translate directly into vanilla stat modifiers. Enemy classes are outside this release.
 
 [First class](Screenshots/ChooseClass.png) · [Subclass](Screenshots/Subclass.png) · [Maneuver](Screenshots/Maneuver.png) · [Spend points](Screenshots/SpendPoints.png) · [Overview](Screenshots/ClassOverview.png) · [Level 20](Screenshots/Level20.png) · [Compare classes](Screenshots/ClassPaths.png)
 

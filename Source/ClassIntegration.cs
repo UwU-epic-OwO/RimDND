@@ -21,7 +21,7 @@ public sealed partial class OriginComp
     internal void OpenOverview()=>CharacterSheet.Open(Caster,SheetPage.Features);
     internal bool TrySpend(int[] increments)
     {
-        if(!CanAdvance || !Active || RimDndMod.Settings.mode==WorldMode.Neutral || Read() is not Block b ||
+        if(HasForm || !CanAdvance || !Active || RimDndMod.Settings.mode==WorldMode.Neutral || Read() is not Block b ||
            !Build.Spend(b.Scores,increments))return false;
         ApplySpent(b);
         Invalidate();
@@ -83,6 +83,8 @@ public sealed partial class OriginComp
     public override void PostPreApplyDamage(ref DamageInfo dinfo, out bool absorbed)
     {
         absorbed=false;
+        if(dinfo.Instigator is Pawn attacker && !dinfo.Def.isRanged && !dinfo.Def.isExplosive &&
+            dinfo.Def.armorCategory!=null && attacker.GetComp<OriginComp>()?.IsMist==true){absorbed=true;return;}
         Contact(dinfo.Instigator as Pawn);
         ApplyOpeningStrike(ref dinfo);
         TypedDamage(ref dinfo,ref absorbed);
@@ -97,15 +99,18 @@ public sealed partial class OriginComp
         if(absorbed)return;
         HeroDamage(ref dinfo,ref absorbed);
         if(!absorbed)DivineGuard(ref dinfo,ref absorbed);
-        if(absorbed || !Active) return;
+        if(absorbed)return;
+        if(!Active || LostTraining){FormHit(ref dinfo,ref absorbed);return;}
         Absorb(ref dinfo,out absorbed);
         if(absorbed || dinfo.Amount<=0)return;
         bool parried=Deflect(ref dinfo) || TryParry(ref dinfo);
         if(dinfo.Amount<=0){absorbed=true;return;}
         ShieldHit(ref dinfo,ref absorbed,!parried);
+        FormHit(ref dinfo,ref absorbed);
     }
     public override void CompTickInterval(int delta)
     {
+        TickForm();
         TickDivine(delta);
         if(build==null || build.Level==0) return;
         TickCombat(delta);
@@ -141,7 +146,21 @@ public sealed partial class OriginComp
     internal void OpenPlanner() => Find.WindowStack.Add(new ClassWindow(this));
     public override IEnumerable<Gizmo> CompGetGizmosExtra()
     {
-        if(!CanAdvance) yield break;
+        if(HasForm && Caster.Faction==Faction.OfPlayer && !Caster.IsPrisoner && CanDismissForm)
+            yield return new Command_Action{
+                defaultLabel="Revert",defaultDesc=FormTitle+"\nReturn to your own body. Spent resources are not restored.",
+                icon=DivineArt.Icon(60),groupable=false,action=DismissForm
+            };
+        if(ChangingShape && Caster.IsFreeNonSlaveColonist){
+            var shift=new Command_Action{
+                defaultLabel="Change shape",defaultDesc="Assume a different body. Keep the remaining duration and at most your current vitality.",
+                icon=DivineArt.Icon(59),groupable=false,action=()=>ChooseForm("shapechange",id=>ChangeShape(id))
+            };
+            if(PowerTick<changeReady)shift.Disable("Ready in "+Remaining(changeReady));
+            else if(CastingSpell || Caster.stances?.stunner?.Stunned==true)shift.Disable("Busy or stunned.");
+            yield return shift;
+        }
+        if(!CanAdvance || LostTraining) yield break;
         if(!Active || Earned || Find.Selector.SingleSelectedThing==Caster)
             yield return new Command_Action {
                 defaultLabel=!Active ? "Choose class" : Earned ? "Level up" : "Classes",
@@ -164,12 +183,13 @@ public sealed class ClassPart : StatPart
         double guidance=parentStat.defName=="WorkSpeedGlobal" && c.guidanceUntil>0 &&
             c.guidanceUntil>GenTicks.TicksGame && RimDndMod.Included(pawn)?1.25:1;
         guidance*=c.PaladinFactor(parentStat.defName);
-        if(!c.Active)return guidance;
+        guidance*=c.FormFactor(parentStat.defName);
+        if(!c.Active || c.LostTraining)return guidance;
         return guidance*c.Build.Factor(parentStat.defName)*c.PowerFactor(parentStat.defName)*c.HeroFactor(parentStat.defName);
     }
     int Offset(StatRequest req)=>parentStat.defName is "MeleeHitChance" or "ShootingAccuracyPawn" &&
         req.Thing is Pawn p && p.Spawned && p.Faction==Faction.OfPlayer && RimDndMod.Included(p)
-            ? p.GetComp<OriginComp>()?.MartialOffset(parentStat.defName)??0 : 0;
+            ? p.GetComp<OriginComp>() is OriginComp c && !c.LostTraining?c.MartialOffset(parentStat.defName):0 : 0;
     public override void TransformValue(StatRequest req,ref float val) => val=val*(float)Factor(req)+Offset(req);
     public override string ExplanationPart(StatRequest req)
     {

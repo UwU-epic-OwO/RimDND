@@ -109,7 +109,7 @@ public sealed class AttributeTab : ITab
     internal void DrawEmbedded(Pawn pawn,Rect area,int section,SpendPoints draft=null)
     {
         var comp=pawn.GetComp<OriginComp>();
-        if(comp?.Read() is not Block b)return;
+        if((section==1?comp?.ReadOriginal():comp?.Read()) is not Block b)return;
         Style=comp.PawnStyle;
         if(pawnId!=pawn.thingIDNumber){index=0;pawnId=pawn.thingIDNumber;lastSection=-1;}
         if(section!=lastSection){scroll=Vector2.zero;lastSection=section;}
@@ -120,6 +120,10 @@ public sealed class AttributeTab : ITab
         try {
             Text.WordWrap=false;
             GUI.color=Color.white;
+            if(comp.HasForm && section!=1){
+                Label(area.x,area.yMax-28,area.width,27,comp.FormTitle+(comp.FormBlocksCasting?"   ·   Cannot cast":"")+"   ·   Origins shows your true body.",Gold,Center);
+                area.height-=30;
+            }
             if(b.Kind=="Species" && section!=1){
                 var note=new Rect(area.x,area.yMax-28,area.width,27);
                 Label(note.x,note.y,note.width,27,RimDndMod.Settings.normalizeAnimals?

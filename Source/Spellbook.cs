@@ -73,7 +73,13 @@ public sealed partial class OriginComp
         ("earth","Summon Elemental",4,153,"Conjuration","You call an earth elemental to mine, build and defend your colony. You can draft it and give it equipment. You can have only one earth elemental at a time."),
         ("gate","Arcane Gate",6,154,"Conjuration","You link the ground at your feet to a visible point more than 3 cells away. Right-click a portal to walk through it with your load. Use Traverse Gate to move a downed ally."),
         ("teleport","Teleport",7,155,"Conjuration","Choose a point on this map or take a party across the world. Up to eight companions can travel with you. On a world journey, you may bring as much cargo as the party can carry."),
-        ("circle","Teleportation Circle",5,156,"Conjuration","In a clear 3×3 area, you inscribe a circle linked to a permanent settlement on this layer. Load travelers and supplies, then send them together. You may stay behind.")
+        ("circle","Teleportation Circle",5,156,"Conjuration","In a clear 3×3 area, you inscribe a circle linked to a permanent settlement on this layer. Load travelers and supplies, then send them together. You may stay behind."),
+        ("alterSelf","Alter Self",2,157,"Transmutation","You reshape your flesh into a human guise. Your new shape allows speech and gestures."),
+        ("mistForm","Gaseous Form",3,158,"Transmutation","You turn yourself or an ally you touch into drifting mist. The mist has 20 vitality, resists physical damage and avoids traps. It cannot attack or cast spells. Walls still block its path."),
+        ("poly","Polymorph",4,159,"Transmutation","Choose a beast and transform yourself, an ally or a foe into that beast. The beast’s six ability scores replace the creature’s own, and it cannot cast spells. A hostile creature can resist the change."),
+        ("shapechange","Shapechange",9,160,"Transmutation","You assume a form of your choice. You keep your training, Intelligence, Wisdom and Charisma. You can change shape every 6 seconds without regaining vitality or extending the spell. A human guise allows spellcasting."),
+        ("truePoly","True Polymorph",9,161,"Transmutation","You reshape yourself, an ally or a foe into a creature of your choice. The new shape supplies all six ability scores, including Intelligence, Wisdom and Charisma. In human form the subject keeps its training and can cast spells. A hostile creature can resist the change."),
+        ("pwk","Power Word Kill",9,162,"Enchantment","You utter a word of death. If your foe has 100 vitality or less in its current form, it dies outright, even if transformed. Otherwise it takes 45 necrotic damage. Death Ward can foil the killing word.")
     };
     internal int DivineRank=>Math.Min(9,((build?.Rank(PathClass.Cleric)??0)+1)/2);
     internal bool HasBook=>Active && build!=null && Array.Exists(SpellSources,mask=>mask!=0);

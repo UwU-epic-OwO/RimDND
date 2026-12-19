@@ -8,7 +8,7 @@ public sealed partial class OriginComp
 {
     static bool NeedsVoice(string id)=>id!="steel";
     const float ComponentMinimum=.25f;
-    static bool NeedsHands(string id)=>id is not ("word" or "massWord" or "lifePrayer" or "misty" or "door" or "teleport" or "circle");
+    static bool NeedsHands(string id)=>id is not ("pwk" or "word" or "massWord" or "lifePrayer" or "misty" or "door" or "teleport" or "circle");
     internal static bool OptionalRitual(string id)=>id is "repose" or "silence";
     internal static bool Ritual(string id,int rank)=>id is "unseen" or "familiar" || rank==0 && OptionalRitual(id);
     static bool ReusableFocus(string id)=>id is "holyAura" or "bless" or "earth";
@@ -20,12 +20,15 @@ public sealed partial class OriginComp
     }
     static float CastingSpeed(string id,float talking,float hands)=>
         Math.Min(1.5f,!NeedsVoice(id)?hands:NeedsHands(id)?Math.Min(talking,hands):talking);
-    float CapacityForSpell(string id)=>MentalCast(id)?1f:CastingSpeed(id,
+    bool BorrowedHands=>FormSuppliesCasting;
+    float CapacityForSpell(string id)=>MentalCast(id) || BorrowedHands?1f:CastingSpeed(id,
         Caster.health.capacities.GetLevel(PawnCapacityDefOf.Talking),
         Caster.health.capacities.GetLevel(PawnCapacityDefOf.Manipulation));
     string ComponentProblem(string id){
+        if(FormBlocksCasting)return "This form cannot cast spells.";
         if(MentalCast(id))return null;
         if(NeedsVoice(id) && Silenced && !(id=="shield" && PathIs(PathClass.Wizard,10,"Abjuration")))return "Silenced · "+Remaining(silenceEnd);
+        if(BorrowedHands)return null;
         if(NeedsVoice(id) && Caster.health.capacities.GetLevel(PawnCapacityDefOf.Talking)<ComponentMinimum)
             return "Verbal · requires 25% Talking";
         if(NeedsHands(id) && Caster.health.capacities.GetLevel(PawnCapacityDefOf.Manipulation)<ComponentMinimum)
@@ -41,7 +44,7 @@ public sealed partial class OriginComp
     static float ManualRange(string id)=>id switch{
         "bolt" or "ray" or "guiding" or "strike" or "sun"=>24,
         "revivify"=>6,
-        "inflict" or "chill" or "drain" or "guidance"=>1.5f,
+        "mistForm" or "inflict" or "chill" or "drain" or "guidance"=>1.5f,
         _=>ReturnSpell(id)?1.5f:Reach(id)
     };
     bool InCastPosition(string id,Thing target)=>target!=null && target.Spawned && target.Map==Caster.Map &&
@@ -63,6 +66,7 @@ public sealed partial class OriginComp
         (p.HostileTo(Caster) || p==OrderedTarget() && p.Faction==null && p.RaceProps.Animal);
     bool DivineCandidate(string id,Pawn p,bool automatic){
         if(!VisiblePawn(p))return false;
+        if(FormSpell(id) || id=="pwk")return !automatic && FormCandidate(id,p);
         if(id=="earth")return !automatic && p==Caster && !HasEarth;
         if(id=="fey")return !automatic && p==Caster && !HasFey;
         if(id=="familiar")return !automatic && p==Caster && !HasFamiliar;

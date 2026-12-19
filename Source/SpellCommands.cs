@@ -163,6 +163,10 @@ public sealed partial class OriginComp
                 Count=CastName+" · "+Remaining(spells.release), Description="Stop casting and release the reserved slot.", Use=()=>CancelCast()
             };
         foreach(var entry in DivineActions())yield return entry;
+        if(formFocus!=null)yield return new CombatAction{
+            Id="endFormFocus",Name="End "+FormSpellName,Kind=TrayKind.Spells,Icon=Pages[DivineIndex(formSpell)].icon,CanAuto=false,
+            Count=formFocus.LabelShort+" · "+Remaining(formDeadline),Description="Release concentration and restore the creature’s original shape.",Use=EndFormFocus
+        };
         if(held!=null)yield return new CombatAction{
             Id="endHold",Name="End Hold Person",Kind=TrayKind.Spells,Icon=151,CanAuto=false,
             Count=held.LabelShort+(twinHeld==null?"":" + "+twinHeld.LabelShort)+" · "+Remaining(holdEnd),Description="Release your concentration and let the creature move again.",Use=EndConcentration

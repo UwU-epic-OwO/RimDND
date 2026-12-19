@@ -105,6 +105,8 @@ foreach($name in @([RimDND.ClassCatalog]::Feats)+@([RimDND.ClassCatalog]::Boons)
 Write-GuideLine
 Write-GuideLine '## Spellcasting'
 Write-GuideLine
+Write-GuideLine '[Wild Shape, transformation spells and Power Word Kill](Design/Transformations.md)'
+Write-GuideLine
 Write-GuideLine '[Passive switches and combat orders](README.md#passives-and-combat-orders) · [Per-spell Metamagic](README.md#metamagic)'
 Write-GuideLine ''
 Write-GuideLine 'Wizard 1 can call one persistent **Unseen Servant** to fight fires, handle basic tasks, haul and clean. Right-click Gentle Repose or Silence to cast as a ritual. See [casting and rituals](README.md#casting-and-rituals) for component costs, target restrictions and walking into range.'

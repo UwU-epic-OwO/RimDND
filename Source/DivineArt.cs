@@ -6,7 +6,7 @@ namespace RimDND;
 [Verse.StaticConstructorOnStartup]
 internal sealed partial class DivineArt
 {
-    internal const int Count=57;
+    internal const int Count=63;
     static readonly Texture2D[] cache=new Texture2D[Count];
     const int N=128;
     const int Ink=0x18151e,Gold=0xe8b96b,Light=0xfff5d6,Bronze=0xa46234,Mint=0xa2e1bf,
@@ -104,7 +104,7 @@ internal sealed partial class DivineArt
         int hue=i==1?Bronze:i==7?Violet:i==3||i==8?Ruby:i==4||i==11?Gold:Teal;
         if(i>=13) hue=i switch
         {
-            18=>Ruby,19 or 26=>Violet,17 or 21 or 23 or 25=>Bronze,
+            18 or 62=>Ruby,19 or 26 or 57 or 60=>Violet,17 or 21 or 23 or 25=>Bronze,
             34 or 35 or 36=>Violet,37=>Ruby,38=>0x676922,
             16 or 20 or 27=>Gold,_=>Teal
         };
@@ -608,6 +608,54 @@ internal sealed partial class DivineArt
                 Star(17,45,8);
                 Star(19,17,7,Sky);
                 Star(47,47,8,Violet);
+                break;
+            case 57: // Alter Self: two faces in profile
+                Shape(Violet,8,46,5,24,15,11,30,9,35,20,31,37,22,49,13,58);
+                Shape(Mint,23,55,31,39,23,25,28,11,39,6,51,14,51,25,59,33,52,35,50,44,40,45,41,56);
+                Shape(Ink,39,24,49,24,45,29);
+                Star(20,25,13);
+                break;
+            case 58: // Gaseous Form
+                Ring(24,29,13,13,Sky);
+                Ring(37,22,14,14,Sky);
+                Ring(48,31,10,10,Sky);
+                Shape(Sky,2,40,21,29,48,31,52,40);
+                Shape(Ink,13,34,32,27,46,34,33,32);
+                Shape(Mint,11,46,56,44,37,50,14,50);
+                Shape(Light,20,56,51,53,36,59);
+                Star(34,21,11);
+                break;
+            case 59: // Polymorph: paw
+            case 61: // True Polymorph: crowned paw
+                int dy=i==61?5:0;
+                if(i==61)Shape(Gold,12,5,25,12,32,2,39,12,52,5,47,19,17,19);
+                Shape(i==61?Gold:Mint,10,45+dy,24,28+dy,40,28+dy,54,45+dy,49,54+dy,32,50+dy,15,54+dy);
+                foreach(int x in new[]{11,24,40,53})
+                    Ring(x,(x==11 || x==53?26:16)+dy,6,6,i==61?Gold:Mint);
+                Star(32,40+dy,10,Ink);
+                if(i==59)Star(32,10,8);
+                break;
+            case 60: // Shapechange: antlers and a masked face
+                foreach(int side in new[]{-1,1}){
+                    int X(int d)=>32+side*d;
+                    Shape(Gold,X(7),30,X(26),20,X(29),5,X(22),16,X(15),17,X(16),4,X(10),16,X(10),22);
+                    Shape(Mint,32,23,X(20),26,X(14),43,32,60);
+                    Shape(Ink,X(4),39,X(15),30,X(11),40);
+                }
+                Star(32,22,11);
+                Shape(Ink,26,48,38,48,32,55);
+                break;
+            case 62: // Power Word Kill: a skull and sound waves
+                foreach(int side in new[]{-1,1}){
+                    int X(int d)=>32+side*d;
+                    Shape(Rose,X(23),12,X(30),24,X(30),39,X(23),51,X(25),32);
+                }
+                Ring(32,26,19,19,Light);
+                Shape(Light,22,34,42,34,42,49,22,49);
+                Shape(Ink,17,22,29,26,28,33,20,32);
+                Shape(Ink,47,22,35,26,36,33,44,32);
+                Shape(Ink,32,33,36,40,28,40);
+                Shape(Rose,21,53,43,53,38,59,26,59);
                 break;
             case 27: // Spiritual weapon
                 Ring(39,24,20,3,Sky);

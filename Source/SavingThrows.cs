@@ -51,7 +51,7 @@ public sealed partial class OriginComp
 {
     int Proficiency=>build?.Level>0?1+Progression.Tier(build.Level):0;
     internal bool SaveTrained(Ability a){
-        if(!Active)return false;
+        if(!Active || LostTraining)return false;
         if(Build.Rank(Monk)>=14 || Build.Rank(Rogue)>=15 && a is WIS or CHA)return true;
         return Build.ClassAt(1) switch{
             PathClass.Fighter or Barbarian=>a is STR or CON,
@@ -65,13 +65,13 @@ public sealed partial class OriginComp
         };
     }
     int SaveMod(Ability a)=>Effects.Mod(Read()?.Scores[(int)a]??10);
-    int FeatSaveBonus=>!Active?0:(Build.HasFeat("Resilient")?2:0)+(Build.HasFeat("Boon of Fate")?5:0);
+    int FeatSaveBonus=>!Active || LostTraining?0:(Build.HasFeat("Resilient")?2:0)+(Build.HasFeat("Boon of Fate")?5:0);
     internal int SaveBonus(Ability a)=>SaveMod(a)+FeatSaveBonus+PaladinSaveBonus+(SaveTrained(a)?Proficiency:0);
     internal static int Interval(int con,int wis)=>Math.Max(180,360-15*(Math.Max(0,con)+Math.Max(0,wis)));
     internal int RetryTicks=>Interval(SaveMod(CON),SaveMod(WIS));
     static Ability? SaveAbility(string id)=>id switch{
         "enfeeble" or "blight" or "inflict" or "sun" or "cloudkill"=>CON,
-        "hold" or "spirits"=>WIS,
+        "poly" or "truePoly" or "hold" or "spirits"=>WIS,
         "grease" or "web" or "tentacles" or "sacred" or "strike" or "flare" or "blade"=>DEX,
         _=>null
     };
@@ -80,6 +80,7 @@ public sealed partial class OriginComp
         return 8+Proficiency+stat;
     }
     static string SaveRule(string id)=>id switch{
+        "poly" or "truePoly"=>"Hostile creatures negate the transformation on a success",
         "hold" or "enfeeble" or "web" or "grease"=>"Negates the effect",
         "tentacles"=>"Half damage and no slowing",
         "sun"=>"Half damage and no stun",
@@ -100,22 +101,22 @@ public sealed partial class OriginComp
             ability=ability,die=Rand.RangeInclusive(1,20),modifier=SaveMod(ability)+FeatSaveBonus+PaladinSaveBonus,
             proficiency=SaveTrained(ability)?Proficiency:0,dc=dc,effect=effect,retry=retry
         };
-        if(Active && Build.HasFeat("War Caster") && effect.StartsWith("Concentration")){
+        if(Active && !LostTraining && Build.HasFeat("War Caster") && effect.StartsWith("Concentration")){
             int second=Rand.RangeInclusive(1,20);
             roll.effect+=$" ({roll.die}/{second})";
             roll.die=Math.Max(roll.die,second);
         }
-        if(!roll.Passed && Active && !AutoPaused && Patron("Fiend",6) && !rerolled &&
+        if(!roll.Passed && Active && !LostTraining && !AutoPaused && Patron("Fiend",6) && !rerolled &&
             SpendCharge("darkLuck",Math.Max(1,SaveMod(CHA)))){
             roll.modifier+=Rand.RangeInclusive(1,10);
             roll.effect+=" · Dark One's Own Luck";
         }
-        if(tranceEnd>PowerTick && roll.die<10){
+        if(!LostTraining && tranceEnd>PowerTick && roll.die<10){
             roll.effect+=$" · Trance ({roll.die} → 10)";
             roll.die=10;
         }
         if(RimDndMod.Settings.showSaveHistory)SaveHistory.Current?.Record(roll);
-        if(!roll.Passed && !rerolled && Active && !AutoPaused){
+        if(!roll.Passed && !rerolled && Active && !LostTraining && !AutoPaused){
             string source=TryIndomitable(dc-roll.die-roll.modifier-roll.proficiency)?"Indomitable":
                 Wizard>=3 && Build.Subclass(PathClass.Wizard)=="Divination" && SpendCharge("portent",Wizard>=14?3:2)?"Portent":
                 Build.HasFeat("Lucky") && SpendCharge("lucky",3)?"Lucky":null;
@@ -175,7 +176,7 @@ public sealed partial class OriginComp
         if(!Ready || PowerTick>=holdEnd){EndConcentration();return;}
         void Maintain(ref Pawn target,ref int next){
             if(target==null)return;
-            if(!target.Spawned || target.Map!=Caster.Map || target.Dead || target.Downed){target=null;return;}
+            if(!target.Spawned || target.Map!=Caster.Map || target.Dead || target.Downed || target.GetComp<OriginComp>()?.FormHumanlike!=true){target=null;return;}
             if(PowerTick>=next){
                 if(SpellSaved("hold",target,true,holdDC)){target=null;return;}
                 next=PowerTick+target.GetComp<OriginComp>().RetryTicks;

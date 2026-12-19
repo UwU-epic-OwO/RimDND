@@ -113,6 +113,41 @@ public sealed partial class GameProbe : GameComponent
         try
         {
             frames++;
+            if(!reload && GenCommandLine.CommandLineArgPassed("rimdndforms")){
+                if(frames<12)return;
+                if(frames==12){
+                    Find.TickManager.Pause();
+                    subject=Find.CurrentMap.mapPawns.FreeColonists.First(x=>!x.WorkTagIsDisabled(WorkTags.Violent) && x.Awake() && !x.Downed);
+                    Find.Selector.Select(subject);
+                    subject.drafter.Drafted=true;
+                    Find.CameraDriver.SetRootPosAndSize(subject.DrawPos,11f);
+                    var druid=subject.GetComp<OriginComp>();
+                    druid.ShapeDemo();
+                    if(subject.equipment.Primary==null)
+                        subject.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("Gun_AssaultRifle")));
+                    druid.ChooseForm("wild",_=>{});
+                }
+                var actor=subject.GetComp<OriginComp>();
+                if(frames==17)Shot("WildShape");
+                if(frames==18){
+                    Find.WindowStack.WindowOfType<FormChoice>().Close();
+                    Check(actor.TryHero(PathClass.Druid,wild:"Bear_Grizzly"),"Clean wild shape");
+                    Check(actor.PrimeFormSave(),"Stowed weapon and sustained mist");
+                }
+                if(frames==23){Shot("Bear");GameDataSaveLoader.SaveGame("ShapeCheck");}
+                if(frames==24)CharacterSheet.Open(subject,SheetPage.Scores);
+                if(frames==28)Shot("BearSheet");
+                if(frames==29){
+                    ((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
+                    actor.EndConcentration();actor.EndForm();
+                    Check(actor.AssumeInnateForm("Human",2500),"Human guise");
+                }
+                if(frames==33)Shot("HumanForm");
+                if(frames==34){actor.EndForm();actor.PrimeMist();}
+                if(frames==38)Shot("MistForm");
+                if(frames==39){actor.EndConcentration();actor.ProbeAnimalCaster(Check);Report("Complete");UnityEngine.Application.Quit();}
+                return;
+            }
             if(frames==12)
             {
                 Find.TickManager.Pause();
@@ -123,6 +158,14 @@ public sealed partial class GameProbe : GameComponent
                 if(reload)
                 {
                     Report(comp.Build.Pack()+" "+comp.PowerSummary);
+                    if(comp.HasForm){
+                        comp.CheckBodyArt(Check);
+                        Check(comp.FormRace==DefDatabase<ThingDef>.GetNamed("Bear_Grizzly") && comp.Read().Scores[0]==19,"Bear restored on reload");
+                        comp.CheckSavedForm(Check);
+                        comp.DismissForm();
+                        Check(!comp.HasForm && comp.Read().Kind=="Natural","Reloaded bear returns to original");
+                        Report("Complete");UnityEngine.Application.Quit();return;
+                    }
                     if(comp.Build.Rank(PathClass.Sorcerer)==20){
                         Check(comp.Requested("hold",true)==Meta.Heightened && comp.Requested("hold",false)==Meta.Twinned,"Saved manual and always Metamagic");
                         Check(comp.Mode("trance")==AutoMode.Balanced,"Saved Trance sensitivity");
@@ -344,13 +387,13 @@ public sealed partial class GameProbe : GameComponent
                     planner.Select(PathClass.Wizard);
                     Check(planner.Confirm(),"secondary training");
                     Check(new ClassWindow(c).Selected==PathClass.Wizard,"continue to rank 4");
-                    Check(c.NewPages==8 && !c.Prepared("ray") && !c.Prepared("ray3"),"Ray awaits learning");
+                    Check(c.NewPages==9 && !c.Prepared("ray") && !c.Prepared("ray3"),"Ray awaits learning");
                     subject.drafter.Drafted=true;
-                    Check(!c.ChangePage(3) && !c.ChangePage(2) && c.Prepared("shield") && c.NewPages==8,"Drafted spellbook is read only");
+                    Check(!c.ChangePage(3) && !c.ChangePage(2) && c.Prepared("shield") && c.NewPages==9,"Drafted spellbook is read only");
                     subject.drafter.Drafted=false;
                     Check(c.ChangePage(3) && c.Learned(3) && c.Prepared("ray3"),"Learn all ray ranks");
                     Check(c.ChangePage(3) && !c.Actions().Any(a=>a.Id=="ray") && c.ChangePage(3),"Unprepare and restore Ray");
-                    foreach(var id in new[]{"mirror","repose","enfeeble","hold","misty","web","daggers"})Check(c.ChangePage(Array.FindIndex(OriginComp.Pages,x=>x.id==id)),"Learn "+id);
+                    foreach(var id in new[]{"mirror","repose","enfeeble","hold","misty","web","daggers","alterSelf"})Check(c.ChangePage(Array.FindIndex(OriginComp.Pages,x=>x.id==id)),"Learn "+id);
                     c.themeOverride=1;
                     c.ProbeSpells(Check);
                     c.ProbeTray(Check);
@@ -474,7 +517,7 @@ public sealed partial class GameProbe : GameComponent
                 }
                 if(frames==260){((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
                     c.ProbeRestoration(Check);c.ProbeLimbs(Check);c.ProbeReturns(Check);c.ProbeAutoSpells(Check);c.ProbePrayers(Check);subject.drafter.Drafted=false;c.ProbeNecro(Check);c.ProbeServant(Check);c.ProbeFamiliar(Check);c.ProbeFey(Check);c.ProbeGround(Check);c.ProbeSaves(Check);c.ProbeApproach(Check);
-                    c.ProbeResistance(Check);c.ProbePact(Check);c.ProbeTalents(Check);c.ProbeAutomation(Check);c.ProbePassives(Check);c.ProbeMeta(Check);c.ProbeMartialMagic(Check);c.ProbeTravel(Check);Messages.Clear();c.PreviewCircle();}
+                    c.ProbeResistance(Check);c.ProbePact(Check);c.ProbeTalents(Check);c.ProbeAutomation(Check);c.ProbePassives(Check);c.ProbeMeta(Check);c.ProbeFormCombat(Check);c.ProbeTransformationSpells(Check);c.ProbeForms(Check);c.ProbeMartialMagic(Check);c.ProbeTravel(Check);Messages.Clear();c.PreviewCircle();}
                 if(frames==260 || frames==261)c.PreviewSeal();
                 if(frames==261)Shot("CirclePlacement");
                 if(frames==262)Shot("TeleportationCircle");
