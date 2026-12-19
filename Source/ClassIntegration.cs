@@ -93,6 +93,8 @@ public sealed partial class OriginComp
         ApplyOpeningStrike(ref dinfo);
         TypedDamage(ref dinfo,ref absorbed);
         if(absorbed)return;
+        SummonedPawn.Interpose(Caster,ref dinfo);
+        if(dinfo.Amount<=0){absorbed=true;return;}
         PatronHit(ref dinfo,ref absorbed);
         if(absorbed)return;
         WardImpact(ref dinfo,ref absorbed);

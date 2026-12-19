@@ -7,19 +7,20 @@ namespace RimDND;
 
 public sealed partial class SummonedPawn
 {
+    const string SpiritWolf="RimRealms_SpiritWolf";
     internal string SpiritId=>def.defName switch {
-        "RimRealms_Beast"=>"beast", "RimRealms_Construct"=>"construct",
+        SpiritWolf or "RimRealms_Beast"=>"beast", "RimRealms_Construct"=>"construct",
         "RimRealms_Celestial"=>"celestial", "RimRealms_Fiend"=>"fiend",
         "RimRealms_Aberration"=>"aberration", _=>null
     };
 
     internal static SummonedPawn BindSpirit(Pawn caster,string id,IntVec3 cell){
-        var pawn=Create(caster,"RimRealms_"+id.CapitalizeFirst());
-        pawn.Name=new NameSingle(pawn.def.LabelCap+" "+(pawn.thingIDNumber%1000));
+        var pawn=Create(caster,id=="beast"?SpiritWolf:"RimRealms_"+id.CapitalizeFirst());
+        string title=id switch{"beast"=>"Wolf","construct"=>"Guardian","fiend"=>"Fiend","aberration"=>"Watcher",_=>"Seraph"};
+        pawn.Name=new NameSingle(title+" "+(pawn.thingIDNumber%1000));
         pawn.expires=GenTicks.TicksGame+60000;
         void Train(SkillDef skill,int value)=>pawn.skills.GetSkill(skill).Level=value;
         switch(id){
-            case "beast": Train(SkillDefOf.Melee,12);break;
             case "construct": Train(SkillDefOf.Crafting,14);Train(SkillDefOf.Melee,12);break;
             case "celestial": Train(SkillDefOf.Medicine,16);Train(SkillDefOf.Shooting,14);break;
             case "fiend": Train(SkillDefOf.Artistic,14);Train(SkillDefOf.Melee,18);break;

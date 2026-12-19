@@ -15,6 +15,13 @@ public enum DamageFamily
     Spell=8192
 }
 
+// GeneDefs can supply more than one family. Keep these in the same union
+// as class and spell defenses so duplicate sources never quarter a hit.
+public sealed class AncestryResistance : DefModExtension
+{
+    public DamageFamily types;
+}
+
 // Optional modExtensions entry on a DamageDef. Each individual hit has one family.
 public sealed class DamageFamilyExtension : DefModExtension
 {
@@ -54,7 +61,7 @@ internal sealed class TypedResistance : IDisposable
         var tag=current;
         if(TaggedImpact(target,hit)){
             tag.consumed=true;
-            if(tag.spell is "hurlHell" or "awakenMind")return D.Psychic;
+            if(tag.spell is "hurlHell" or "awakenMind" or "mindLash")return D.Psychic;
             return D.Spell | (tag.spell switch {
                 "pactPsychic"=>D.Psychic,
                 "steel" or "weapon"=>D.Force,
@@ -115,7 +122,20 @@ public sealed partial class OriginComp
     Protections Protection(List<string> lines=null)
     {
         var result=new Protections{lines=lines};
+        if(Caster is SummonedPawn spirit){
+            switch(spirit.Aspect){
+                case "fiend": result.Grant(D.Fire,"Infernal blood");break;
+                case "celestial": result.Grant(D.Radiant|D.Necrotic,"Celestial blood");break;
+                case "aberration": result.Grant(D.Psychic,"Far realm mind");break;
+            }
+            return result;
+        }
         if(!RimDndMod.Included(Caster))return result;
+        if(ModsConfig.BiotechActive && Caster.genes!=null && !LostTraining){
+            foreach(var gene in Caster.genes.GenesListForReading)
+                if(gene.def.GetModExtension<AncestryResistance>() is { } resistance && gene.Active)
+                    result.Grant(resistance.types,gene.def.label);
+        }
         if(AncientsWard)result.Grant(D.Necrotic|D.Psychic|D.Radiant,"Aura of Warding");
         if(PoisonWard)result.Grant(D.Poison,"Protection from Poison",false,lines==null?null:Remaining(poisonWardEnd));
         if(IsMist)result.Grant(D.Bludgeoning|D.Piercing|D.Slashing,"Gaseous Form",false,Remaining(form.until));

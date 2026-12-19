@@ -193,6 +193,26 @@ Each caster can call one of each spirit. The focus must be in reachable storage 
 | Summon Celestial | 5 | Cleric, Paladin | 500 | A healer tends patients with Medical 16. |
 | Summon Fiend | 6 | Warlock, Wizard | 600 | A champion fights with Melee 18 and sculpts with Artistic 14. |
 
+### Spirit powers
+
+![Seven spirits in the playground colony](Screenshots/SpiritCourt.png)
+
+Select a spirit to toggle its automatic power. Its inspection panel shows the remaining cooldown. Healing Light recovers in 12 seconds. The other powers recover in 6 seconds.
+
+| Spirit | Power | Effect |
+| --- | --- | --- |
+| Wolf | Pack tactics | A melee hit stuns for 1.5 seconds when another ally is adjacent to the target. |
+| Guardian | Interpose | Block up to 24 damage from a hostile pawn's hit of at least 10 against an adjacent ally. |
+| Watcher | Mind lash | A hit deals 12 extra psychic damage. A failed DC 15 Wisdom save stuns for 2 seconds. |
+| Seraph | Healing light | Mend up to 10 fresh injury points on a visible ally within 6 cells, prioritizing downed allies. |
+| Fiend | Hellfire claws | A melee hit deals 14 extra fire damage without starting a fire. |
+| Earth elemental | Stone fist | Stun a foe for 2 seconds on a melee hit. |
+| Fey | Briar sting | A hit deals 10 extra piercing damage. |
+
+New wolves use the vanilla wolf body and can haul without training. Dismiss and recast a wolf from an older save to get the new anatomy. Other spirits have custom directional sprites. Apparel and weapons still work, though the sprite hides worn gear.
+
+With Biotech, three optional genes share the spirits’ innate resistances. **Infernal blood** halves fire damage, **Celestial blood** halves radiant and necrotic damage, and **Far realm mind** halves psychic damage. Matching class defenses apply only once. Summoning works without Biotech. The genes are excluded from random gene sets.
+
 ### Long-term summons
 
 In the [spellbook](Screenshots/LongTerm.png), select any of the five spells above, **Summon Fey**, **Summon Elemental** or **Animate Dead**. Click **Timed · 24 hours** and choose **Long-term**. You can also right-click the spell in the tray. Each caster remembers the setting separately for each spell. Changing it affects future casts.

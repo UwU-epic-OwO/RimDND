@@ -67,6 +67,7 @@ public sealed partial class OriginComp
            dinfo.Def.armorCategory?.defName is "Sharp" or "Blunt" && dinfo.Weapon!=null && !dinfo.Def.isExplosive && !TypedResistance.IsSpellImpact(Caster,dinfo))
             attacker.GetComp<OriginComp>()?.WeaponMagic(Caster,!dinfo.Def.isRanged &&
                 !dinfo.Weapon.IsRangedWeapon && attacker.Position.AdjacentTo8WayOrInside(Caster.Position));
+        if(totalDamageDealt>0 && dinfo.Instigator is SummonedPawn spirit)spirit.SpiritHit(Caster,dinfo);
         CheckMarkDamage(totalDamageDealt);
         CheckConcentration(totalDamageDealt);
     }

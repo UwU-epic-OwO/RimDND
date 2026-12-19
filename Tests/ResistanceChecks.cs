@@ -33,6 +33,18 @@ public sealed partial class OriginComp
             build=new Progression();
             heroUntil=new();
             poisonWardEnd=0;
+            if(ModsConfig.BiotechActive){
+                var genes=new[]{"fiend","celestial","aberration"}.Select(id=>Caster.genes.AddGene(
+                    DefDatabase<GeneDef>.GetNamed("RimRealms_"+id+"Blood"),true)).ToArray();
+                try{
+                    check(Hit(DamageDefOf.Burn)==10 && Hit(RadiantDamage,"spirits")==10 &&
+                        Hit(NecroticDamage)==10 && Hit(DamageDefOf.Blunt,"mindLash")==10 &&
+                        Hit(DamageDefOf.Bullet)==20,"Biotech ancestry resistances");
+                    Add(C.Sorcerer,"Draconic",6);
+                    check(Hit(DamageDefOf.Burn)==10,"Ancestry and class halve once");
+                    build=new Progression();
+                }finally{foreach(var gene in genes)Caster.genes.RemoveGene(gene);}
+            }
             Add(C.Barbarian,"Wild Heart",3);
             check(Hit(DamageDefOf.Bullet)==20,"Inactive Bear has no protection");
             heroUntil[C.Barbarian]=PowerTick+60;

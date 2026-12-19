@@ -45,16 +45,16 @@ public sealed partial class SummonedPawn : Pawn
         var request=new PawnGenerationRequest(PawnKindDef.Named(kind),caster.Faction,
             tile:caster.Map.Tile,forceGenerateNewPawn:true,canGeneratePawnRelations:false,
             mustBeCapableOfViolence:kind!=Helper,allowPregnant:false,allowFood:false,allowAddictions:false,
-            fixedBiologicalAge:30,fixedGender:body?.InnerPawn.gender,forceNoBackstory:true,
+            fixedBiologicalAge:kind==SpiritWolf?3:30,fixedGender:body?.InnerPawn.gender,forceNoBackstory:true,
             forbidAnyTitle:true,forceNoGear:true);
         var pawn=(SummonedPawn)PawnGenerator.GeneratePawn(request);
         pawn.anchor=body;
         if(body==null)pawn.summoner=caster;
-        pawn.Name=new NameSingle((kind==Helper?"Unseen servant ":kind==Earth?"Earth elemental ":kind==Fey?"Fey ":"Thrall ")+(pawn.thingIDNumber%1000));
+        pawn.Name=new NameSingle((kind==Helper?"Unseen servant ":kind==Earth?"Earth ":kind==Fey?"Fey ":"Thrall ")+(pawn.thingIDNumber%1000));
         MutantUtility.SetPawnAsMutantInstantly(pawn,DefDatabase<MutantDef>.GetNamed(kind),RotStage.Fresh);
         // Core only filters subhumans out of its census with Anomaly active.
         // An ancient spirit is on loan, so use guest status on Core maps.
-        if(!ModsConfig.AnomalyActive)pawn.guest.SetGuestStatus(Faction.OfAncients);
+        if(!ModsConfig.AnomalyActive && pawn.RaceProps.Humanlike)pawn.guest.SetGuestStatus(Faction.OfAncients);
         return pawn;
     }
 
@@ -98,11 +98,13 @@ public sealed partial class SummonedPawn : Pawn
     {
         base.SpawnSetup(map,respawningAfterLoad);
         if(!Peaceful)drafter??=new Pawn_DraftController(this);
-        SummonWork.Apply(this);
+        if(RaceProps.Humanlike)SummonWork.Apply(this);
     }
 
     public override void ExposeData(){
         base.ExposeData();
+        Scribe_Values.Look(ref powerReady,"rrGiftReady");
+        Scribe_Values.Look(ref powerOff,"rrGiftOff");
         Scribe_References.Look(ref summoner,"rrSummoner");
         Scribe_References.Look(ref anchor,"rrAnchor");
         Scribe_Values.Look(ref expires,"rrExpires");
@@ -110,8 +112,8 @@ public sealed partial class SummonedPawn : Pawn
     }
     public override string GetInspectString()=>Peaceful
         ? base.GetInspectString()+$"\nUnseen Servant · {summoner?.LabelShort} · Firefighting, basic tasks, hauling and cleaning"
-        : SpiritId!=null ? base.GetInspectString()+$"\n{def.LabelCap} · {summoner?.LabelShort} · {Lifetime}"
-        : IsFey || IsEarth ? base.GetInspectString()+$"\n{(IsEarth?"Summon Elemental":"Summon Fey")} · {summoner?.LabelShort} · {Lifetime}"
+        : SpiritId!=null ? base.GetInspectString()+$"\n{def.LabelCap} · {summoner?.LabelShort} · {Lifetime}"+(string.IsNullOrEmpty(SpiritPowerText)?"":"\n"+SpiritPowerText)
+        : IsFey || IsEarth ? base.GetInspectString()+$"\n{(IsEarth?"Summon Elemental":"Summon Fey")} · {summoner?.LabelShort} · {Lifetime}\n{SpiritPowerText}"
         : base.GetInspectString()+$"\nAnimate Dead · {Lifetime}";
     protected override void TickInterval(int delta){
         bool lost=SpiritId!=null || Peaceful || IsFey || IsEarth
@@ -127,6 +129,7 @@ public sealed partial class SummonedPawn : Pawn
             return;
         }
         base.TickInterval(delta);
+        if(Spawned && SpiritId!=null)TickSpiritPower(delta);
     }
     public override void Kill(DamageInfo? dinfo,Hediff exactCulprit=null)=>Dissolve();
 
@@ -178,7 +181,8 @@ public sealed partial class SummonedPawn : Pawn
             toggleAction=()=>drafter.Drafted=!Drafted
         };
         foreach(var g in PawnAttackGizmoUtility.GetAttackGizmos(this))yield return g;
-        foreach(var g in equipment.GetGizmos())yield return g;
+        if(Aspect!=null)yield return SpiritToggle();
+        if(equipment!=null)foreach(var g in equipment.GetGizmos())yield return g;
         if(SpiritId!="beast")yield return new Command_Action{
             defaultLabel="Equip gear",defaultDesc="Choose clothing, armor or a weapon on the ground.",
             icon=FeatureArt.Atlas,iconTexCoords=FeatureArt.UV(FeatureArt.Armor),

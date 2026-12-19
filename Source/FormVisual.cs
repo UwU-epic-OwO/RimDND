@@ -29,8 +29,9 @@ public sealed partial class OriginComp
     void RefreshFormVisual()=>Caster.Drawer?.renderer?.SetAllGraphicsDirty();
 
     public override List<PawnRenderNode> CompRenderNodes(){
-        bool wolf=!HasForm && parent is SummonedPawn {SpiritId:"beast"};
-        if(!HasForm && !wolf || Caster.Dead)return null;
+        bool wolf=!HasForm && parent is SummonedPawn {SpiritId:"beast",RaceProps.Humanlike:true};
+        string spirit=!HasForm && parent is SummonedPawn pawn && pawn.Aspect!="beast"?pawn.Aspect:null;
+        if(!HasForm && !wolf && spirit==null || Caster.Dead)return null;
         var tree=Caster.Drawer?.renderer?.renderTree;
         var root=tree?.rootNode;
         if(root?.children==null || root.children.Length==0 || root.children[0] is BorrowedBodyNode)return null;
@@ -42,7 +43,14 @@ public sealed partial class OriginComp
             new DrawData.RotationalData{offset=new Vector3(0,0,z)},
             new DrawData.RotationalData{rotation=Rot4.East,offset=new Vector3(x,0,z)},
             new DrawData.RotationalData{rotation=Rot4.West,offset=new Vector3(-x,0,z)});
-        if(IsMist){
+        if(spirit!=null){
+            var size=Vector2.one*(spirit switch{
+                "earth"=>1.88f,"construct" or "celestial" or "fiend"=>1.72f,"fey"=>1.35f,_=>1.48f
+            });
+            Add(GraphicDatabase.Get<Graphic_Multi>("Things/RimRealms/Spirits/"+spirit,
+                ShaderDatabase.Cutout,size,Color.white),size,0);
+        }
+        else if(IsMist){
             var cloud=GraphicDatabase.Get<Graphic_Single>("Things/Gas/GasCloudThickA",ShaderDatabase.Transparent,
                 Vector2.one,new Color(.42f,.77f,.93f,.88f));
             var core=GraphicDatabase.Get<Graphic_Single>("Things/Mote/Smoke",ShaderDatabase.Transparent,

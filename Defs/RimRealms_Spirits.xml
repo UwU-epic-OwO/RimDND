@@ -1,4 +1,82 @@
 <Defs>
+  <!-- Keep RimRealms_Beast intact so older health records retain their original body. -->
+  <ThingDef ParentName="ThingBaseWolf">
+    <defName>RimRealms_SpiritWolf</defName>
+    <label>spirit wolf</label>
+    <description>A conjured timber wolf. Draft it to fight with teeth and claws or leave it to haul supplies.</description>
+    <thingClass>RimDND.SummonedPawn</thingClass>
+    <statBases>
+      <MarketValue>0</MarketValue>
+      <MoveSpeed>6.8</MoveSpeed>
+      <Wildness>0</Wildness>
+      <CarryingCapacity>95</CarryingCapacity>
+    </statBases>
+    <tradeTags Inherit="False" />
+    <race>
+      <hasGenders>false</hasGenders>
+      <allowedOnCaravan>false</allowedOnCaravan>
+      <canReleaseToWild>false</canReleaseToWild>
+      <hideTrainingTab>true</hideTrainingTab>
+      <manhunterOnDamageChance>0</manhunterOnDamageChance>
+      <baseHungerRate>0</baseHungerRate>
+      <needsRest>false</needsRest>
+      <hasMeat>false</hasMeat>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="AnimalKindBaseWolf">
+    <defName>RimRealms_SpiritWolf</defName>
+    <label>spirit wolf</label>
+    <labelPlural>spirit wolves</labelPlural>
+    <race>RimRealms_SpiritWolf</race>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Animal/Wolf_Timber/Wolf_Timber</texPath>
+          <drawSize>1.05</drawSize>
+        </bodyGraphicData>
+      </li>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Animal/Wolf_Timber/Wolf_Timber</texPath>
+          <drawSize>1.5</drawSize>
+        </bodyGraphicData>
+      </li>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Animal/Wolf_Timber/Wolf_Timber</texPath>
+          <drawSize>2</drawSize>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+  <MutantDef ParentName="RRBoundMutant">
+    <defName>RimRealms_SpiritWolf</defName>
+    <label>spirit wolf</label>
+    <description>A conjured timber wolf bound to its summoner.</description>
+    <disableApparel>true</disableApparel>
+    <skinColorOverride>(1,1,1)</skinColorOverride>
+    <thinkTree>RimRealms_WolfOrders</thinkTree>
+    <whitelistedFloatMenuProviders Inherit="False">
+      <li>FloatMenuOptionProvider_DraftedMove</li>
+      <li>FloatMenuOptionProvider_DraftedAttack</li>
+    </whitelistedFloatMenuProviders>
+  </MutantDef>
+  <ThinkTreeDef>
+    <defName>RimRealms_WolfOrders</defName>
+    <thinkRoot Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="ThinkNode_Subtree"><treeDef>Downed</treeDef></li>
+        <li Class="ThinkNode_QueuedJob" />
+        <li Class="ThinkNode_Tagger">
+          <tagToGive>DraftedOrder</tagToGive>
+          <subNodes><li Class="JobGiver_Orders"/></subNodes>
+        </li>
+        <li Class="JobGiver_Haul"/>
+        <li Class="JobGiver_Idle"/>
+      </subNodes>
+    </thinkRoot>
+  </ThinkTreeDef>
   <ThingDef ParentName="RRBoundBody">
     <defName>RimRealms_Beast</defName>
     <label>spirit wolf</label>

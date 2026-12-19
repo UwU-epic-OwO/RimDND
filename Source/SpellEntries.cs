@@ -92,6 +92,10 @@ public sealed partial class OriginComp
             yield return ("Local","Bring drafted or downed allies you can see within 4 cells to explored ground.");
             yield return ("World","Choose a destination, then gather at the rune. The odds appear before you commit. A miss lands you up to three tiles away.");
         }
+        if(IsSpirit(id) || id is "earth" or "fey"){
+            var gift=SummonedPawn.Gift(id);
+            yield return (gift.name,gift.detail);
+        }
         if(IsSpirit(id))yield return ("Binding","You may have one such spirit at a time. Draft it to fight or dismiss it to release its bond.");
         if(id=="earth")yield return ("Training","Mining 14, Construction 12 and Melee 12. When the elemental departs, it leaves its equipment behind.");
         if(id=="fey")yield return ("Training","Plants 12, Melee 10 and Shooting 6. The spirit leaves its equipment behind when it departs.");

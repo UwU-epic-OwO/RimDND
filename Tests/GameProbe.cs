@@ -113,9 +113,23 @@ public sealed partial class GameProbe : GameComponent
         try
         {
             frames++;
+            if(GenCommandLine.CommandLineArgPassed("rrgifts")){
+                if(frames==12){
+                    Find.TickManager.Pause();
+                    var test=Find.CurrentMap.mapPawns.FreeColonists.First(p=>p.Awake() && !p.Downed && !p.WorkTagIsDisabled(WorkTags.Violent)).GetComp<OriginComp>();
+                    test.FundTestMagic();
+                    test.ProbeResistance(Check);
+                    test.ProbeSpirits(Check);
+                    Report("Gifts complete");
+                    UnityEngine.Application.Quit();
+                }
+                return;
+            }
             if(GenCommandLine.CommandLineArgPassed("rimdndplayground")){
                 if(frames==12)Playground(reload,Check,Report);
-                if(frames==23)Shot("Playground");
+                if(frames>12 && subject!=null && GenCommandLine.CommandLineArgPassed("rrspirits"))
+                    Find.CameraDriver.SetRootPosAndSize(subject.DrawPos,8f);
+                if(frames==23)Shot(GenCommandLine.CommandLineArgPassed("rrspirits")?"Court":"Playground");
                 if(frames==26){Report("Playground complete");UnityEngine.Application.Quit();}
                 return;
             }

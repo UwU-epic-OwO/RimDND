@@ -1,0 +1,47 @@
+<Defs>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>RimRealms_fiendBlood</defName>
+    <label>infernal blood</label>
+    <description>Carriers take half damage from fire attacks. Other resistances to the same damage type do not reduce it further.</description>
+    <displayCategory>ResistanceAndWeakness</displayCategory>
+    <iconPath>Things/RimRealms/Spirits/fiend_south</iconPath>
+    <iconColor>(1,1,1)</iconColor>
+    <biostatCpx>2</biostatCpx>
+    <biostatMet>-1</biostatMet>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <modExtensions>
+      <li Class="RimDND.AncestryResistance"><types>Fire</types></li>
+    </modExtensions>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>RimRealms_celestialBlood</defName>
+    <label>celestial blood</label>
+    <description>Carriers take half damage from radiant and necrotic attacks. Other resistances to the same damage type do not reduce it further.</description>
+    <displayCategory>ResistanceAndWeakness</displayCategory>
+    <iconPath>Things/RimRealms/Spirits/celestial_south</iconPath>
+    <iconColor>(1,1,1)</iconColor>
+    <biostatCpx>2</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <modExtensions>
+      <li Class="RimDND.AncestryResistance"><types>Radiant, Necrotic</types></li>
+    </modExtensions>
+  </GeneDef>
+  <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>RimRealms_aberrationBlood</defName>
+    <label>far realm mind</label>
+    <description>Carriers take half damage from psychic attacks. Other resistances to the same damage type do not reduce it further.</description>
+    <displayCategory>ResistanceAndWeakness</displayCategory>
+    <iconPath>Things/RimRealms/Spirits/aberration_south</iconPath>
+    <iconColor>(1,1,1)</iconColor>
+    <biostatCpx>2</biostatCpx>
+    <biostatMet>-1</biostatMet>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+    <modExtensions>
+      <li Class="RimDND.AncestryResistance"><types>Psychic</types></li>
+    </modExtensions>
+  </GeneDef>
+</Defs>
