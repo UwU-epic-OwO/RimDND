@@ -108,13 +108,15 @@ namespace RimDND
             Refresh();
             return true;
         }
+        public bool ChampionAbility(int i)=>i is 0 or 2 && Rank(Barbarian)>=20;
+        public int AllocationCap(int i)=>ChampionAbility(i)?24:20;
         public bool Spend(int[] current,int[] changes)
         {
             if(current==null || changes==null || current.Length!=6 || changes.Length!=6)return false;
             int total=0;
             for(int i=0;i<6;i++){
                 int n=changes[i];
-                if(n<0 || n>Points || n>0 && current[i]>20-n)return false;
+                if(n<0 || n>Points || n>0 && current[i]>AllocationCap(i)-n)return false;
                 total+=n;
             }
             if(total==0 || total>Points)return false;

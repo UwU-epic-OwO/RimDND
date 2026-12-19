@@ -145,13 +145,8 @@ public sealed partial class OriginComp
         if(Running(C.Barbarian)){
             string duration=lines==null?null:Remaining(heroUntil[C.Barbarian]);
             result.Grant(physical,"Rage",false,duration);
-            if(Has(C.Barbarian,3,"Wild Heart")){
-                for(int i=1;i<=build.Level;i++)
-                    if(build.Pick(i)=="Bear"){
-                        result.Grant(D.Acid|D.Cold|D.Fire|D.Lightning|D.Poison|D.Thunder,"Bear",false,duration);
-                        break;
-                    }
-            }
+            if(WildAspect(3)=="Bear")
+                result.Grant(D.Acid|D.Cold|D.Fire|D.Lightning|D.Poison|D.Thunder,"Bear",false,duration);
         }
         if(Has(C.Cleric,17,"War"))result.Grant(physical,"Avatar of Battle");
         if(Has(C.Wizard,14,"Abjuration"))result.Grant(D.Spell,"Spell Resistance");
@@ -187,6 +182,8 @@ public sealed partial class OriginComp
     {
         var type=TypedResistance.Classify(Caster,hit);
         if(type==D.Unknown || hit.Amount<=0)return;
+        if((type & (D.Bludgeoning|D.Piercing|D.Slashing))!=0 && (type & D.Spell)==0)
+            PackImpact(ref hit);
         float factor=Protection().Factor(type);
         if(factor<1f)hit.SetAmount(hit.Amount*factor);
         if(factor==0f)absorbed=true;

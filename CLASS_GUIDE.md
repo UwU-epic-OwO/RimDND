@@ -42,15 +42,15 @@ Each ability improvement lets you take two points or choose one feat. Spend poin
 - **Crafter** · Work faster at the bench and on the building site. +1 ability point General Labor Speed +25%, Construction Speed +30%
 - **Dungeon Delver** · Spot traps before you spring them. +1 ability point Pawn Trap Spring Chance -75%, Mining Speed +30%
 - **Durable** · Mend injuries and fight off infection. +1 ability point Injury Healing Factor +60%, Immunity Gain Speed +25%
-- **Great Weapon Master** · Trade speed for crushing melee blows. +1 ability point Melee Damage Factor +55%, Melee Cooldown Factor +15%
+- **Great Weapon Master** · Once every 6s an equipped melee weapon adds 4–12 damage with level. Down or kill a foe in melee to refresh the strike. +1 ability point
 - **Healer** · Operate quickly and dress wounds with exceptional care. Medical Tend Quality +35%, Medical Operation Speed +60%, Medical Surgery Success Chance +20%
 - **Keen Mind** · Absorb new knowledge at an extraordinary pace. +1 ability point Research Speed +35%, Global Learning Factor +25%
 - **Lucky** · Reroll a failed save automatically. Three uses, each returning after 24 hours.
 - **Observant** · Anticipate incoming blows and avoid hidden traps. +1 ability point Melee Dodge Chance +30%, Pawn Trap Spring Chance -50%
 - **Resilient** · Gain +2 on all six saving throws. +1 ability point
-- **Sharpshooter** · Land difficult shots more often. +1 ability point Shooting Accuracy Pawn +30%
+- **Sharpshooter** · Every 6s, a ranged weapon hit from at least 12 cells away deals 35% more damage and bypasses armor. +1 ability point
 - **Skilled** · Perform every kind of work more quickly. Work Speed Global +20%
-- **Speedy** · Outrun your pursuers. +1 ability point Move Speed +25%
+- **Speedy** · Move 25% faster. After landing a melee hit, move another 50% faster for 3s. Recharges in 6s. +1 ability point Move Speed +25%
 - **Tough** · Gain damage resistance for each character level, including those already earned.
 - **War Caster** · Roll twice on saves to maintain concentration and keep the higher result. +1 ability point
 - **Boon of Fortitude** · Gain the damage resistance of five extra Barbarian ranks and endure greater pain. +1 ability point Pain Shock Threshold +35%
@@ -176,62 +176,62 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 1 | **Rage** (active). While raging, you deal 30% more melee damage and halve bludgeoning, piercing and slashing damage.<br>Duration   ·   30 seconds   ·   Ends concentration and blocks spells. Activate again to end early. Fighting can extend Rage up to 60s.<br>**Unarmored Defense** · Soften incoming hits in any outfit. Incoming Damage Factor -6%<br>**Weapon Mastery** · Put more weight behind each melee hit. Melee Damage Factor +8% |
-| 2 | **Danger Sense** · Spring fewer traps and recover sooner from stagger. Pawn Trap Spring Chance -20%, Stagger Duration Factor -10%<br>**Reckless Attack** · While enabled, deal 35% more melee damage and take 20% more attack damage. |
+| 1 | **Rage** (active). While raging, you deal 30% more melee damage, roll twice on Strength saves and keep the higher roll, and halve bludgeoning, piercing and slashing damage.<br>Duration   ·   30–60 seconds   ·   Ends concentration and blocks spells. Activate again to end early. Fighting can extend Rage up to 60s. From rank 15 it lasts 60s immediately.<br>**Unarmored Defense** · Without torso armor, resist 10% of attack damage plus 2.5 percentage points per combined Dexterity and Constitution modifier, up to 45%. Clothing, helmets and shield belts are allowed.<br>**Weapon Mastery** · Choose Slow, Topple, Push or Vex in the Martial tray. Any weapon can trigger your chosen effect once every 6 seconds. All classes share this mastery. |
+| 2 | **Danger Sense** · While conscious and able to act, roll twice on Dexterity saves and keep the higher roll. Pawn Trap Spring Chance -20%, Stagger Duration Factor -10%<br>**Reckless Attack** · While enabled, deal 35% more melee damage and take 20% more attack damage. |
 | 3 | **Choose a subclass** · Berserker, Wild Heart, World Tree, Zealot<br>**Primal Knowledge** · Mine faster and forage more food on the road. Mining Speed +20%, Foraged Nutrition Per Day +25% |
 | 4 | [Feat or two ability points](#feats-and-epic-boons) |
 | 5 | **Extra Attack** · cooldowns ÷2<br>**Fast Movement** · Cross open ground faster. Move Speed +12% |
 | 6 | No new base feature. Check your subclass below. |
-| 7 | **Feral Instinct** · Shake off impacts sooner. Stagger Duration Factor -20%<br>**Instinctive Pounce** · Close gaps and follow up swings sooner. Move Speed +8%, Melee Cooldown Factor -6% |
+| 7 | **Feral Instinct** · Shake off impacts sooner. Stagger Duration Factor -20%<br>**Instinctive Pounce** · When you enter Rage, move 75% faster for the first 3 seconds. |
 | 8 | [Feat or two ability points](#feats-and-epic-boons) |
-| 9 | **Brutal Strike** · Deliver heavier melee blows. Melee Damage Factor +20% |
+| 9 | **Brutal Strike** · With Reckless Attack enabled, trade 20% accuracy for 12 extra melee damage and a choice of Hamstring or Forceful Blow every 6 seconds. |
 | 10 | No new base feature. Check your subclass below. |
-| 11 | **Relentless Rage** · Tolerate more pain and mend wounds faster. Pain Shock Threshold +20%, Injury Healing Factor +25% |
+| 11 | **Relentless Rage** · When downed during Rage, make a DC 10 Constitution save to heal fresh injuries equal to twice your Barbarian level. Each attempt raises the DC by 5 until rested after 6 hours. |
 | 12 | [Feat or two ability points](#feats-and-epic-boons) |
-| 13 | **Improved Brutal Strike** · Recover sooner between heavy swings. Melee Cooldown Factor -12% |
+| 13 | **Improved Brutal Strike** · Choose Stagger to hinder the next save or Sunder to empower another attacker’s next hit. |
 | 14 | No new base feature. Check your subclass below. |
-| 15 | **Persistent Rage** · Regain rest faster and take less damage. Rest Rate Multiplier +25%, Incoming Damage Factor -10% |
+| 15 | **Persistent Rage** · Rage lasts 60 seconds without attacking. Enter combat after 15 seconds away with no Rage charges to recover all uses once every 24 colony hours. |
 | 16 | [Feat or two ability points](#feats-and-epic-boons) |
-| 17 | **Crushing Strike** · Drive greater force through melee attacks. Melee Damage Factor +25% |
-| 18 | **Indomitable Might** · Carry heavier loads and cut through rock faster. Carrying Capacity +50%, Mining Speed +45% |
+| 17 | **Crushing Strike** · Brutal Strike now adds 24 damage and can apply two different effects at once. |
+| 18 | **Indomitable Might** · Your Strength save total cannot fall below your Strength score. Carrying Capacity +50%, Mining Speed +45% |
 | 19 | [Choose an epic boon](#feats-and-epic-boons) |
-| 20 | **Primal Champion** · Hit harder, take less damage and heal faster. Melee Damage Factor +40%, Incoming Damage Factor -18%, Injury Healing Factor +50% |
+| 20 | **Primal Champion** · Increase Strength and Constitution by 4 each, to a maximum of 25. |
 
 ### Berserker
 
 | Rank | Features and effects |
 |---:|---|
 | 3 | Rage also cuts melee cooldown by 15%.<br>**Frenzy** · While raging, add 3 plus one per three Barbarian ranks to a melee hit every 6 seconds. |
-| 6 | **Mindless Rage** · Stay upright through pain and shorten staggers. Pain Shock Threshold +15%, Stagger Duration Factor -20% |
-| 10 | **Retaliation** · Hit harder and return to guard sooner. Melee Damage Factor +18%, Melee Cooldown Factor -6% |
-| 14 | **Intimidating Presence** · Make a stronger social impression and strike harder. Social Impact +35%, Melee Damage Factor +25% |
+| 6 | **Mindless Rage** · While raging, gain +5 to Wisdom saves and reduce stagger duration by 80%. |
+| 10 | **Retaliation** · When an adjacent foe wounds you, counter for 18 blunt damage. Once every 6 seconds. |
+| 14 | **Intimidating Presence** · When you enter Rage, visible foes within 6 cells must make a Wisdom save or be stunned for 3 seconds. |
 
 ### Wild Heart
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | **Rage of the Wilds** · choose one<br>• Bear · While raging, also halve acid, cold, fire, lightning, poison and thunder damage.<br>• Eagle · Move Speed +13%, Stagger Duration Factor -20%<br>• Wolf · Melee Damage Factor +12%, Melee Cooldown Factor -8%<br>**Animal Speaker** · Communicate with animals to improve taming and training. Tame Animal Chance +20%, Train Animal Chance +20% |
+| 3 | **Rage of the Wilds** · choose one<br>• Bear · While raging, also halve acid, cold, fire, lightning, poison and thunder damage.<br>• Eagle · While raging, move 60% faster and shorten stagger by 80%.<br>• Wolf · While raging, allies deal 35% more melee damage to foes adjacent to you.<br>**Animal Speaker** · Your bond with animals improves taming and training. Tame Animal Chance +20%, Train Animal Chance +20% |
 | 6 | **Aspect of the Wilds** · choose one<br>• Panther · Move Speed +12%, Foraged Nutrition Per Day +35%<br>• Salmon · Rest Rate Multiplier +25%, Rest Fall Rate Factor -15%<br>• Owl · Pawn Trap Spring Chance -30%, Aiming Delay Factor -12% |
-| 10 | **Nature Speaker** · Read the land to forage more food and tend plants faster. Foraged Nutrition Per Day +45%, Plant Work Speed +20% |
-| 14 | **Power of the Wilds** · choose one<br>• Lion · Melee Damage Factor +25%, Incoming Damage Factor -12%<br>• Falcon · Move Speed +18%, Melee Cooldown Factor -12%, Ranged Cooldown Factor -12%<br>• Ram · Carrying Capacity +40%, Pain Shock Threshold +20%, Stagger Duration Factor -35% |
+| 10 | **Nature Speaker** · When you enter Rage, each allied animal within 12 cells recovers up to 15 points of injury damage. |
+| 14 | **Power of the Wilds** · choose one<br>• Lion · While raging, adjacent foes deal 35% less melee damage to your allies.<br>• Falcon · While raging, move 45% faster and cut melee and ranged cooldowns by 25%.<br>• Ram · While raging, your melee hits stun foes for 2 seconds on a failed Strength save. Once every 6 seconds. |
 
 ### World Tree
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | **Vitality of the Tree** · Mend wounds faster and soften incoming hits. Injury Healing Factor +25%, Incoming Damage Factor -5% |
-| 6 | **Branches of the Tree** · Carry more and lose less time to stagger. Carrying Capacity +30%, Stagger Duration Factor -25% |
-| 10 | **Battering Roots** · Drive greater force into melee strikes. Melee Damage Factor +22% |
-| 14 | **Travel Along the Tree** · Travel faster and spring fewer traps. Move Speed +25%, Pawn Trap Spring Chance -25% |
+| 3 | **Vitality of the Tree** · Entering Rage creates a ward shared with adjacent allies. It absorbs 12 + twice your Barbarian level in damage until Rage ends. |
+| 6 | **Branches of the Tree** · While raging, pull a visible foe within 10 cells to your side and stun it for 1.5 seconds. Strength negates. Recharges in 6 seconds. |
+| 10 | **Battering Roots** · While raging, your melee hit can stun a foe for 2 seconds. Strength negates. Recharges in 6 seconds. |
+| 14 | **Travel Along the Tree** · While raging, teleport to an open space you can see within 12 cells. Recharges in 6 seconds. |
 
 ### Zealot
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | **Divine Fury** · Add force to every melee hit. Melee Damage Factor +15%<br>**Warrior of the Gods** · Recover from injuries faster. Injury Healing Factor +15% |
-| 6 | **Fanatical Focus** · Recover rest faster and withstand more pain. Rest Rate Multiplier +20%, Pain Shock Threshold +12% |
-| 10 | **Zealous Presence** · Make a stronger impression and follow up strikes sooner. Social Impact +35%, Melee Cooldown Factor -12% |
-| 14 | **Automatic** · While raging, negate one hit of 20 or more damage before reductions. Recharges in 24 hours.<br>**Rage of the Gods** · Take less damage and land heavier blows. Incoming Damage Factor -15%, Melee Damage Factor +22% |
+| 3 | **Divine Fury** · While raging, deal 8 + half your Barbarian level in extra radiant damage on a melee hit every 6 seconds.<br>**Warrior of the Gods** · Heal up to 12 points of fresh injuries. You have four uses, five at Barbarian 6, six at 12 and seven at 17. Each returns after 24 hours. |
+| 6 | **Fanatical Focus** · Once per Rage, automatically reroll a failed saving throw. |
+| 10 | **Zealous Presence** · Inspire yourself and classed colonists within 8 cells for 12 seconds, improving accuracy and global work speed by 30%. Recharges in 24 hours. |
+| 14 | **Rage of the Gods** · While raging, negate a hit of at least 20 damage. Recharges in 24 hours. |
 
 ## Bard
 
@@ -420,7 +420,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 1 | **Fighting Style** · choose one<br>Archery · Aiming Delay Factor -10%<br>Dueling · Melee Damage Factor +10%<br>Defense · Incoming Damage Factor -5%<br>**Second Wind** (active). You draw on a reserve of stamina to heal up to 6–25 points of injury damage.<br><br>**Weapon Mastery** · Strike harder and sight a target sooner. Melee Damage Factor +5%, Aiming Delay Factor -5% |
+| 1 | **Fighting Style** · choose one<br>Archery · Aiming Delay Factor -10%<br>Dueling · Melee Damage Factor +10%<br>Defense · Incoming Damage Factor -5%<br>**Second Wind** (active). You draw on a reserve of stamina to heal up to 6–25 points of injury damage.<br><br>**Weapon Mastery** · Choose Slow, Topple, Push or Vex in the Martial tray. Any weapon can trigger your chosen effect once every 6 seconds. All classes share this mastery. |
 | 2 | **Action Surge** (active). Spend one use on an extra melee swing in reach without resetting recovery. Cooldown 6 s.<br>**Tactical Mind** · Learn drills faster and put them to work on the production line. Global Learning Factor +10%, General Labor Speed +10% |
 | 3 | **Choose a subclass** · Champion, Battle Master, Eldritch Knight, Psi Warrior |
 | 4 | [Feat or two ability points](#feats-and-epic-boons) |
@@ -551,7 +551,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 1 | **Lay on Hands** (active). Heal yourself or an adjacent ally for up to 5 injury points. Spend 1 point per damage healed, rounded up. Your pool holds 5–100 points.<br><br>**Weapon Mastery** · Put more weight behind each melee attack. Melee Damage Factor +8% |
+| 1 | **Lay on Hands** (active). Heal yourself or an adjacent ally for up to 5 injury points. Spend 1 point per damage healed, rounded up. Your pool holds 5–100 points.<br><br>**Weapon Mastery** · Choose Slow, Topple, Push or Vex in the Martial tray. Any weapon can trigger your chosen effect once every 6 seconds. All classes share this mastery. |
 | 2 | **Fighting Style** · choose one<br>• Defense · Incoming Damage Factor -5%<br>• Dueling · Melee Damage Factor +10%<br>• Interception · Stagger Duration Factor -20%, Pain Shock Threshold +8%<br>**Paladin's Smite** · Arm Smite for 30 seconds. Your next damaging melee weapon hit on a foe spends one rank 1 slot to deal 18 extra radiant damage. |
 | 3 | **Choose a subclass** · Oath of Devotion, Oath of Glory, Oath of the Ancients, Oath of Vengeance<br>**Channel Divinity** · Build immunity faster and make a stronger impression. Immunity Gain Speed +15%, Social Impact +15% |
 | 4 | [Feat or two ability points](#feats-and-epic-boons) |
@@ -614,7 +614,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 1 | **Favored Enemy** · Hunter’s Mark deals 4 extra damage once per second for 60 seconds. Transfer it when prey falls. Gain 2 free uses every 24 hours, plus one at ranks 5, 9, 13 and 17. Further casts use a rank 1 slot.<br>**Weapon Mastery** · Aim sooner and shorten melee recovery. Aiming Delay Factor -6%, Melee Cooldown Factor -5% |
+| 1 | **Favored Enemy** · Hunter’s Mark deals 4 extra damage once per second for 60 seconds. Transfer it when prey falls. Gain 2 free uses every 24 hours, plus one at ranks 5, 9, 13 and 17. Further casts use a rank 1 slot.<br>**Weapon Mastery** · Choose Slow, Topple, Push or Vex in the Martial tray. Any weapon can trigger your chosen effect once every 6 seconds. All classes share this mastery. |
 | 2 | **Fighting Style** · choose one<br>• Archery · Aiming Delay Factor -10%<br>• Two-Weapon Fighting · Melee Cooldown Factor -10%<br>• Defense · Incoming Damage Factor -5%<br>**Deft Explorer** · Forage more on the road and spring fewer traps. Foraged Nutrition Per Day +25%, Pawn Trap Spring Chance -12% |
 | 3 | **Choose a subclass** · Beast Master, Fey Wanderer, Gloom Stalker, Hunter |
 | 4 | [Feat or two ability points](#feats-and-epic-boons) |
@@ -678,7 +678,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 1 | **Expertise** · Double one known proficiency that lacks expertise, if available.<br>**Thieves' Cant** · Make a stronger impression in conversation. Social Impact +12%<br>**Weapon Mastery** · Ready the next swing or aimed shot sooner. Melee Cooldown Factor -5%, Aiming Delay Factor -5%<br>**Sneak Attack** · Every 6 seconds, add 3 plus half your Rogue rank rounded up to a melee or ranged weapon hit against a foe who has not attacked in 5 seconds or last attacked an ally. |
+| 1 | **Expertise** · Double one known proficiency that lacks expertise, if available.<br>**Thieves' Cant** · Make a stronger impression in conversation. Social Impact +12%<br>**Weapon Mastery** · Choose Slow, Topple, Push or Vex in the Martial tray. Any weapon can trigger your chosen effect once every 6 seconds. All classes share this mastery.<br>**Sneak Attack** · Every 6 seconds, add 3 plus half your Rogue rank rounded up to a melee or ranged weapon hit against a foe who has not attacked in 5 seconds or last attacked an ally. |
 | 2 | **Cunning Action** (active). Dash to move 50% faster and take 25% less ranged damage. Evasive Retreat instead grants 25% movement speed and 30% protection from all attacks.<br>Duration   ·   6–15 seconds   ·   Recharges in 6 hours. |
 | 3 | **Choose a subclass** · Thief, Assassin, Arcane Trickster, Soulknife<br>**Steady Aim** · Spend less time lining up shots. Aiming Delay Factor -12% |
 | 4 | [Feat or two ability points](#feats-and-epic-boons) |

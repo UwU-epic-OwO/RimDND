@@ -368,7 +368,7 @@ internal sealed class CombatTray : Window
                 }
                 if(summon)tip+="\n"+owner.BondHint(action.Id);
                 if(action.Description?.Contains("h per use")==true)tip+="\n"+OriginComp.RecoveryText;
-                if(action.Toggle)tip=action.Name+"   ·   "+action.Count+"\n"+action.Description+"\nClick to toggle. Independent of Auto pause.";
+                if(action.Toggle)tip=action.Name+"   ·   "+action.Count+"\n"+action.Description+"\nClick to toggle."+(action.Kind==TrayKind.Reactions?" Pauses with Auto.":" Independent of Auto pause.");
                 if(hover && owner.AutoHint(action) is string reason)tip+="\n"+reason;
                 TooltipHandler.TipRegion(r,tip);
                 if(hover && Event.current.type==EventType.MouseDown && Event.current.button==1)

@@ -177,7 +177,8 @@ public sealed class AttributeTab : ITab
         int score=b.Scores[index], baseline=b.Baseline[index];
         string summary=b.Kind switch {
             "Natural"=>"Base "+b.Base[index]+"   /   Background "+Signed(Math.Min(3,b.Child[index]+b.Adult[index]))+
-                (pawn.GetComp<OriginComp>().Active ? "   /   ASI "+Signed(pawn.GetComp<OriginComp>().Build.Spent(index)) : ""),
+                (pawn.GetComp<OriginComp>().Active ? (pawn.GetComp<OriginComp>().Build.ChampionAbility(index)?"   /   ASI + class ":"   /   ASI ")+
+                    Signed(score-b.Base[index]-Math.Min(3,b.Child[index]+b.Adult[index])) : ""),
             "Species"=>"Species "+baseline+"   /   Individual "+Signed(score-baseline),
             _=>b.Kind
         };
@@ -263,7 +264,7 @@ public sealed class AttributeTab : ITab
     void OriginsPanel(Rect r,Pawn pawn,Block b)
     {
         bool human=b.Kind=="Natural";
-        string[] heads=human ? new[]{"Base","Childhood","Adulthood","ASI","Score","Modifier"} :
+        string[] heads=human ? new[]{"Base","Childhood","Adulthood",pawn.GetComp<OriginComp>().Build.ChampionAbility(0)?"ASI + class":"ASI","Score","Modifier"} :
             new[]{"Baseline","Variation","Score","Modifier"};
         float step=(r.width-187)/heads.Length;
         Label(r.x+13,r.y,164,29,"Ability",Muted);
@@ -278,7 +279,7 @@ public sealed class AttributeTab : ITab
             AbilityMarks.Draw(i,row.x+14,row.center.y-icon/2,icon,Gold);
             Label(row.x+54,row.y,130,row.height,Names[i],Light);
             if(Widgets.ButtonInvisible(row)){index=i;page=0;scroll=Vector2.zero;CharacterSheet.ReturnToScores(pawn);}
-            int[] values=human ? new[]{b.Base[i],b.Child[i],b.Adult[i],pawn.GetComp<OriginComp>().Build.Spent(i),b.Scores[i],Effects.Mod(b.Scores[i])} :
+            int[] values=human ? new[]{b.Base[i],b.Child[i],b.Adult[i],b.Scores[i]-b.Base[i]-Math.Min(3,b.Child[i]+b.Adult[i]),b.Scores[i],Effects.Mod(b.Scores[i])} :
                 new[]{b.Baseline[i],b.Scores[i]-b.Baseline[i],b.Scores[i],Effects.Mod(b.Scores[i])};
             for(int j=0;j<values.Length;j++)
             {

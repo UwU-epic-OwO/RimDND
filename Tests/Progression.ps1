@@ -156,6 +156,10 @@ foreach ($path in $paths) {
         }
 
         $scores = [int[]](19,10,10,10,10,20)
+        if ($path -eq 'Barbarian') {
+            Assert-Progression ($state.AllocationCap(0) -eq 24 -and $state.AllocationCap(2) -eq 24 -and $state.AllocationCap(1) -eq 20) "Primal Champion allocation caps"
+            $scores[0] = 23
+        }
         $before = $state.Pack()
         foreach ($bad in @((0,0,0,0,0,0),(2,0,0,0,0,0),(0,-1,0,0,0,0),(0,0,0,0,0,1),(0,9,9,0,0,0),(0,1))) {
             Assert-Progression (!$state.Spend($scores,$bad) -and $state.Pack() -ceq $before) "Invalid spend on $option"

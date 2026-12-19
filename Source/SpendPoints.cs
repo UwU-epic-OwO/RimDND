@@ -23,7 +23,7 @@ internal sealed class SpendPoints
     {
         if(i<0 || i>=6 || !Available) return;
         if(delta==-1 && pending[i]>0) pending[i]--;
-        if(delta==1 && Remaining>0 && comp.Read() is Block b && b.Scores[i]+pending[i]<20) pending[i]++;
+        if(delta==1 && Remaining>0 && comp.Read() is Block b && b.Scores[i]+pending[i]<comp.Build.AllocationCap(i)) pending[i]++;
     }
 
     internal bool Apply()
@@ -59,7 +59,7 @@ internal sealed class SpendPoints
     {
         var minus=new Rect(row.x,row.center.y-16,34,32);
         var plus=new Rect(row.x+38,minus.y,34,32);
-        bool capped=score+pending[i]>=20;
+        bool capped=score+pending[i]>=comp.Build.AllocationCap(i);
         if(pending[i]>0)ClassWindow.OverviewWash(minus,comp.PawnStyle.Row);
         if(!capped && Remaining>0)ClassWindow.OverviewWash(plus,comp.PawnStyle.Selected);
         TooltipHandler.TipRegion(plus,capped?"Maximum score reached":$"Raise {AttributeTab.Names[i]} by 1");
@@ -76,7 +76,7 @@ internal sealed class SpendPoints
         ClassWindow.OverviewRule(r.x,r.y,r.width);
         int left=Remaining, used=pending.Sum();
         Label(new(r.x+12,r.y,170,r.height),left==1?"1 ability point left":$"{left} ability points left",Gold);
-        Label(new(r.x+182,r.y,r.width-452,r.height),"Maximum 20   ·   Unused points carry over",theme.Muted);
+        Label(new(r.x+182,r.y,r.width-452,r.height),comp.Build.ChampionAbility(0)?"STR and CON up to 24   ·   Others 20":"Maximum 20   ·   Unused points carry over",theme.Muted);
         if(Button(new(r.xMax-262,r.y,94,r.height),"Reset",used>0))Array.Clear(pending,0,6);
         var apply=new Rect(r.xMax-162,r.y+3,158,r.height-6);
         if(used>0)ClassWindow.OverviewWash(apply,theme.Selected);

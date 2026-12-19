@@ -35,7 +35,7 @@ public sealed partial class OriginComp
         };
     }
     static string HeroRest(C c)=>c switch{
-        C.Barbarian=>" Ends concentration and blocks spells. Activate again to end early. Fighting can extend Rage up to 60s.",
+        C.Barbarian=>" Ends concentration and blocks spells. Activate again to end early. Fighting can extend Rage up to 60s. From rank 15 it lasts 60s immediately.",
         C.Cleric=>" Shares Channel Divinity with Guided Strike.",
         C.Monk=>" Costs 1 Focus.",
         C.Bard=>" Each use returns after 24 hours, or 6 hours from Bard level 5.",

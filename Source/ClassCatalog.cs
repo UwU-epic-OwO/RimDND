@@ -38,15 +38,15 @@ public static partial class ClassCatalog
         Grant("Crafter","Work faster at the bench and on the building site.","GeneralLaborSpeed",25,"ConstructionSpeed",30);
         Grant("Dungeon Delver","Spot traps before you spring them.","PawnTrapSpringChance",-75,"MiningSpeed",30);
         Grant("Durable","Mend injuries and fight off infection.","InjuryHealingFactor",60,"ImmunityGainSpeed",25);
-        Grant("Great Weapon Master","Trade speed for crushing melee blows.","MeleeDamageFactor",55,"MeleeCooldownFactor",15);
+        Grant("Great Weapon Master","Once every 6s an equipped melee weapon adds 4–12 damage with level. Down or kill a foe in melee to refresh the strike.");
         Grant("Healer","Operate quickly and dress wounds with exceptional care.","MedicalTendQuality",35,"MedicalOperationSpeed",60,"MedicalSurgerySuccessChance",20);
         Grant("Keen Mind","Absorb new knowledge at an extraordinary pace.","ResearchSpeed",35,"GlobalLearningFactor",25);
         Grant("Lucky","Reroll a failed save automatically. Three uses, each returning after 24 hours.");
         Grant("Observant","Anticipate incoming blows and avoid hidden traps.","MeleeDodgeChance",30,"PawnTrapSpringChance",-50);
         Grant("Resilient","Gain +2 on all six saving throws.");
-        Grant("Sharpshooter","Land difficult shots more often.","ShootingAccuracyPawn",30);
+        Grant("Sharpshooter","Every 6s, a ranged weapon hit from at least 12 cells away deals 35% more damage and bypasses armor.");
         Grant("Skilled","Perform every kind of work more quickly.","WorkSpeedGlobal",20);
-        Grant("Speedy","Outrun your pursuers.","MoveSpeed",25);
+        Grant("Speedy","Move 25% faster. After landing a melee hit, move another 50% faster for 3s. Recharges in 6s.","MoveSpeed",25);
         Grant("Tough","Gain damage resistance for each character level, including those already earned.");
         Grant("War Caster","Roll twice on saves to maintain concentration and keep the higher result.");
         Grant("Boon of Fortitude","Gain the damage resistance of five extra Barbarian ranks and endure greater pain.","PainShockThreshold",35);

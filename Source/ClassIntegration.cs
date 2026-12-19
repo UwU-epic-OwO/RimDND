@@ -30,13 +30,17 @@ public sealed partial class OriginComp
     void ApplySpent(Block data)
     {
         data.Combine();
-        if(build!=null) for(int i=0;i<6;i++)data.Scores[i]+=build.Spent(i);
+        if(build!=null)for(int i=0;i<6;i++){
+            data.Scores[i]+=build.Spent(i);
+            if(build.ChampionAbility(i))data.Scores[i]+=Math.Clamp(25-data.Scores[i],0,4);
+        }
     }
     int xpDay=-1, xpToday, recentCombat=-1000, elapsed;
     internal int Today => GenTicks.TicksGame/60000==xpDay ? xpToday : 0;
     void ExposeClass()
     {
         ExposeDefeat();
+        ExposeBlows();
         if(Scribe.mode!=LoadSaveMode.Saving || sustainedSpells?.Count>0)
             Scribe_Collections.Look(ref sustainedSpells,"rrSustainedSpells",LookMode.Value);
         ExposeDivine();
@@ -74,13 +78,16 @@ public sealed partial class OriginComp
     {
         var prior=SpellSources;
         if(!CanAdvance || !Build.Take(path,training,style,subclass,choice,feat)) return false;
+        if(BarbarianRank==20 && origin!=null)ApplySpent(origin);
         UnlockPages(prior);
         Invalidate();
         return true;
     }
     internal void MarkCombat()
     {
-        recentCombat=PowerTick;
+        if(BarbarianRank>=15 && PowerTick-lastRageContact>900 && Charges("rage",HeroCapacity(PathClass.Barbarian))==0 &&
+            SpendCharge("persistentRage",1))RestoreCharge("rage");
+        lastRageContact=recentCombat=PowerTick;
         if(Raging && rageLimit>PowerTick)
             heroUntil[PathClass.Barbarian]=Math.Min(rageLimit,Math.Max(heroUntil[PathClass.Barbarian],PowerTick+360));
     }

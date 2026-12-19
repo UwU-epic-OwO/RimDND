@@ -12,6 +12,7 @@ public sealed partial class OriginComp
     bool RecklessActive=>reckless && Build.Rank(C.Barbarian)>=2;
 
     void ExposePassives(){
+        ExposeInstincts();
         Scribe_Values.Look(ref valorFollow,"rrValorFollow",true);
         Scribe_Values.Look(ref glamourFollow,"rrGlamourFollow",true);
         Scribe_Values.Look(ref eldritchRider,"rrEldritchRider",true);
@@ -28,6 +29,7 @@ public sealed partial class OriginComp
             Id=id,Name=name,Description=description,Icon=id switch{"reckless"=>45,"frenzy"=>FeatureArt.Fireball,"sneakAttack"=>49,"assassinate"=>51,"glamourFollow"=>60,"eldritchRider"=>55,"shareCure"=>46,_=>FeatureArt.Evocation},Kind=TrayKind.Martial,
             Toggle=true,CanAuto=false,Count=enabled?"On":"Off",Use=()=>{flip();Invalidate();}
         };
+        foreach(var a in InstinctActions())yield return a;
         if(BardFeature("Valor",14))
             yield return Toggle("valorFollow","Battle Magic","After a ranked spell, strike your engaged melee foe once within 6s while drafted. Costs no resource.",valorFollow,()=>valorFollow=!valorFollow);
         if(BardFeature("Glamour",3))

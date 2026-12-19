@@ -49,6 +49,7 @@ public sealed partial class OriginComp
     }
     public override void Notify_Downed()
     {
+        if(Raging && BarbarianRank>=11 && relentlessOn && !AutoPaused && !LostTraining)relentlessPending=true;
         ClearForms();
         if(build?.Level>0){CancelCast();EndConcentration();EndRage();}
         PayDefeat(Caster.MapHeld);

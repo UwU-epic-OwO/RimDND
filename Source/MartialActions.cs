@@ -302,6 +302,7 @@ public sealed partial class OriginComp
 
     public void EnemyDefeated(Pawn victim)
     {
+        FeatDefeat(victim);
         if(Active && Patron("Fiend") && victim.HostileTo(Caster))PatronWard(PactLevel+Math.Max(1,SaveMod(Ability.CHA)));
         if (lunging || !Knows(3) || !Auto("lunge",1,DiceLeft==1) || CastingSpell ||
             Caster.CurJob?.def!=JobDefOf.AttackMelee || Caster.CurJob.targetA.Thing!=victim ||

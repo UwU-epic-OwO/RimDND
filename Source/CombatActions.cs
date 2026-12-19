@@ -54,6 +54,9 @@ public sealed partial class OriginComp
     {
         if(!CanAdvance || !Active || LostTraining)yield break;
         foreach(var a in PassiveActions())yield return a;
+        foreach(var a in FeatActions())yield return a;
+        foreach(var a in PathActions())yield return a;
+        foreach(var a in BarbarianActions())yield return a;
         foreach(var a in PatronActions())yield return a;
         foreach(var a in NatureActions())yield return a;
         foreach(var a in TalentActions())yield return a;
@@ -73,6 +76,8 @@ public sealed partial class OriginComp
         ExposeTalents();
         ExposeMetamagic();
         ExposePassives();
+        ExposeFeatTriggers();
+        ExposeBarbarian();
         Scribe_Values.Look(ref pausedAutomation,"rdAutoPaused");
         Scribe_Values.Look(ref reactionUntil,"rdReactionUntil");
         Scribe_Values.Look(ref rageLimit,"rdRageLimit");
@@ -88,11 +93,13 @@ public sealed partial class OriginComp
         TickSpells(delta);
         TickMartial(delta);
         TickTechniques();
+        TickFeatTriggers();
+        TickBarbarian();
         if(Raging && (!Ready || Caster.Downed))EndRage();
         if(PowerTick>=nextHeroCheck && Caster.Drafted){
             nextHeroCheck=PowerTick+30;
             BardFollowUp();
-            if(policies?.Count>0 && CanAutomate && !AutoTalents() && !AutoTechnique())AutoHero();
+            if(policies?.Count>0 && CanAutomate && !AutoTalents() && !AutoPath() && !AutoTechnique())AutoHero();
         }
     }
 }

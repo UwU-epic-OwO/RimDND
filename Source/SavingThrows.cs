@@ -99,13 +99,22 @@ public sealed partial class OriginComp
         if(Active && CanAutomate && !rerolled)AutoBeforeSave(dc,ability);
         var roll=new SaveRoll{
             tick=PowerTick,actorId=actorId,actor=actor,targetId=Caster.thingIDNumber,target=Caster.LabelShort,
-            ability=ability,die=Rand.RangeInclusive(1,20),modifier=SaveMod(ability)+FeatSaveBonus+PaladinSaveBonus,
+            ability=ability,die=Rand.RangeInclusive(1,20),modifier=SaveMod(ability)+FeatSaveBonus+PaladinSaveBonus+InstinctSave(ability),
             proficiency=SaveTrained(ability)?Proficiency:0,dc=dc,effect=effect,retry=retry
         };
-        if(Active && !LostTraining && Build.HasFeat("War Caster") && effect.StartsWith("Concentration")){
+        bool stagger=staggerSaveUntil>PowerTick;
+        if(stagger)staggerSaveUntil=0;
+        bool advantage=Active && !LostTraining && (Build.HasFeat("War Caster") && effect.StartsWith("Concentration") ||
+            BarbarianRank>=2 && ability==DEX && Caster.Awake() && !Caster.Downed && Caster.stances?.stunner.Stunned!=true ||
+            Raging && ability==STR);
+        if(stagger!=advantage){
             int second=Rand.RangeInclusive(1,20);
             roll.effect+=$" ({roll.die}/{second})";
-            roll.die=Math.Max(roll.die,second);
+            roll.die=stagger?Math.Min(roll.die,second):Math.Max(roll.die,second);
+        }
+        if(Active && !LostTraining && BarbarianRank>=18 && ability==STR){
+            int floor=(Read()?.Scores[(int)STR]??10)-roll.modifier-roll.proficiency;
+            if(roll.die<floor){roll.modifier+=floor-roll.die;roll.effect+=" · Indomitable Might";}
         }
         if(!roll.Passed && Active && !LostTraining && !AutoPaused && Patron("Fiend",6) && !rerolled &&
             SpendCharge("darkLuck",Math.Max(1,SaveMod(CHA)))){
@@ -118,7 +127,7 @@ public sealed partial class OriginComp
         }
         if(RimDndMod.Settings.showSaveHistory)SaveHistory.Current?.Record(roll);
         if(!roll.Passed && !rerolled && Active && !LostTraining && !AutoPaused){
-            string source=TryIndomitable(dc-roll.die-roll.modifier-roll.proficiency)?"Indomitable":
+            string source=TryFanaticalFocus()?"Fanatical Focus":TryIndomitable(dc-roll.die-roll.modifier-roll.proficiency)?"Indomitable":
                 Wizard>=3 && Build.Subclass(PathClass.Wizard)=="Divination" && SpendCharge("portent",Wizard>=14?3:2)?"Portent":
                 Build.HasFeat("Lucky") && SpendCharge("lucky",3)?"Lucky":null;
             if(source!=null)return RollSave(actorId,actor,ability,dc,effect+" · "+source,true,true);

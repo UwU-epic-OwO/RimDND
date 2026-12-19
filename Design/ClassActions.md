@@ -10,9 +10,30 @@ The [generated guide](../CLASS_GUIDE.md) lists the shipped features, including e
 
 - Short-rest charges return individually after six colony hours. Long-rest charges take 24 hours. A due charge waits for the same rest and consciousness conditions as a spell slot.
 - The spellbook uses existing spells for subclass lists. Divination Savant accelerates spells that force saves. Dragon Companion grants a ward on Summon Elemental, and Create Thrall enhances an existing Fey summon.
-- Faithful Steed grants movement and carrying capacity for a day. Wild Shape uses the [transformation framework](Transformations.md). Wild Heart’s speaker features affect colony work. Separate mounts and direct conversations with animals remain design work.
+- Faithful Steed grants movement and carrying capacity for a day. Wild Shape uses the [transformation framework](Transformations.md). Wild Heart’s Animal Speaker improves handling and Nature Speaker heals nearby animals at the start of Rage. Separate mounts and direct conversations with animals remain design work.
 - Innate Sorcery has an optional combat trigger. Metamagic applies per spell, either once on a manual cast or whenever affordable. Portent rerolls a failed save. Choosing exact dice, tailoring a reaction policy for every new action, and selecting from a larger maneuver list are future work.
 - Typed mitigation uses the [damage family rules](TypedResistance.md). Draconic resistance is fire and Fiend resistance is piercing. An affinity picker remains open.
+
+## Class review queue
+
+The catalog includes working stat modifiers, triggered effects and partial adaptations. A filled catalog row only proves the feature has an entry. For each class, compare the progression table, actual calls in combat or work, and save behavior with the [2024 class reference](https://www.dndbeyond.com/sources/dnd/br-2024/character-classes). Preserve passive bonuses where they express the intended ability. Review these candidates as each class comes up.
+
+| Class | First things to check |
+| --- | --- |
+| Barbarian | First pass implemented across all four paths. Primal Knowledge still grants work bonuses. Feral Instinct shortens stagger. Animal Speaker improves taming and training. Nature Speaker heals allied animals on Rage. Revisit animal rituals with the spell pass. |
+| Fighter | Tactical Master, Studied Attacks, Champion criticals and second style, maneuver selection and superiority recovery. |
+| Rogue | Cunning Strike and its upgrades, Uncanny Dodge, Evasion, Thief item interaction. |
+| Monk | Armor conditions, Focus recovery, Evasion, Slow Fall and the four discipline riders. |
+| Ranger | Companion control, Nature’s Veil, Feral Senses and subclass effects on marked targets. |
+| Paladin | Check Channel Divinity, Restoring Touch, oath triggers and actual steed ownership. |
+| Bard | Countercharm, inspiration recovery, skill checks and subclass reactions. |
+| Cleric | Audit Sear Undead, Blessed Strikes, Warding Flare and Channel Divinity interactions. |
+| Druid | Audit Elemental Fury, Moonlight Step, transformation passives and elemental forms. |
+| Sorcerer | Dragon Wings, Restore Balance, Tides of Chaos, Bend Luck and affinity choice. |
+| Warlock | Selectable invocations, patron reactions and spell-dependent features. |
+| Wizard | Third Eye, rituals, savant features, Portent and school-specific spell coverage. |
+
+**Feats.** Great Weapon Master, Sharpshooter and Speedy now have switchable combat triggers. Review Healer, Durable, Boon of Recovery and Boon of Combat Prowess next. Assess the work and mobility adaptations for Alert, Athlete, Crafter, Dungeon Delver, Keen Mind, Observant, Skilled, Boon of Speed and Boon of the Night Spirit. Check for missing feat options separately from the behavior of the current catalog.
 
 ## Command rules for every class
 

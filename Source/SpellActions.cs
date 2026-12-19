@@ -68,6 +68,7 @@ public sealed partial class OriginComp
             attacker.GetComp<OriginComp>()?.WeaponMagic(Caster,!dinfo.Def.isRanged &&
                 !dinfo.Weapon.IsRangedWeapon && attacker.Position.AdjacentTo8WayOrInside(Caster.Position));
         if(totalDamageDealt>0 && dinfo.Instigator is SummonedPawn spirit)spirit.SpiritHit(Caster,dinfo);
+        if(totalDamageDealt>0)InstinctImpact(dinfo);
         CheckMarkDamage(totalDamageDealt);
         CheckConcentration(totalDamageDealt);
     }

@@ -39,7 +39,7 @@ public sealed partial class OriginComp
     };
     static int Duration(C c,int rank) => c switch
     {
-        C.Barbarian => 30, C.Monk => 5 + rank/3, C.Rogue => 5 + rank/2,
+        C.Barbarian => rank>=15?60:30, C.Monk => 5 + rank/3, C.Rogue => 5 + rank/2,
         C.Bard => 30 + 2*rank,
         C.Sorcerer => 12 + rank, _ => 0
     };
@@ -49,7 +49,7 @@ public sealed partial class OriginComp
         string detail = c switch
         {
             C.Fighter => $"You draw on a reserve of stamina to heal up to {5+r} points of injury damage.",
-            C.Barbarian => "While raging, you deal 30% more melee damage and halve bludgeoning, piercing and slashing damage.",
+            C.Barbarian => "While raging, you deal 30% more melee damage, roll twice on Strength saves and keep the higher roll, and halve bludgeoning, piercing and slashing damage.",
             C.Monk => "Reduce melee cooldown by 45% and increase melee hit chance by 15%.",
             C.Rogue => "Dash to move 50% faster and take 25% less ranged damage. Evasive Retreat instead grants 25% movement speed and 30% protection from all attacks.",
             C.Ranger => $"You catch your breath and recover {20+r}% Rest.",
@@ -116,7 +116,7 @@ public sealed partial class OriginComp
 
     public double HeroFactor(string stat)
     {
-        double f = TechniqueFactor(stat);
+        double f = TechniqueFactor(stat)*FeatFactor(stat)*InstinctFactor(stat)*BarbarianFactor(stat);
         if(stat=="MoveSpeed" && inspiringMoveUntil>PowerTick)f*=1.4;
         if (inspiredUntil > PowerTick && stat is "WorkSpeedGlobal" or "MeleeHitChance" or "ShootingAccuracyPawn")
             f *= 1 + inspiration/100d;
@@ -155,6 +155,8 @@ public sealed partial class OriginComp
         if(!melee && dinfo.Weapon?.IsRangedWeapon!=true)return;
         source.MarkHit(Caster,ref dinfo);
         source.OpeningStrike(Caster,ref dinfo,melee);
+        source.FeatStrike(Caster,ref dinfo,melee);
+        source.StrikeEffects(Caster,ref dinfo,melee);
     }
 
     public void HeroDamage(ref DamageInfo dinfo, ref bool absorbed)
@@ -166,6 +168,8 @@ public sealed partial class OriginComp
         CuttingWords(ref dinfo,ref absorbed);
         if(absorbed)return;
         float f = TechniqueProtection();
+        if(BarbarianRank>0 && !LostTraining && !TorsoArmor)
+            f*=1f-Math.Clamp(.10f+.025f*(SaveMod(Ability.DEX)+SaveMod(Ability.CON)),.10f,.45f);
         if (Running(C.Sorcerer)) f *= .75f;
         if (Running(C.Rogue)) f *= retreat?.70f:dinfo.Def.isRanged?.75f:1f;
         if (f != 1) dinfo.SetAmount(dinfo.Amount * f);
@@ -288,6 +292,11 @@ public sealed partial class OriginComp
                 break;
         }
         if (end > PowerTick) (heroUntil ??= new())[c] = end;
+        if(c==C.Barbarian){
+            StartPathRage();
+            StartInstincts();
+            if(r>=7)pounceUntil=PowerTick+180;
+        }
         var key=HeroPool(c);
         if(key!=null)SpendCharge(key,HeroCapacity(c),cost);
         (heroReady ??= new())[c] = PowerTick + (key==null?2500*HeroHours(c):360);

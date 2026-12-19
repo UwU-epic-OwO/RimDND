@@ -233,6 +233,19 @@ From Druid 2, choose **Martial → Wild Shape**. The [body picker](Screenshots/W
 
 The spellbook includes Alter Self, Gaseous Form, Polymorph, Shapechange, True Polymorph and Power Word Kill. A form absorbs injuries until its vitality runs out. Excess damage carries over. The killing word checks the current body and can kill the original creature outright. [Full rules, limitations and adding creature profiles](Design/Transformations.md).
 
+### Weapon Mastery and Barbarian paths
+
+Open **Martial → Weapon Mastery** on a Fighter, Barbarian, Paladin, Ranger or Rogue. Choose Slow, Topple, Push, Vex or Off. The choice applies to melee and ranged weapons and shares one six-second cooldown across classes. Slow is the default. You can change weapons without changing the effect.
+
+Barbarians can wear clothes, helmets and shield belts while using Unarmored Defense. Torso gear in RimWorld’s armor category disables it. At level 9 choose a Brutal Strike effect in Martial and enable Reckless Attack to use it. At level 13 the list expands. At level 17 a second choice lets you combine effects. Primal Champion adds four Strength and Constitution at level 20. Unspent points still use the normal pre-bonus limit.
+
+- Berserkers can switch Retaliation and Intimidating Presence on or off.
+- Wild Hearts can change both animal spirits between Rages. Their level choices set the initial spirits.
+- World Tree Barbarians share a ward with adjacent allies. Branches pulls foes and Travel Along the Tree moves the Barbarian.
+- Zealots have a personal healing pool, a party buff and divine attacks. Fanatical Focus and Rage of the Gods are in Reactions.
+
+Relentless Rage attempts to heal fresh wounds after a Barbarian is downed. A successful save cannot undo death, restore a limb or guarantee the pawn can stand. Auto pause suspends this reaction.
+
 ### Passives and combat orders
 
 In **Martial**, click a passive to switch it on or off. Free effects such as Sneak Attack, Frenzy, Assassinate, Battle Magic, Beguiling Magic, Eldritch Strike, Share Spells and Radiant Strikes start on. Reckless Attack starts off because the extra 35% melee damage comes with 20% more incoming attack damage. The passive switches are independent of the Auto pause.

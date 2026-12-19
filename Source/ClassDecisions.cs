@@ -14,8 +14,8 @@ public static partial class ClassCatalog
         Decision(Fighter, 3, "Battle Master", "Combat Superiority", "Maneuver", "Quick Toss", "Parry", "Precision Attack", "Lunging Attack");
 
         Option("Bear", "While raging, also halve acid, cold, fire, lightning, poison and thunder damage.");
-        Option("Eagle", "Cross ground quickly and shake off stagger.", "MoveSpeed", 13, "StaggerDurationFactor", -20);
-        Option("Wolf", "Strike harder and follow up sooner.", "MeleeDamageFactor", 12, "MeleeCooldownFactor", -8);
+        Option("Eagle", "While raging, move 60% faster and shorten stagger by 80%.");
+        Option("Wolf", "While raging, allies deal 35% more melee damage to foes adjacent to you.");
         Decision(Barbarian, 3, "Wild Heart", "Rage of the Wilds", "Rage of the Wilds", "Bear", "Eagle", "Wolf");
 
         Option("Panther", "Move faster and forage more on the road.", "MoveSpeed", 12, "ForagedNutritionPerDay", 35);
@@ -23,9 +23,9 @@ public static partial class ClassCatalog
         Option("Owl", "Spot traps and line up shots sooner.", "PawnTrapSpringChance", -30, "AimingDelayFactor", -12);
         Decision(Barbarian, 6, "Wild Heart", "Aspect of the Wilds", "Aspect of the Wilds", "Panther", "Salmon", "Owl");
 
-        Option("Lion", "Drive harder blows and take less damage.", "MeleeDamageFactor", 25, "IncomingDamageFactor", -12);
-        Option("Falcon", "Move quickly and shorten both attack cooldowns.", "MoveSpeed", 18, "MeleeCooldownFactor", -12, "RangedCooldownFactor", -12);
-        Option("Ram", "Carry heavy loads and keep fighting through pain and stagger.", "CarryingCapacity", 40, "PainShockThreshold", 20, "StaggerDurationFactor", -35);
+        Option("Lion", "While raging, adjacent foes deal 35% less melee damage to your allies.");
+        Option("Falcon", "While raging, move 45% faster and cut melee and ranged cooldowns by 25%.");
+        Option("Ram", "While raging, your melee hits stun foes for 2 seconds on a failed Strength save. Once every 6 seconds.");
         Decision(Barbarian, 14, "Wild Heart", "Power of the Wilds", "Power of the Wilds", "Lion", "Falcon", "Ram");
 
         Option("Archery", "Aim ranged weapons faster.", "AimingDelayFactor", -10);

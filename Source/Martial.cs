@@ -9,7 +9,7 @@ public static partial class ClassCatalog
     static void Martial()
     {
         Subclasses(Fighter, "Champion", "Battle Master", "Eldritch Knight", "Psi Warrior");
-        Add(Fighter, 1, "Weapon Mastery", "Strike harder and sight a target sooner.", "MeleeDamageFactor", 5, "AimingDelayFactor", -5);
+        MartialFeature(Fighter, 1, "Weapon Mastery", "Choose Slow, Topple, Push or Vex in the Martial tray. Any weapon can trigger your chosen effect once every 6 seconds. All classes share this mastery.");
         Add(Fighter, 2, "Tactical Mind", "Learn drills faster and put them to work on the production line.", "GlobalLearningFactor", 10, "GeneralLaborSpeed", 10);
         MartialFeature(Fighter, 5, "Tactical Shift", "Spend 1 Second Wind to move 50% faster and take 15% less attack damage for 3 seconds.");
         MartialFeature(Fighter, 9, "Indomitable", "Arm a retry of a failed save in Reactions. Gain a second use at rank 13 and a third at rank 17.");
@@ -46,43 +46,43 @@ public static partial class ClassCatalog
 
 
         Subclasses(Barbarian, "Berserker", "Wild Heart", "World Tree", "Zealot");
-        Add(Barbarian, 1, "Unarmored Defense", "Soften incoming hits in any outfit.", "IncomingDamageFactor", -6);
-        Add(Barbarian, 1, "Weapon Mastery", "Put more weight behind each melee hit.", "MeleeDamageFactor", 8);
-        Add(Barbarian, 2, "Danger Sense", "Spring fewer traps and recover sooner from stagger.", "PawnTrapSpringChance", -20, "StaggerDurationFactor", -10);
+        MartialFeature(Barbarian, 1, "Unarmored Defense", "Without torso armor, resist 10% of attack damage plus 2.5 percentage points per combined Dexterity and Constitution modifier, up to 45%. Clothing, helmets and shield belts are allowed.");
+        MartialFeature(Barbarian, 1, "Weapon Mastery", "Choose Slow, Topple, Push or Vex in the Martial tray. Any weapon can trigger your chosen effect once every 6 seconds. All classes share this mastery.");
+        Add(Barbarian, 2, "Danger Sense", "While conscious and able to act, roll twice on Dexterity saves and keep the higher roll.", "PawnTrapSpringChance", -20, "StaggerDurationFactor", -10);
         MartialFeature(Barbarian, 2, "Reckless Attack", "While enabled, deal 35% more melee damage and take 20% more attack damage.");
         Add(Barbarian, 3, "Primal Knowledge", "Mine faster and forage more food on the road.", "MiningSpeed", 20, "ForagedNutritionPerDay", 25);
         Add(Barbarian, 5, "Fast Movement", "Cross open ground faster.", "MoveSpeed", 12);
         Add(Barbarian, 7, "Feral Instinct", "Shake off impacts sooner.", "StaggerDurationFactor", -20);
-        Add(Barbarian, 7, "Instinctive Pounce", "Close gaps and follow up swings sooner.", "MoveSpeed", 8, "MeleeCooldownFactor", -6);
-        Add(Barbarian, 9, "Brutal Strike", "Deliver heavier melee blows.", "MeleeDamageFactor", 20);
-        Add(Barbarian, 11, "Relentless Rage", "Tolerate more pain and mend wounds faster.", "PainShockThreshold", 20, "InjuryHealingFactor", 25);
-        Add(Barbarian, 13, "Improved Brutal Strike", "Recover sooner between heavy swings.", "MeleeCooldownFactor", -12);
-        Add(Barbarian, 15, "Persistent Rage", "Regain rest faster and take less damage.", "RestRateMultiplier", 25, "IncomingDamageFactor", -10);
-        Add(Barbarian, 17, "Crushing Strike", "Drive greater force through melee attacks.", "MeleeDamageFactor", 25);
-        Add(Barbarian, 18, "Indomitable Might", "Carry heavier loads and cut through rock faster.", "CarryingCapacity", 50, "MiningSpeed", 45);
-        Add(Barbarian, 20, "Primal Champion", "Hit harder, take less damage and heal faster.", "MeleeDamageFactor", 40, "IncomingDamageFactor", -18, "InjuryHealingFactor", 50);
+        MartialFeature(Barbarian, 7, "Instinctive Pounce", "When you enter Rage, move 75% faster for the first 3 seconds.");
+        MartialFeature(Barbarian, 9, "Brutal Strike", "With Reckless Attack enabled, trade 20% accuracy for 12 extra melee damage and a choice of Hamstring or Forceful Blow every 6 seconds.");
+        MartialFeature(Barbarian, 11, "Relentless Rage", "When downed during Rage, make a DC 10 Constitution save to heal fresh injuries equal to twice your Barbarian level. Each attempt raises the DC by 5 until rested after 6 hours.");
+        MartialFeature(Barbarian, 13, "Improved Brutal Strike", "Choose Stagger to hinder the next save or Sunder to empower another attacker’s next hit.");
+        MartialFeature(Barbarian, 15, "Persistent Rage", "Rage lasts 60 seconds without attacking. Enter combat after 15 seconds away with no Rage charges to recover all uses once every 24 colony hours.");
+        MartialFeature(Barbarian, 17, "Crushing Strike", "Brutal Strike now adds 24 damage and can apply two different effects at once.");
+        Add(Barbarian, 18, "Indomitable Might", "Your Strength save total cannot fall below your Strength score.", "CarryingCapacity", 50, "MiningSpeed", 45);
+        MartialFeature(Barbarian, 20, "Primal Champion", "Increase Strength and Constitution by 4 each, to a maximum of 25.");
 
         MartialFeature(Barbarian, 3, "Frenzy", "While raging, add 3 plus one per three Barbarian ranks to a melee hit every 6 seconds.", "Berserker");
-        Sub(Barbarian, "Berserker", 6, "Mindless Rage", "Stay upright through pain and shorten staggers.", "PainShockThreshold", 15, "StaggerDurationFactor", -20);
-        Sub(Barbarian, "Berserker", 10, "Retaliation", "Hit harder and return to guard sooner.", "MeleeDamageFactor", 18, "MeleeCooldownFactor", -6);
-        Sub(Barbarian, "Berserker", 14, "Intimidating Presence", "Make a stronger social impression and strike harder.", "SocialImpact", 35, "MeleeDamageFactor", 25);
+        MartialFeature(Barbarian, 6, "Mindless Rage", "While raging, gain +5 to Wisdom saves and reduce stagger duration by 80%.", "Berserker");
+        MartialFeature(Barbarian, 10, "Retaliation", "When an adjacent foe wounds you, counter for 18 blunt damage. Once every 6 seconds.", "Berserker");
+        MartialFeature(Barbarian, 14, "Intimidating Presence", "When you enter Rage, visible foes within 6 cells must make a Wisdom save or be stunned for 3 seconds.", "Berserker");
 
-        Sub(Barbarian, "Wild Heart", 3, "Animal Speaker", "Communicate with animals to improve taming and training.", "TameAnimalChance", 20, "TrainAnimalChance", 20);
-        TypedSub(Barbarian, "Wild Heart", 3, "Rage of the Wilds", "Choose a wild aspect.");
-        Sub(Barbarian, "Wild Heart", 6, "Aspect of the Wilds", "Move faster and forage more on caravan routes.", "MoveSpeed", 12, "ForagedNutritionPerDay", 35);
-        Sub(Barbarian, "Wild Heart", 10, "Nature Speaker", "Read the land to forage more food and tend plants faster.", "ForagedNutritionPerDay", 45, "PlantWorkSpeed", 20);
-        Sub(Barbarian, "Wild Heart", 14, "Power of the Wilds", "Strike harder while taking less damage.", "MeleeDamageFactor", 25, "IncomingDamageFactor", -12);
+        Sub(Barbarian, "Wild Heart", 3, "Animal Speaker", "Your bond with animals improves taming and training.", "TameAnimalChance", 20, "TrainAnimalChance", 20);
+        TypedSub(Barbarian, "Wild Heart", 3, "Rage of the Wilds", "Choose a spirit before entering Rage.");
+        TypedSub(Barbarian, "Wild Heart", 6, "Aspect of the Wilds", "Choose a lasting gift of the wild.");
+        MartialFeature(Barbarian, 10, "Nature Speaker", "When you enter Rage, each allied animal within 12 cells recovers up to 15 points of injury damage.", "Wild Heart");
+        TypedSub(Barbarian, "Wild Heart", 14, "Power of the Wilds", "Choose a second spirit to empower your Rage.");
 
-        Sub(Barbarian, "World Tree", 3, "Vitality of the Tree", "Mend wounds faster and soften incoming hits.", "InjuryHealingFactor", 25, "IncomingDamageFactor", -5);
-        Sub(Barbarian, "World Tree", 6, "Branches of the Tree", "Carry more and lose less time to stagger.", "CarryingCapacity", 30, "StaggerDurationFactor", -25);
-        Sub(Barbarian, "World Tree", 10, "Battering Roots", "Drive greater force into melee strikes.", "MeleeDamageFactor", 22);
-        Sub(Barbarian, "World Tree", 14, "Travel Along the Tree", "Travel faster and spring fewer traps.", "MoveSpeed", 25, "PawnTrapSpringChance", -25);
+        MartialFeature(Barbarian, 3, "Vitality of the Tree", "Entering Rage creates a ward shared with adjacent allies. It absorbs 12 + twice your Barbarian level in damage until Rage ends.", "World Tree");
+        MartialFeature(Barbarian, 6, "Branches of the Tree", "While raging, pull a visible foe within 10 cells to your side and stun it for 1.5 seconds. Strength negates. Recharges in 6 seconds.", "World Tree");
+        MartialFeature(Barbarian, 10, "Battering Roots", "While raging, your melee hit can stun a foe for 2 seconds. Strength negates. Recharges in 6 seconds.", "World Tree");
+        MartialFeature(Barbarian, 14, "Travel Along the Tree", "While raging, teleport to an open space you can see within 12 cells. Recharges in 6 seconds.", "World Tree");
 
-        Sub(Barbarian, "Zealot", 3, "Divine Fury", "Add force to every melee hit.", "MeleeDamageFactor", 15);
-        Sub(Barbarian, "Zealot", 3, "Warrior of the Gods", "Recover from injuries faster.", "InjuryHealingFactor", 15);
-        Sub(Barbarian, "Zealot", 6, "Fanatical Focus", "Recover rest faster and withstand more pain.", "RestRateMultiplier", 20, "PainShockThreshold", 12);
-        Sub(Barbarian, "Zealot", 10, "Zealous Presence", "Make a stronger impression and follow up strikes sooner.", "SocialImpact", 35, "MeleeCooldownFactor", -12);
-        Sub(Barbarian, "Zealot", 14, "Rage of the Gods", "Take less damage and land heavier blows.", "IncomingDamageFactor", -15, "MeleeDamageFactor", 22);
+        MartialFeature(Barbarian, 3, "Divine Fury", "While raging, deal 8 + half your Barbarian level in extra radiant damage on a melee hit every 6 seconds.", "Zealot");
+        MartialFeature(Barbarian, 3, "Warrior of the Gods", "Heal up to 12 points of fresh injuries. You have four uses, five at Barbarian 6, six at 12 and seven at 17. Each returns after 24 hours.", "Zealot");
+        MartialFeature(Barbarian, 6, "Fanatical Focus", "Once per Rage, automatically reroll a failed saving throw.", "Zealot");
+        MartialFeature(Barbarian, 10, "Zealous Presence", "Inspire yourself and classed colonists within 8 cells for 12 seconds, improving accuracy and global work speed by 30%. Recharges in 24 hours.", "Zealot");
+        MartialFeature(Barbarian, 14, "Rage of the Gods", "While raging, negate a hit of at least 20 damage. Recharges in 24 hours.", "Zealot");
 
 
         Subclasses(Monk, "Warrior of Mercy", "Warrior of Shadow", "Warrior of the Elements", "Warrior of the Open Hand");
@@ -130,7 +130,7 @@ public static partial class ClassCatalog
         Subclasses(Rogue, "Thief", "Assassin", "Arcane Trickster", "Soulknife");
         Add(Rogue, 1, "Expertise", "Work faster at benches and hack systems sooner.", "GeneralLaborSpeed", 12, "HackingSpeed", 20);
         Add(Rogue, 1, "Thieves' Cant", "Make a stronger impression in conversation.", "SocialImpact", 12);
-        Add(Rogue, 1, "Weapon Mastery", "Ready the next swing or aimed shot sooner.", "MeleeCooldownFactor", -5, "AimingDelayFactor", -5);
+        MartialFeature(Rogue, 1, "Weapon Mastery", "Choose Slow, Topple, Push or Vex in the Martial tray. Any weapon can trigger your chosen effect once every 6 seconds. All classes share this mastery.");
         MartialFeature(Rogue, 1, "Sneak Attack", "Every 6 seconds, add 3 plus half your Rogue rank rounded up to a melee or ranged weapon hit against a foe who has not attacked in 5 seconds or last attacked an ally.");
         Add(Rogue, 3, "Steady Aim", "Spend less time lining up shots.", "AimingDelayFactor", -12);
         Add(Rogue, 5, "Cunning Strike", "Strike harder in close combat.", "MeleeDamageFactor", 15);
@@ -170,7 +170,7 @@ public static partial class ClassCatalog
 
         Subclasses(Ranger, "Beast Master", "Fey Wanderer", "Gloom Stalker", "Hunter");
         TypedSub(Ranger, "", 1, "Favored Enemy", "Hunter’s Mark deals 4 extra damage once per second for 60 seconds. Transfer it when prey falls. Gain 2 free uses every 24 hours, plus one at ranks 5, 9, 13 and 17. Further casts use a rank 1 slot.");
-        Add(Ranger, 1, "Weapon Mastery", "Aim sooner and shorten melee recovery.", "AimingDelayFactor", -6, "MeleeCooldownFactor", -5);
+        MartialFeature(Ranger, 1, "Weapon Mastery", "Choose Slow, Topple, Push or Vex in the Martial tray. Any weapon can trigger your chosen effect once every 6 seconds. All classes share this mastery.");
         Add(Ranger, 2, "Deft Explorer", "Forage more on the road and spring fewer traps.", "ForagedNutritionPerDay", 25, "PawnTrapSpringChance", -12);
         Add(Ranger, 6, "Roving", "Cover more ground on foot.", "MoveSpeed", 15);
         Add(Ranger, 9, "Expertise", "Approach prey quietly and tame animals more readily.", "HuntingStealth", 30, "TameAnimalChance", 20);
@@ -210,7 +210,7 @@ public static partial class ClassCatalog
         Subclasses(Paladin, "Oath of Devotion", "Oath of Glory", "Oath of the Ancients", "Oath of Vengeance");
         foreach (string oath in new[] { "Oath of Devotion", "Oath of Glory", "Oath of the Ancients", "Oath of Vengeance" })
             TypedSub(Paladin, oath, 3, "Oath Spells", "Your oath adds spells to the spellbook as your Paladin level rises.");
-        Add(Paladin, 1, "Weapon Mastery", "Put more weight behind each melee attack.", "MeleeDamageFactor", 8);
+        MartialFeature(Paladin, 1, "Weapon Mastery", "Choose Slow, Topple, Push or Vex in the Martial tray. Any weapon can trigger your chosen effect once every 6 seconds. All classes share this mastery.");
         TypedSub(Paladin, "", 2, "Paladin's Smite", "Arm Smite for 30 seconds. Your next damaging melee weapon hit on a foe spends one rank 1 slot to deal 18 extra radiant damage.");
         Add(Paladin, 3, "Channel Divinity", "Build immunity faster and make a stronger impression.", "ImmunityGainSpeed", 15, "SocialImpact", 15);
         TypedSub(Paladin, "", 5, "Faithful Steed", "Call a spirit mount for 24 colony hours. Gain 35% movement speed and 50% carrying capacity. The mount travels as an effect on its rider.");

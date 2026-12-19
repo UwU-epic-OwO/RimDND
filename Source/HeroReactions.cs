@@ -32,7 +32,6 @@ public sealed partial class OriginComp
     public static string ReactionText(C c,string subclass,int rank) => (c,subclass,rank) switch
     {
         (C.Monk,_,3) => "Deflect Attacks blocks 15 + Monk rank + positive DEX modifier in damage from a physical hit every 6 seconds.",
-        (C.Barbarian,"Zealot",14) => "While raging, negate one hit of 20 or more damage before reductions. Recharges in 24 hours.",
         (C.Rogue,"Assassin",3) => "Your first physical hit on a hostile pawn deals 40% more damage. Rearms after 15 seconds without landing another hostile physical hit.",
         (C.Ranger,"Beast Master",3) => "Bonded colony animals within 12 cells take 20% less attack damage. Multiple bonds do not stack.",
         (C.Paladin,_,6) => "You and allied colony pawns within 6 cells take 10% less attack damage. Multiple copies do not stack.",
@@ -42,6 +41,7 @@ public sealed partial class OriginComp
 
     void ExposeReactions()
     {
+        ExposePaths();
         Scribe_Values.Look(ref deflectReady,"rimDndDeflectReady");
         Scribe_Values.Look(ref zealReady,"rimDndZealReady");
         Scribe_Values.Look(ref openerReady,"rimDndOpenerReady");
@@ -72,7 +72,7 @@ public sealed partial class OriginComp
         float amount = hit.Amount;
         if (Active && Ready)
         {
-            if (amount >= 20 && zealReady == 0 && !AutoPaused && Running(C.Barbarian) &&
+            if (amount >= 20 && divineGuard && zealReady == 0 && !AutoPaused && Running(C.Barbarian) &&
                 build.Rank(C.Barbarian) >= 14 && build.Subclass(C.Barbarian) == "Zealot")
             {
                 zealReady = PowerTick + 60000;
@@ -81,6 +81,7 @@ public sealed partial class OriginComp
                 MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,"Rage of the Gods");
             }
         }
+        if(amount>0)AbsorbTreeHit(ref amount);
         absorbed = amount <= 0;
         if (!absorbed) amount *= AllyProtection();
         if (amount != hit.Amount) hit.SetAmount(amount);
