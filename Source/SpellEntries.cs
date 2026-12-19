@@ -13,6 +13,7 @@ public sealed partial class OriginComp
         "truePoly"=>"24 colony hours", "shapechange" or "poly" or "alterSelf" or "mistForm"=>"1 colony hour",
         "circle"=>"Until used or dismissed", "gate"=>"60 seconds", "hold"=>"24 seconds",
         "armor" or "deathWard"=>"6 colony hours",
+        _ when IsSpirit(id)=> "24 colony hours",
         "earth" or "fey"=>"24 colony hours",
         "shield" or "chill"=>"6 seconds",
         "haste" or "mirror"=>"20 seconds",
@@ -25,7 +26,7 @@ public sealed partial class OriginComp
         "fog"=>"Until the smoke disperses", _=>"Instantaneous"
     };
     static string SpellRange(string id){
-        if(id is "alterSelf" or "shapechange" or "shield" or "haste" or "armor" or "unseen" or "familiar" or "earth" or "fey" or "falseLife" or
+        if(IsSpirit(id) || id is "alterSelf" or "shapechange" or "shield" or "haste" or "armor" or "unseen" or "familiar" or "earth" or "fey" or "falseLife" or
             "mirror" or "food" or "spirits" or "blade" or "weapon")return "Self";
         if(id=="teleport")return "Local or world · same layer";
         if(id=="hand")return "12 cells";
@@ -74,7 +75,7 @@ public sealed partial class OriginComp
     internal IEnumerable<(string label,string value)> SpellNotes(int i){
         string id=Pages[i].id;
         if(id=="pwk")yield return ("Control","Manual player casts only. Aim at a foe to preview the outcome. The word checks vitality again when you finish casting.");
-        if(id is "pwk" or "pws")yield return ("Vitality","A transformed target uses the remaining vitality of its form. Classed creatures use class hit points, including Tough and Constitution, scaled by current health.");
+        if(id is "pwk" or "pws")yield return ("Vitality","A transformed target uses the remaining vitality of its form. Add class hit points, Tough and Constitution to the body's base vitality, then scale the total by current health.");
         if(CanSustain(id))yield return ("Long-term",BondHint(id));
         if(CanRetry(id))yield return ("Repeat saves","On a failure, the target can try again after 6 seconds. Constitution and Wisdom can shorten this interval.");
         if(Concentration(id))yield return ("Concentration","Damage can break the spell. Casting another concentration spell ends it.");
@@ -91,6 +92,7 @@ public sealed partial class OriginComp
             yield return ("Local","Bring drafted or downed allies you can see within 4 cells to explored ground.");
             yield return ("World","Choose a destination, then gather at the rune. The odds appear before you commit. A miss lands you up to three tiles away.");
         }
+        if(IsSpirit(id))yield return ("Binding","You may have one such spirit at a time. Draft it to fight or dismiss it to release its bond.");
         if(id=="earth")yield return ("Training","Mining 14, Construction 12 and Melee 12. When the elemental departs, it leaves its equipment behind.");
         if(id=="fey")yield return ("Training","Plants 12, Melee 10 and Shooting 6. The spirit leaves its equipment behind when it departs.");
         if(OptionalRitual(id))yield return ("Ritual","Right-click the spell in the tray to cast it without spending a slot.");

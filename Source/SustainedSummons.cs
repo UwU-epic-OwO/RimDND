@@ -17,13 +17,13 @@ internal sealed class SummonBond : IExposable
         Scribe_Values.Look(ref rank,"rank");
         Scribe_Values.Look(ref pact,"pact");
     }
-    internal string Label=>(pact?"Pact ":"")+"R"+rank;
+    internal string Label=>(pact?(rank>5?"Arcanum ":"Pact "):"")+"R"+rank;
 }
 
 public sealed partial class OriginComp
 {
     List<string> sustainedSpells;
-    internal static bool CanSustain(string id)=>id is "animate" or "earth" or "fey";
+    internal static bool CanSustain(string id)=>IsSpirit(id) || id is "animate" or "earth" or "fey";
     internal bool Sustain(string id)=>CanSustain(id) && sustainedSpells?.Contains(id)==true;
     internal bool CanChangeBond=>!CastingSpell && !Approaching;
     internal void ToggleBond(string id){
@@ -33,7 +33,7 @@ public sealed partial class OriginComp
     }
     internal string BondHint(string id){
         int rank=Pages[DivineIndex(id)].rank;
-        string recovery=PactEligible(id,rank)?"6 hours for Pact slots or 24 hours for shared slots":"24 hours";
+        string recovery=rank<=5 && PactEligible(id,rank)?"6 hours for Pact slots or 24 hours for shared slots":"24 hours";
         return "Hold a slot until dismissal or loss. Recovery then takes "+recovery+". Free casts are timed. Changes apply to future casts.";
     }
     internal void BondMenu(string id){
@@ -46,14 +46,14 @@ public sealed partial class OriginComp
     int HeldSlots(int rank,bool pact=false){
         int count=0;
         if(spells?.bonds!=null)foreach(var bond in spells.bonds)
-            if(bond.pact==pact && (pact || bond.rank==rank))count++;
+            if(bond.pact==pact && (pact && rank<=5 && bond.rank<=5 || bond.rank==rank))count++;
         return count;
     }
     int SharedUnavailable(int rank)=>(spells?.Used(rank)??0)+HeldSlots(rank);
     void PaySummon(string id,int rank,SummonedPawn pawn){
         if(!Sustain(id)){PayCast(id,rank);return;}
         bool pact=PactAvailable(id,rank);
-        var bond=new SummonBond{creature=pawn,rank=pact?PactTier:rank,pact=pact};
+        var bond=new SummonBond{creature=pawn,rank=pact && rank<=5?PactTier:rank,pact=pact};
         (Ledger.bonds??=new()).Add(bond);
         pawn.SustainFor(Caster,bond.Label);
         TalentRelease(id,rank);
@@ -65,7 +65,8 @@ public sealed partial class OriginComp
             var bond=bonds[i];
             if(pawn!=null ? bond.creature!=pawn : bond.creature is {Destroyed:false,Dead:false})continue;
             bonds.RemoveAt(i);
-            if(bond.pact)(spells.pactDue??=new()).Add(PowerTick+SlotDay/4);
+            if(bond.pact && bond.rank>5)spells.arcanumDue[bond.rank]=PowerTick+SlotDay;
+            else if(bond.pact)(spells.pactDue??=new()).Add(PowerTick+SlotDay/4);
             else PaySlot(bond.rank);
         }
     }

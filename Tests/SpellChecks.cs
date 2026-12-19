@@ -17,15 +17,15 @@ public sealed partial class OriginComp
             var path=PathClass.Cleric;
             check(Advance(path,build.NeedsTraining(path)?build.AvailableTrainings(path)[0]:"","",n==3?"Life":"",null),"Life cleric "+n);
         }
-        check(NewPages==24 && DivineRank==9 && Actions().Count(a=>a.Kind==TrayKind.Spells)==8 &&
+        check(NewPages==25 && DivineRank==9 && Actions().Count(a=>a.Kind==TrayKind.Spells)==8 &&
             !TryArmor() && !AvailablePage(0),"Cleric access and preparation");
         check(Caster.Drafted && !ChangePage(2) && !ChangePage(DivineIndex("massWord")) &&
-            NewPages==24 && !Learned(DivineIndex("massWord")),"Drafted Cleric cannot learn a spell");
+            NewPages==25 && !Learned(DivineIndex("massWord")),"Drafted Cleric cannot learn a spell");
         Caster.drafter.Drafted=false;
         for(int i=5;i<Pages.Length;i++)if(AvailablePage(i) && !Learned(i))check(ChangePage(i),"Learn "+Pages[i].name);
         Caster.drafter.Drafted=true;
         check(!ChangePage(DivineIndex("cure")) && Prepared("cure"),"Drafted Cleric cannot store a spell");
-        check(Actions().Count(a=>a.Kind==TrayKind.Spells)==32,"All cleric spells prepared");
+        check(Actions().Count(a=>a.Kind==TrayKind.Spells)==33,"All cleric spells prepared");
         var wound=HediffMaker.MakeHediff(DefDatabase<HediffDef>.GetNamed("Cut"),Caster,Caster.RaceProps.body.corePart);
         wound.Severity=4;
         Caster.health.AddHediff(wound);

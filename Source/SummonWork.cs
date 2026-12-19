@@ -4,7 +4,7 @@ using Verse;
 
 namespace RimDND;
 
-// Optional PawnKindDef extension. Both existing summons use the default.
+// Optional PawnKindDef extension for specialist workers.
 public sealed class SummonWork : DefModExtension
 {
     public List<WorkTypeDef> specialties = new();
@@ -27,6 +27,6 @@ public sealed class SummonWork : DefModExtension
         settings.EnableAndInitializeIfNotAlreadyInitialized();
         foreach (var work in DefDatabase<WorkTypeDef>.AllDefsListForReading)
             if (!pawn.WorkTypeIsDisabled(work))
-                settings.SetPriority(work, Priority(work, profile));
+                settings.SetPriority(work, pawn.SpiritId=="beast" ? (work==WorkTypeDefOf.Hauling?2:0) : Priority(work, profile));
     }
 }

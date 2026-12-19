@@ -123,7 +123,7 @@ public sealed partial class OriginComp
     internal static int WordVitality(Progression levels,int constitution,float scale,float health){
         double maximum=50d*scale;
         if(levels?.Level>0){
-            maximum=levels.HitPoints;
+            maximum+=levels.HitPoints;
             int mod=Effects.Mod(constitution);
             for(int i=1;i<=levels.Level;i++)
                 maximum+=Math.Max(mod,1-Progression.HitGain(levels.ClassAt(i),i));

@@ -81,8 +81,8 @@ public sealed partial class ClassWindow
         }
         if(Pick(new Rect(70,y,92,40),comp.Capped?"Close":"Cancel",false)) Close();
         if(Pick(new Rect(163,y,140,40),"Compare classes",false)) ViewPaths();
-        bool dev=Prefs.DevMode && !comp.Earned && !comp.Capped;
-        if(dev && Pick(new Rect(304,y,113,40),"DEV +level XP",false)) Build.XP=Build.Cost;
+        bool dev=comp.CanGrantDevXP && !comp.Earned;
+        if(dev && Pick(new Rect(304,y,113,40),"DEV +level XP",false)) comp.GrantDevXP(Build.Cost-Build.XP);
         float start=dev?422:302;
         string status=comp.Capped?"All available levels earned":step==Step.Future?"Preview only":step==Step.Class?"Choose a class to continue":
             Missing>0 ? $"{Missing} choice{(Missing==1?"":"s")} remaining" : !comp.Earned?"Earn XP from work and combat":"Only this level is permanent";

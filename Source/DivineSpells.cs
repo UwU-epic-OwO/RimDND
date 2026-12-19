@@ -70,6 +70,7 @@ public sealed partial class OriginComp
         if(!releasing && CastingSpell)return "Already casting";
         if(!releasing && Caster.stances.FullBodyBusy && !(automatic && WeaponRecovery))return "Busy with another action";
         if(divineReady!=null && divineReady.TryGetValue(id,out int end) && end>PowerTick)return "Ready in "+Remaining(end);
+        if(IsSpirit(id) && Spirit(id)!=null)return "This spirit already serves you";
         if(id=="earth" && HasEarth)return "An earth elemental already serves you";
         if(id=="fey" && HasFey)return "A woodland spirit already serves you";
         if(id=="familiar" && HasFamiliar)return "Already bonded";
@@ -112,8 +113,8 @@ public sealed partial class OriginComp
             var page=Pages[i];
             string id=page.id;
             int rank=page.rank;
-            if(id=="unseen" && HasServant || id=="familiar" && HasFamiliar || id=="earth" && HasEarth || id=="fey" && HasFey){
-                Thing helper=id=="unseen"?unseenServant:id=="earth"?earth:id=="fey"?fey:familiar;
+            if(id=="unseen" && HasServant || id=="familiar" && HasFamiliar || id=="earth" && HasEarth || id=="fey" && HasFey || IsSpirit(id) && Spirit(id)!=null){
+                Thing helper=IsSpirit(id)?Spirit(id):id=="unseen"?unseenServant:id=="earth"?earth:id=="fey"?fey:familiar;
                 yield return new CombatAction{
                     Id=id,Name=page.name,Rank=rank,Kind=TrayKind.Spells,Icon=page.icon,CanAuto=false,
                     Count="Active · Locate",Description=(helper as SummonedPawn)?.BondLabel??"Select your companion to inspect or dismiss it.",
@@ -122,7 +123,7 @@ public sealed partial class OriginComp
                 };
                 continue;
             }
-            bool self=id is "shapechange" or "alterSelf" or "earth" or "fey" or "familiar" or "unseen" or "falseLife" or "food" or "mirror" or "spirits" or "blade" or "weapon";
+            bool self=IsSpirit(id) || id is "shapechange" or "alterSelf" or "earth" or "fey" or "familiar" or "unseen" or "falseLife" or "food" or "mirror" or "spirits" or "blade" or "weapon";
             yield return new CombatAction{
                 Id=id,Name=page.name,Rank=rank,Kind=TrayKind.Spells,Icon=page.icon,
                 Count=(Ritual(id,rank)?"Ritual":rank==0?"Free":CastCost(id,rank))+$" · {Warmup(id,rank)/60f:0.##}s · "+(MentalCast(id)?"Mental":Components(id)),
@@ -194,6 +195,7 @@ public sealed partial class OriginComp
             (divineReady??=new())[id]=PowerTick+360;
             return true;
         }
+        if(IsSpirit(id) && !CallSpirit(id))return false;
         if((FormSpell(id) || id=="pwk") && !ResolveTransformation(id,target,form))return false;
         bool combat=CombatPrayer(id);
         if(GraveSpell(id) && !ResolveGrave(id,target))return false;
@@ -205,11 +207,12 @@ public sealed partial class OriginComp
             else ResolveCombatPrayer(id,releasingTwin);
         }
         PayMaterial(id);
-        if(id is "earth" or "fey")PaySummon(id,rank,id=="earth"?earth:fey);
+        if(IsSpirit(id))PaySummon(id,rank,Spirit(id));
+        else if(id is "earth" or "fey")PaySummon(id,rank,id=="earth"?earth:fey);
         else PayCast(id,rank);
         (divineReady??=new())[id]=PowerTick+360;
         if(id is "pwh" or "pws"){ResolveWord(id,target);return true;}
-        if(FormSpell(id) || id=="pwk" || combat || GraveSpell(id) || id is "fey" or "earth")return true;
+        if(IsSpirit(id) || FormSpell(id) || id=="pwk" || combat || GraveSpell(id) || id is "fey" or "earth")return true;
         if(id=="sacred"){
             CombatFeedback.Play(BattleCue.Grace,target.DrawPos,target.Map,true);
             if(!SpellSaved(id,target))SpellHit(target,id,new DamageInfo(RadiantDamage,SacredPower,.3f,-1,Caster));

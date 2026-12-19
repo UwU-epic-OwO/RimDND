@@ -82,6 +82,8 @@ Wizard and Sorcerer unlock the first group at rank 1, Scorching Ray at 3 and Has
 
 Ordinary spells have independent six-second cooldowns. Canceling a warmup releases the reserved slot. Fire Bolt and Scorching Ray require sight within 24 cells. Shots can hit allies or ignite terrain. Automated attacks need a visible engaged hostile or explicitly targeted wild animal within 8 / 16 / 24 cells and a clear lane for shots. Shield and Mage Armor reserve the final rank 1 slot by default.
 
+See [summoned allies](README.md#summoned-allies) for the class lists, ranks, focuses and work specialties of the five bound spirits.
+
 Shared slots recover in 24 colony hours. [Long-term summons](README.md#long-term-summons) hold the slot until the creature leaves, then recovery begins. Due slots wait until the caster is awake, standing, at least 50% conscious and rested. Pawns without a Rest need skip the rest check. Add all Wizard, Sorcerer, Bard, Cleric and Druid ranks. Add half of each Ranger and Paladin rank total rounded up. For Eldritch Knight and Arcane Trickster add one third of each rank total rounded down, or rounded up when it is the only casting class. Warlocks have a separate pool of Pact slots with six-hour returns. Eligible spells use free features first, then Pact slots, then shared slots. Mystic Arcana each return in 24 hours.
 
 | Caster level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
@@ -872,11 +874,11 @@ When loading an older save, duplicate training changes to an available proficien
 | 4 | [Feat or two ability points](#feats-and-epic-boons) |
 | 5 | [Animate Dead and Vampiric Touch](README.md#wizard-necromancy)<br>[Summon Fey](README.md#wizard-conjuration)<br>[Haste](#spellcasting)<br>**Memorize Spell** · While undrafted, use Memorize all in your unfiltered spellbook to learn and prepare every new spell. |
 | 6 | No new base feature. Check your subclass below. |
-| 7 | [Blight](README.md#wizard-necromancy)<br>[Dimension Door, Black Tentacles and Summon Elemental](README.md#wizard-conjuration) |
+| 7 | [Blight](README.md#wizard-necromancy)<br>[Dimension Door, Black Tentacles, Summon Elemental, Summon Construct and Summon Aberration](README.md#wizard-conjuration) |
 | 8 | [Feat or two ability points](#feats-and-epic-boons) |
 | 9 | [Cloudkill, Steel Wind Strike and Teleportation Circle](README.md#wizard-conjuration) |
 | 10 | No new base feature. Check your subclass below. |
-| 11 | [Arcane Gate](README.md#wizard-conjuration) |
+| 11 | [Arcane Gate and Summon Fiend](README.md#wizard-conjuration) |
 | 12 | [Feat or two ability points](#feats-and-epic-boons) |
 | 13 | [Teleport](README.md#wizard-conjuration) |
 | 14 | No new base feature. Check your subclass below. |

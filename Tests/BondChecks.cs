@@ -15,7 +15,7 @@ public sealed partial class OriginComp
         divineReady=null;
         for(int n=1;n<=levels;n++){
             if(!build.Take(type,n==1?Progression.Trainings(type)[0]:"","",
-                n==3?(type==C.Wizard?"Evocation":"Fiend"):"",null,tough && n==4?"Tough":""))
+                n==3?(type switch {C.Wizard=>"Evocation",C.Druid=>"Moon",C.Cleric=>"Life",_=>"Fiend"}):"",null,tough && n==4?"Tough":""))
                 throw new Exception("Casting class "+type+n);
         }
         Invalidate();
@@ -37,12 +37,14 @@ public sealed partial class OriginComp
         var state=(build,spells,toLearn,unprepared,divineReady,sustainedSpells);
         try{
             Caster.stances.SetStance(new Stance_Mobile());
+            BondClass(C.Wizard,1);
+            check(WordVitality(null,10,1,1)==50 && WordVitality(build,10,1,1)==56 && WordVitality(build,1,1,1)>50,"First level adds to the body");
             BondClass(C.Wizard,20);
-            check(WordVitality(build,10,1,1)==82 && WordVitality(build,12,1,1)==102 &&
-                WordVitality(build,12,1,.5f)==51,"Wizard vitality includes CON and health");
+            check(WordVitality(build,10,1,1)==132 && WordVitality(build,12,1,1)==152 &&
+                WordVitality(build,12,1,.5f)==76,"Wizard vitality includes CON and health");
             check(CastProblem("pwk",9,automatic:true)=="Manual player casting only","No automatic killing word");
             BondClass(C.Wizard,20,true);
-            check(WordVitality(build,12,1,1)==142 && WordVitality(build,12,1,.5f)==71,"Tough counted once");
+            check(WordVitality(build,12,1,1)==192 && WordVitality(build,12,1,.5f)==96,"Tough counted once");
             ToggleBond("fey");
             int left=SlotsLeft(3);
             check(BeginSpell("fey",3,Caster) && SlotsLeft(3)==left-1,"Long-term reserves one during warmup");

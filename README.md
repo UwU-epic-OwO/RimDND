@@ -181,11 +181,23 @@ The book groups spells under **All**, **Support**, **Combat** and **Death**. Eac
 
 ## Combat trays
 
+### Summoned allies
+
+Each caster can call one of each spirit. The focus must be in reachable storage and stays there after casting. Select an active spell again to locate the spirit. Draft it for battle or leave it to work. Humanoid spirits can equip gear and drop it on departure.
+
+| Spell | Rank | Main classes | Focus in silver | Colony role |
+| --- | --- | --- | ---: | --- |
+| Summon Beast | 2 | Druid, Ranger | 200 | A swift wolf hauls supplies and fights with its fangs. |
+| Summon Construct | 4 | Wizard | 400 | A brass guardian crafts, smiths and tailors with Crafting 14. |
+| Summon Aberration | 4 | Warlock, Wizard | 400 | A scholar researches with Intellectual 16. |
+| Summon Celestial | 5 | Cleric, Paladin | 500 | A healer tends patients with Medical 16. |
+| Summon Fiend | 6 | Warlock, Wizard | 600 | A champion fights with Melee 18 and sculpts with Artistic 14. |
+
 ### Long-term summons
 
-In the [spellbook](Screenshots/LongTerm.png), select **Summon Fey**, **Summon Elemental** or **Animate Dead**. Click **Timed · 24 hours** and choose **Long-term**. You can also right-click the spell in the tray. Each caster remembers the setting separately for each spell. Changing it affects future casts.
+In the [spellbook](Screenshots/LongTerm.png), select any of the five spells above, **Summon Fey**, **Summon Elemental** or **Animate Dead**. Click **Timed · 24 hours** and choose **Long-term**. You can also right-click the spell in the tray. Each caster remembers the setting separately for each spell. Changing it affects future casts.
 
-Timed summons use normal recovery. A long-term summon keeps one actual slot occupied, even while the spell is unprepared. Hover over the slot summary to see which creature holds each slot. Dismissal or loss starts a full recovery period of 24 colony hours for a shared slot or 6 for a Pact slot. Rest and consciousness checks still apply. Arcane Recovery and similar abilities cannot reclaim an occupied slot.
+Timed summons use normal recovery. A long-term summon keeps one actual slot occupied, even while the spell is unprepared. Hover over the slot summary to see which creature holds each slot. Dismissal or loss starts a full recovery period of 24 colony hours for a shared slot or Mystic Arcanum, or 6 for a Pact slot. Rest and consciousness checks still apply. Arcane Recovery and similar abilities cannot reclaim an occupied slot.
 
 There is no daily recast or repeated material cost. Free class casts are available in timed mode. A long-term elemental still requires its reusable focus at casting. Gentle Repose, revival or destruction of the original body also ends a sustained undead binding. Find Familiar and Unseen Servant already last until dismissed or lost.
 
@@ -234,6 +246,10 @@ Select a classed colonist and open **Martial**, **Spells** or **Reactions** besi
 [Quick spells](Screenshots/QuickSpells.png) · [Martial](Screenshots/MartialTray.png) · [Spell details](Screenshots/SpellTray.png) · [Shield settings](Screenshots/ReactionTray.png)
 
 See the [weapon comparisons and feedback guide](Design/CombatFeedback.md) for damage values and how abilities signal a hit. See the [class guide](CLASS_GUIDE.md) for current mechanics. The [interactive prototype](Design/AbilityTray.html), [magic design](Design/Abilities.md) and [class conversions](Design/ClassActions.md) also cover planned content.
+
+## Developer testing
+
+Enable **Development mode** in RimWorld options. Select one or more classed colonists and press **DEV: Add XP**. Grant the missing XP for the next level or for level 20, choose a preset, or enter a positive whole number per pawn. Above-cap XP is discarded. Use the planner to choose classes and features. Give an unclassed pawn its free first level before granting XP.
 
 ## Class progression
 

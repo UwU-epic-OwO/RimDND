@@ -113,6 +113,12 @@ public sealed partial class GameProbe : GameComponent
         try
         {
             frames++;
+            if(GenCommandLine.CommandLineArgPassed("rimdndplayground")){
+                if(frames==12)Playground(reload,Check,Report);
+                if(frames==23)Shot("Playground");
+                if(frames==26){Report("Playground complete");UnityEngine.Application.Quit();}
+                return;
+            }
             if(!reload && GenCommandLine.CommandLineArgPassed("rimdndbonds")){
                 if(frames==12){
                     Find.TickManager.Pause();
@@ -534,7 +540,7 @@ public sealed partial class GameProbe : GameComponent
                 }
                 if(frames==260){((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
                     c.ProbeRestoration(Check);c.ProbeLimbs(Check);c.ProbeReturns(Check);c.ProbeAutoSpells(Check);c.ProbePrayers(Check);subject.drafter.Drafted=false;c.ProbeNecro(Check);c.ProbeServant(Check);c.ProbeFamiliar(Check);c.ProbeFey(Check);c.ProbeGround(Check);c.ProbeSaves(Check);c.ProbeApproach(Check);
-                    c.ProbeResistance(Check);c.ProbePact(Check);c.ProbeTalents(Check);c.ProbeAutomation(Check);c.ProbePassives(Check);c.ProbeMeta(Check);c.ProbeWords(Check);c.ProbeBonds(Check);c.ProbeFormCombat(Check);c.ProbeTransformationSpells(Check);c.ProbeForms(Check);c.ProbeMartialMagic(Check);c.ProbeTravel(Check);Messages.Clear();c.PreviewCircle();}
+                    c.ProbeResistance(Check);c.ProbePact(Check);c.ProbeTalents(Check);c.ProbeAutomation(Check);c.ProbePassives(Check);c.ProbeMeta(Check);c.ProbeWords(Check);c.ProbeBonds(Check);c.ProbeDeveloper(Check);c.ProbeSpirits(Check);c.ProbeFormCombat(Check);c.ProbeTransformationSpells(Check);c.ProbeForms(Check);c.ProbeMartialMagic(Check);c.ProbeTravel(Check);Messages.Clear();c.PreviewCircle();}
                 if(frames==260 || frames==261)c.PreviewSeal();
                 if(frames==261)Shot("CirclePlacement");
                 if(frames==262)Shot("TeleportationCircle");

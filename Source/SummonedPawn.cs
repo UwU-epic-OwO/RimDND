@@ -8,7 +8,7 @@ namespace RimDND;
 
 // Summoned actors share the native player-controlled subhuman path. The
 // original corpse, its implants and its inventory never become the servant.
-public sealed class SummonedPawn : Pawn
+public sealed partial class SummonedPawn : Pawn
 {
     Corpse anchor;
     Pawn summoner;
@@ -110,12 +110,14 @@ public sealed class SummonedPawn : Pawn
     }
     public override string GetInspectString()=>Peaceful
         ? base.GetInspectString()+$"\nUnseen Servant · {summoner?.LabelShort} · Firefighting, basic tasks, hauling and cleaning"
+        : SpiritId!=null ? base.GetInspectString()+$"\n{def.LabelCap} · {summoner?.LabelShort} · {Lifetime}"
         : IsFey || IsEarth ? base.GetInspectString()+$"\n{(IsEarth?"Summon Elemental":"Summon Fey")} · {summoner?.LabelShort} · {Lifetime}"
         : base.GetInspectString()+$"\nAnimate Dead · {Lifetime}";
     protected override void TickInterval(int delta){
-        bool lost=Peaceful || IsFey || IsEarth
+        bool lost=SpiritId!=null || Peaceful || IsFey || IsEarth
             ? summoner==null || summoner.Destroyed || summoner.Dead || summoner.Faction!=Faction.OfPlayer ||
-              (IsEarth ? Expired || summoner.GetComp<OriginComp>()?.OwnsEarth(this)!=true
+              (SpiritId!=null ? Expired || summoner.GetComp<OriginComp>()?.Spirit(SpiritId)!=this
+               : IsEarth ? Expired || summoner.GetComp<OriginComp>()?.OwnsEarth(this)!=true
                : IsFey ? Expired || summoner.GetComp<OriginComp>()?.OwnsFey(this)!=true
                      : summoner.GetComp<OriginComp>()?.OwnsServant(this)!=true)
             : anchor==null || anchor.Destroyed || anchor.GetComp<ReposeComp>() is not {Bound:true} binding ||
@@ -130,7 +132,8 @@ public sealed class SummonedPawn : Pawn
 
     void Detach(){
         dissolving=true;
-        if(IsEarth)summoner?.GetComp<OriginComp>()?.ForgetEarth(this);
+        if(SpiritId!=null)summoner?.GetComp<OriginComp>()?.ForgetSpirit(this);
+        else if(IsEarth)summoner?.GetComp<OriginComp>()?.ForgetEarth(this);
         else if(IsFey)summoner?.GetComp<OriginComp>()?.ForgetFey(this);
         else summoner?.GetComp<OriginComp>()?.ForgetServant(this);
         if(anchor!=null && !anchor.Destroyed && anchor.GetComp<ReposeComp>() is ReposeComp binding && binding.Servant==this)
@@ -153,7 +156,7 @@ public sealed class SummonedPawn : Pawn
         Destroy(DestroyMode.Vanish);
     }
 
-    internal bool CanEquip(Thing item)=>!Peaceful && item!=null && item.Spawned && item.Map==Map && !item.Position.Fogged(Map) &&
+    internal bool CanEquip(Thing item)=>!Peaceful && SpiritId!="beast" && item!=null && item.Spawned && item.Map==Map && !item.Position.Fogged(Map) &&
         (item is Apparel ? ApparelUtility.HasPartsToWear(this,item.def) : item.def.IsWeapon && item.def.equipmentType==EquipmentType.Primary) &&
         this.CanReserveAndReach(item,PathEndMode.Touch,Danger.Deadly);
     internal bool OrderGear(Thing item)=>CanEquip(item) && jobs.TryTakeOrderedJob(
@@ -169,14 +172,14 @@ public sealed class SummonedPawn : Pawn
         }
         // Pawn.GetGizmos also requests a DLC-specific entity codex entry.
         yield return new Command_Toggle{
-            defaultLabel=Drafted?"Undraft":"Draft",defaultDesc=IsEarth?"Take direct control or resume mining, construction and basic colony work.":IsFey?"Take direct control or resume growing, cutting plants and basic colony work.":"Take direct control or resume firefighting, basic tasks, hauling and cleaning.",
+            defaultLabel=Drafted?"Undraft":"Draft",defaultDesc=SpiritId!=null?def.description:IsEarth?"Take direct control or resume mining, construction and basic colony work.":IsFey?"Take direct control or resume growing, cutting plants and basic colony work.":"Take direct control or resume firefighting, basic tasks, hauling and cleaning.",
             icon=FeatureArt.Atlas,iconTexCoords=FeatureArt.UV(FeatureArt.Attack),
             hotKey=KeyBindingDefOf.Command_ColonistDraft,isActive=()=>Drafted,
             toggleAction=()=>drafter.Drafted=!Drafted
         };
         foreach(var g in PawnAttackGizmoUtility.GetAttackGizmos(this))yield return g;
         foreach(var g in equipment.GetGizmos())yield return g;
-        yield return new Command_Action{
+        if(SpiritId!="beast")yield return new Command_Action{
             defaultLabel="Equip gear",defaultDesc="Choose clothing, armor or a weapon on the ground.",
             icon=FeatureArt.Atlas,iconTexCoords=FeatureArt.UV(FeatureArt.Armor),
             action=()=>Find.Targeter.BeginTargeting(new TargetingParameters{canTargetItems=true,

@@ -6,7 +6,7 @@ namespace RimDND;
 [Verse.StaticConstructorOnStartup]
 internal sealed partial class DivineArt
 {
-    internal const int Count=65;
+    internal const int Count=70;
     static readonly Texture2D[] cache=new Texture2D[Count];
     const int N=128;
     const int Ink=0x18151e,Gold=0xe8b96b,Light=0xfff5d6,Bronze=0xa46234,Mint=0xa2e1bf,
@@ -104,9 +104,9 @@ internal sealed partial class DivineArt
         int hue=i==1?Bronze:i==7?Violet:i==3||i==8?Ruby:i==4||i==11?Gold:Teal;
         if(i>=13) hue=i switch
         {
-            18 or 62=>Ruby,19 or 26 or 57 or 60=>Violet,17 or 21 or 23 or 25=>Bronze,
+            18 or 62 or 68=>Ruby,19 or 26 or 57 or 60 or 69=>Violet,17 or 21 or 23 or 25 or 66=>Bronze,
             34 or 35 or 36=>Violet,37=>Ruby,38=>0x676922,
-            16 or 20 or 27=>Gold,_=>Teal
+            16 or 20 or 27 or 67=>Gold,_=>Teal
         };
         Background(hue);
         PaintSpell(i);
@@ -644,6 +644,64 @@ internal sealed partial class DivineArt
                 }
                 Star(32,22,11);
                 Shape(Ink,26,48,38,48,32,55);
+                break;
+            case 65: // Summon Beast
+                foreach(int side in new[]{-1,1}){
+                    int X(int d)=>32+side*d;
+                    Shape(Mint,32,16,X(10),19,X(24),5,X(21),26,X(28),39,X(17),36,X(20),46,32,58);
+                    Shape(Teal,X(13),22,X(21),12,X(18),26);
+                    Shape(Light,32,50,X(5),39,X(17),36,X(9),49,32,58);
+                    Shape(Ink,X(3),35,X(6),29,X(19),26,X(12),35);
+                    Shape(Gold,X(6),32,X(14),29,X(11),33);
+                }
+                Shape(Ink,25,47,39,47,32,55);
+                break;
+            case 66: // Summon Construct
+                for(int k=0;k<8;k++){
+                    float a=k*Mathf.PI/4;
+                    int X(int r,int d)=>32+Mathf.RoundToInt(r*Mathf.Cos(a)-d*Mathf.Sin(a));
+                    int Y(int r,int d)=>32+Mathf.RoundToInt(r*Mathf.Sin(a)+d*Mathf.Cos(a));
+                    Shape(Gold,X(20,-6),Y(20,-6),X(29,-4),Y(29,-4),X(29,4),Y(29,4),X(20,6),Y(20,6));
+                }
+                Ring(32,32,24,24,Gold);
+                Ring(32,32,19,19,Ink);
+                Shape(Bronze,18,27,32,15,46,27,43,42,32,51,21,42);
+                Shape(Gold,18,27,32,15,46,27,32,31);
+                Shape(Ink,18,28,32,31,46,28,44,37,32,40,20,37);
+                Shape(Light,21,30,32,33,43,30,40,35,32,37,24,35);
+                break;
+            case 67: // Summon Celestial
+                Wings();
+                Ring(32,16,12,12,Ink);
+                Ring(32,16,11,4,Light);
+                Shape(Ink,32,17,39,33,54,37,39,43,32,61,25,43,10,37,25,33);
+                Shape(Light,32,22,36,35,48,37,36,41,32,56,28,41,16,37,28,35);
+                break;
+            case 68: // Summon Fiend
+                foreach(int side in new[]{-1,1}){
+                    int X(int d)=>32+side*d;
+                    Shape(Gold,X(10),24,X(21),17,X(24),4,X(29),18,X(25),28,X(12),36);
+                    Shape(Rose,32,25,X(13),15,X(18),32,X(25),29,X(16),42,32,59);
+                    Shape(Ruby,32,27,X(13),15,X(9),29,32,37);
+                    Shape(Ink,X(2),40,X(3),31,X(17),26,X(11),39);
+                    Shape(Light,X(5),36,X(13),31,X(10),36);
+                }
+                Shape(Ink,22,41,32,45,42,41,32,53);
+                Shape(Light,25,43,29,44,28,49);
+                Shape(Light,39,43,35,44,36,49);
+                break;
+            case 69: // Summon Aberration
+                foreach(int side in new[]{-1,1}){
+                    int X(int d)=>32+side*d;
+                    Shape(Violet,X(8),32,X(19),29,X(28),43,X(24),54,X(16),51,X(22),49,X(21),43);
+                    Shape(Sky,X(2),34,X(12),36,X(16),51,X(6),60,X(10),49);
+                    Shape(Violet,X(8),19,X(16),6,X(25),9,X(17),12,X(16),23);
+                }
+                Shape(Ink,3,26,18,13,32,10,46,13,61,26,46,39,32,43,18,39);
+                Shape(Light,9,26,23,16,41,16,55,26,41,36,23,36);
+                Ring(32,26,11,11,Violet);
+                Shape(Ink,32,15,38,26,32,37,26,26);
+                Ring(36,22,3,3,Light);
                 break;
             case 63: // Power Word Heal
                 foreach(int side in new[]{-1,1}){

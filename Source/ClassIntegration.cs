@@ -45,6 +45,8 @@ public sealed partial class OriginComp
         ExposeFamiliar();
         ExposeFey();
         ExposeEarth();
+        if(Scribe.mode!=LoadSaveMode.Saving || spiritsBound?.Count>0)
+            Scribe_Collections.Look(ref spiritsBound,"rrSpirits",LookMode.Reference);
         string saved = Scribe.mode==LoadSaveMode.Saving && build?.Level>0 ? build.Pack() : null;
         Scribe_Values.Look(ref saved,"rimDndClass");
         if(Scribe.mode==LoadSaveMode.LoadingVars) build=saved==null ? null : Progression.Unpack(saved);
@@ -149,6 +151,7 @@ public sealed partial class OriginComp
     internal void OpenPlanner() => Find.WindowStack.Add(new ClassWindow(this));
     public override IEnumerable<Gizmo> CompGetGizmosExtra()
     {
+        if(DeveloperXP() is Gizmo dev)yield return dev;
         if(HasForm && Caster.Faction==Faction.OfPlayer && !Caster.IsPrisoner && CanDismissForm)
             yield return new Command_Action{
                 defaultLabel="Revert",defaultDesc=FormTitle+"\nReturn to your own body. Spent resources are not restored.",

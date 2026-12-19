@@ -56,6 +56,7 @@ public sealed partial class OriginComp
 
     public override void PostDraw()
     {
+        if(parent is SummonedPawn { SpiritId:string id })DrawSpiritAura(id);
         if(IsMist && VisibleStatus){
             var mist=Caster.DrawPos;
             mist.y=AltitudeLayer.MoteOverheadLow.AltitudeFor();

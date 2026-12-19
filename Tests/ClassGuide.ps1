@@ -125,6 +125,8 @@ Write-GuideLine '| Haste | Rank 3 | 1 s | Concentrate for up to 20 s. Double you
 Write-GuideLine
 Write-GuideLine 'Ordinary spells have independent six-second cooldowns. Canceling a warmup releases the reserved slot. Fire Bolt and Scorching Ray require sight within 24 cells. Shots can hit allies or ignite terrain. Automated attacks need a visible engaged hostile or explicitly targeted wild animal within 8 / 16 / 24 cells and a clear lane for shots. Shield and Mage Armor reserve the final rank 1 slot by default.'
 Write-GuideLine
+Write-GuideLine 'See [summoned allies](README.md#summoned-allies) for the class lists, ranks, focuses and work specialties of the five bound spirits.'
+Write-GuideLine ''
 Write-GuideLine 'Shared slots recover in 24 colony hours. [Long-term summons](README.md#long-term-summons) hold the slot until the creature leaves, then recovery begins. Due slots wait until the caster is awake, standing, at least 50% conscious and rested. Pawns without a Rest need skip the rest check. Add all Wizard, Sorcerer, Bard, Cleric and Druid ranks. Add half of each Ranger and Paladin rank total rounded up. For Eldritch Knight and Arcane Trickster add one third of each rank total rounded down, or rounded up when it is the only casting class. Warlocks have a separate pool of Pact slots with six-hour returns. Eligible spells use free features first, then Pact slots, then shared slots. Mystic Arcana each return in 24 hours.'
 Write-GuideLine
 Write-GuideLine '| Caster level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |'
@@ -246,7 +248,7 @@ foreach ($path in $paths) {
                 $row.Add("[$($names[$rank])](README.md#wizard-necromancy)")
             }
             if (!$sub -and $path -eq 'Wizard' -and $rank -in 1,3,5,7,9,11,13) {
-                $spatial = @{1='Mage Hand, Find Familiar, Unseen Servant, Fog Cloud and Grease';3='Misty Step, Web and Cloud of Daggers';5='Summon Fey';7='Dimension Door, Black Tentacles and Summon Elemental';9='Cloudkill, Steel Wind Strike and Teleportation Circle';11='Arcane Gate';13='Teleport'}
+                $spatial = @{1='Mage Hand, Find Familiar, Unseen Servant, Fog Cloud and Grease';3='Misty Step, Web and Cloud of Daggers';5='Summon Fey';7='Dimension Door, Black Tentacles, Summon Elemental, Summon Construct and Summon Aberration';9='Cloudkill, Steel Wind Strike and Teleportation Circle';11='Arcane Gate and Summon Fiend';13='Teleport'}
                 $row.Add("[$($spatial[$rank])](README.md#wizard-conjuration)")
             }
             $thirdCaster = $sub -in 'Eldritch Knight','Arcane Trickster'

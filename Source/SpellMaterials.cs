@@ -16,7 +16,10 @@ public sealed partial class OriginComp
         "greater" => 100,
         "revivify" => 300,
         "raise" => 500,
-        "earth" => 400,
+        "beast" => 200,
+        "earth" or "construct" or "aberration" => 400,
+        "celestial" => 500,
+        "fiend" => 600,
         "resurrect" or "holyAura" => 1000,
         "trueReturn" => 25000,
         _ => 0

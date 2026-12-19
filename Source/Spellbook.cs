@@ -82,7 +82,12 @@ public sealed partial class OriginComp
         ("truePoly","True Polymorph",9,161,"Transmutation","You reshape yourself, an ally or a foe into a creature of your choice. The new shape supplies all six ability scores, including Intelligence, Wisdom and Charisma. In human form the subject keeps its training and can cast spells. A hostile creature can resist the change."),
         ("pwk","Power Word Kill",9,162,"Enchantment","You utter a word of death. If your foe has 100 vitality or less in its current form, it dies outright, even if transformed. Otherwise it takes 45 necrotic damage. Death Ward can foil the killing word."),
         ("pwh","Power Word Heal",9,163,"Enchantment","Your word closes all naturally healing wounds and ends blood loss and Power Word Stun. Scars, missing limbs and implants remain unchanged."),
-        ("pws","Power Word Stun",8,164,"Enchantment","A foe with 150 vitality or less is stunned for up to 24 seconds. A hardier foe is stunned for 6 seconds. A Constitution save ends the effect early.")
+        ("pws","Power Word Stun",8,164,"Enchantment","A foe with 150 vitality or less is stunned for up to 24 seconds. A hardier foe is stunned for 6 seconds. A Constitution save ends the effect early."),
+        ("beast","Summon Beast",2,165,"Conjuration","A wolf pads out of the wilds to join your pack. It carries supplies and tears into foes with its fangs (Melee 12). It cannot wear gear."),
+        ("construct","Summon Construct",4,166,"Conjuration","You bind a spirit to a brass guardian. Its armored hands turn as readily to the forge as to battle (Crafting 14, Melee 12)."),
+        ("celestial","Summon Celestial",5,167,"Conjuration","A radiant healer answers your call. It tends your wounded (Medical 16) and can wield a ranged weapon in their defense (Shooting 14)."),
+        ("fiend","Summon Fiend",6,168,"Conjuration","An infernal champion steps through a veil of embers. It fights with brutal strength (Melee 18) and carves sculptures in times of peace (Artistic 14)."),
+        ("aberration","Summon Aberration",4,169,"Conjuration","You draw a strange intelligence into a mortal vessel. It unravels mysteries at a research bench (Intellectual 16) and has a keen eye for distant targets (Shooting 12).")
     };
     internal int DivineRank=>Math.Min(9,((build?.Rank(PathClass.Cleric)??0)+1)/2);
     internal bool HasBook=>Active && build!=null && Array.Exists(SpellSources,mask=>mask!=0);

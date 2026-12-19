@@ -1,0 +1,164 @@
+<Defs>
+  <ThingDef ParentName="RRBoundBody">
+    <defName>RimRealms_Beast</defName>
+    <label>spirit wolf</label>
+    <description>A swift hunter that hauls supplies and fights with its fangs.</description>
+    <statBases>
+      <MoveSpeed>6.8</MoveSpeed>
+      <CarryingCapacity>95</CarryingCapacity>
+    </statBases>
+    <tools Inherit="False">
+      <li>
+        <label>fangs</label>
+        <capacities><li>Bite</li></capacities>
+        <power>16</power>
+        <cooldownTime>1.65</cooldownTime>
+      </li>
+    </tools>
+  </ThingDef>
+  <PawnKindDef ParentName="BasePlayerPawnKind">
+    <defName>RimRealms_Beast</defName>
+    <label>spirit wolf</label>
+    <race>RimRealms_Beast</race>
+    <isFighter>true</isFighter>
+    <initialResistanceRange>0~0</initialResistanceRange>
+    <humanPregnancyChance>0</humanPregnancyChance>
+  </PawnKindDef>
+  <MutantDef ParentName="RRBoundMutant">
+    <defName>RimRealms_Beast</defName>
+    <label>spirit wolf</label>
+    <description>A swift hunter that hauls supplies and fights with its fangs.</description>
+    <disableApparel>true</disableApparel>
+    <whitelistedFloatMenuProviders Inherit="False">
+      <li>FloatMenuOptionProvider_DraftedMove</li>
+      <li>FloatMenuOptionProvider_DraftedAttack</li>
+    </whitelistedFloatMenuProviders>
+    <skinColorOverride>(0.35,0.74,0.63)</skinColorOverride>
+    <hairColorOverride>(0.35,0.74,0.63)</hairColorOverride>
+  </MutantDef>
+  <ThingDef ParentName="RRBoundBody">
+    <defName>RimRealms_Construct</defName>
+    <label>brass guardian</label>
+    <description>An armored artisan that crafts, smiths and tailors.</description>
+    <statBases>
+      <ArmorRating_Sharp>0.75</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.55</ArmorRating_Blunt>
+    </statBases>
+  </ThingDef>
+  <PawnKindDef ParentName="BasePlayerPawnKind">
+    <defName>RimRealms_Construct</defName>
+    <label>brass guardian</label>
+    <race>RimRealms_Construct</race>
+    <isFighter>true</isFighter>
+    <initialResistanceRange>0~0</initialResistanceRange>
+    <humanPregnancyChance>0</humanPregnancyChance>
+    <modExtensions>
+      <li Class="RimDND.SummonWork">
+        <specialties><li>Crafting</li><li>Smithing</li><li>Tailoring</li></specialties>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+  <MutantDef ParentName="RRBoundMutant">
+    <defName>RimRealms_Construct</defName>
+    <label>brass guardian</label>
+    <description>An armored artisan that crafts, smiths and tailors.</description>
+    <skinColorOverride>(0.88,0.60,0.24)</skinColorOverride>
+    <hairColorOverride>(0.88,0.60,0.24)</hairColorOverride>
+  </MutantDef>
+  <ThingDef ParentName="RRBoundBody">
+    <defName>RimRealms_Celestial</defName>
+    <label>celestial healer</label>
+    <description>A healer that tends patients and fights at range when armed.</description>
+    <statBases>
+      <MoveSpeed>5.4</MoveSpeed>
+      <ArmorRating_Sharp>0.35</ArmorRating_Sharp>
+    </statBases>
+  </ThingDef>
+  <PawnKindDef ParentName="BasePlayerPawnKind">
+    <defName>RimRealms_Celestial</defName>
+    <label>celestial healer</label>
+    <race>RimRealms_Celestial</race>
+    <isFighter>true</isFighter>
+    <initialResistanceRange>0~0</initialResistanceRange>
+    <humanPregnancyChance>0</humanPregnancyChance>
+    <modExtensions>
+      <li Class="RimDND.SummonWork">
+        <specialties><li>Doctor</li></specialties>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+  <MutantDef ParentName="RRBoundMutant">
+    <defName>RimRealms_Celestial</defName>
+    <label>celestial healer</label>
+    <description>A healer that tends patients and fights at range when armed.</description>
+    <skinColorOverride>(1,0.88,0.58)</skinColorOverride>
+    <hairColorOverride>(1,0.88,0.58)</hairColorOverride>
+  </MutantDef>
+  <ThingDef ParentName="RRBoundBody">
+    <defName>RimRealms_Fiend</defName>
+    <label>infernal champion</label>
+    <description>A formidable melee fighter and sculptor.</description>
+    <statBases>
+      <MoveSpeed>5.2</MoveSpeed>
+      <ArmorRating_Sharp>0.55</ArmorRating_Sharp>
+      <ArmorRating_Heat>1</ArmorRating_Heat>
+    </statBases>
+    <tools Inherit="False">
+      <li>
+        <label>talons</label>
+        <capacities><li>Scratch</li></capacities>
+        <power>26</power>
+        <cooldownTime>1.65</cooldownTime>
+      </li>
+    </tools>
+  </ThingDef>
+  <PawnKindDef ParentName="BasePlayerPawnKind">
+    <defName>RimRealms_Fiend</defName>
+    <label>infernal champion</label>
+    <race>RimRealms_Fiend</race>
+    <isFighter>true</isFighter>
+    <initialResistanceRange>0~0</initialResistanceRange>
+    <humanPregnancyChance>0</humanPregnancyChance>
+    <modExtensions>
+      <li Class="RimDND.SummonWork">
+        <specialties><li>Art</li></specialties>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+  <MutantDef ParentName="RRBoundMutant">
+    <defName>RimRealms_Fiend</defName>
+    <label>infernal champion</label>
+    <description>A formidable melee fighter and sculptor.</description>
+    <skinColorOverride>(0.82,0.24,0.17)</skinColorOverride>
+    <hairColorOverride>(0.82,0.24,0.17)</hairColorOverride>
+  </MutantDef>
+  <ThingDef ParentName="RRBoundBody">
+    <defName>RimRealms_Aberration</defName>
+    <label>far realm scholar</label>
+    <description>An otherworldly scholar that works at a research bench.</description>
+    <statBases>
+      <ArmorRating_Blunt>0.35</ArmorRating_Blunt>
+      <MoveSpeed>4.9</MoveSpeed>
+    </statBases>
+  </ThingDef>
+  <PawnKindDef ParentName="BasePlayerPawnKind">
+    <defName>RimRealms_Aberration</defName>
+    <label>far realm scholar</label>
+    <race>RimRealms_Aberration</race>
+    <isFighter>true</isFighter>
+    <initialResistanceRange>0~0</initialResistanceRange>
+    <humanPregnancyChance>0</humanPregnancyChance>
+    <modExtensions>
+      <li Class="RimDND.SummonWork">
+        <specialties><li>Research</li></specialties>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+  <MutantDef ParentName="RRBoundMutant">
+    <defName>RimRealms_Aberration</defName>
+    <label>far realm scholar</label>
+    <description>An otherworldly scholar that works at a research bench.</description>
+    <skinColorOverride>(0.65,0.42,0.83)</skinColorOverride>
+    <hairColorOverride>(0.65,0.42,0.83)</hairColorOverride>
+  </MutantDef>
+</Defs>
