@@ -62,6 +62,9 @@ internal sealed class TypedResistance : IDisposable
         if(TaggedImpact(target,hit)){
             tag.consumed=true;
             if(tag.spell is "hurlHell" or "awakenMind" or "mindLash")return D.Psychic;
+            if(tag.spell is "divineSpark" or "turnDead" or "dawnBurst" or "starsArcher" or "blessedStrike" or "pledgedStrike")return D.Radiant;
+            if(tag.spell=="elementalFury")return D.Fire;
+            if(tag.spell=="seaWrath")return D.Cold;
             return D.Spell | (tag.spell switch {
                 "pactPsychic"=>D.Psychic,
                 "steel" or "weapon"=>D.Force,

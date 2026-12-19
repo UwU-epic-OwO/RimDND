@@ -74,7 +74,7 @@ Write-GuideLine '- **Active** powers use colony commands. Ranges show values at 
 Write-GuideLine '- **Feats** are permanent choices. You can take each feat once. Choose an epic boon at class rank 19.'
 Write-GuideLine '- The spellbook lists the spells your classes and subclasses can learn. An unlocked class feature may still need a prepared spell, an eligible target or a charge.'
 Write-GuideLine '- Class bonuses multiply the named RimWorld stats. A −10% cooldown shortens the delay. Two separate +10% bonuses give ×1.21. Normal stat limits still apply.'
-Write-GuideLine '- Extra Attack divides both melee and ranged cooldowns. Only the highest divisor applies. Ability points can raise a score to 20 outside Neutral mode.'
+Write-GuideLine '- Extra Attack divides both melee and ranged cooldowns. Only the highest divisor applies. Outside Neutral mode the normal allocation limit is 20. At class level 20, Barbarians can allocate up to 24 in STR and CON, Monks in DEX and WIS. Their class bonus can bring a score to 25.'
 Write-GuideLine
 Write-GuideLine '## Combat commands'
 Write-GuideLine
@@ -92,6 +92,12 @@ Write-GuideLine '| Focus | Monk rank | 6 hours |'
 Write-GuideLine '| Bardic Inspiration | CHA modifier, minimum 1 | 24 hours, then 6 from Bard 5 |'
 Write-GuideLine '| Wild Shape | 2, then 3 at Druid 6 and 4 at 17 | 6 hours |'
 Write-GuideLine '| Channel Divinity | 2, then 3 at Cleric 6 and 4 at 18. Shared with Guided Strike. | 6 hours |'
+Write-GuideLine '| Paladin Channel Divinity | 2, then 3 at Paladin 11. Separate from Cleric. | 6 hours |'
+Write-GuideLine '| Nature''s Veil and Wholeness of Body | WIS modifier each, minimum 1 | 24 hours |'
+Write-GuideLine '| Hit Dice | One per level, shared by Battle Medic and Speedy Recovery | 24 hours |'
+Write-GuideLine '| Boon of Recovery | Ten recovery dice and one Last Stand | 24 hours |'
+Write-GuideLine '| Restore Balance | Proficiency bonus | 24 hours |'
+Write-GuideLine '| Tides of Chaos and Beguiling Defenses | One each | 24 hours |'
 Write-GuideLine '| War Priest | WIS modifier, minimum 1 | 6 hours |'
 Write-GuideLine
 Write-GuideLine '## Feats and epic boons'
@@ -100,7 +106,8 @@ Write-GuideLine 'Each ability improvement lets you take two points or choose one
 Write-GuideLine
 foreach($name in @([RimDND.ClassCatalog]::Feats)+@([RimDND.ClassCatalog]::Boons)){
     $item=[RimDND.ClassCatalog]::Choice($name)
-    Write-GuideLine ("- **$name** · $($item.Description.Replace([char]10,[char]32)) $(Format-GuideStats $item)".TrimEnd())
+    $details = @($item.Description.Split([char]10)) + @(Format-GuideStats $item)
+    Write-GuideLine ("- **$name** · " + (($details | Where-Object { $_ }) -join ' · '))
 }
 Write-GuideLine
 Write-GuideLine '## Spellcasting'

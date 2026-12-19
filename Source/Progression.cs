@@ -108,7 +108,7 @@ namespace RimDND
             Refresh();
             return true;
         }
-        public bool ChampionAbility(int i)=>i is 0 or 2 && Rank(Barbarian)>=20;
+        public bool ChampionAbility(int i)=>(i is 0 or 2 && Rank(Barbarian)>=20) || (i is 1 or 4 && Rank(Monk)>=20);
         public int AllocationCap(int i)=>ChampionAbility(i)?24:20;
         public bool Spend(int[] current,int[] changes)
         {

@@ -111,6 +111,7 @@ public sealed partial class OriginComp
         var allies=ZealAllies().ToArray();
         if(allies.Length==0 || !SpendCharge("zealPresence",1))return false;
         foreach(var ally in allies){
+            ally.valorDie=0;
             ally.inspiration=30;
             ally.inspiredUntil=PowerTick+720;
             ally.Invalidate();

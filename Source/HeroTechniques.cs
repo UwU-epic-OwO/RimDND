@@ -167,6 +167,7 @@ public sealed partial class OriginComp
                 extra+=3+(rogue+1)/2;
                 if(assassinate && unaware && Build.Subclass(C.Rogue)=="Assassin")extra+=4;
                 sneakReady=PowerTick+360;
+                CunningHit(victim,ref extra);
             }
         }
         if(extra>0){
@@ -176,10 +177,12 @@ public sealed partial class OriginComp
         if(assassinate && Build.Subclass(C.Rogue)=="Assassin"){
             if(openerReady<=PowerTick){
                 hit.SetAmount(hit.Amount*1.4f);
+                DeathStrike(victim,ref hit);
                 Cue(BattleCue.Strike);
                 MoteMaker.ThrowText(Caster.DrawPos,Caster.Map,"Assassinate");
             }
             openerReady=PowerTick+900;
         }
+        ChampionHit(victim,ref hit);
     }
 }

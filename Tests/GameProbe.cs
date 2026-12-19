@@ -113,12 +113,14 @@ public sealed partial class GameProbe : GameComponent
         try
         {
             frames++;
-            if(GenCommandLine.CommandLineArgPassed("rrbarbarian")){
+            bool review=GenCommandLine.CommandLineArgPassed("rrreview");
+            if(review || GenCommandLine.CommandLineArgPassed("rrbarbarian")){
                 if(frames==12){
                     Find.TickManager.Pause();
                     subject=Find.CurrentMap.mapPawns.FreeColonists.First(p=>reload?p.GetComp<OriginComp>().Active:p.Awake() && !p.Downed);
-                    subject.GetComp<OriginComp>().BarbarianSave(reload,Check);
-                    Report("Barbarian complete");
+                    if(review)subject.GetComp<OriginComp>().ReviewSave(reload,Check);
+                    else subject.GetComp<OriginComp>().BarbarianSave(reload,Check);
+                    Report(review?"Review complete":"Barbarian complete");
                     UnityEngine.Application.Quit();
                 }
                 return;
@@ -564,7 +566,8 @@ public sealed partial class GameProbe : GameComponent
                 }
                 if(frames==260){((MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow).CloseOpenTab();
                     c.ProbeRestoration(Check);c.ProbeLimbs(Check);c.ProbeReturns(Check);c.ProbeAutoSpells(Check);c.ProbePrayers(Check);subject.drafter.Drafted=false;c.ProbeNecro(Check);c.ProbeServant(Check);c.ProbeFamiliar(Check);c.ProbeFey(Check);c.ProbeGround(Check);c.ProbeSaves(Check);c.ProbeApproach(Check);
-                    c.ProbeResistance(Check);c.ProbePact(Check);c.ProbeTalents(Check);c.ProbeAutomation(Check);c.ProbePassives(Check);c.ProbeMeta(Check);c.ProbeWords(Check);c.ProbeBonds(Check);c.ProbeDeveloper(Check);c.ProbeBarbarian(Check);c.ProbeInstincts(Check);c.ProbePaths(Check);c.ProbeFeatTriggers(Check);c.ProbeSpirits(Check);c.ProbeFormCombat(Check);c.ProbeTransformationSpells(Check);c.ProbeForms(Check);c.ProbeMartialMagic(Check);c.ProbeTravel(Check);Messages.Clear();c.PreviewCircle();}
+                    c.ProbeResistance(Check);c.ProbePact(Check);c.ProbeTalents(Check);c.ProbeAutomation(Check);c.ProbePassives(Check);c.ProbeMeta(Check);c.ProbeWords(Check);c.ProbeBonds(Check);c.ProbeDeveloper(Check);c.ProbeBarbarian(Check);c.ProbeInstincts(Check);c.ProbePaths(Check);c.ProbeFeatTriggers(Check);(Find.CurrentMap.mapPawns.FreeColonistsSpawned.FirstOrDefault(x=>x.Awake() && !x.Downed &&
+                        !x.WorkTagIsDisabled(WorkTags.Caring) && x.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation))?.GetComp<OriginComp>()??c).ProbeRecoveryFeats(Check);c.ProbeMartialReview(Check);c.ProbeDivineReview(Check);c.ProbeArcaneReview(Check);c.ProbeSpirits(Check);c.ProbeFormCombat(Check);c.ProbeTransformationSpells(Check);c.ProbeForms(Check);c.ProbeMartialMagic(Check);c.ProbeTravel(Check);Messages.Clear();c.PreviewCircle();}
                 if(frames==260 || frames==261)c.PreviewSeal();
                 if(frames==261)Shot("CirclePlacement");
                 if(frames==262)Shot("TeleportationCircle");

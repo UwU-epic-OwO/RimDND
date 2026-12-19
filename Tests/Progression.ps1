@@ -159,6 +159,8 @@ foreach ($path in $paths) {
         if ($path -eq 'Barbarian') {
             Assert-Progression ($state.AllocationCap(0) -eq 24 -and $state.AllocationCap(2) -eq 24 -and $state.AllocationCap(1) -eq 20) "Primal Champion allocation caps"
             $scores[0] = 23
+        } elseif ($path -eq 'Monk') {
+            Assert-Progression ($state.AllocationCap(1) -eq 24 -and $state.AllocationCap(4) -eq 24 -and $state.AllocationCap(0) -eq 20) "Body and Mind allocation caps"
         }
         $before = $state.Pack()
         foreach ($bad in @((0,0,0,0,0,0),(2,0,0,0,0,0),(0,-1,0,0,0,0),(0,0,0,0,0,1),(0,9,9,0,0,0),(0,1))) {

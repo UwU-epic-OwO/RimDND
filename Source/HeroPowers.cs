@@ -108,7 +108,7 @@ public sealed partial class OriginComp
         if(inspiringMoveUntil>0 && inspiringMoveUntil<=PowerTick){inspiringMoveUntil=0;changed=true;}
         if (inspiredUntil > 0 && inspiredUntil <= PowerTick)
         {
-            inspiration = inspiredUntil = 0;
+            valorDie = inspiration = inspiredUntil = 0;
             changed = true;
         }
         if (changed) Invalidate();
@@ -116,7 +116,7 @@ public sealed partial class OriginComp
 
     public double HeroFactor(string stat)
     {
-        double f = TechniqueFactor(stat)*FeatFactor(stat)*InstinctFactor(stat)*BarbarianFactor(stat);
+        double f = TechniqueFactor(stat)*FeatFactor(stat)*InstinctFactor(stat)*BarbarianFactor(stat)*ReviewFactor(stat)*DivineReviewFactor(stat);
         if(stat=="MoveSpeed" && inspiringMoveUntil>PowerTick)f*=1.4;
         if (inspiredUntil > PowerTick && stat is "WorkSpeedGlobal" or "MeleeHitChance" or "ShootingAccuracyPawn")
             f *= 1 + inspiration/100d;
@@ -156,6 +156,7 @@ public sealed partial class OriginComp
         source.MarkHit(Caster,ref dinfo);
         source.OpeningStrike(Caster,ref dinfo,melee);
         source.FeatStrike(Caster,ref dinfo,melee);
+        source.ValorStrike(ref dinfo);
         source.StrikeEffects(Caster,ref dinfo,melee);
     }
 
@@ -167,12 +168,19 @@ public sealed partial class OriginComp
         if (absorbed || !Active) return;
         CuttingWords(ref dinfo,ref absorbed);
         if(absorbed)return;
+        DodgeHit(ref dinfo);
         float f = TechniqueProtection();
-        if(BarbarianRank>0 && !LostTraining && !TorsoArmor)
-            f*=1f-Math.Clamp(.10f+.025f*(SaveMod(Ability.DEX)+SaveMod(Ability.CON)),.10f,.45f);
+        f*=UnarmoredFactor();
         if (Running(C.Sorcerer)) f *= .75f;
         if (Running(C.Rogue)) f *= retreat?.70f:dinfo.Def.isRanged?.75f:1f;
         if (f != 1) dinfo.SetAmount(dinfo.Amount * f);
+    }
+
+    internal float UnarmoredFactor(){
+        bool monk=build?.Rank(C.Monk)>0, barbarian=BarbarianRank>0;
+        if((!monk && !barbarian) || LostTraining || TorsoArmor)return 1f;
+        int best=Math.Max(monk?SaveMod(Ability.WIS):int.MinValue,barbarian?SaveMod(Ability.CON):int.MinValue);
+        return 1f-Math.Clamp(.10f+.025f*(SaveMod(Ability.DEX)+best),.10f,.45f);
     }
 
     // Use the game's own healing eligibility, preserving scars, disease and missing parts.
@@ -281,6 +289,7 @@ public sealed partial class OriginComp
                 if(BardFeature("Dance",6))InspireMovement(target);
                 ally.inspiredUntil = end;
                 ally.inspiration = 10+r;
+                ally.valorDie=valorDamage && BardFeature("Valor",3)?BardDie:0;
                 ally.Invalidate();
                 MoteMaker.ThrowText(target.DrawPos,target.Map,"Inspired");
                 break;

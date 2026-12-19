@@ -125,6 +125,7 @@ public sealed partial class OriginComp
             roll.effect+=$" · Trance ({roll.die} → 10)";
             roll.die=10;
         }
+        if(!roll.Passed && !rerolled)ArcaneRescue(roll);
         if(RimDndMod.Settings.showSaveHistory)SaveHistory.Current?.Record(roll);
         if(!roll.Passed && !rerolled && Active && !LostTraining && !AutoPaused){
             string source=TryFanaticalFocus()?"Fanatical Focus":TryIndomitable(dc-roll.die-roll.modifier-roll.proficiency)?"Indomitable":

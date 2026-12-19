@@ -54,6 +54,10 @@ public sealed partial class OriginComp
     {
         if(!CanAdvance || !Active || LostTraining)yield break;
         foreach(var a in PassiveActions())yield return a;
+        foreach(var a in RecoveryFeatActions())yield return a;
+        foreach(var a in ReviewActions())yield return a;
+        foreach(var a in DivineReviewActions())yield return a;
+        foreach(var a in ArcaneReviewActions())yield return a;
         foreach(var a in FeatActions())yield return a;
         foreach(var a in PathActions())yield return a;
         foreach(var a in BarbarianActions())yield return a;
@@ -76,6 +80,10 @@ public sealed partial class OriginComp
         ExposeTalents();
         ExposeMetamagic();
         ExposePassives();
+        ExposeReview();
+        ExposeDivineReview();
+        ExposeArcaneReview();
+        ExposeRecoveryFeats();
         ExposeFeatTriggers();
         ExposeBarbarian();
         Scribe_Values.Look(ref pausedAutomation,"rdAutoPaused");
@@ -95,11 +103,14 @@ public sealed partial class OriginComp
         TickTechniques();
         TickFeatTriggers();
         TickBarbarian();
+        TickRecoveryFeats();
+        TickReview();
+        TickDivineReview();
         if(Raging && (!Ready || Caster.Downed))EndRage();
         if(PowerTick>=nextHeroCheck && Caster.Drafted){
             nextHeroCheck=PowerTick+30;
             BardFollowUp();
-            if(policies?.Count>0 && CanAutomate && !AutoTalents() && !AutoPath() && !AutoTechnique())AutoHero();
+            if(policies?.Count>0 && CanAutomate && !AutoRecoveryFeats() && !AutoDivineReview() && !AutoTalents() && !AutoPath() && !AutoReview() && !AutoTechnique())AutoHero();
         }
     }
 }

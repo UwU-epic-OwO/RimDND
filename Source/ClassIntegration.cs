@@ -78,15 +78,20 @@ public sealed partial class OriginComp
     {
         var prior=SpellSources;
         if(!CanAdvance || !Build.Take(path,training,style,subclass,choice,feat)) return false;
-        if(BarbarianRank==20 && origin!=null)ApplySpent(origin);
+        if((BarbarianRank==20 || build.Rank(PathClass.Monk)==20) && origin!=null)ApplySpent(origin);
         UnlockPages(prior);
         Invalidate();
         return true;
     }
     internal void MarkCombat()
     {
+        ArcaneContact();
         if(BarbarianRank>=15 && PowerTick-lastRageContact>900 && Charges("rage",HeroCapacity(PathClass.Barbarian))==0 &&
             SpendCharge("persistentRage",1))RestoreCharge("rage");
+        if(build?.Rank(PathClass.Monk)>=15 && !LostTraining && PowerTick-lastRageContact>=3600){
+            int missing=4-Charges("focus",HeroCapacity(PathClass.Monk));
+            if(missing>0)RestoreCharge("focus",missing);
+        }
         lastRageContact=recentCombat=PowerTick;
         if(Raging && rageLimit>PowerTick)
             heroUntil[PathClass.Barbarian]=Math.Min(rageLimit,Math.Max(heroUntil[PathClass.Barbarian],PowerTick+360));
@@ -98,11 +103,14 @@ public sealed partial class OriginComp
             dinfo.Def.armorCategory!=null && attacker.GetComp<OriginComp>()?.IsMist==true){absorbed=true;return;}
         Contact(dinfo.Instigator as Pawn);
         ApplyOpeningStrike(ref dinfo);
+        ReviewDefense(ref dinfo);
         TypedDamage(ref dinfo,ref absorbed);
         if(absorbed)return;
         SummonedPawn.Interpose(Caster,ref dinfo);
         if(dinfo.Amount<=0){absorbed=true;return;}
         PatronHit(ref dinfo,ref absorbed);
+        if(absorbed)return;
+        ArcaneGuard(ref dinfo,ref absorbed);
         if(absorbed)return;
         WardImpact(ref dinfo,ref absorbed);
         if(absorbed)return;

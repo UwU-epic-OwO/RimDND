@@ -12,7 +12,7 @@ A **rank** counts levels in one class. Fighter 5 / Wizard 3 is character level 8
 - **Feats** are permanent choices. You can take each feat once. Choose an epic boon at class rank 19.
 - The spellbook lists the spells your classes and subclasses can learn. An unlocked class feature may still need a prepared spell, an eligible target or a charge.
 - Class bonuses multiply the named RimWorld stats. A −10% cooldown shortens the delay. Two separate +10% bonuses give ×1.21. Normal stat limits still apply.
-- Extra Attack divides both melee and ranged cooldowns. Only the highest divisor applies. Ability points can raise a score to 20 outside Neutral mode.
+- Extra Attack divides both melee and ranged cooldowns. Only the highest divisor applies. Outside Neutral mode the normal allocation limit is 20. At class level 20, Barbarians can allocate up to 24 in STR and CON, Monks in DEX and WIS. Their class bonus can bring a score to 25.
 
 ## Combat commands
 
@@ -30,6 +30,12 @@ Each spent charge has its own return time. Short-rest uses return after six colo
 | Bardic Inspiration | CHA modifier, minimum 1 | 24 hours, then 6 from Bard 5 |
 | Wild Shape | 2, then 3 at Druid 6 and 4 at 17 | 6 hours |
 | Channel Divinity | 2, then 3 at Cleric 6 and 4 at 18. Shared with Guided Strike. | 6 hours |
+| Paladin Channel Divinity | 2, then 3 at Paladin 11. Separate from Cleric. | 6 hours |
+| Nature's Veil and Wholeness of Body | WIS modifier each, minimum 1 | 24 hours |
+| Hit Dice | One per level, shared by Battle Medic and Speedy Recovery | 24 hours |
+| Boon of Recovery | Ten recovery dice and one Last Stand | 24 hours |
+| Restore Balance | Proficiency bonus | 24 hours |
+| Tides of Chaos and Beguiling Defenses | One each | 24 hours |
 | War Priest | WIS modifier, minimum 1 | 6 hours |
 
 ## Feats and epic boons
@@ -37,28 +43,28 @@ Each spent charge has its own return time. Short-rest uses return after six colo
 Each ability improvement lets you take two points or choose one feat. Spend points beside the six scores in Attributes. An epic boon replaces the usual improvement at class rank 19. Previously earned ranks keep their existing choices. Claim an unfilled rank 19 at the top of Class features.
 
 - **Ability improvement** · Spend two points on your attributes, up to 20 in each score.
-- **Alert** · Ready your weapon in a heartbeat. +1 ability point Aiming Delay Factor -35%
-- **Athlete** · Carry heavier loads and recover your footing. +1 ability point Carrying Capacity +45%, Stagger Duration Factor -40%
-- **Crafter** · Work faster at the bench and on the building site. +1 ability point General Labor Speed +25%, Construction Speed +30%
-- **Dungeon Delver** · Spot traps before you spring them. +1 ability point Pawn Trap Spring Chance -75%, Mining Speed +30%
-- **Durable** · Mend injuries and fight off infection. +1 ability point Injury Healing Factor +60%, Immunity Gain Speed +25%
-- **Great Weapon Master** · Once every 6s an equipped melee weapon adds 4–12 damage with level. Down or kill a foe in melee to refresh the strike. +1 ability point
-- **Healer** · Operate quickly and dress wounds with exceptional care. Medical Tend Quality +35%, Medical Operation Speed +60%, Medical Surgery Success Chance +20%
-- **Keen Mind** · Absorb new knowledge at an extraordinary pace. +1 ability point Research Speed +35%, Global Learning Factor +25%
+- **Alert** · Ready your weapon in a heartbeat. · +1 ability point · Aiming Delay Factor -35%
+- **Athlete** · Carry heavier loads and recover your footing. · +1 ability point · Carrying Capacity +45%, Stagger Duration Factor -40%
+- **Crafter** · Work faster at the bench and on the building site. · +1 ability point · General Labor Speed +25%, Construction Speed +30%
+- **Dungeon Delver** · Spot traps before you spring them. · +1 ability point · Pawn Trap Spring Chance -75%, Mining Speed +30%
+- **Durable** · Speedy Recovery lets you spend a Hit Die to heal yourself every 6 seconds. You share one die per level with Battle Medic. Each returns after 24 hours. · +1 ability point · Injury Healing Factor +60%, Immunity Gain Speed +25%
+- **Great Weapon Master** · Once every 6s an equipped melee weapon adds 4–12 damage with level. Down or kill a foe in melee to refresh the strike. · +1 ability point
+- **Healer** · Battle Medic heals you or an adjacent ally for one of your Hit Dice plus proficiency. Reroll a 1 once. Shares dice and a 6-second cooldown with Durable. · Medical Tend Quality +35%, Medical Operation Speed +60%, Medical Surgery Success Chance +20%
+- **Keen Mind** · Absorb new knowledge at an extraordinary pace. · +1 ability point · Research Speed +35%, Global Learning Factor +25%
 - **Lucky** · Reroll a failed save automatically. Three uses, each returning after 24 hours.
-- **Observant** · Anticipate incoming blows and avoid hidden traps. +1 ability point Melee Dodge Chance +30%, Pawn Trap Spring Chance -50%
-- **Resilient** · Gain +2 on all six saving throws. +1 ability point
-- **Sharpshooter** · Every 6s, a ranged weapon hit from at least 12 cells away deals 35% more damage and bypasses armor. +1 ability point
-- **Skilled** · Perform every kind of work more quickly. Work Speed Global +20%
-- **Speedy** · Move 25% faster. After landing a melee hit, move another 50% faster for 3s. Recharges in 6s. +1 ability point Move Speed +25%
+- **Observant** · Anticipate incoming blows and avoid hidden traps. · +1 ability point · Melee Dodge Chance +30%, Pawn Trap Spring Chance -50%
+- **Resilient** · Gain +2 on all six saving throws. · +1 ability point
+- **Sharpshooter** · Every 6s, a ranged weapon hit from at least 12 cells away deals 35% more damage and bypasses armor. · +1 ability point
+- **Skilled** · Perform every kind of work more quickly. · Work Speed Global +20%
+- **Speedy** · Move 25% faster. After landing a melee hit, move another 50% faster for 3s. Recharges in 6s. · +1 ability point · Move Speed +25%
 - **Tough** · Gain damage resistance for each character level, including those already earned.
-- **War Caster** · Roll twice on saves to maintain concentration and keep the higher result. +1 ability point
-- **Boon of Fortitude** · Gain the damage resistance of five extra Barbarian ranks and endure greater pain. +1 ability point Pain Shock Threshold +35%
-- **Boon of Speed** · Move twice as fast. +1 ability point Move Speed +100%
-- **Boon of Recovery** · Heal wounds four times as quickly and recover from illness faster. +1 ability point Injury Healing Factor +300%, Immunity Gain Speed +75%
-- **Boon of Fate** · Gain +5 on every saving throw. +1 ability point
-- **Boon of Combat Prowess** · Strike with preternatural precision. +1 ability point Melee Hit Chance +60%, Shooting Accuracy Pawn +60%
-- **Boon of the Night Spirit** · Evade melee blows and slip past traps. +1 ability point Melee Dodge Chance +80%, Pawn Trap Spring Chance -95%
+- **War Caster** · Roll twice on saves to maintain concentration and keep the higher result. · +1 ability point
+- **Boon of Fortitude** · Gain the damage resistance of five extra Barbarian ranks and endure greater pain. · +1 ability point · Pain Shock Threshold +35%
+- **Boon of Speed** · Move twice as fast. · +1 ability point · Move Speed +100%
+- **Boon of Recovery** · Recover Vitality grants ten d10s for self-healing. Last Stand mends fresh wounds when downed, up to half your class hit points. Each die and Last Stand recover in 24 hours. · +1 ability point · Injury Healing Factor +300%, Immunity Gain Speed +75%
+- **Boon of Fate** · Gain +5 on every saving throw. · +1 ability point
+- **Boon of Combat Prowess** · Strike with preternatural precision. · +1 ability point · Melee Hit Chance +60%, Shooting Accuracy Pawn +60%
+- **Boon of the Night Spirit** · Evade melee blows and slip past traps. · +1 ability point · Melee Dodge Chance +80%, Pawn Trap Spring Chance -95%
 
 ## Spellcasting
 
@@ -245,7 +251,7 @@ When loading an older save, duplicate training changes to an available proficien
 | 4 | [Feat or two ability points](#feats-and-epic-boons) |
 | 5 | **Font of Inspiration** · Each use of Bardic Inspiration returns after 6 hours instead of 24. |
 | 6 | No new base feature. Check your subclass below. |
-| 7 | **Countercharm** · Lower the mental break threshold. Mental Break Threshold -15% |
+| 7 | **Countercharm** · Use your voice and reaction to reroll a failed Wisdom save for yourself or a visible ally within 10 cells. Keep the higher die. Lower your mental break threshold. Mental Break Threshold -15% |
 | 8 | [Feat or two ability points](#feats-and-epic-boons) |
 | 9 | **Expertise** · Double one known proficiency that lacks expertise, if available. |
 | 10 | **Magical Secrets** · Prepare eligible Wizard, Cleric and Druid spells at the appropriate Bard level. |
@@ -256,7 +262,7 @@ When loading an older save, duplicate training changes to an available proficien
 | 15 | No new base feature. Check your subclass below. |
 | 16 | [Feat or two ability points](#feats-and-epic-boons) |
 | 17 | No new base feature. Check your subclass below. |
-| 18 | **Superior Inspiration** · Learn faster and recover rest faster. Global Learning Factor +20%, Rest Rate Multiplier +20% |
+| 18 | **Superior Inspiration** · When you enter combat after 60 quiet seconds, recover enough Bardic Inspiration to reach two uses, up to capacity. Learn faster and recover rest faster. Global Learning Factor +20%, Rest Rate Multiplier +20% |
 | 19 | [Choose an epic boon](#feats-and-epic-boons) |
 | 20 | **Words of Creation** · Heal each visible friendly colonist within 5 cells for up to 40 injury points once per 24 hours. |
 
@@ -274,7 +280,7 @@ When loading an older save, duplicate training changes to an available proficien
 |---:|---|
 | 3 | **Beguiling Magic** · While enabled, Hold Person and Mirror Image let you daze one engaged humanlike for 2 seconds. Wisdom negates.<br>**Mantle of Inspiration** · Spend 1 Inspiration to speed nearby classed colonists by 40% for 6 seconds. |
 | 6 | **Mantle of Majesty** · Command a hostile humanlike to halt for 2 seconds every 6 seconds for 20 seconds. Wisdom negates. |
-| 14 | **Unbreakable Majesty** · Reduce damage and lower the break threshold. Incoming Damage Factor -15%, Mental Break Threshold -20% |
+| 14 | **Unbreakable Majesty** · React to a direct hit of at least 12 damage from a visible foe within 12 cells. If it fails a Charisma save, the hit does no damage. Reduce incoming damage and lower the break threshold. Incoming Damage Factor -15%, Mental Break Threshold -20% |
 
 ### Lore
 
@@ -288,7 +294,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | Inspiration lasts 15 seconds longer.<br>**Martial Training** · Increase melee damage and shorten aim time. Melee Damage Factor +12%, Aiming Delay Factor -10% |
+| 3 | Inspiration lasts 15 seconds longer.<br>**Combat Inspiration** · Your Bardic Inspiration adds 1d6 damage to the next weapon hit before it expires. The die grows to d8 at Bard 5, d10 at 10 and d12 at 15.<br>**Martial Training** · Increase melee damage and shorten aim time. Melee Damage Factor +12%, Aiming Delay Factor -10% |
 | 6 | **Extra Attack** · cooldowns ÷2 |
 | 14 | **Battle Magic** · While enabled, make one extra melee attack against an engaged foe within 6 seconds of casting a ranked spell. |
 
@@ -299,19 +305,19 @@ When loading an older save, duplicate training changes to an available proficien
 | Rank | Features and effects |
 |---:|---|
 | 1 | **Divine Order** · choose one<br>• Thaumaturge · Medical Tend Quality +12%, Social Impact +10%<br>• Protector · Incoming Damage Factor -6%, Melee Damage Factor +10% |
-| 2 | **Channel Divinity** (active). You and each ally you can see within 5 cells heal up to 4–13 points of injury damage.<br>Shares Channel Divinity with Guided Strike. |
+| 2 | **Channel Divinity** (active). You and each ally you can see within 5 cells heal up to 4–13 points of injury damage.<br>Shares Channel Divinity with Guided Strike.<br>**Divine Spark** · Spend Channel Divinity to mend an ally or sear a foe within 12 cells. The effect grows at levels 7, 13 and 18.<br>**Turn Undead** · Spend Channel Divinity to stun hostile shamblers, ghouls and bound dead within 8 cells for 6 seconds. Wisdom negates. |
 | 3 | **Choose a subclass** · Life, Light, Trickery, War<br>[Hold Person](README.md#saving-throws) |
 | 4 | [Feat or two ability points](#feats-and-epic-boons) |
-| 5 | **Sear Undead** · Strike harder in melee. Melee Damage Factor +15% |
+| 5 | **Sear Undead** · Turn Undead also deals 10 plus your Cleric level in radiant damage on a failed save. |
 | 6 | No new base feature. Check your subclass below. |
-| 7 | **Blessed Strikes** · Shorten melee cooldown and aim time. Melee Cooldown Factor -10%, Aiming Delay Factor -8% |
+| 7 | **Blessed Strikes** · Every 6 seconds, a weapon hit deals 8 extra radiant damage. |
 | 8 | [Feat or two ability points](#feats-and-epic-boons) |
 | 9 | No new base feature. Check your subclass below. |
 | 10 | **Divine Intervention** · Invoke divine aid to cast your next Cleric spell up to rank 5 without a slot. Materials still apply. One use per day. |
 | 11 | No new base feature. Check your subclass below. |
 | 12 | [Feat or two ability points](#feats-and-epic-boons) |
 | 13 | No new base feature. Check your subclass below. |
-| 14 | **Improved Blessed Strikes** · Increase melee damage and shorten ranged cooldown. Melee Damage Factor +18%, Ranged Cooldown Factor -12% |
+| 14 | **Improved Blessed Strikes** · Blessed Strikes now deals 16 extra radiant damage. |
 | 15 | No new base feature. Check your subclass below. |
 | 16 | [Feat or two ability points](#feats-and-epic-boons) |
 | 17 | No new base feature. Check your subclass below. |
@@ -331,7 +337,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | **Scorching Light** · Sear a tightly packed group of attackers. Learn in Spellbook.<br>**Warding Flare** · Reduce incoming damage. Incoming Damage Factor -9%<br>**Radiance of the Dawn** · Line up shots more quickly. Aiming Delay Factor -10% |
+| 3 | **Scorching Light** · Sear a tightly packed group of attackers. Learn in Spellbook.<br>**Warding Flare** · Reduce incoming damage. Incoming Damage Factor -9%<br>**Radiance of the Dawn** · Spend Channel Divinity to deal 12 plus your Cleric level in radiant damage to visible foes within 8 cells. Constitution halves. |
 | 6 | **Improved Warding Flare** · Shorten aim time and stagger. Aiming Delay Factor -15%, Stagger Duration Factor -20% |
 | 17 | **Corona of Light** · Further reduce damage and shorten ranged cooldown. Incoming Damage Factor -14%, Ranged Cooldown Factor -20% |
 
@@ -363,7 +369,7 @@ When loading an older save, duplicate training changes to an available proficien
 | 4 | [Feat or two ability points](#feats-and-epic-boons) |
 | 5 | **Wild Resurgence** · When out of Wild Shape, spend a rank 1 slot to regain a use. Once per day, convert a use into a spent rank 1 slot. |
 | 6 | No new base feature. Check your subclass below. |
-| 7 | **Elemental Fury** · Strike harder and shorten aim time. Melee Damage Factor +14%, Aiming Delay Factor -8% |
+| 7 | **Elemental Fury** · Every 6 seconds, a weapon hit deals 8 extra fire damage. |
 | 8 | [Feat or two ability points](#feats-and-epic-boons) |
 | 9 | No new base feature. Check your subclass below. |
 | 10 | No new base feature. Check your subclass below. |
@@ -371,7 +377,7 @@ When loading an older save, duplicate training changes to an available proficien
 | 12 | [Feat or two ability points](#feats-and-epic-boons) |
 | 13 | No new base feature. Check your subclass below. |
 | 14 | No new base feature. Check your subclass below. |
-| 15 | **Improved Elemental Fury** · Shorten both attack cooldowns. Melee Cooldown Factor -14%, Ranged Cooldown Factor -14% |
+| 15 | **Improved Elemental Fury** · Elemental Fury now deals 16 extra fire damage. |
 | 16 | [Feat or two ability points](#feats-and-epic-boons) |
 | 17 | No new base feature. Check your subclass below. |
 | 18 | **Beast Spells** · Cast spells during Wild Shape. |
@@ -400,19 +406,19 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | **Sea Spells** · Add Scorching Ray and Misty Step to your Druid spell list.<br>**Wrath of the Sea** · Increase melee damage and shorten stagger. Melee Damage Factor +12%, Stagger Duration Factor -20% |
-| 6 | **Aquatic Affinity** · Move faster and tire more slowly. Move Speed +10%, Rest Fall Rate Factor -10% |
+| 3 | **Sea Spells** · Add Scorching Ray and Misty Step to your Druid spell list.<br>**Wrath of the Sea** · Spend Wild Shape to lash one foe within 3 cells every 3 seconds for 30 seconds while drafted. Deal 12 cold damage. Constitution halves. |
+| 6 | **Aquatic Affinity** · Wrath of the Sea now reaches 5 cells. |
 | 10 | **Stormborn** · Aim faster and take less damage. Aiming Delay Factor -15%, Incoming Damage Factor -10% |
-| 14 | **Oceanic Gift** · Carry more and shorten both attack cooldowns. Carrying Capacity +25%, Melee Cooldown Factor -14%, Ranged Cooldown Factor -14% |
+| 14 | **Oceanic Gift** · Wrath of the Sea now lashes two foes at once. |
 
 ### Stars
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | **Star Map** · Add Guiding Bolt to your Druid spell list.<br>**Starry Form** · Read and research faster. Reading Speed +20%, Research Speed +15% |
+| 3 | **Star Map** · Add Guiding Bolt to your Druid spell list.<br>**Starry Form** · Spend Wild Shape to take on the Archer constellation for 30 seconds. While drafted, deal 8 radiant damage to the nearest visible foe within 16 cells every 3 seconds. |
 | 6 | **Cosmic Omen** · Improve surgery success and avoid more traps. Medical Surgery Success Chance +10%, Pawn Trap Spring Chance -20% |
-| 10 | **Twinkling Constellations** · Aim faster and improve tending. Aiming Delay Factor -18%, Medical Tend Quality +18% |
-| 14 | **Full of Stars** · Reduce damage and lower the break threshold. Incoming Damage Factor -15%, Mental Break Threshold -15% |
+| 10 | **Twinkling Constellations** · The Archer now deals 16 radiant damage. |
+| 14 | **Full of Stars** · During Starry Form, halve sharp and blunt damage from foes. |
 
 ## Fighter
 
@@ -445,11 +451,11 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | Second Wind heals 5 more damage.<br>**Improved Critical** · Heavy blows raise average melee damage. Melee Damage Factor +10%<br>**Remarkable Athlete** · Cover ground faster with a heavier load. Move Speed +6%, Carrying Capacity +15% |
+| 3 | Second Wind heals 5 more damage.<br>**Improved Critical** · Your physical attacks have a 10% chance to deal double damage.<br>**Remarkable Athlete** · Move 6% faster and carry 15% more. After a critical hit, move another 50% faster for 3 seconds. Move Speed +6%, Carrying Capacity +15% |
 | 7 | **Additional Fighting Style** · Shorten the pause after a swing or burst. Melee Cooldown Factor -8%, Ranged Cooldown Factor -8% |
-| 10 | **Heroic Warrior** · Stand through pain and shake off impacts sooner. Pain Shock Threshold +15%, Stagger Duration Factor -15% |
-| 15 | **Superior Critical** · Strike harder up close and aim sooner at range. Melee Damage Factor +25%, Aiming Delay Factor -15% |
-| 18 | **Survivor** · Heal injuries faster and take less damage. Injury Healing Factor +65%, Incoming Damage Factor -12% |
+| 10 | **Heroic Warrior** · After a critical hit, gain 30% melee and ranged accuracy for 6 seconds. |
+| 15 | **Superior Critical** · Your critical hit chance increases to 15%. |
+| 18 | **Survivor** · While awake and at half health or below, heal up to 5 + your Constitution modifier in fresh injuries every 6 seconds. Minimum 1. |
 
 ### Battle Master
 
@@ -488,7 +494,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 1 | **Martial Arts** · Strike faster and harder with any melee weapon. Melee Cooldown Factor -8%, Melee Damage Factor +6%<br>**Unarmored Defense** · Reduce damage in any outfit. Incoming Damage Factor -5% |
+| 1 | **Martial Arts** · Strike faster and harder with any melee weapon. Melee Cooldown Factor -8%, Melee Damage Factor +6%<br>**Unarmored Defense** · Without torso armor, resist 10% of attack damage plus 2.5 percentage points per combined Dexterity and Wisdom modifier, up to 45%. Use the better defense if you also have Barbarian training. |
 | 2 | **Flurry of Blows** (active). Reduce melee cooldown by 45% and increase melee hit chance by 15%.<br>Duration   ·   5–11 seconds   ·   Costs 1 Focus.<br>**Patient Defense** · Spend 1 Focus to take 35% less attack damage for 3 seconds.<br>**Step of the Wind** · Spend 1 Focus to move 75% faster for 3 seconds.<br>**Unarmored Movement** · Move faster in any outfit. Move Speed +10%<br>**Uncanny Metabolism** · Recover rest and heal wounds faster. Rest Rate Multiplier +15%, Injury Healing Factor +15% |
 | 3 | **Choose a subclass** · Warrior of Mercy, Warrior of Shadow, Warrior of the Elements, Warrior of the Open Hand<br>**Deflect Attacks** · Arm for 3 s or enable automation. Block up to 15 + Monk rank + positive DEX modifier in physical damage. Uses the shared 6 s reaction lock. |
 | 4 | [Feat or two ability points](#feats-and-epic-boons)<br>**Slow Fall** · Find footing sooner after a staggering hit. Stagger Duration Factor -25% |
@@ -502,18 +508,18 @@ When loading an older save, duplicate training changes to an available proficien
 | 12 | [Feat or two ability points](#feats-and-epic-boons) |
 | 13 | **Deflect Energy** · Reduce damage from incoming hits. Incoming Damage Factor -10% |
 | 14 | **Disciplined Survivor** · You gain proficiency in all saving throws, withstand pain and recover from staggers faster. Pain Shock Threshold +15%, Stagger Duration Factor -20% |
-| 15 | **Perfect Focus** · Follow up swings and acquire ranged targets faster. Melee Cooldown Factor -10%, Aiming Delay Factor -12% |
+| 15 | **Perfect Focus** · When combat resumes after at least 60 seconds away from battle, regain enough Focus to reach 4 points. |
 | 16 | [Feat or two ability points](#feats-and-epic-boons) |
 | 17 | No new base feature. Check your subclass below. |
 | 18 | **Superior Defense** · Turn aside a larger share of incoming damage. Incoming Damage Factor -15% |
 | 19 | [Choose an epic boon](#feats-and-epic-boons) |
-| 20 | **Body and Mind** · Hit harder, move faster and learn faster. Melee Damage Factor +35%, Move Speed +20%, Global Learning Factor +50% |
+| 20 | **Body and Mind** · Increase Dexterity and Wisdom by 4 each, to a maximum of 25. |
 
 ### Warrior of Mercy
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | Flurry also heals up to 3 damage on yourself.<br>**Hand of Healing** · Improve tend quality and operate faster. Medical Tend Quality +12%, Medical Operation Speed +20%<br>**Hand of Harm** · Strike with greater force in melee. Melee Damage Factor +10% |
+| 3 | Flurry also heals up to 3 damage on yourself.<br>**Hand of Healing** · Spend 1 Focus to heal yourself or an adjacent ally for 8 + your Wisdom modifier in fresh injuries. Recharges in 6 seconds.<br>**Hand of Harm** · Strike with greater force in melee. Melee Damage Factor +10% |
 | 6 | **Physician's Touch** · Improve surgical success and gain immunity faster. Medical Surgery Success Chance +12%, Immunity Gain Speed +20% |
 | 11 | **Flurry of Healing and Harm** · Recover between strikes and perform operations faster. Melee Cooldown Factor -12%, Medical Operation Speed +30% |
 | 17 | **Hand of Ultimate Mercy** · Improve tending and surgery while healing personal injuries faster. Medical Tend Quality +25%, Medical Surgery Success Chance +20%, Injury Healing Factor +40% |
@@ -541,8 +547,8 @@ When loading an older save, duplicate training changes to an available proficien
 | Rank | Features and effects |
 |---:|---|
 | 3 | **Open Hand Technique** · Hit harder and recover balance sooner. Melee Damage Factor +10%, Stagger Duration Factor -15% |
-| 6 | **Wholeness of Body** · Heal injuries and regain rest faster. Injury Healing Factor +35%, Rest Rate Multiplier +15% |
-| 11 | **Fleet Step** · Move faster and recover sooner between attacks. Move Speed +14%, Melee Cooldown Factor -8% |
+| 6 | **Wholeness of Body** · Heal your own injuries for 8 + your Wisdom modifier. Each use returns in 24 hours. Your Wisdom modifier sets the number of uses, minimum 1. |
+| 11 | **Fleet Step** · During Flurry of Blows, move 75% faster. Step of the Wind grants the same benefit and does not stack. |
 | 17 | **Quivering Palm** · Deliver exceptionally heavy melee strikes. Melee Damage Factor +42% |
 
 ## Paladin
@@ -553,13 +559,13 @@ When loading an older save, duplicate training changes to an available proficien
 |---:|---|
 | 1 | **Lay on Hands** (active). Heal yourself or an adjacent ally for up to 5 injury points. Spend 1 point per damage healed, rounded up. Your pool holds 5–100 points.<br><br>**Weapon Mastery** · Choose Slow, Topple, Push or Vex in the Martial tray. Any weapon can trigger your chosen effect once every 6 seconds. All classes share this mastery. |
 | 2 | **Fighting Style** · choose one<br>• Defense · Incoming Damage Factor -5%<br>• Dueling · Melee Damage Factor +10%<br>• Interception · Stagger Duration Factor -20%, Pain Shock Threshold +8%<br>**Paladin's Smite** · Arm Smite for 30 seconds. Your next damaging melee weapon hit on a foe spends one rank 1 slot to deal 18 extra radiant damage. |
-| 3 | **Choose a subclass** · Oath of Devotion, Oath of Glory, Oath of the Ancients, Oath of Vengeance<br>**Channel Divinity** · Build immunity faster and make a stronger impression. Immunity Gain Speed +15%, Social Impact +15% |
+| 3 | **Choose a subclass** · Oath of Devotion, Oath of Glory, Oath of the Ancients, Oath of Vengeance<br>**Channel Divinity** · Spend a use to invoke your oath. Two uses, rising to three at level 11. Each returns after 6 colony hours. |
 | 4 | [Feat or two ability points](#feats-and-epic-boons) |
 | 5 | **Extra Attack** · cooldowns ÷2<br>**Faithful Steed** · Call a spirit mount for 24 colony hours. Gain 35% movement speed and 50% carrying capacity. The mount travels as an effect on its rider. |
 | 6 | **Automatic** · You and allied colony pawns within 6 cells take 10% less attack damage. Multiple copies do not stack.<br>**Aura of Protection** · While awake and ready, you and allies within 6 cells gain your Charisma modifier on saves (at least +1) and take 10% less attack damage. Only the strongest copy applies. |
 | 7 | No new base feature. Check your subclass below. |
 | 8 | [Feat or two ability points](#feats-and-epic-boons) |
-| 9 | **Abjure Foes** · Regain balance sooner and hit harder. Stagger Duration Factor -20%, Melee Damage Factor +10% |
+| 9 | **Abjure Foes** · Spend Channel Divinity to stun visible foes within 8 cells for 5 seconds. Affect up to your Charisma modifier, minimum one. Wisdom negates. |
 | 10 | **Aura of Courage** · You and allies in your aura gain 15% pain shock tolerance. |
 | 11 | **Radiant Strikes** · While enabled, deal 8 extra radiant damage on damaging melee weapon hits without spending a spell slot. |
 | 12 | [Feat or two ability points](#feats-and-epic-boons) |
@@ -576,7 +582,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | Spend 5 points at once to heal 1 additional damage.<br>**Oath Spells** · Your oath adds spells to the spellbook as your Paladin level rises.<br>**Sacred Weapon** · Strike harder in melee. Melee Damage Factor +15% |
+| 3 | Spend 5 points at once to heal 1 additional damage.<br>**Oath Spells** · Your oath adds spells to the spellbook as your Paladin level rises.<br>**Sacred Weapon** · Spend Channel Divinity to gain 30% melee hit chance and 6 extra radiant damage on weapon hits for 30 seconds. |
 | 7 | **Aura of Devotion** · You and allies in your aura recover from staggers 20% sooner and have a 20% lower mental break threshold. |
 | 15 | **Smite of Protection** · Smite grants you and allies within 4 cells half damage from external attacks for 6 seconds. |
 | 20 | **Holy Nimbus** · Once per day, deal 8 radiant damage each second to visible foes within 6 cells for 60 seconds. |
@@ -585,7 +591,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | **Oath Spells** · Your oath adds spells to the spellbook as your Paladin level rises.<br>**Peerless Athlete** · Move faster and carry more. Move Speed +10%, Carrying Capacity +25% |
+| 3 | **Oath Spells** · Your oath adds spells to the spellbook as your Paladin level rises.<br>**Peerless Athlete** · Spend Channel Divinity to move 40% faster and carry twice as much for 30 seconds. |
 | 7 | **Aura of Alacrity** · You and allies in your aura move 12% faster. |
 | 15 | **Glorious Defense** · Take less damage and recover faster after swings. Incoming Damage Factor -12%, Melee Cooldown Factor -8% |
 | 20 | **Living Legend** · Once per day for 60 seconds, gain +5 on saves, deal 60% more melee damage and reduce attack recovery time by 40%. |
@@ -594,7 +600,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | **Oath Spells** · Your oath adds spells to the spellbook as your Paladin level rises.<br>**Nature's Wrath** · Hit harder and forage more on caravan routes. Melee Damage Factor +10%, Foraged Nutrition Per Day +25% |
+| 3 | **Oath Spells** · Your oath adds spells to the spellbook as your Paladin level rises.<br>**Nature's Wrath** · Spend Channel Divinity to stun visible foes within 4 cells for 3 seconds. Strength negates. |
 | 7 | **Aura of Warding** · You and allies in your aura take half necrotic, psychic and radiant damage. |
 | 15 | **Undying Sentinel** · Mend injuries faster and withstand greater pain. Injury Healing Factor +50%, Pain Shock Threshold +15% |
 | 20 | **Elder Champion** · Once per day for 60 seconds, heal 4 injury points each second and reduce melee recovery time by 40%. |
@@ -603,7 +609,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | **Oath Spells** · Your oath adds spells to the spellbook as your Paladin level rises.<br>**Vow of Enmity** · Deliver stronger blows in quicker succession. Melee Cooldown Factor -10%, Melee Damage Factor +8% |
+| 3 | **Oath Spells** · Your oath adds spells to the spellbook as your Paladin level rises.<br>**Vow of Enmity** · Spend Channel Divinity to single out one foe within 12 cells. For 30 seconds your weapon hits deal 12 extra radiant damage to that foe. |
 | 7 | **Relentless Avenger** · Close the distance faster. Move Speed +14% |
 | 15 | **Soul of Vengeance** · Increase the force of melee attacks. Melee Damage Factor +25% |
 | 20 | **Avenging Angel** · Once per day for 60 seconds, move 80% faster, deal 50% more melee damage and take 35% less damage. |
@@ -627,7 +633,7 @@ When loading an older save, duplicate training changes to an available proficien
 | 11 | No new base feature. Check your subclass below. |
 | 12 | [Feat or two ability points](#feats-and-epic-boons) |
 | 13 | **Relentless Hunter** · Damage can no longer break concentration on Hunter’s Mark. |
-| 14 | **Nature's Veil** · Hunt more quietly and take less damage. Hunting Stealth +35%, Incoming Damage Factor -10% |
+| 14 | **Nature's Veil** · For 6 seconds, gain 60% hunting stealth and reduce direct ranged damage from foes by 75%. Wisdom modifier uses per day, minimum one. |
 | 15 | No new base feature. Check your subclass below. |
 | 16 | [Feat or two ability points](#feats-and-epic-boons) |
 | 17 | **Precise Hunter** · Hunter’s Mark now adds damage every half-second instead of every second. |
@@ -648,7 +654,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | **Fey Wanderer Spells** · Learn Misty Step at level 5, Summon Fey at 9 and Dimension Door at 13.<br>**Dreadful Strikes** · Land heavier melee hits. Melee Damage Factor +12%<br>**Otherworldly Glamour** · Make a stronger social impression. Social Impact +20% |
+| 3 | **Fey Wanderer Spells** · Learn Misty Step at level 5, Summon Fey at 9 and Dimension Door at 13.<br>**Dreadful Strikes** · Every 6 seconds, add 6 psychic damage to a weapon hit. This rises to 10 at Ranger 11.<br>**Otherworldly Glamour** · Make a stronger social impression. Social Impact +20% |
 | 7 | **Beguiling Twist** · Shorten staggers and soften incoming hits. Stagger Duration Factor -20%, Incoming Damage Factor -7% |
 | 11 | **Fey Reinforcements** · Cast a prepared Summon Fey once every 24 colony hours without spending a slot. |
 | 15 | **Misty Wanderer** · Misty Step can bring one adjacent ally, including a downed ally. |
@@ -660,7 +666,7 @@ When loading an older save, duplicate training changes to an available proficien
 | 3 | **Gloom Stalker Spells** · Learn Mirror Image at level 5 and Haste at 9.<br>**Dread Ambusher** · Move faster and line up shots sooner. Aiming Delay Factor -12%, Move Speed +6%<br>**Umbral Sight** · Approach prey more quietly. Hunting Stealth +20% |
 | 7 | **Iron Mind** · Tolerate more pain and recover balance sooner. Pain Shock Threshold +15%, Stagger Duration Factor -20% |
 | 11 | **Stalker's Flurry** · Recover sooner between bursts and swings. Ranged Cooldown Factor -15%, Melee Cooldown Factor -10% |
-| 15 | **Shadowy Dodge** · Take less damage and move faster. Incoming Damage Factor -15%, Move Speed +10% |
+| 15 | **Shadowy Dodge** · Every 6 seconds, halve a hostile attacker’s hit of at least 12 damage. |
 
 ### Hunter
 
@@ -682,16 +688,16 @@ When loading an older save, duplicate training changes to an available proficien
 | 2 | **Cunning Action** (active). Dash to move 50% faster and take 25% less ranged damage. Evasive Retreat instead grants 25% movement speed and 30% protection from all attacks.<br>Duration   ·   6–15 seconds   ·   Recharges in 6 hours. |
 | 3 | **Choose a subclass** · Thief, Assassin, Arcane Trickster, Soulknife<br>**Steady Aim** · Spend less time lining up shots. Aiming Delay Factor -12% |
 | 4 | [Feat or two ability points](#feats-and-epic-boons) |
-| 5 | **Cunning Strike** · Strike harder in close combat. Melee Damage Factor +15%<br>**Uncanny Dodge** · Take less damage from incoming hits. Incoming Damage Factor -10% |
+| 5 | **Cunning Strike** · In Martial, trade 2 Sneak Attack damage to trip a foe, slow it with poison or withdraw at speed. Off by default.<br>**Uncanny Dodge** · Once every 6 seconds, use your reaction to halve a visible foe’s physical hit of 10 or more damage. |
 | 6 | **Expanded Expertise** · Double one known proficiency that lacks expertise, if available. |
 | 7 | **Evasion** · Reduce incoming damage and spring fewer traps. Incoming Damage Factor -7%, Pawn Trap Spring Chance -20%<br>**Reliable Talent** · Learn faster and finish general labor sooner. General Labor Speed +20%, Global Learning Factor +20% |
 | 8 | [Feat or two ability points](#feats-and-epic-boons) |
 | 9 | No new base feature. Check your subclass below. |
 | 10 | [Feat or two ability points](#feats-and-epic-boons) |
-| 11 | **Improved Cunning Strike** · Hit harder and shorten the pause between bursts. Melee Damage Factor +18%, Ranged Cooldown Factor -10% |
+| 11 | **Improved Cunning Strike** · Choose a second, different effect for Cunning Strike. Each costs its own share of Sneak Attack damage. |
 | 12 | [Feat or two ability points](#feats-and-epic-boons) |
 | 13 | No new base feature. Check your subclass below. |
-| 14 | **Devious Strikes** · Recover from swings and aim shots faster. Melee Cooldown Factor -12%, Aiming Delay Factor -12% |
+| 14 | **Devious Strikes** · Add Knock Out to your Cunning Strike options. Trade 6 damage for a 6-second stun. Constitution negates. |
 | 15 | **Slippery Mind** · You gain proficiency in Wisdom and Charisma saves, recover from staggers faster and withstand greater pain. Stagger Duration Factor -25%, Pain Shock Threshold +15% |
 | 16 | [Feat or two ability points](#feats-and-epic-boons) |
 | 17 | No new base feature. Check your subclass below. |
@@ -714,8 +720,8 @@ When loading an older save, duplicate training changes to an available proficien
 |---:|---|
 | 3 | **Automatic** · Your first physical hit on a hostile pawn deals 40% more damage. Rearms after 15 seconds without landing another hostile physical hit.<br>**Assassinate** · Sneak Attack deals 4 additional damage against a foe with no recent target. |
 | 9 | **Infiltration Expertise** · Move faster and approach prey quietly. Hunting Stealth +35%, Move Speed +10% |
-| 13 | **Envenom Weapons** · Increase melee damage through precise cuts. Melee Damage Factor +20% |
-| 17 | **Death Strike** · Strike much harder and acquire targets sooner. Melee Damage Factor +35%, Aiming Delay Factor -18% |
+| 13 | **Envenom Weapons** · Cunning Strike’s Poison option adds 8 damage if the target fails its Constitution save. |
+| 17 | **Death Strike** · When Assassinate triggers its opening damage bonus, the target must make a Constitution save or take double damage. |
 
 ### Arcane Trickster
 
@@ -776,7 +782,7 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | **Clockwork Spells** · Add Protection from Poison, Lesser Restoration and Greater Restoration to your spell list.<br>**Restore Balance** · Reduce food poisoning from cooking and improve surgical success. Food Poison Chance -20%, Medical Surgery Success Chance +8% |
+| 3 | **Clockwork Spells** · Add Protection from Poison, Lesser Restoration and Greater Restoration to your spell list.<br>**Restore Balance** · Use your reaction to raise a failed saving die to 10 if that saves you or a visible ally within 10 cells. Gain one use per proficiency bonus point every 24 hours. Improve cooking safety and surgical success. Food Poison Chance -20%, Medical Surgery Success Chance +8% |
 | 6 | **Bastion of Law** · Spend two sorcery points to ward yourself against 50 direct damage. |
 | 14 | **Trance of Order** · Once per day, treat saving throw rolls below 10 as 10 for 30 seconds. |
 | 18 | **Clockwork Cavalcade** · Once per day, mend up to 40 injury points on each visible friendly colonist within five cells. |
@@ -794,8 +800,8 @@ When loading an older save, duplicate training changes to an available proficien
 
 | Rank | Features and effects |
 |---:|---|
-| 3 | **Tides of Chaos** · Aim faster and recover from stumbles sooner. Aiming Delay Factor -12%, Stagger Duration Factor -12%<br>**Wild Magic Surge** · Each ranked nonritual spell has a 20% chance to conjure two illusory doubles for 12 seconds or restore a sorcery point. |
-| 6 | **Bend Luck** · Spring fewer traps and improve surgery success. Pawn Trap Spring Chance -25%, Medical Surgery Success Chance +10% |
+| 3 | **Tides of Chaos** · Once per day, reroll a failed save and keep the higher die. Aim faster and recover from stumbles sooner. Aiming Delay Factor -12%, Stagger Duration Factor -12%<br>**Wild Magic Surge** · Each ranked nonritual spell has a 20% chance to conjure two illusory doubles for 12 seconds or restore a sorcery point. |
+| 6 | **Bend Luck** · Enable this reaction to spend 1 Sorcery Point and add 1d4 when a visible ally within 10 cells fails a save by 4 or less. Spring fewer traps and improve surgical success. Pawn Trap Spring Chance -25%, Medical Surgery Success Chance +10% |
 | 14 | **Controlled Chaos** · When you have spent sorcery points, a surge always restores one. |
 | 18 | **Tamed Surge** · Wild Magic now surges on half your ranked nonritual casts. |
 
@@ -832,7 +838,7 @@ When loading an older save, duplicate training changes to an available proficien
 |---:|---|
 | 3 | **Archfey Spells** · Unlock the Archfey spell list.<br>**Steps of the Fey** · Cast Misty Step free once per positive Charisma modifier point each day, minimum one. Gain an 8-point ward for 30 seconds after each step. |
 | 6 | **Misty Escape** · A direct hit opens a 10-second window for one free Misty Step. |
-| 10 | **Beguiling Defenses** · Lower the break threshold and improve negotiation. Mental Break Threshold -15%, Negotiation Ability +20% |
+| 10 | **Beguiling Defenses** · Once per day, use your reaction to halve a direct hostile hit of at least 20 damage. Lower the break threshold and improve negotiation. Mental Break Threshold -15%, Negotiation Ability +20% |
 | 14 | **Bewitching Magic** · Hold Person or Mirror Image grants one free Misty Step within 10 seconds. |
 
 ### Celestial

@@ -37,9 +37,9 @@ public static partial class ClassCatalog
         Grant("Athlete","Carry heavier loads and recover your footing.","CarryingCapacity",45,"StaggerDurationFactor",-40);
         Grant("Crafter","Work faster at the bench and on the building site.","GeneralLaborSpeed",25,"ConstructionSpeed",30);
         Grant("Dungeon Delver","Spot traps before you spring them.","PawnTrapSpringChance",-75,"MiningSpeed",30);
-        Grant("Durable","Mend injuries and fight off infection.","InjuryHealingFactor",60,"ImmunityGainSpeed",25);
+        Grant("Durable","Speedy Recovery lets you spend a Hit Die to heal yourself every 6 seconds. You share one die per level with Battle Medic. Each returns after 24 hours.","InjuryHealingFactor",60,"ImmunityGainSpeed",25);
         Grant("Great Weapon Master","Once every 6s an equipped melee weapon adds 4–12 damage with level. Down or kill a foe in melee to refresh the strike.");
-        Grant("Healer","Operate quickly and dress wounds with exceptional care.","MedicalTendQuality",35,"MedicalOperationSpeed",60,"MedicalSurgerySuccessChance",20);
+        Grant("Healer","Battle Medic heals you or an adjacent ally for one of your Hit Dice plus proficiency. Reroll a 1 once. Shares dice and a 6-second cooldown with Durable.","MedicalTendQuality",35,"MedicalOperationSpeed",60,"MedicalSurgerySuccessChance",20);
         Grant("Keen Mind","Absorb new knowledge at an extraordinary pace.","ResearchSpeed",35,"GlobalLearningFactor",25);
         Grant("Lucky","Reroll a failed save automatically. Three uses, each returning after 24 hours.");
         Grant("Observant","Anticipate incoming blows and avoid hidden traps.","MeleeDodgeChance",30,"PawnTrapSpringChance",-50);
@@ -51,7 +51,7 @@ public static partial class ClassCatalog
         Grant("War Caster","Roll twice on saves to maintain concentration and keep the higher result.");
         Grant("Boon of Fortitude","Gain the damage resistance of five extra Barbarian ranks and endure greater pain.","PainShockThreshold",35);
         Grant("Boon of Speed","Move twice as fast.","MoveSpeed",100);
-        Grant("Boon of Recovery","Heal wounds four times as quickly and recover from illness faster.","InjuryHealingFactor",300,"ImmunityGainSpeed",75);
+        Grant("Boon of Recovery","Recover Vitality grants ten d10s for self-healing. Last Stand mends fresh wounds when downed, up to half your class hit points. Each die and Last Stand recover in 24 hours.","InjuryHealingFactor",300,"ImmunityGainSpeed",75);
         Grant("Boon of Fate","Gain +5 on every saving throw.");
         Grant("Boon of Combat Prowess","Strike with preternatural precision.","MeleeHitChance",60,"ShootingAccuracyPawn",60);
         Grant("Boon of the Night Spirit","Evade melee blows and slip past traps.","MeleeDodgeChance",80,"PawnTrapSpringChance",-95);

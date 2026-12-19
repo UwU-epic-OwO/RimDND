@@ -1,0 +1,69 @@
+# RimRealms · Class and feat audit
+
+[Open the questionnaire locally](Questionnaire.html) · [Read all 79 decisions on GitHub](Decisions.md) · [Look up a level or value](../CLASS_GUIDE.md)
+
+## How to use this review
+
+Start with **decisions 1–7**. The first six describe shared rules and the seventh sets the next implementation priority. The other chapters can wait. A is my recommendation for each question. No answer is assumed. Download the HTML and open it in a browser to use the controls. Export a text file before moving the page or changing browsers.
+
+All twelve base classes and their 48 paths have progression entries. A level can pass the progression test while its intended command, trigger or choice is still missing. The linked tables distinguish implemented behavior from remaining gaps. They compare class features with the [2024 character classes](https://www.dndbeyond.com/sources/dnd/br-2024/character-classes). Spell lists, spell balance and new spells are outside this pass. Class features can still affect a weapon hit, a saving throw or a resource shared with casting.
+
+| Class | Decisions | What to inspect first |
+| --- | --- | --- |
+| [Barbarian](#barbarian) | 8–12 | Alternative work specialties, control and survival |
+| [Bard](AuditArcane.md#bard) | 13–17 | Countercharm, Inspiration recovery and College riders |
+| [Cleric](AuditDivine.md#cleric) | 18–22 | Channel powers, domain reactions and order choices |
+| [Druid](AuditDivine.md#druid) | 23–27 | Sea and Stars activations, form overlap and order choices |
+| [Fighter](AuditMartial.md#fighter) | 28–32 | Champion triggers, the second style and psionic dice |
+| [Monk](AuditMartial.md#monk) | 33–37 | Shared armor rule, Focus, healing and the two stat-only paths |
+| [Paladin](AuditDivine.md#paladin) | 38–42 | Oath powers, rescue priority and equipment |
+| [Ranger](AuditDivine.md#ranger) | 43–47 | Beast Master still needs a companion |
+| [Rogue](AuditMartial.md#rogue) | 48–53 | Cunning Strike choices, item actions and psychic blades |
+| [Sorcerer](AuditArcane.md#sorcerer) | 54–58 | Failed-save reactions, ancestry and surge risk |
+| [Warlock](AuditArcane.md#warlock) | 59–63 | Invocation choices, Archfey mitigation and companion checks |
+| [Wizard](AuditArcane.md#wizard) | 64–68 | Stored dice, school interactions and tangible illusions |
+| [Feats and styles](#feats-and-styles) | 69–79 | Starting feats, Hit Dice, expertise, styles and boons |
+
+**Suggested order.** Build common psionic dice for Psi Warrior and Soulknife first. Then add companion ownership for Beast Master. Shared fear, charm, concealment and movement rules will unblock several other paths. Keep the [original conversion plan](ClassActions.md) for the long-term concepts. Wizard received review only. Barbarian retains its earlier path implementation and now shares a non-stacking defense calculation with Monk.
+
+## Barbarian
+
+See [martial progression](../Source/Martial.cs), [Rage and mastery](../Source/Barbarian.cs), [path actions](../Source/BarbarianPaths.cs) and [defense](../Source/HeroPowers.cs). The [class guide](../CLASS_GUIDE.md) lists values at each level. Choices at 4, 8, 12, 16 and 19 follow shared progression.
+
+| Path | What works | Gaps and tradeoffs |
+| --- | --- | --- |
+| Base | 1 Rage, unrestricted mastery selection and conditional Unarmored Defense. 2 Danger Sense and Reckless Attack. 5 Extra Attack and speed. 7 Pounce. 9/13/17 selectable Brutal Strike effects. 11 escalating Constitution save on downing. 15 Rage extension and recovery. 18 Strength save floor. 20 actual STR and CON gains. | 3 Primal Knowledge and parts of 18 give overlapping work bonuses. 7 Feral Instinct uses stagger recovery. Combat detection at 15 uses 15 quiet seconds while Bard and Monk use 60. |
+| Berserker | 3 Frenzy on a melee hit, 6 mental and stagger protection, 10 retaliation and 14 a Wisdom save on Rage entry. | The save bonus is broad. Intimidation uses a stun until fear is defined. Retaliation deals fixed blunt damage. |
+| Wild Heart | 3 animal handling and spirit choice, 6 an aspect, 10 a Rage-triggered animal heal and 14 another spirit. | Handling and healing stand in for communication with animals. Decide when the player can change the selected spirits. |
+| World Tree | 3 shared ward, 6 enemy pull, 10 stun and 14 short teleport. | Battering Roots uses stun in place of increased reach. Travel currently takes no passengers. |
+| Zealot | 3 radiant hit and self-heal charges, 6 failed-save rescue, 10 nearby classed ally support, 14 heavy-hit protection. | The capstone can trigger well before a lethal attack. Presence excludes ordinary allies. |
+
+Clothing, helmets and shield belts remain valid. Torso armor disables Unarmored Defense. A multiclass pawn takes the better of DEX with CON or DEX with WIS once. The capstone score adjustments and allocation limits are separate. Neither changes a pawn’s original backstory.
+
+## Feats and styles
+
+The current [catalog](../Source/ClassCatalog.cs) has 16 named ordinary feats, the two-point improvement, six epic boons and three Fighter styles. The [2024 feat index](https://dnd2024.wikidot.com/feat%3Aall) also includes material outside the core book. The following gap list targets core options. Dungeon Delver is an existing extra. Spell-dependent entries are parked.
+
+| Current choices | Runtime status and work left |
+| --- | --- |
+| Great Weapon Master, Sharpshooter, Speedy | [Toggleable combat triggers](../Source/FeatTriggers.cs). Weapon category checks are broad. Sharpshooter uses distance and armor penetration. Speedy also grants constant movement. |
+| Durable, Healer | [Timed injury treatment](../Source/RecoveryFeats.cs) alongside healing and medical stats. The healer spends a die from their own level history. No supplies are consumed. A shared six-second lock and one individually recovering die per character level prevent infinite treatment. [Durable reference](https://roll20.net/compendium/dnd5e/Feats%3ADurable?expansion=32231). |
+| Lucky, Resilient, Tough, War Caster | Limited failed-save retries, universal +2 saves, level-based durability and concentration saves respectively. Resilient still needs a decision about single-save proficiency. |
+| Alert, Athlete, Crafter, Dungeon Delver, Keen Mind, Observant, Skilled | Work, combat readiness, mobility or trap modifiers. Skilled lacks actual proficiency choices. Keep useful colony bonuses where they already express the feat. |
+| Boon of Recovery | Ten independent d10 recovery uses and a separate daily Last Stand. Last Stand checks for a living downed pawn after Barbarian recovery. It cannot resurrect, restore a missing part or guarantee standing. The existing recovery stats remain. [Boon reference](https://roll20.net/compendium/dnd5e/Feats%3ABoon%20of%20Recovery?expansion=32231). |
+| Boons of Fortitude, Speed, Fate, Combat Prowess and the Night Spirit | Fortitude contributes to durability. Others give movement, saves, accuracy or evasion and trap stats. Missing deliberate outcome changes and concealment. |
+| Archery, Dueling, Defense | Fighter makes one style selection. Champion’s second style is fixed. Ranger and Paladin still need a choice. |
+
+### Missing selections
+
+- **Origin** — Musician, Savage Attacker, Tavern Brawler and Magic Initiate. The current class entry does not grant a separate origin feat.
+- **Combat** — Charger, Crossbow Expert, Crusher, Defensive Duelist, Dual Wielder, Grappler, Mage Slayer, Mounted Combatant, Piercer, Poisoner, Polearm Master, Sentinel, Shield Master, Slasher and Weapon Master.
+- **Armor and training** — Heavily Armored, Heavy Armor Master, Lightly Armored, Martial Weapon Training, Medium Armor Master and Moderately Armored.
+- **Colony and exploration** — Actor, Chef, Inspiring Leader, Skill Expert and Skulker.
+- **Magical and psychic** — Elemental Adept, Fey Touched, Ritual Caster, Shadow Touched, Spell Sniper, Telekinetic and Telepathic.
+- **Styles** — Blind Fighting, Great Weapon Fighting, Interception, Protection, Thrown Weapon Fighting, Two-Weapon Fighting and Unarmed Fighting.
+- **Epic boons** — Dimensional Travel, Energy Resistance, Irresistible Offense, Skill, Spell Recall and Truesight.
+
+## Verification boundaries
+
+[Progression tests](../Tests/Progression.ps1) cover rank validity, multiclass orders, migration, choices and points. The live game probes sample [martial](../Tests/MartialReviewChecks.cs), [divine](../Tests/DivineReviewChecks.cs), [arcane](../Tests/ArcaneReviewChecks.cs) and [recovery](../Tests/RecoveryFeatChecks.cs) mechanics. A separate save and reload checks a level 20 Mercy Monk, cooldowns, toggles and actions. These checks do not simulate every combat interaction, third-party mod, body type or enemy AI policy.

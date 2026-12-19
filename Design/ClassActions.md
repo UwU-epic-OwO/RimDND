@@ -16,24 +16,9 @@ The [generated guide](../CLASS_GUIDE.md) lists the shipped features, including e
 
 ## Class review queue
 
-The catalog includes working stat modifiers, triggered effects and partial adaptations. A filled catalog row only proves the feature has an entry. For each class, compare the progression table, actual calls in combat or work, and save behavior with the [2024 class reference](https://www.dndbeyond.com/sources/dnd/br-2024/character-classes). Preserve passive bonuses where they express the intended ability. Review these candidates as each class comes up.
+The [class and feat audit](ClassAudit.md) tracks gameplay gaps for all 48 paths, the existing feat catalog and missing choices. The [decision list](Decisions.md) separates open proposals from working mechanics. The conversion tables below remain design targets.
 
-| Class | First things to check |
-| --- | --- |
-| Barbarian | First pass implemented across all four paths. Primal Knowledge still grants work bonuses. Feral Instinct shortens stagger. Animal Speaker improves taming and training. Nature Speaker heals allied animals on Rage. Revisit animal rituals with the spell pass. |
-| Fighter | Tactical Master, Studied Attacks, Champion criticals and second style, maneuver selection and superiority recovery. |
-| Rogue | Cunning Strike and its upgrades, Uncanny Dodge, Evasion, Thief item interaction. |
-| Monk | Armor conditions, Focus recovery, Evasion, Slow Fall and the four discipline riders. |
-| Ranger | Companion control, Nature’s Veil, Feral Senses and subclass effects on marked targets. |
-| Paladin | Check Channel Divinity, Restoring Touch, oath triggers and actual steed ownership. |
-| Bard | Countercharm, inspiration recovery, skill checks and subclass reactions. |
-| Cleric | Audit Sear Undead, Blessed Strikes, Warding Flare and Channel Divinity interactions. |
-| Druid | Audit Elemental Fury, Moonlight Step, transformation passives and elemental forms. |
-| Sorcerer | Dragon Wings, Restore Balance, Tides of Chaos, Bend Luck and affinity choice. |
-| Warlock | Selectable invocations, patron reactions and spell-dependent features. |
-| Wizard | Third Eye, rituals, savant features, Portent and school-specific spell coverage. |
-
-**Feats.** Great Weapon Master, Sharpshooter and Speedy now have switchable combat triggers. Review Healer, Durable, Boon of Recovery and Boon of Combat Prowess next. Assess the work and mobility adaptations for Alert, Athlete, Crafter, Dungeon Delver, Keen Mind, Observant, Skilled, Boon of Speed and Boon of the Night Spirit. Check for missing feat options separately from the behavior of the current catalog.
+The current pass adds critical hits, injury recovery, Cunning Strike, defense and Focus rules, Channel Divinity actions, circle powers, Ranger effects, Bard and Sorcerer save interventions, and Archfey protection. The largest remaining systems include shared psionic mechanics, companion ownership, feat and style selections, concealment and control conditions.
 
 ## Command rules for every class
 

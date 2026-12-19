@@ -147,7 +147,7 @@ public sealed partial class ClassWindow : Window
     static readonly (int icon,string name,string text)[] cards={
         (FeatureArt.Style,"Fighting Style","Choose a permanent weapon or defense bonus. Archery also applies to firearms."),
         (FeatureArt.Surge,"Action Surge","You can make an extra melee attack against a foe within reach, even while recovering from your last attack.\nOnce per short rest, twice at Fighter level 17. Allow 6 seconds between uses."),
-        (FeatureArt.Champion,"Champion","Gain 10% melee damage. This multiplies with Strength and Dueling."),
+        (FeatureArt.Champion,"Champion","10% chance to double physical attack damage, rising to 15% at Fighter 15."),
         (FeatureArt.Bolt,"Fire Bolt","You hurl a mote of flame. Its damage increases with your casting ability and character level.\nCantrip   ·   24 cells   ·   6-second cooldown"),
         (FeatureArt.Armor,"Mage Armor",$"Spend 1 slot to block {OriginComp.WardCapacity} ranged damage for 6 hours. Ordinary armor is allowed. A shield belt suspends the barrier."),
         (FeatureArt.Recovery,"Arcane Recovery","Restore one spent spell slot every 24 colony hours. Each slot also returns naturally one day after use."),

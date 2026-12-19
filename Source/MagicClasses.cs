@@ -59,7 +59,7 @@ public static partial class ClassCatalog
         TypedSub(Warlock, "Archfey", 3, "Archfey Spells", "Unlock the Archfey spell list.");
         TypedSub(Warlock, "Archfey", 3, "Steps of the Fey", "Cast Misty Step free once per positive Charisma modifier point each day, minimum one. Gain an 8-point ward for 30 seconds after each step.");
         TypedSub(Warlock, "Archfey", 6, "Misty Escape", "A direct hit opens a 10-second window for one free Misty Step.");
-        Sub(Warlock, "Archfey", 10, "Beguiling Defenses", "Lower the break threshold and improve negotiation.", "MentalBreakThreshold", -15, "NegotiationAbility", 20);
+        Sub(Warlock, "Archfey", 10, "Beguiling Defenses", "Once per day, use your reaction to halve a direct hostile hit of at least 20 damage. Lower the break threshold and improve negotiation.", "MentalBreakThreshold", -15, "NegotiationAbility", 20);
         TypedSub(Warlock, "Archfey", 14, "Bewitching Magic", "Hold Person or Mirror Image grants one free Misty Step within 10 seconds.");
 
         TypedSub(Warlock, "Celestial", 3, "Celestial Spells", "Unlock the Celestial spell list.");
@@ -99,7 +99,7 @@ public static partial class ClassCatalog
         TypedSub(Sorcerer, "Aberrant", 18, "Warping Implosion", "Blast visible enemies within seven cells for 45 blunt damage once per day. A Strength save halves damage.");
 
         TypedSub(Sorcerer, "Clockwork", 3, "Clockwork Spells", "Add Protection from Poison, Lesser Restoration and Greater Restoration to your spell list.");
-        Sub(Sorcerer, "Clockwork", 3, "Restore Balance", "Reduce food poisoning from cooking and improve surgical success.", "FoodPoisonChance", -20, "MedicalSurgerySuccessChance", 8);
+        Sub(Sorcerer, "Clockwork", 3, "Restore Balance", "Use your reaction to raise a failed saving die to 10 if that saves you or a visible ally within 10 cells. Gain one use per proficiency bonus point every 24 hours. Improve cooking safety and surgical success.", "FoodPoisonChance", -20, "MedicalSurgerySuccessChance", 8);
         TypedSub(Sorcerer, "Clockwork", 6, "Bastion of Law", "Spend two sorcery points to ward yourself against 50 direct damage.");
         TypedSub(Sorcerer, "Clockwork", 14, "Trance of Order", "Once per day, treat saving throw rolls below 10 as 10 for 30 seconds.");
         TypedSub(Sorcerer, "Clockwork", 18, "Clockwork Cavalcade", "Once per day, mend up to 40 injury points on each visible friendly colonist within five cells.");
@@ -109,9 +109,9 @@ public static partial class ClassCatalog
         Sub(Sorcerer, "Draconic", 14, "Dragon Wings", "Move faster and avoid traps more often.", "MoveSpeed", 18, "PawnTrapSpringChance", -25);
         TypedSub(Sorcerer, "Draconic", 18, "Dragon Companion", "Summon Elemental also grants a draconic ward that absorbs 70 damage from direct hits.");
 
-        Sub(Sorcerer, "Wild Magic", 3, "Tides of Chaos", "Aim faster and recover from stumbles sooner.", "AimingDelayFactor", -12, "StaggerDurationFactor", -12);
+        Sub(Sorcerer, "Wild Magic", 3, "Tides of Chaos", "Once per day, reroll a failed save and keep the higher die. Aim faster and recover from stumbles sooner.", "AimingDelayFactor", -12, "StaggerDurationFactor", -12);
         TypedSub(Sorcerer, "Wild Magic", 3, "Wild Magic Surge", "Each ranked nonritual spell has a 20% chance to conjure two illusory doubles for 12 seconds or restore a sorcery point.");
-        Sub(Sorcerer, "Wild Magic", 6, "Bend Luck", "Spring fewer traps and improve surgery success.", "PawnTrapSpringChance", -25, "MedicalSurgerySuccessChance", 10);
+        Sub(Sorcerer, "Wild Magic", 6, "Bend Luck", "Enable this reaction to spend 1 Sorcery Point and add 1d4 when a visible ally within 10 cells fails a save by 4 or less. Spring fewer traps and improve surgical success.", "PawnTrapSpringChance", -25, "MedicalSurgerySuccessChance", 10);
         TypedSub(Sorcerer, "Wild Magic", 14, "Controlled Chaos", "When you have spent sorcery points, a surge always restores one.");
         TypedSub(Sorcerer, "Wild Magic", 18, "Tamed Surge", "Wild Magic now surges on half your ranked nonritual casts.");
 
@@ -119,10 +119,10 @@ public static partial class ClassCatalog
         Add(Bard, 2, "Expertise", "Increase negotiation and social impact.", "NegotiationAbility", 12, "SocialImpact", 12);
         Add(Bard, 2, "Jack of All Trades", "Work faster across tasks.", "WorkSpeedGlobal", 5);
         TypedSub(Bard, "", 5, "Font of Inspiration", "Each use of Bardic Inspiration returns after 6 hours instead of 24.");
-        Add(Bard, 7, "Countercharm", "Lower the mental break threshold.", "MentalBreakThreshold", -15);
+        Add(Bard, 7, "Countercharm", "Use your voice and reaction to reroll a failed Wisdom save for yourself or a visible ally within 10 cells. Keep the higher die. Lower your mental break threshold.", "MentalBreakThreshold", -15);
         Add(Bard, 9, "Expertise", "Improve negotiation and arrest success.", "NegotiationAbility", 15, "ArrestSuccessChance", 20);
         TypedSub(Bard, "", 10, "Magical Secrets", "Prepare eligible Wizard, Cleric and Druid spells at the appropriate Bard level.");
-        Add(Bard, 18, "Superior Inspiration", "Learn faster and recover rest faster.", "GlobalLearningFactor", 20, "RestRateMultiplier", 20);
+        Add(Bard, 18, "Superior Inspiration", "When you enter combat after 60 quiet seconds, recover enough Bardic Inspiration to reach two uses, up to capacity. Learn faster and recover rest faster.", "GlobalLearningFactor", 20, "RestRateMultiplier", 20);
         TypedSub(Bard, "", 20, "Words of Creation", "Heal each visible friendly colonist within 5 cells for up to 40 injury points once per 24 hours.");
 
         Sub(Bard, "Dance", 3, "Dazzling Footwork", "Move faster and shorten melee cooldown.", "MoveSpeed", 10, "MeleeCooldownFactor", -8);
@@ -133,22 +133,25 @@ public static partial class ClassCatalog
         TypedSub(Bard, "Glamour", 3, "Beguiling Magic", "While enabled, Hold Person and Mirror Image let you daze one engaged humanlike for 2 seconds. Wisdom negates.");
         TypedSub(Bard, "Glamour", 3, "Mantle of Inspiration", "Spend 1 Inspiration to speed nearby classed colonists by 40% for 6 seconds.");
         TypedSub(Bard, "Glamour", 6, "Mantle of Majesty", "Command a hostile humanlike to halt for 2 seconds every 6 seconds for 20 seconds. Wisdom negates.");
-        Sub(Bard, "Glamour", 14, "Unbreakable Majesty", "Reduce damage and lower the break threshold.", "IncomingDamageFactor", -15, "MentalBreakThreshold", -20);
+        Sub(Bard, "Glamour", 14, "Unbreakable Majesty", "React to a direct hit of at least 12 damage from a visible foe within 12 cells. If it fails a Charisma save, the hit does no damage. Reduce incoming damage and lower the break threshold.", "IncomingDamageFactor", -15, "MentalBreakThreshold", -20);
 
         TypedSub(Bard, "Lore", 3, "Cutting Words", "Use a reaction and 1 Inspiration to reduce a direct hostile hit by up to 12 damage.");
         Sub(Bard, "Lore", 3, "Bonus Proficiencies", "Learn new skills and read books faster.", "GlobalLearningFactor", 12, "ReadingSpeed", 15);
         TypedSub(Bard, "Lore", 6, "Magical Discoveries", "Add Shield and Spirit Guardians to your Bard spell list.");
         Sub(Bard, "Lore", 14, "Peerless Skill", "Work and learn faster.", "WorkSpeedGlobal", 15, "GlobalLearningFactor", 25);
 
+        TypedSub(Bard, "Valor", 3, "Combat Inspiration", "Your Bardic Inspiration adds 1d6 damage to the next weapon hit before it expires. The die grows to d8 at Bard 5, d10 at 10 and d12 at 15.");
         Sub(Bard, "Valor", 3, "Martial Training", "Increase melee damage and shorten aim time.", "MeleeDamageFactor", 12, "AimingDelayFactor", -10);
         TypedSub(Bard, "Valor", 14, "Battle Magic", "While enabled, make one extra melee attack against an engaged foe within 6 seconds of casting a ranked spell.");
 
         Subclasses(Cleric, "Life", "Light", "Trickery", "War");
         Add(Cleric, 1, "Divine Order", "Improve tend quality and social impact.", "MedicalTendQuality", 12, "SocialImpact", 10);
-        Add(Cleric, 5, "Sear Undead", "Strike harder in melee.", "MeleeDamageFactor", 15);
-        Add(Cleric, 7, "Blessed Strikes", "Shorten melee cooldown and aim time.", "MeleeCooldownFactor", -10, "AimingDelayFactor", -8);
+        MartialFeature(Cleric, 2, "Divine Spark", "Spend Channel Divinity to mend an ally or sear a foe within 12 cells. The effect grows at levels 7, 13 and 18.");
+        MartialFeature(Cleric, 2, "Turn Undead", "Spend Channel Divinity to stun hostile shamblers, ghouls and bound dead within 8 cells for 6 seconds. Wisdom negates.");
+        MartialFeature(Cleric, 5, "Sear Undead", "Turn Undead also deals 10 plus your Cleric level in radiant damage on a failed save.");
+        MartialFeature(Cleric, 7, "Blessed Strikes", "Every 6 seconds, a weapon hit deals 8 extra radiant damage.");
         TypedSub(Cleric, "", 10, "Divine Intervention", "Invoke divine aid to cast your next Cleric spell up to rank 5 without a slot. Materials still apply. One use per day.");
-        Add(Cleric, 14, "Improved Blessed Strikes", "Increase melee damage and shorten ranged cooldown.", "MeleeDamageFactor", 18, "RangedCooldownFactor", -12);
+        MartialFeature(Cleric, 14, "Improved Blessed Strikes", "Blessed Strikes now deals 16 extra radiant damage.");
         TypedSub(Cleric, "", 20, "Greater Divine Intervention", "Divine Intervention now covers every Cleric spell through rank 9.");
 
         Sub(Cleric, "Life", 3, "Prayer of Healing", "A group prayer for wounded allies. Learn in Spellbook.");
@@ -160,7 +163,7 @@ public static partial class ClassCatalog
         Sub(Cleric, "Light", 3, "Scorching Light", "Sear a tightly packed group of attackers. Learn in Spellbook.");
         features[Cleric][^1].Reserved=false;
         Sub(Cleric, "Light", 3, "Warding Flare", "Reduce incoming damage.", "IncomingDamageFactor", -9);
-        Sub(Cleric, "Light", 3, "Radiance of the Dawn", "Line up shots more quickly.", "AimingDelayFactor", -10);
+        TypedSub(Cleric, "Light", 3, "Radiance of the Dawn", "Spend Channel Divinity to deal 12 plus your Cleric level in radiant damage to visible foes within 8 cells. Constitution halves.");
         Sub(Cleric, "Light", 6, "Improved Warding Flare", "Shorten aim time and stagger.", "AimingDelayFactor", -15, "StaggerDurationFactor", -20);
         Sub(Cleric, "Light", 17, "Corona of Light", "Further reduce damage and shorten ranged cooldown.", "IncomingDamageFactor", -14, "RangedCooldownFactor", -20);
 
@@ -185,8 +188,8 @@ public static partial class ClassCatalog
         Add(Druid, 1, "Primal Order", "Work plants and train animals more effectively.", "PlantWorkSpeed", 15, "TrainAnimalChance", 15);
         TypedSub(Druid, "", 2, "Wild Companion", "Spend 1 Wild Shape to summon a spirit cat. Gain 10% Sight within 5 cells.");
         TypedSub(Druid, "", 5, "Wild Resurgence", "When out of Wild Shape, spend a rank 1 slot to regain a use. Once per day, convert a use into a spent rank 1 slot.");
-        Add(Druid, 7, "Elemental Fury", "Strike harder and shorten aim time.", "MeleeDamageFactor", 14, "AimingDelayFactor", -8);
-        Add(Druid, 15, "Improved Elemental Fury", "Shorten both attack cooldowns.", "MeleeCooldownFactor", -14, "RangedCooldownFactor", -14);
+        MartialFeature(Druid, 7, "Elemental Fury", "Every 6 seconds, a weapon hit deals 8 extra fire damage.");
+        MartialFeature(Druid, 15, "Improved Elemental Fury", "Elemental Fury now deals 16 extra fire damage.");
         TypedSub(Druid, "", 18, "Beast Spells", "Cast spells during Wild Shape.");
         Add(Druid, 20, "Archdruid", "Reduce damage and fatigue while accelerating work.", "IncomingDamageFactor", -15, "RestFallRateFactor", -20, "WorkSpeedGlobal", 15);
 
@@ -203,15 +206,15 @@ public static partial class ClassCatalog
         Sub(Druid, "Moon", 14, "Lunar Form", "Increase melee damage and shorten melee cooldown.", "MeleeDamageFactor", 22, "MeleeCooldownFactor", -16);
 
         TypedSub(Druid, "Sea", 3, "Sea Spells", "Add Scorching Ray and Misty Step to your Druid spell list.");
-        Sub(Druid, "Sea", 3, "Wrath of the Sea", "Increase melee damage and shorten stagger.", "MeleeDamageFactor", 12, "StaggerDurationFactor", -20);
-        Sub(Druid, "Sea", 6, "Aquatic Affinity", "Move faster and tire more slowly.", "MoveSpeed", 10, "RestFallRateFactor", -10);
+        TypedSub(Druid, "Sea", 3, "Wrath of the Sea", "Spend Wild Shape to lash one foe within 3 cells every 3 seconds for 30 seconds while drafted. Deal 12 cold damage. Constitution halves.");
+        TypedSub(Druid, "Sea", 6, "Aquatic Affinity", "Wrath of the Sea now reaches 5 cells.");
         Sub(Druid, "Sea", 10, "Stormborn", "Aim faster and take less damage.", "AimingDelayFactor", -15, "IncomingDamageFactor", -10);
-        Sub(Druid, "Sea", 14, "Oceanic Gift", "Carry more and shorten both attack cooldowns.", "CarryingCapacity", 25, "MeleeCooldownFactor", -14, "RangedCooldownFactor", -14);
+        TypedSub(Druid, "Sea", 14, "Oceanic Gift", "Wrath of the Sea now lashes two foes at once.");
 
         TypedSub(Druid, "Stars", 3, "Star Map", "Add Guiding Bolt to your Druid spell list.");
-        Sub(Druid, "Stars", 3, "Starry Form", "Read and research faster.", "ReadingSpeed", 20, "ResearchSpeed", 15);
+        TypedSub(Druid, "Stars", 3, "Starry Form", "Spend Wild Shape to take on the Archer constellation for 30 seconds. While drafted, deal 8 radiant damage to the nearest visible foe within 16 cells every 3 seconds.");
         Sub(Druid, "Stars", 6, "Cosmic Omen", "Improve surgery success and avoid more traps.", "MedicalSurgerySuccessChance", 10, "PawnTrapSpringChance", -20);
-        Sub(Druid, "Stars", 10, "Twinkling Constellations", "Aim faster and improve tending.", "AimingDelayFactor", -18, "MedicalTendQuality", 18);
-        Sub(Druid, "Stars", 14, "Full of Stars", "Reduce damage and lower the break threshold.", "IncomingDamageFactor", -15, "MentalBreakThreshold", -15);
+        TypedSub(Druid, "Stars", 10, "Twinkling Constellations", "The Archer now deals 16 radiant damage.");
+        TypedSub(Druid, "Stars", 14, "Full of Stars", "During Starry Form, halve sharp and blunt damage from foes.");
     }
 }

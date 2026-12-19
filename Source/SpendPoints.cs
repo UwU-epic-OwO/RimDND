@@ -76,7 +76,7 @@ internal sealed class SpendPoints
         ClassWindow.OverviewRule(r.x,r.y,r.width);
         int left=Remaining, used=pending.Sum();
         Label(new(r.x+12,r.y,170,r.height),left==1?"1 ability point left":$"{left} ability points left",Gold);
-        Label(new(r.x+182,r.y,r.width-452,r.height),comp.Build.ChampionAbility(0)?"STR and CON up to 24   ·   Others 20":"Maximum 20   ·   Unused points carry over",theme.Muted);
+        Label(new(r.x+182,r.y,r.width-452,r.height),comp.Build.ChampionAbility(0)?"STR and CON up to 24   ·   Others 20":comp.Build.ChampionAbility(1)?"DEX and WIS up to 24   ·   Others 20":"Maximum 20   ·   Unused points carry over",theme.Muted);
         if(Button(new(r.xMax-262,r.y,94,r.height),"Reset",used>0))Array.Clear(pending,0,6);
         var apply=new Rect(r.xMax-162,r.y+3,158,r.height-6);
         if(used>0)ClassWindow.OverviewWash(apply,theme.Selected);

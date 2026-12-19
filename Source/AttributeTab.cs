@@ -264,7 +264,7 @@ public sealed class AttributeTab : ITab
     void OriginsPanel(Rect r,Pawn pawn,Block b)
     {
         bool human=b.Kind=="Natural";
-        string[] heads=human ? new[]{"Base","Childhood","Adulthood",pawn.GetComp<OriginComp>().Build.ChampionAbility(0)?"ASI + class":"ASI","Score","Modifier"} :
+        string[] heads=human ? new[]{"Base","Childhood","Adulthood",(pawn.GetComp<OriginComp>().Build.ChampionAbility(0) || pawn.GetComp<OriginComp>().Build.ChampionAbility(1))?"ASI + class":"ASI","Score","Modifier"} :
             new[]{"Baseline","Variation","Score","Modifier"};
         float step=(r.width-187)/heads.Length;
         Label(r.x+13,r.y,164,29,"Ability",Muted);
